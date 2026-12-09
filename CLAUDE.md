@@ -18,7 +18,12 @@ Write them like a normal email, not a document.
   "Best" is enough, like a person replying, not a template.
 - Write for the moment: a same-day reply can be brief and casual-professional; a slower one can say so
   in a few words. Keep it human, never robotic.
-- If something is unclear or blocked, ask in one plain line (e.g. "Can you send a screenshot of X?").
+- Never tell the client a link or file "doesn't open" or that we can't access something: it looks
+  unprofessional. If a link is blocked for the agent, ask Neeko to open it on his computer (or attach his
+  machine) instead.
+- Any email that touches a limitation, a blocker, or something unverified goes to Neeko as a DRAFT to
+  review first. Do not send it.
+- If something is genuinely unclear on the client's side, ask in one plain line.
 
 Example of the right shape:
 
