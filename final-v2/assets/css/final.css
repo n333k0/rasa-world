@@ -314,6 +314,8 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 /* ---- /final-v2/ round (owner, 2026-12-09) */
 /* the video sharp (no upscale); the three phases fade in over it instead of wiping up as blocks */
 .fplanet .film-v { transform: none; }
+/* the film file is now cropped to its picture (no black side bars), so it fills the hero as is, full width and height */
+.fv2:not(.fplanet) .film-v { transform: scale(var(--fs, 1)); }
 .fplanet .tri-s { clip-path: none; opacity: var(--r, 0); }
 .fplanet .tri-s img { transform: scale(calc(1.05 - var(--r, 0) * .05)); transform-origin: 50% 50%; }
 .fplanet .tri-s figcaption { top: 50%; }
