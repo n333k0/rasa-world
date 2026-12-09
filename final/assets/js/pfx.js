@@ -49,11 +49,12 @@
     flow: {
       init(w, h) {
         const wide = w / h > 1.45;
-        const C = wide ? [w * .15, h * .6] : [w * .2, h * .3];
+        // owner, 2026-12-09: the platform lower, with more perspective: a shorter, more angled side, the far edge narrower
+        const C = wide ? [w * .15, h * .64] : [w * .2, h * .42];
         const Rr = wide ? Math.min(h * .2, w * .085) : Math.min(w * .13, h * .14);
-        const BL = wide ? [w * .6, h * .1] : [w * .46, h * .46];
-        const FL = wide ? [w * .67, h * .96] : [w * .58, h * .98];
-        const D = wide ? [w * .5, -h * .16] : [w * .62, -h * .1];
+        const BL = wide ? [w * .52, h * .4] : [w * .42, h * .62];
+        const FL = wide ? [w * .64, h * .94] : [w * .56, h * .97];
+        const D = wide ? [w * .5, -h * .12] : [w * .6, -h * .08], DB = wide ? [w * .38, -h * .07] : [w * .46, -h * .05];
         const gates = [.16, .39, .62, .85].map((t, i) => {
           const E = [lerp(BL[0], FL[0], t), lerp(BL[1], FL[1], t)];
           const a = lerp(-.55, .55, i / 3), S = [C[0] + Math.cos(a) * Rr * .98, C[1] + Math.sin(a) * Rr * .98];
@@ -64,7 +65,7 @@
         });
         const grid = [];
         const NU = wide ? 9 : 7, NV = wide ? 10 : 8;
-        const at = (u, v) => [FL[0] + (BL[0] - FL[0]) * v + D[0] * u, FL[1] + (BL[1] - FL[1]) * v + D[1] * u];
+        const at = (u, v) => { const f = [FL[0] + D[0] * u, FL[1] + D[1] * u], b = [BL[0] + DB[0] * u, BL[1] + DB[1] * u]; return [f[0] + (b[0] - f[0]) * v, f[1] + (b[1] - f[1]) * v]; };
         for (let i = 0; i <= NU; i++) for (let k = 0; k <= 60; k++) grid.push([i / NU, k / 60]);
         for (let j = 0; j <= NV; j++) for (let k = 0; k <= 60; k++) grid.push([k / 60, j / NV]);
         const wall = Array.from({ length: Math.round(1300 * Q) }, () => [R(), R(), R()]);
@@ -84,7 +85,7 @@
         for (const [u, v] of s.grid) {
           const p = at(u, v); let glow = 0;
           for (const r of s.ripples) { const age = t - r.t, d = Math.hypot(u - r.u, v - r.v); glow += Math.max(0, 1 - Math.abs(d - age * .7) * 9) * Math.max(0, 1 - age / 1.6); }
-          dot(c, p[0], p[1], 1.1 + glow * 1.4, (.26 + .2 * (1 - u) + glow * .8) * k);
+          dot(c, p[0], p[1], 1.15 + glow * 1.4, (.34 + .22 * (1 - u) + glow * .8) * k);
         }
         const T = [-(s.D[0]) * .035, h * .045];
         for (const [a, b, z] of s.wall) {
@@ -110,11 +111,11 @@
       },
     },
 
-    // ---------------------------------------------------------------- closing band: a world rising on the horizon, someone looking at it
+    // ---------------------------------------------------------------- closing band: a dotted world rising on the horizon (owner: no person)
     // (owner, 2026-12-09: "more like the world we had before", no glow, the person in the middle, much smaller, all in dots)
     dome: {
       init(w, h) {
-        const Y = h * .7, cx = w * .5, rd = Math.min(w * (phone ? .4 : .26), h * .62);
+        const Y = h * .72, cx = w * .5, rd = Math.min(w * (phone ? .5 : .39), h * .68);   // owner: ~50% bigger, rising behind the buttons
         const world = [];
         const n = Math.round(6500 * Q);
         for (let i = 0; i < n; i++) {
@@ -162,13 +163,6 @@
             dot(c, X, yy, .8 + z * 1.4, (.1 + z * .45) * k);
           }
         }
-        // the figure, small, in the middle, looking at the world
-        const H = rd * (phone ? .2 : .17), fx = cx, fy = Y + Math.max(10, h * .06);
-        c.globalAlpha = k; c.fillStyle = BG;
-        c.beginPath(); s.poly.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](fx + x * H, fy + y * H)); c.closePath(); c.fill();
-        c.beginPath(); c.ellipse(fx, fy - .905 * H, .068 * H, .074 * H, 0, 0, Math.PI * 2); c.fill();
-        c.fillStyle = INK;
-        for (const [x, y] of s.fig) dot(c, fx + x * H, fy + y * H, 1.1, .78 * k);
       },
     },
 
@@ -222,7 +216,7 @@
 
     // ---------------------------------------------------------------- a field of points the mouse lifts
     wave: {
-      init(w, h) { return { cols: Math.round((phone ? 54 : 110)), rows: phone ? 20 : 28, lift: 0 }; },
+      init(w, h) { return { cols: phone ? 96 : 210, rows: phone ? 30 : 50, lift: 0 }; },   // owner: as dense as the opening particles
       draw(c, s, w, h, t, m, k) {
         c.fillStyle = INK;
         const inside = moved && m.x > -.1 && m.x < 1.1 && m.y > -.3 && m.y < 1.3;
@@ -233,7 +227,7 @@
             const u = i / (s.cols - 1), X = w / 2 + (u - .5) * w * spread;
             let hgt = Math.sin(u * 9 + t * .9 + z * 3) * .5 + Math.sin(u * 4.3 - t * .6 + z * 7) * .5;
             if (s.lift > .01) hgt += s.lift * 2.4 * Math.exp(-(Math.pow((X / w - m.x) * 5, 2) + Math.pow((z - clamp(m.y, 0, 1)) * 3, 2)));
-            dot(c, X, yb - hgt * (10 + z * 26), .7 + z * 1.4, (.1 + z * .55) * k * (.7 + .3 * hgt));
+            dot(c, X, yb - hgt * (10 + z * 26), .6 + z * 1.1, (.1 + z * .5) * k * (.7 + .3 * hgt));
           }
         }
       },

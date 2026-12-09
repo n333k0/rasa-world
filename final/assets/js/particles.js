@@ -115,15 +115,15 @@ for (let i = 0; i < N; i++) {
   // Streams and riders move in the shader (FLOW below); xyz of a stream point is (its place along the stream, jitter, jitter).
   {
     // laid out flat, like the Tabulah page's scene: sphere at the left, the platform's wall (gates) and grid at the right
-    const e = rnd(), BL = [.25, .42], FL = [.42, -.45], DV = [.62, .14];
+    const e = rnd(), BL = [.16, .06], FL = [.4, -.52], DV = [.62, .13], DB = [.46, .09], GP = (u, v) => [FL[0] + DV[0] * u + (BL[0] + DB[0] * u - FL[0] - DV[0] * u) * v, FL[1] + DV[1] * u + (BL[1] + DB[1] * u - FL[1] - DV[1] * u) * v];
     if (e < .3) { const u = rnd() * 2 - 1, th = rnd() * TAU, r = Math.sqrt(1 - u * u), n = [Math.cos(th) * r, u, Math.sin(th) * r];
       const sh = Math.max(0, n[0] * -.5 + n[1] * .55 + n[2] * .67);
-      SH[11].set([-.8 + n[0] * .26, n[1] * .26, 0, n[2] < 0 ? 0 : .08 + sh * .95], o); }
+      SH[11].set([-.8 + n[0] * .26, -.12 + n[1] * .26, 0, n[2] < 0 ? 0 : .08 + sh * .95], o); }
     else if (e < .5) { const id = Math.floor(rnd() * 4); SH[11].set([rnd(), gauss() * .005, 0, 20 + id * 2 + (rnd() < .5 ? .9 : .4)], o); }
     else if (e < .58) { const id = Math.floor(rnd() * 4), u = rnd() * 2 - 1, th = rnd() * TAU, r = Math.sqrt(1 - u * u), z = Math.sin(th) * r;
       const lt = Math.max(0, Math.cos(th) * r * -.5 + u * .55 + z * .67); SH[11].set([Math.cos(th) * r * .04, u * .04, 0, 40 + id * 2 + (z < 0 ? .05 : .2 + lt * .79)], o); }
     else if (e < .9) { const along = rnd() < .5, a = Math.round(rnd() * 8) / 8, b = rnd(), u = along ? b : a, v = along ? a : b;
-      SH[11].set([FL[0] + (BL[0] - FL[0]) * v + DV[0] * u, FL[1] + (BL[1] - FL[1]) * v + DV[1] * u, 0, .2 + (1 - u) * .3], o); }
+      const g = GP(u, v); SH[11].set([g[0], g[1], 0, .2 + (1 - u) * .3], o); }
     else { const v = rnd(), hgt = Math.abs(gauss()) * .05; SH[11].set([FL[0] + (BL[0] - FL[0]) * v - hgt * .3, FL[1] + (BL[1] - FL[1]) * v + hgt, 0, .45 + rnd() * .4], o); }
   }
 }
@@ -166,7 +166,7 @@ const mat = new THREE.ShaderMaterial({
     vec3 bz(vec3 a, vec3 b, vec3 c, vec3 d, float t) { float u = 1. - t; return u*u*u*a + 3.*u*u*t*b + 3.*u*t*t*c + t*t*t*d; }
     vec3 flowAt(float id, float t) {
       float a = mix(-.5, .5, id / 3.), v = mix(.16, .85, id / 3.);
-      vec3 S = vec3(-.8 + cos(a) * .26, sin(a) * .26, 0.), E = vec3(.42 + (.25 - .42) * v, -.45 + .87 * v, 0.);
+      vec3 S = vec3(-.8 + cos(a) * .26, -.12 + sin(a) * .26, 0.), E = vec3(.4 + (.16 - .4) * v, -.52 + .58 * v, 0.);
       return bz(S, S + vec3(.38, 0., 0.), E - vec3(.38, 0., 0.), E, t);
     }
     float isSolid(float s) { return (s < .5 || (s > 1.5 && s < 2.5) || (s > 7.5 && s < 8.5)) ? 1. : 0.; }

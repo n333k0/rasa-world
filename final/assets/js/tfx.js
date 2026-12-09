@@ -1,6 +1,6 @@
 // RASA World, Tabulah feature scenes (owner, 2026-12-09: the six feature images were cropped and flat; "make them better and
 // better fit", keep the real screens, "write your message could be an animation of someone writing", "the phones could move").
-// Each <… data-tfx="rsvp|profiles|engage|message|upsell|checkin"> becomes a small live mockup built from the platform's real
+// Each <… data-tfx="rsvp|passes|profiles|engage|message|upsell|checkin|platform"> becomes a small live mockup built from the platform's real
 // screens and copy, drawn in the site's fonts and colours. Everything sits inside the frame (nothing is cropped), it animates
 // only while on screen, and reduced motion gets a still, finished frame. Styles: assets/css/tfx.css (loaded from here).
 (() => {
@@ -8,21 +8,39 @@
   const ROOT = me ? me.getAttribute('src').split('assets/js/tfx.js')[0] : '';
   const IMG = ROOT + 'assets/img/final/';
   if (!document.querySelector('link[href*="assets/css/tfx.css"]')) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=3'; document.head.appendChild(l);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=5'; document.head.appendChild(l);
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.6 11.5 12.5 4.8"/></svg>';
   const grad = id => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e1ff"/><stop offset=".5" stop-color="#b49cff"/><stop offset="1" stop-color="#ffc9a8"/></linearGradient></defs>`;
   let gid = 0;
 
+  const TIERS = [['General admission', '$45', ['Entry to the main floor', 'Access to every bar', 'Free coat check', 'Your pass in the app'], 'Standard'],
+    ['VIP upgrade', '$120', ['Skip the lines with priority entry', 'Relax in premium heated lounges', 'Enjoy exclusive private bars', 'Access VIP-only restrooms'], '&#9733; Most popular'],
+    ['Backstage upgrade', '$350', ['Meet the artists after the show', 'A private backstage lounge', 'A dedicated host all night', 'Bottle service included'], 'Limited · 12 left']];
   const GUESTS = [['YO', 'Yasmin Obando Osorio', 'yasmin.o@icloud.com', '#e8d96a'], ['LD', 'Lucero Diaz', 'luna@lucerod.co', '#9b6bff'], ['DF', 'Dominque Faubert', 'dominque@fau.com', '#7fd6a0'], ['MY', 'Mia Yanez', 'my.57yan@gmail.com', '#c86bff'], ['PD', 'Phoebe Davis', 'phoebe.davis@me.com', '#5fd3c4'], ['SC', 'Stevie Corso', 'stevie@corso.studio', '#53c27c'], ['SL', 'Silvana Luque', 'silvana@luque.mx', '#d06bd9'], ['EM', 'Elnaz Moghaddam', 'elnaz@berkle.io', '#8f7bff'], ['AN', 'Abbie Winn Neumayer', 'abbie@winn.co', '#6bd19a'], ['GP', 'Greta Post', 'greta@post.agency', '#c8a2ff'], ['DJ', 'Danica Johnson', 'danica.j@gmail.com', '#ff7a6b'], ['JS', 'Julie Sootman', 'julie@sootman.com', '#58c9b8']];
   const row = ([i, n, e, c]) => `<li><b style="--c:${c}">${i}</b><span>${n}</span><i>${e}</i></li>`;
 
-  const S = {
-    rsvp: () => `
+  // one phone for the whole site (owner, 2026-12-09: "the same cell phone mock-ups across the whole site", like the check-in one):
+  // the same bezel, island and status bar, here showing the guest app (dark) with a real event poster.
+  const appPhone = (cls, poster, t, d, btn, alt) => `
+      <div class="x-phone x-app ${cls}"><span class="x-island"></span><p class="x-status">9:41</p>
+        <p class="x-apph"><i class="x-burg"></i><span class="logo"></span><i class="x-shr"></i></p>
+        <img class="x-poster" src="${IMG}tabulah/fx/poster-${poster}.webp" alt="" loading="lazy" decoding="async">
+        <p class="x-et">${t}</p><p class="x-ed">${d}</p>
+        <p class="x-inv"><b>A</b>Antonella has invited you to join</p>
+        <p class="x-btn${alt ? ' x-alt' : ''}"><span class="x-p1">${btn}</span>${alt ? `<span class="x-p2">${check}Pass added</span>` : ''}</p></div>`;
+  const phones3 = () => `
       <div class="x-floor"></div>
-      <img class="x-phones" src="${IMG}tabulah/phones-passes.webp" alt="" loading="lazy" decoding="async">
+      ${appPhone('a1', 'rave', '100 Thieves LAN Rave', 'October 4 · Los Angeles', 'Event has ended')}
+      ${appPhone('a3', 'miss', 'Miss Sixty x Mowalola', 'December 12 · Los Angeles', 'Request access')}
+      ${appPhone('a2', 'aston', 'Galpin Aston Martin', 'October 17 · Los Angeles', 'Buy pass', 1)}`;
+
+  const S = {
+    rsvp: () => `${phones3()}
       <p class="x-chip x-pop"><span class="x-ok">${check}</span><span><b>RSVP confirmed</b><i>Galpin Aston Martin · Oct 17</i></span></p>`,
+
+    passes: () => phones3(),
 
     profiles: () => `
       <div class="x-panel x-crm">
@@ -59,13 +77,13 @@
     },
 
     upsell: () => {
-      const a = 'g' + (++gid);
+      const a = 'g' + (++gid), [t, p, l, bd] = TIERS[1];
       return `
-      <div class="x-tiers"><span class="x-tier">General</span><span class="x-tier">VIP</span><span class="x-tier">Backstage</span></div>
+      <div class="x-tiers"><span class="x-tier">General</span><span class="x-tier on">VIP</span><span class="x-tier">Backstage</span></div>
       <div class="x-up">
         <p class="x-uh">Upgrade experience</p>
-        <div class="x-offer"><p class="x-badge">&#9733; Most popular</p><p class="x-ot">VIP upgrade<b>$120</b></p>
-          <ul><li>Skip the lines with priority entry</li><li>Relax in premium heated lounges</li><li>Enjoy exclusive private bars</li><li>Access VIP-only restrooms</li></ul>
+        <div class="x-offer"><p class="x-badge">${bd}</p><div class="x-oc"><p class="x-ot"><span>${t}</span><b>${p}</b></p>
+          <ul>${l.map(x => `<li>${x}</li>`).join('')}</ul></div>
           <p class="x-buy"><span class="x-b1">Purchase</span><span class="x-b2">${check}Upgraded</span></p></div>
       </div>
       <svg class="x-ico x-arrow" viewBox="0 0 64 64" aria-hidden="true">${grad(a)}<path fill="url(#${a})" d="M40 6l16 20H46v32H34V26H24z"/><path fill="url(#${a})" opacity=".6" d="M18 26l11 13h-7v19h-8V39H7z"/></svg>`;
@@ -119,7 +137,11 @@
             <section class="p-card p-feed"><p class="p-ct">Check-ins<span class="p-live"><i></i>now</span></p><ul class="p-in"></ul></section>
           </div>
         </div>
-      </div>`;
+      </div>
+      ${appPhone('p-phone', 'lafw', 'LAFW', 'Saturday, May 3 · NeueHouse', 'Buy pass')}
+      <div class="p-gc p-gc1"><img src="${IMG}tabulah/fx/av-jennifer.webp" alt="" loading="lazy"><p><span>VIP</span><span>Press</span></p><b>Clara Mendoza</b></div>
+      <div class="p-gc p-gc2"><i>Events attended</i><b>8</b><em>Miami · New York</em></div>
+      <div class="p-gc p-gc3"><i>Invited by</i><b>Sophia Reynolds</b><em>24 guests</em></div>`;
   };
   const GUEST_IN = [['Clara Mendoza', 'VIP'], ['Jennifer Guzman', 'Press'], ['Javier Fraire', 'Early bird'], ['Sophia Reynolds', 'VVIP'], ['Lucas Turner', 'GA'], ['Mia Yanez', 'Influencer'], ['Phoebe Davis', 'Table 12'], ['Ethan Caldwell', 'VIP']];
   const platform = el => {
@@ -149,12 +171,27 @@
     return { on() { if (live) return; live = true; step(); }, off() { live = false; clearTimeout(t); } };
   };
 
+  // upsells: the guest moves General > VIP > Backstage, and the offer, its price and the button follow each step
+  const upsell = el => {
+    const tiers = [...el.querySelectorAll('.x-tier')], oc = el.querySelector('.x-oc'), bd = el.querySelector('.x-badge'), up = el.querySelector('.x-up');
+    let i = 1, t1 = null, t2 = null, t3 = null, live = false;
+    const show = () => { const [t, p, l, b] = TIERS[i]; tiers.forEach((x, k) => x.classList.toggle('on', k === i));
+      oc.innerHTML = `<p class="x-ot"><span>${t}</span><b>${p}</b></p><ul>${l.map(x => `<li>${x}</li>`).join('')}</ul>`; bd.innerHTML = b; el.querySelector('.x-b2').innerHTML = check + (i ? 'Upgraded' : 'Purchased'); };
+    const step = () => { if (!live) return;
+      up.classList.add('swap'); el.classList.remove('bought', 'lift');
+      t1 = setTimeout(() => { i = (i + 1) % 3; show(); up.classList.remove('swap'); void el.offsetWidth; el.classList.add('lift'); }, 260);
+      t2 = setTimeout(() => el.classList.add('bought'), 2000);
+      t3 = setTimeout(step, 3600); };
+    return { on() { if (live) return; live = true; t3 = setTimeout(step, 1600); t2 = setTimeout(() => el.classList.add('bought'), 900); },
+      off() { live = false; [t1, t2, t3].forEach(clearTimeout); el.classList.remove('bought'); }, still() { i = 1; show(); } };
+  };
+
   const build = el => {
     const kind = el.dataset.tfx; if (!S[kind] || el.dataset.tfxOn) return;
     el.dataset.tfxOn = '1';
     el.classList.add('tfx', 'tfx-' + kind);
     el.innerHTML = `<div class="tfx-in">${S[kind]()}</div>`;
-    const ty = kind === 'message' ? typer(el) : kind === 'platform' ? platform(el) : null;
+    const ty = kind === 'message' ? typer(el) : kind === 'platform' ? platform(el) : kind === 'upsell' ? upsell(el) : null;
     if (reduced) { el.classList.add('still'); if (kind === 'message') el.querySelector('.x-txt').textContent = MSG[0]; if (ty && ty.still) ty.still(); return; }
     new IntersectionObserver(es => es.forEach(e => {
       el.classList.toggle('on', e.isIntersecting);

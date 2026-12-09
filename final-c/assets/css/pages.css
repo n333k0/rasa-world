@@ -282,13 +282,41 @@ a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
 .pfx { position: relative; width: 100%; pointer-events: none; }
 .pfx canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* owner, 2026-12-09: the opening scene sits behind the title (no block of empty space under it); dimmed where the words are */
-.pg-hero > .pfx-hero { position: absolute; inset: 0; z-index: 0; height: auto; margin: 0;
-  -webkit-mask: radial-gradient(ellipse 46% 42% at 50% 52%, rgba(0, 0, 0, .28), #000 78%); mask: radial-gradient(ellipse 46% 42% at 50% 52%, rgba(0, 0, 0, .28), #000 78%); }
+/* owner: no dividing line under it, the scene a little lower and fading out instead of being cut */
+.pg-hero > .pfx-hero { position: absolute; inset: 7% 0 -22%; z-index: 0; height: auto; margin: 0;
+  -webkit-mask: radial-gradient(ellipse 46% 36% at 50% 40%, rgba(0, 0, 0, .28), #000 78%), linear-gradient(#000 72%, transparent); -webkit-mask-composite: source-in;
+  mask: radial-gradient(ellipse 46% 36% at 50% 40%, rgba(0, 0, 0, .28), #000 78%) intersect, linear-gradient(#000 72%, transparent); }
+.pg-hero:has(> .pfx-hero) + .pg-sec { border-top: 0; }
 .pg-hero:has(> .pfx-hero) > :not(.pfx) { position: relative; z-index: 1; }
 .pg-band.has-pfx { position: relative; padding-bottom: 0; overflow: hidden; }
-.pg-band .pfx-band { height: clamp(300px, 46vh, 520px); margin-top: clamp(-40px, -2vh, -10px); pointer-events: auto; }
-@media (max-width: 720px) { .pg-band .pfx-band { height: 300px; } }
+.pg-band.has-pfx > :not(.pfx) { position: relative; z-index: 1; }
+/* the world rises behind the buttons (owner: ~50% bigger, "it goes over the buttons") */
+.pg-band .pfx-band { z-index: 0; height: clamp(420px, 68vh, 760px); margin-top: clamp(-300px, -24vh, -150px); }
+@media (max-width: 720px) { .pg-band .pfx-band { height: 400px; margin-top: -130px; } }
 @media (prefers-reduced-motion: reduce) { .tilt img, .tilt video { transform: none; opacity: 1; } }
 
 /* the live platform (tfx.js): the full width of the page's frame */
 .pg-plat { width: 100%; max-width: 1240px; margin: clamp(24px, 4vh, 48px) auto 0; }
+/* owner: the gradient words lost their descenders (the "g" of management): paint the gradient below the baseline too */
+.pg .mask .acc .mi { padding-bottom: .16em; margin-bottom: -.16em; }
+
+/* every page ends on the dotted world, even the ones without a closing band */
+.pg-foot-world { position: relative; overflow: hidden; }
+.pg-foot-world .pfx-band { height: clamp(320px, 52vh, 560px); margin: 0; }
+@media (max-width: 720px) { .pg-foot-world .pfx-band { height: 320px; } }
+
+/* tighter top on list pages (owner: "push the press a bit higher, not so much space") */
+.pg-tight .pg-hero { padding-bottom: clamp(24px, 4vh, 44px); }
+.pg-tight .pg-hero + .pg-sec { padding-top: clamp(16px, 3vh, 36px); }
+.pg-band.has-pfx { border-top: 0; }
+/* the newsletter pop-up (case studies) */
+.nl-pop { position: fixed; right: clamp(12px, 3vw, 32px); bottom: clamp(12px, 3vw, 32px); z-index: 60; width: min(calc(100% - 24px), 400px); padding: 26px 26px 24px; border-radius: 20px;
+  background: rgba(20, 18, 27, .92); border: 1px solid rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+  opacity: 0; transform: translateY(16px); transition: opacity .45s ease, transform .6s cubic-bezier(.16, 1, .3, 1); }
+.nl-pop.in { opacity: 1; transform: none; }
+.nl-pop .eyebrow { margin: 0 0 10px; }
+.nl-pop .nl-h { margin: 0 0 18px; font: 400 clamp(1.5rem, 2.2vw, 1.9rem)/1.12 var(--display, var(--body)); letter-spacing: -.02em; color: var(--cream); }
+.nl-pop .nl-h .acc { background: var(--holo); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: .12em; }
+.nl-pop .news { width: 100%; }
+.nl-x { position: absolute; right: 12px; top: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .06); color: var(--cream); font-size: 20px; line-height: 1; cursor: pointer; }
+.nl-x:hover { background: rgba(255, 255, 255, .12); }
