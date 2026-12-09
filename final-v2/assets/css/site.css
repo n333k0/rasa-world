@@ -1,0 +1,177 @@
+/* RASA World, the client site (2026-11-17): Prism (v6) with the client's copy round. Loaded after rasa2–rasa6. */
+
+/* the hero: the headline on two lines, a subhead under it, one button, bigger logos (client: "make brand logos bigger") */
+.site .hero-t { font-size: clamp(2.4rem, min(5.6vw, 9.6vh), 8rem); }
+.hero-sub { margin: clamp(18px, 2.6vh, 28px) auto 0; max-width: 40rem; font: 300 clamp(1.02rem, 1.25vw, 1.3rem)/1.45 var(--display); letter-spacing: -.01em; color: rgba(243, 242, 247, .78); opacity: 0; animation: fadeUp 1s var(--ease) .35s forwards; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.site .hero .hero-ctas { justify-content: center; }
+.site .logos { width: min(100%, 64rem); margin-top: clamp(40px, 6vh, 72px); }
+.site .logos-set img { height: clamp(24px, 2.3vw, 40px); max-width: 160px; opacity: .82; }
+.site .logos-set { gap: clamp(40px, 4.4vw, 76px); padding-right: clamp(40px, 4.4vw, 76px); }
+.site .logos-row { -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+@media (max-width: 720px) { .site .logos-set img { height: 24px; max-width: 110px; } .hero-sub { font-size: .98rem; } }
+
+/* the ecosystem: Origin's card (title, a large drawing, then the copy) in Prism's type; the drawing in Prism's rainbow */
+.site .acard-in { grid-template-rows: auto 1fr auto; aspect-ratio: 1 / 1.08; }
+.site .acard-art .trace { stroke: url(#holoStroke); stroke-width: 1.6; filter: drop-shadow(0 0 5px rgba(201, 247, 228, .35)); }
+.site .acard-art .g { fill: rgba(255, 255, 255, .16); }
+.site .acard-art .on { fill: #fff; animation: hue 6s linear infinite; }
+.site .acard-art .runner { fill: #c9f7e4; filter: drop-shadow(0 0 8px #8fd3ff) drop-shadow(0 0 14px #ff9fd8); animation: hue 4s linear infinite; }
+@keyframes hue { 0% { fill: #b49cff; } 20% { fill: #8fd3ff; } 40% { fill: #c9f7e4; } 60% { fill: #ffd6a8; } 80% { fill: #ff9fd8; } 100% { fill: #b49cff; } }
+.site .acard-k { color: var(--cream); opacity: .8; }
+.site .acard-d { font-size: .98rem; }
+@media (max-width: 720px) { .site .acard-in { aspect-ratio: auto; height: auto; min-height: min(62vh, 30rem); } .site .acard-d { font-size: .86rem; } }
+
+/* five figures in one row (two then three on a phone) */
+.num-grid.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.n5 .num { padding-right: 1.1rem; margin-right: 1.1rem; }
+.n5 .num-v { font-size: clamp(2.6rem, 5.4vw, 7.4rem); }
+@media (max-width: 900px) { .num-grid.n5 { grid-template-columns: 1fr 1fr; } .n5 .num { border-right: 0; margin-right: 0; } .n5 .num:last-child { grid-column: 1 / -1; } }
+
+/* Tabulah's three figures */
+.tab-nums { list-style: none; margin: 0 0 2rem; padding: 1.4rem 0 0; display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: clamp(20px, 3vw, 48px); border-top: 1px solid var(--line); }
+.tab-nums li { display: grid; gap: 6px; }
+.tab-nums b { font: 200 clamp(2.2rem, 3.4vw, 3.6rem)/1 var(--display); letter-spacing: -.05em; background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: holo 10s linear infinite; }
+.tab-nums span { font: 400 .66rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+
+/* photos: no captions (client: "remove captions from every photo") */
+.site .gal-card figcaption, .site .lb-cap { display: none; }
+
+/* the close: Atelier's line is longer than v6's, so a size down */
+.site .close-t { font-size: clamp(2.4rem, min(5.2vw, 9.4vh), 6.8rem); white-space: normal; max-width: 13ch; line-height: 1; }
+.site .close-in { max-width: 52rem; }
+
+/* Tabulah's heading is longer now: a size down so it holds three lines */
+.site .tabulah .h2 { font-size: clamp(2.2rem, min(4.2vw, 8vh), 4.6rem); line-height: 1.02; }
+
+/* v8's starburst: a cloud of points on its own canvas, above the room and under the copy */
+.burst { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 1; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { .hero-sub { animation: none; opacity: 1; } .site .acard-art .on, .site .acard-art .runner, .tab-nums b { animation: none; } }
+
+/* the close's buttons sit on the left edge with the copy (rasa2 centres every button row) */
+.site .close .hero-ctas { justify-content: flex-start; }
+
+/* phone: the two-line headline would break badly, so it runs as one paragraph and fades in */
+@media (max-width: 720px) {
+  .site .hero-t { font-size: clamp(2.1rem, 9.6vw, 2.8rem); line-height: 1.02; animation: fadeUp 1s var(--ease) both; }
+  .site .hero-t .ln, .site.js .hero-t .ln > span { display: inline; overflow: visible; transform: none; animation: none; }
+}
+
+/* 06 News (2026-11-18): the latest press as a grid of cards that open the article */
+.news-sec { position: relative; z-index: 2; padding: 14vh 0 10vh; }
+.nw-grid { list-style: none; margin: clamp(28px, 4vh, 48px) 0 2.4rem; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.nw-grid li { background: #09090b; min-width: 0; }
+.nw-grid a { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 1.6rem; height: 100%; min-height: 15rem; padding: clamp(20px, 2vw, 30px); color: var(--cream); text-decoration: none; transition: background .3s ease; }
+.nw-grid a:hover { background: rgba(255, 255, 255, .035); }
+.nw-meta { display: flex; justify-content: space-between; gap: 12px; font: 400 .66rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.nw-meta b { font-weight: 400; background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: holo 10s linear infinite; }
+.nw-t { align-self: end; font: 300 clamp(1.15rem, 1.5vw, 1.5rem)/1.22 var(--display); letter-spacing: -.02em; padding-right: 1.4rem; }
+.nw-grid .ar { position: absolute; right: clamp(20px, 2vw, 30px); bottom: clamp(20px, 2vw, 30px); width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .6; transition: transform .3s ease, opacity .3s ease; }
+.nw-grid a:hover .ar { transform: translate(2px, -2px); opacity: 1; }
+@media (max-width: 1000px) { .nw-grid { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .nw-grid { grid-template-columns: 1fr; } .nw-grid a { min-height: 11rem; } }
+
+/* RASA by the numbers: the particle RASA mark sits behind the figures, centred on them (burst.js), so no room under the grid */
+
+/* speed (2026-11-18): the drifting rainbow repaints its text on every frame, so it stays on the headlines only;
+   small labels and figures keep the same rainbow, standing still */
+.site .num-v, .site .w-n, .site .w-dates b, .site .tab-nums b, .site .nw-meta b, .site .acard-stat b, .site .tu-big b { animation: none !important; }
+.site .acard-art .on { animation: none; }
+
+/* the burger's two lines sat ~7px left of the circle's centre (the button's own padding); centre them absolutely (2026-11-18) */
+.site .burger-btn { position: relative; padding: 0; }
+.site .burger { position: absolute; left: 50%; top: 50%; margin: -8px 0 0 -8px; }
+
+/* global footprint (round 3): the dotted world, Prism pins that pulse, leader lines that draw in, names like the client's reference */
+.footprint { padding: clamp(80px, 14vh, 160px) 0; position: relative; z-index: 2; }
+.fp-t { margin: clamp(22px, 3vh, 36px) 0 clamp(28px, 5vh, 56px); max-width: 18ch; }
+.fp-map { margin: 0; position: relative; overflow: hidden; }
+.fp-in { position: relative; aspect-ratio: 1000 / 353; }
+.fp-land { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.6s var(--ease); filter: drop-shadow(0 0 0 transparent); }
+.footprint.in .fp-land { opacity: .17; }
+.fp-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.fp-lines line { stroke: rgba(195, 178, 255, .55); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 80; stroke-dashoffset: 80; transition: stroke-dashoffset .9s var(--ease) calc(.5s + var(--i) * .09s); }
+.footprint.in .fp-lines line { stroke-dashoffset: 0; }
+.fp-pin { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: #b49cff; box-shadow: 0 0 10px 2px rgba(180, 156, 255, .7);
+  transform: scale(0); transition: transform .6s var(--ease) calc(.3s + var(--i) * .09s); animation: hueBg 6s linear infinite; animation-delay: calc(var(--i) * -.6s); }
+.fp-pin::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid currentColor; color: rgba(195, 178, 255, .6); animation: fpPulse 2.8s ease-out infinite; animation-delay: calc(var(--i) * .28s); }
+.footprint.in .fp-pin { transform: scale(1); }
+@keyframes fpPulse { 0% { transform: scale(.4); opacity: 1; } 100% { transform: scale(2.6); opacity: 0; } }
+@keyframes hueBg { 0% { background: #b49cff; } 20% { background: #8fd3ff; } 40% { background: #c9f7e4; } 60% { background: #ffd6a8; } 80% { background: #ff9fd8; } 100% { background: #b49cff; } }
+.fp-lab { position: absolute; transform: translate(0, -50%); white-space: nowrap; font: 500 clamp(.62rem, .85vw, .86rem)/1 var(--body, 'Instrument Sans', sans-serif); color: var(--cream, #f3f2f7);
+  opacity: 0; transition: opacity .6s var(--ease) calc(.9s + var(--i) * .09s); padding: 0 6px; }
+.fp-lab.l { transform: translate(-100%, -50%); }
+.footprint.in .fp-lab { opacity: .92; }
+.fp-key { display: flex; align-items: center; gap: 10px; margin-top: clamp(16px, 3vh, 28px); font: 400 .66rem/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--mute); }
+.fp-key i { width: 8px; height: 8px; border-radius: 50%; background: #b49cff; box-shadow: 0 0 8px rgba(180, 156, 255, .8); }
+.fp-list { display: none; }
+/* phone: the map crops to the Americas, Europe and the Gulf so it reads larger; names would collide, so they move to a list under it */
+@media (max-width: 720px) {
+  .fp-in { width: 166%; margin-left: -18%; }
+  .fp-lab, .fp-lines { display: none; }
+  .fp-pin { width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; }
+  .fp-list { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; padding: 0; margin: 18px 0 0; }
+  .fp-list li { font: 400 .66rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--cream, #f3f2f7); }
+}
+@media (prefers-reduced-motion: reduce) { .fp-pin, .fp-pin::after { animation: none; } .fp-land, .fp-lines line, .fp-pin, .fp-lab { transition: none; } }
+
+/* "Welcome to RASA World" (round 3, owner): the name runs past the glass world on both sides, over it, not inside it */
+.site .after-t { font-size: clamp(3.4rem, min(12.5vw, 20vh), 15rem); line-height: .92; letter-spacing: -.055em; white-space: nowrap; text-shadow: 0 4px 60px rgba(9, 9, 11, .55); }
+.site .hero-after .eyebrow { margin-bottom: clamp(.4rem, 1.4vh, 1rem); }
+@media (max-width: 720px) { .site .after-t { font-size: 19vw; } }
+
+/* phone (round 3, owner: "the cards cover the text"): the three arm cards start under the heading and fit the screen
+   that is left, the drawing giving way first, so the heading and the copy are never covered */
+@media (max-width: 720px) {
+  .site .eco-head { top: 80px; }
+  .site .eco-head .h2 { font-size: clamp(2.1rem, 10vw, 2.6rem); }
+  .site .arms-track { top: 214px; bottom: auto; }
+  .site .acard-in { aspect-ratio: auto; min-height: 0; height: calc(100svh - 214px - 4.5svh); grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; padding: 20px; }
+  .site .acard-n { font-size: 1.55rem; }
+  .site .acard-art { max-height: none; height: 100%; min-height: 0; }
+  .site .acard-k { font-size: .6rem; }
+  .site .acard-d { font-size: .84rem; line-height: 1.45; }
+  .site .acard-go { padding: 9px 14px; }
+}
+@media (max-width: 720px) and (max-height: 700px) { .site .acard-d { font-size: .8rem; } .site .acard-art { opacity: .8; } }
+
+/* phone: buttons wrap inside the side margins instead of running past them (long labels such as the calendar's) */
+@media (max-width: 720px) {
+  .site main .pill-cta, .site main .cta, .site main .cta-ghost, .site .close .cta, .site .close .cta-ghost { white-space: normal; max-width: 100%; height: auto; min-height: 3rem; padding-top: .8rem; padding-bottom: .8rem; line-height: 1.25; text-align: left; box-sizing: border-box; }
+  .pg-btns > a { max-width: 100%; }
+}
+.news .form-err { margin: 10px 0 0; font-size: .82rem; color: #ff9fd8; }
+.news .form-err a { color: inherit; }
+
+/* phone menu (owner, 2026-11-19): the brief button sits at the foot of the menu, full width inside the margins, on every page */
+@media (max-width: 1023px) {
+  .m-nav .pill-cta { margin-top: auto; width: 100%; box-sizing: border-box; flex: none; }
+  .m-nav .m-ev + .pill-cta { margin-top: 0; }
+}
+
+/* partner logos (owner, 2026-11-19: "some are black, make them all white"): every logo drawn in solid white on the dark ground */
+.logos-set img, .pg-logos img { filter: brightness(0) invert(1); }
+.pg-logos img { opacity: 1; }
+
+/* version switch (owner, 2026-11-26): a small floating pill at the foot of the screen to move between site versions */
+.vswitch { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 30; display: flex; gap: 2px; padding: 4px; border-radius: 999px;
+  background: rgba(14, 14, 18, .72); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 8px 30px rgba(0, 0, 0, .35); }
+.vswitch a { padding: 7px 12px; border-radius: 999px; font: 400 .62rem/1 var(--mono); letter-spacing: .08em; color: rgba(243, 242, 247, .7); text-decoration: none; transition: background-color .25s ease, color .25s ease; }
+.vswitch a:hover { color: #fff; }
+.vswitch a[aria-current="page"] { background: #f3f2f7; color: #09090b; }
+.site-header[data-menu] ~ .vswitch { opacity: 0; pointer-events: none; }
+
+/* footer: Atelier by RASA under the mark, as on rasaworld.com */
+.foot-brand { display: grid; gap: 18px; align-content: start; }
+.foot-atelier { margin: 0; max-width: 22rem; font-size: .9rem; line-height: 1.5; color: var(--mute); }
+.foot-atelier b { display: block; margin-bottom: 4px; font-weight: 500; color: var(--cream); }
+
+/* "Atelier by RASA" as a small lockup (owner, 2026-11-26): Atelier big in the brand gradient, BY small in capitals, the RASA
+   mark, all three centred on one line; the same size at the head of Atelier and in the footer */
+.lockup { display: inline-flex; align-items: center; gap: .38em; color: var(--cream); line-height: 1; }
+.lk-a { font: 300 clamp(1.7rem, 2.3vw, 2.4rem)/1 var(--display); letter-spacing: -.045em; padding-bottom: .06em;
+  background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: holo 10s linear infinite; }
+.lk-by { font: 400 .64rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.lk-logo { width: clamp(45px, 3.6vw, 59px); color: var(--cream); }   /* 10% smaller (owner, 2026-11-26) */
+@media (prefers-reduced-motion: reduce) { .lk-a { animation: none; } }
