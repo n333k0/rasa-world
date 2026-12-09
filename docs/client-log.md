@@ -55,3 +55,4 @@ Every client request: what they asked, what we did, and whether it reached them.
 - 31. Hero móvil más abajo (contempla el menú); textos del intro desaparecen antes de la máscara (círculo solo imagen); en móvil los nombres van sobre cada luna, sin taparse (A y B).
 - 32. Video del hero: el archivo traía barras negras a los costados; recortado para que ocupe todo el ancho y alto (A y B).
 - 33. Números: A muestra el mundo con continentes detrás de las cifras; B mantiene el logo RASA en partículas.
+- 34. Doc "Neeko 5.0" + mensaje de Chloe: video del hero cambiado al de Atelier by RASA (recortadas las barras negras, 5.6 MB) en A y B; A sin las photo cards del intro (el video se cierra directo en el mundo); menos espacio entre números y mapa (A y B). Pendiente: link de fotos extra de Tabulah ("pull from here:" sin link).

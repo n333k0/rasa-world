@@ -365,7 +365,7 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 }
 
 /* the film never leaves the hero empty: its poster sits behind it (iPhone Low Power Mode does not autoplay) */
-.fv2 .film { background: #09090b url(../img/final/hero-poster.webp) center / cover no-repeat; }
+.fv2 .film { background: #09090b url(../img/final/hero-atelier-poster.webp) center / cover no-repeat; }
 /* phones: the whole hero block centred on the vertical axis, under the header */
 /* the intro's words fade out before the mask: the circle is picture only */
 .fv2 .film .sl-copy, .fv2 .film .sl-nav, .fv2 .film .sl-cap, .fv2 .film .sl-shade, .fv2 .film .film-shade { opacity: var(--tx, 1); }
@@ -377,3 +377,11 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 
 /* phones (owner, 2026-12-09): each universe's name rides above its own aim, so the moons never cover the words */
 @media (max-width: 720px) { .fv2 .hud-i.ride { right: auto !important; transform: none !important; } .fv2 .hud.riding polyline, .fv2 .hud.riding circle { display: none; } }
+
+/* Chloe ("Neeko 5.0"): less space between the numbers and the map */
+.fv2 .numbers { min-height: 100svh; padding-bottom: 0; }
+.fv2 .numbers .wrap { min-height: 74svh; }
+.fv2 .footprint { padding-top: clamp(16px, 3vh, 32px); }
+@media (max-width: 720px) { .fv2 .numbers { min-height: 0; padding-bottom: 48px; } .fv2 .numbers .wrap { min-height: 0; position: relative; } }
+/* /final/ has no intro cards now: a shorter hero scroll, the film closes straight into the world */
+.fv2:not(.fplanet) .hero { height: 240vh; }
