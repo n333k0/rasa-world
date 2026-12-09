@@ -65,13 +65,15 @@ function heroScene() {
   const P = pinP(hero), intro = tri.length > 0;
   const fv2 = !!hero && hero.classList.contains('hero-world');
   const p = fv2 ? .6 + .4 * P : intro ? seg(P, .47, 1) : P; RW.hero = p;
-  if (triNavEl) triNavEl.style.opacity = (io(seg(P, .1, .19)) * (1 - seg(P, .44, .5))).toFixed(3);
+  if (triNavEl) triNavEl.style.opacity = (io(seg(P, .1, .19)) * (1 - seg(P, .39, .45))).toFixed(3);
   if (intro) tri.forEach((t, i) => {
     const a = .1 + i * .12, r = io(seg(P, a, a + .09));
-    const tx = seg(P, a + .05, a + .1) * (i < 2 ? 1 - seg(P, a + .12, a + .15) : 1) * (1 - seg(P, .44, .5));
+    const tx = seg(P, a + .05, a + .1) * (i < 2 ? 1 - seg(P, a + .12, a + .15) : 1) * (1 - seg(P, .39, .45));
     setVar(t, '--r', r.toFixed(4)); setVar(t, '--t', tx.toFixed(3));
     if (triNav[i]) triNav[i].classList.toggle('on', r > .5 && !(tri[i + 1] && io(seg(P, .1 + (i + 1) * .12, .19 + (i + 1) * .12)) > .5));
   });
+  // owner, 2026-12-09: the words leave before the film starts closing, so only the picture shrinks into the circle
+  if (intro) setVar(film, '--tx', (1 - seg(P, .39, .45)).toFixed(3));
   // measured on the pinned box, not the window: on phones the box is the small viewport (100svh) while innerHeight grows
   // when the browser bars hide, and the difference squashed the circle (owner, 2026-11-19: "not always a complete circle")
   const box = heroPin.getBoundingClientRect(), W = box.width, H = box.height, D = Math.min(W, H) * heroD();

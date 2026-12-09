@@ -436,8 +436,15 @@ function hudFrame(on, place, rotM) {
       hudAims[i].setAttribute('d', d); hudAims[i].setAttribute('transform', `rotate(${(ang % 360).toFixed(1)} ${ax.toFixed(1)} ${ay.toFixed(1)})`);
       hudAims[i].classList.toggle('hot', i === hudHot); hudAims[i].style.opacity = front ? 1 : .3;
       hudPts[i] = [ax, ay];
+      if (W <= 720) {
+        // phones: the name sits just above its universe's aim, kept on screen
+        const hb = hud.getBoundingClientRect(), lw = it.offsetWidth, lh = it.offsetHeight;
+        const lx = Math.min(Math.max(ax - lw / 2, 8), W - lw - 8), ly = Math.max(ay - h * 1.15 - lh, 76);
+        it.classList.add('ride'); it.style.left = (lx - hb.left).toFixed(1) + 'px'; it.style.top = (ly - hb.top).toFixed(1) + 'px';
+      }
     }
   });
+  hud.classList.toggle('riding', V2 && to === 8 && W <= 720);
   // the universes connected to one another
   if (hudLinks.length && V2 && to === 8) hudLinks.forEach((l, i) => { const a = hudPts[i], b = hudPts[(i + 1) % hudPts.length];
     if (!a || !b) return; l.setAttribute('x1', a[0].toFixed(1)); l.setAttribute('y1', a[1].toFixed(1)); l.setAttribute('x2', b[0].toFixed(1)); l.setAttribute('y2', b[1].toFixed(1)); });

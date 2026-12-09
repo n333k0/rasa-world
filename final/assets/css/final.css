@@ -365,8 +365,13 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 /* the film never leaves the hero empty: its poster sits behind it (iPhone Low Power Mode does not autoplay) */
 .fv2 .film { background: #09090b url(../img/final/hero-poster.webp) center / cover no-repeat; }
 /* phones: the whole hero block centred on the vertical axis, under the header */
+/* the intro's words fade out before the mask: the circle is picture only */
+.fv2 .film .sl-copy, .fv2 .film .sl-nav, .fv2 .film .sl-cap, .fv2 .film .sl-shade, .fv2 .film .film-shade { opacity: var(--tx, 1); }
 @media (max-width: 720px) {
-  .fv2 .hero-copy { padding: 112px var(--gut) 4px; justify-content: center; transform: translateY(var(--cy, 0px)); }
+  .fv2 .hero-copy { padding: clamp(112px, 22svh, 160px) var(--gut) 0; justify-content: center; transform: translateY(var(--cy, 0px)); }
   .fv2 .logos { margin-top: 36px; }
 }
 @media (max-width: 720px) and (max-height: 600px) { .fv2 .logos { margin-top: 20px; } }
+
+/* phones (owner, 2026-12-09): each universe's name rides above its own aim, so the moons never cover the words */
+@media (max-width: 720px) { .fv2 .hud-i.ride { right: auto !important; transform: none !important; } .fv2 .hud.riding polyline, .fv2 .hud.riding circle { display: none; } }
