@@ -385,3 +385,6 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 @media (max-width: 720px) { .fv2 .numbers { min-height: 0; padding-bottom: 48px; } .fv2 .numbers .wrap { min-height: 0; position: relative; } }
 /* /final/ has no intro cards now: a shorter hero scroll, the film closes straight into the world */
 .fv2:not(.fplanet) .hero { height: 240vh; }
+/* owner, 2026-12-09: "RASA World" under the world in the brand gradient, like "live experiences" in the hero */
+.fv2 .hero-after > .after-t { color: transparent; -webkit-text-fill-color: transparent; background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; animation: holo 10s linear infinite; text-shadow: none; padding-bottom: .06em; }
+@media (prefers-reduced-motion: reduce) { .fv2 .hero-after > .after-t { animation: none; } }

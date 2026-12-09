@@ -56,3 +56,4 @@ Every client request: what they asked, what we did, and whether it reached them.
 - 32. Video del hero: el archivo traía barras negras a los costados; recortado para que ocupe todo el ancho y alto (A y B).
 - 33. Números: A muestra el mundo con continentes detrás de las cifras; B mantiene el logo RASA en partículas.
 - 34. Doc "Neeko 5.0" + mensaje de Chloe: video del hero cambiado al de Atelier by RASA (recortadas las barras negras, 5.6 MB) en A y B; A sin las photo cards del intro (el video se cierra directo en el mundo); menos espacio entre números y mapa (A y B). Pendiente: link de fotos extra de Tabulah ("pull from here:" sin link).
+- 35. "RASA World" (debajo del mundo) en el gradiente de marca, como "live experiences" del hero (A y B).
