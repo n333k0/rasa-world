@@ -312,7 +312,10 @@ if (V2) {
       return { s: 8, x: B.x, y: B.y, size: B.D * .5 / .6, f: 1, spin: 0, hud: 1, exact: 1 };
     },
     // no other worlds (owner, 2026-12-09): the figures hold the RASA mark from the start
-    '.numbers': fn => el => { const r = fn(el); if (r.s === 0) { const g = rectOf($('.num-grid', el)), W = W_(), H = H_();
+    // /final/ (owner, 2026-12-09): the figures sit over the Earth with its continents; /final-v2/ keeps the RASA mark
+    '.numbers': fn => el => { const r = fn(el); if (EARTH) { const g = rectOf($('.num-grid', el)), head = rectOf($('.rule-row', el)), W = W_(), H = H_();
+      return { s: 0, x: W / 2, y: ((head ? head.top : g.top) + g.bottom) / 2, size: W >= 900 ? H * .36 : Math.min(g.width * .46, H * .3), f: .55, spin: .2 }; }
+      if (r.s === 0) { const g = rectOf($('.num-grid', el)), W = W_(), H = H_();
       r.s = 1; r.mark = 1; r.size = W >= 900 ? Math.min(W * .44 / 2.4, H * .58 / 1.46) : g.width * .96 / 2.4; } r.spin = 0; return r; },
     // the footprint: the points lie straight down as the map
     '.footprint': fn => el => { const r = fn(el); if (r.s === 0) { const f = rectOf($('.fp-in', el)); Object.assign(r, { s: 4, size: f.width / 2, spin: 0, flat: 1 }); } return r; },

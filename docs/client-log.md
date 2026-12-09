@@ -54,3 +54,4 @@ Every client request: what they asked, what we did, and whether it reached them.
 - 30. Hero móvil: video local (hero.mp4 + poster detrás, por si iPhone en ahorro de batería no reproduce) y bloque de contenido centrado vertical bajo el header (A y B).
 - 31. Hero móvil más abajo (contempla el menú); textos del intro desaparecen antes de la máscara (círculo solo imagen); en móvil los nombres van sobre cada luna, sin taparse (A y B).
 - 32. Video del hero: el archivo traía barras negras a los costados; recortado para que ocupe todo el ancho y alto (A y B).
+- 33. Números: A muestra el mundo con continentes detrás de las cifras; B mantiene el logo RASA en partículas.
