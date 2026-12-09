@@ -361,3 +361,12 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
   .fplanet .hud-a { top: calc(41% - var(--R) - 92px); }
   .fplanet .hud-b { top: calc(41% - var(--R) - 74px); }
 }
+
+/* the film never leaves the hero empty: its poster sits behind it (iPhone Low Power Mode does not autoplay) */
+.fv2 .film { background: #09090b url(../img/final/hero-poster.webp) center / cover no-repeat; }
+/* phones: the whole hero block centred on the vertical axis, under the header */
+@media (max-width: 720px) {
+  .fv2 .hero-copy { padding: 112px var(--gut) 4px; justify-content: center; transform: translateY(var(--cy, 0px)); }
+  .fv2 .logos { margin-top: 36px; }
+}
+@media (max-width: 720px) and (max-height: 600px) { .fv2 .logos { margin-top: 20px; } }
