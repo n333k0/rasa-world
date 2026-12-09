@@ -299,7 +299,8 @@ const CH = [
   ['.v2-end', el => { const r = el.getBoundingClientRect(); return { s: 6, x: W_() / 2, y: r.top + r.height * .8, size: W_() / 2 / 1.3, f: 1, spin: 0, sea: 1 }; }],
   ['.foot', () => ({ s: 6, x: W_() / 2, y: H_() * .9, size: W_() / 2 / 1.3, f: .55, spin: 0, sea: 1 }) ],
   // inner pages: a small world in the page's opening, dust below it
-  ['.pg-hero', el => { const r = el.getBoundingClientRect(); return { s: 0, x: W_() / 2, y: r.top + r.height * .5, size: Math.min(W_(), H_()) * (phone ? .3 : .26), f: .45, spin: .15 }; }],
+  // (owner, 2026-12-09) the mark used to sit behind the page title; the opening now gets the landing's quiet dust
+  ['.pg-hero', () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 })],
 ].map(([s, fn]) => ({ s, fn, el: $(s) })).filter(c => c.el);
 if (V2) {
   // the Earth becomes the floating system wherever it stood alone; the footprint keeps its globe and map
@@ -321,7 +322,7 @@ if (V2) {
     '.footprint': fn => el => { const r = fn(el); if (r.s === 0) { const f = rectOf($('.fp-in', el)); Object.assign(r, { s: 4, size: f.width / 2, spin: 0, flat: 1 }); } return r; },
     '.uni-intro': () => () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 }),
     '.portals': fn => el => { const r = fn(el); if (r.s === 0) Object.assign(r, { s: 5, size: r.size * 1.2, spin: 0 }); return r; },
-    '.pg-hero': () => el => { const r = el.getBoundingClientRect(); return { s: 1, x: W_() / 2, y: r.top + r.height * .5, size: Math.min(W_(), H_()) * (phone ? .2 : .14), f: .4, spin: 0 }; },
+    '.pg-hero': () => () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 }),   // dust: the mark used to sit behind the title
     // the slate and Tabulah's hub: a clean ring instead of the cube
     '.slate': () => el => { const r = rectOf($('.slate-t', el) || el), m = Math.min(W_(), H_());
       return { s: 3, x: W_() / 2, y: r ? r.top + r.height / 2 : H_() / 2, size: m * (phone ? .46 : .4), f: .34, spin: .1, galaxy: 1 }; },

@@ -205,3 +205,25 @@ a.pg-press .pg-ph img, .pg-press a.pg-icard:hover .pg-ph img { transform: none; 
 .pg-chips-k { margin: 1.6rem 0 .2rem; }
 .pg-hero > .wrap > .pg-prose { margin-top: clamp(18px, 3vh, 30px); }
 .pg-h2.pg-h2-long { font-size: clamp(1.7rem, min(3vw, 6vh), 3rem); line-height: 1.1; max-width: 32ch; }
+
+/* 2026-12-09 (Tristan): brands move on two lines here too, like the landing (no static grid) */
+.final .pg-mq.logos, .pg-mq.logos { position: static; width: 100%; max-width: none; margin: clamp(1.6rem, 4vh, 2.6rem) 0 0; opacity: 1; }
+.pg-mq .logos-row + .logos-row { margin-top: clamp(14px, 2vh, 22px); }
+.pg-mq .logos-row.rev .logos-track { animation-direction: reverse; animation-duration: 68s; }
+.pg-mq .logos-set img { height: clamp(24px, 2.4vw, 40px); max-width: 180px; }
+@media (max-width: 720px) { .pg-mq .logos-set img { height: 24px; max-width: 110px; } .pg-mq .logos-set { gap: 34px; padding-right: 34px; } }
+/* experience cards: the two numbers, in the landing's thin display figures */
+.pg-st { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin: 1rem 0 .4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.pg-st > span { display: grid; gap: 6px; align-content: start; font: 400 .62rem/1.4 var(--mono); letter-spacing: .07em; text-transform: uppercase; color: var(--mute); }
+.pg-st b { font: 200 clamp(1.9rem, 2.8vw, 2.8rem)/1 var(--display); letter-spacing: -.05em; color: var(--cream); text-transform: none; }
+/* the experience cards: one photo ratio for all four (they used to follow each picture's own shape) */
+.pg-exp .pg-icard .pg-ph { flex: none; aspect-ratio: 4 / 3; min-height: 0; }
+/* phones: the stats sit two by two with clean dividers, and an odd last one takes the full line */
+@media (max-width: 720px) {
+  .pg-stats { grid-template-columns: 1fr 1fr; }
+  .pg-stat { margin-right: 0; padding: 1.3rem 1rem 1.2rem 0; border-right: 0; border-bottom: 1px solid var(--line); }
+  .pg-stat:nth-child(even) { padding-left: 1.1rem; border-left: 1px solid var(--line); }
+  .pg-stat:last-child:nth-child(odd) { grid-column: 1 / -1; border-bottom: 0; }
+  .pg-stat:nth-last-child(2):nth-child(odd), .pg-stat:last-child:nth-child(even) { border-bottom: 0; }
+  .pg-st { gap: .9rem; }
+}

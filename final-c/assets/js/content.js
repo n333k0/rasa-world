@@ -2,18 +2,26 @@
 // rasaworld.com; each subject appears once on the page (Thrill City and Pier Play photos live in their universes).
 (() => {
   const R = 'https://rasaworld.com';
+  // every brand on Tristan's Atelier page (2026-12-09: "make sure all the logos are there"), in his order, then the newer
+  // ones on rasaworld.com. A path starting with "local:" is one of this site's own files (L.A. Comic Con, cut from his page).
   const LOGOS = [
-    ['/assets/logo-01-DZCC9xT9.svg', 'Google'], ['/assets/logo-05-C6PciuE7.svg', 'Aston Martin'],
+    ['/assets/logo-01-DZCC9xT9.svg', 'Dom Pérignon'], ['/assets/logo-05-C6PciuE7.svg', 'Kirgo'],
     ['/assets/logo-honeybirdette-D5xiYCtl.webp', 'Honey Birdette'], ['/assets/logo-playboy-BgjDph_v.webp', 'Playboy'],
-    ['/assets/logo-pioneer-DaCm5N56.webp', 'Pioneer DJ'], ['/assets/logo-cocacola-4LufY7pb.webp', 'Coca-Cola'],
+    ['local:assets/img/final/logos/logo-lacomiccon.webp', 'L.A. Comic Con'], ['/assets/logo-cocacola-4LufY7pb.webp', 'Coca-Cola'],
     ['/__l5e/assets-v1/542f8518-3b28-4a9a-9c49-eba0a5047ee5/logo-oakley.webp', 'Oakley'], ['/assets/logo-hornitos-CnqmGS2z.webp', 'Hornitos'],
     ['/assets/logo-haku-CojirZ36.webp', 'Haku Vodka'], ['/assets/logo-196-D3HaoAe0.webp', '-196 Vodka Seltzer'],
-    ['/assets/logo-vitaminwater-C7W6XLjo.webp', 'Vitaminwater'], ['/assets/logo-six-CR2wz6Dq.webp', 'Six Flags'],
-    ['/assets/logo-07-eBOm7Brk.webp', 'Partner'], ['/assets/logo-09-DDKYYC6E.svg', 'Partner'], ['/assets/logo-10-OrgLCHE_.svg', 'Partner'],
-    ['/assets/logo-11-GUM3paBh.svg', 'Partner'], ['/assets/logo-alphatheta-BycpWPpi.webp', 'AlphaTheta'],
-    ['/assets/logo-lafw-DM3Ie9aH.webp', 'LA Fashion Week'], ['/assets/logo-hawkemedia-white-C1XveWkB.webp', 'Hawke Media'],
-    ['/assets/logo-bioderma-DCXUeg0X.webp', 'Bioderma'], ['/assets/logo-hlorenzo-box-BZl_FP8N.webp', 'H. Lorenzo'],
-    ['/assets/logo-100thieves-BovwdfpI.svg', '100 Thieves'],
+    ['/assets/logo-vitaminwater-C7W6XLjo.webp', 'Vitaminwater'], ['/assets/logo-six-CR2wz6Dq.webp', 'Six Flags Magic Mountain'],
+    ['/assets/logo-07-eBOm7Brk.webp', 'Rivian'], ['/assets/logo-09-DDKYYC6E.svg', 'Moët & Chandon'],
+    ['/assets/logo-10-OrgLCHE_.svg', 'Aston Martin'], ['/assets/logo-11-GUM3paBh.svg', 'SoundCloud'],
+    ['/assets/logo-pioneer-DaCm5N56.webp', 'Pioneer DJ'], ['/assets/logo-lafw-DM3Ie9aH.webp', 'LA Fashion Week'],
+    ['/assets/logo-hawkemedia-white-C1XveWkB.webp', 'Hawke Media'], ['/assets/logo-bioderma-DCXUeg0X.webp', 'Bioderma'],
+    ['/assets/logo-hlorenzo-box-BZl_FP8N.webp', 'H. Lorenzo'], ['/assets/logo-100thieves-BovwdfpI.svg', '100 Thieves'],
+    ['/__l5e/assets-v1/f656fd19-a2dc-4a6b-83ad-25ea6c7e59d8/logo-sony-white.webp', 'Sony'],
+    ['/__l5e/assets-v1/e067a2d3-1663-4d2c-80a5-61990d7ab217/logo-topo-chico-white.webp', 'Topo Chico'],
+    ['/__l5e/assets-v1/b5329180-12fb-444a-9298-5edd58da1bf6/logo-silk-the-rich-solid-white.webp', 'Silk the Rich'],
+    ['/__l5e/assets-v1/6b7e84cb-3acd-4130-a106-2caec6041c45/logo-sports-research-white.webp', 'Sports Research'],
+    ['/__l5e/assets-v1/c0b7036f-4e60-4264-b591-b42babeb9a48/logo-fun-guy-white.webp', 'Fun Guy'],
+    ['/__l5e/assets-v1/0ca3f14a-6334-4d75-9c64-f8816b40b3a3/logo-mr-pibb-white.webp', 'Mr Pibb'],
   ];
   // the wall of moments; `main` is the one that fills the screen first
   const MOMENTS = [
@@ -47,7 +55,9 @@
     ['Six Flags Magic Mountain', 'Aston Martin Galpin', 'A private brand experience', '/assets/astonmartin-3-BaHCbhlY.webp', 'aston-martin'],
   ];
   const BASE = document.documentElement.classList.contains('inner') ? '' : document.documentElement.classList.contains('final') ? (document.querySelector('meta[name="rw-base"]')?.content || '/') + 'pages/' : 'pages/';   // inner pages live in pages/
-  window.RASA_LOGOS = LOGOS.map(([src, alt]) => ({ src: R + src, alt }));
+  const ROOT = document.documentElement.classList.contains('inner') ? '../' : (document.querySelector('meta[name="rw-base"]')?.content || '');
+  const src = p => p.startsWith('local:') ? ROOT + p.slice(6) : R + p;
+  window.RASA_LOGOS = LOGOS.map(([p, alt]) => ({ src: src(p), alt }));
 
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
@@ -57,7 +67,7 @@
     const mine = tracks.length > 1 ? LOGOS.filter((_, i) => i % tracks.length === t) : LOGOS;
     for (let k = 0; k < 2; k++) {                    // two copies so the marquee loops without a seam
       const set = el('div', 'logos-set'); if (k) set.setAttribute('aria-hidden', 'true');
-      mine.forEach(([src, alt]) => { const i = el('img'); i.src = R + src; i.alt = k ? '' : alt; i.loading = 'eager'; i.decoding = 'async'; if (!k) i.fetchPriority = 'high'; set.append(i); });
+      mine.forEach(([p, alt]) => { const i = el('img'); i.src = src(p); i.alt = k ? '' : alt; i.loading = 'eager'; i.decoding = 'async'; if (!k) i.fetchPriority = 'high'; set.append(i); });
       track.append(set);
     }
   });
@@ -103,5 +113,5 @@
   });
 
   // inner pages: a wall of every partner logo where rasaworld.com shows its logo marquee ("Trusted by")
-  document.querySelectorAll('[data-logos-wall]').forEach(w => LOGOS.forEach(([src, alt]) => { const i = el('img'); i.src = R + src; i.alt = alt; i.loading = 'lazy'; w.append(i); }));
+  document.querySelectorAll('[data-logos-wall]').forEach(w => LOGOS.forEach(([p, alt]) => { const i = el('img'); i.src = src(p); i.alt = alt; i.loading = 'lazy'; w.append(i); }));
 })();
