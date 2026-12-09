@@ -388,3 +388,44 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 /* owner, 2026-12-09: "RASA World" under the world in the brand gradient, like "live experiences" in the hero */
 .fv2 .hero-after > .after-t { color: transparent; -webkit-text-fill-color: transparent; background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; animation: holo 10s linear infinite; text-shadow: none; padding-bottom: .06em; }
 @media (prefers-reduced-motion: reduce) { .fv2 .hero-after > .after-t { animation: none; } }
+
+/* hero film (Tristan, 2026-12-09): the whole frame is shown, nothing cut; a blurred, dimmed copy of the same film fills the edges */
+.fv2 .film-v, .fv2 .film-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fv2 .film-v { object-fit: contain; transform: translateY(var(--vty, 0px)) scale(var(--fs, 1)); }
+.fv2 .film-bg { object-fit: cover; filter: blur(36px) brightness(.5) saturate(1.15); transform: scale(1.2); }
+.fv2 .film-shade { z-index: 1; }
+@media (max-width: 720px) {
+  /* phones: the frame sits in the middle of the screen, the words over it */
+  .fv2 .film-shade { background: linear-gradient(180deg, rgba(9, 9, 11, .5), rgba(9, 9, 11, .25) 40%, rgba(9, 9, 11, .25) 60%, rgba(9, 9, 11, .8)); }
+}
+
+/* Tabulah, more of the platform (Tristan, 2026-12-09) */
+.tab-more { margin-top: clamp(56px, 9vh, 110px); }
+.tab-more-head { display: grid; gap: 14px; max-width: 46rem; margin: 0 auto clamp(28px, 4vh, 44px); text-align: center; justify-items: center; }
+.tab-more-d { margin: 0; font: 400 clamp(1rem, 1.2vw, 1.15rem)/1.55 var(--body); color: rgba(243, 242, 247, .72); text-wrap: balance; }
+.tab-feats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+.tf { position: relative; display: grid; align-content: start; gap: 8px; padding: 14px 14px 22px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .08); background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .01)); transition: border-color .3s ease, transform .4s var(--ease); }
+.tf:hover { border-color: rgba(255, 255, 255, .2); transform: translateY(-3px); }
+.tf-img { margin: 0 0 8px; aspect-ratio: 16 / 11; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, rgba(140, 120, 255, .14), rgba(255, 255, 255, .02) 70%); display: grid; place-items: center; }
+.tf-img img { width: 100%; height: 100%; object-fit: contain; padding: 6% 8% 0; transition: transform .6s var(--ease); }
+.tf:hover .tf-img img { transform: scale(1.04); }
+.tf-k { margin: 0 8px; font: 400 .66rem/1 var(--mono); letter-spacing: .14em; color: var(--mute); }
+.tf-t { margin: 0 8px; font: 400 clamp(1.1rem, 1.35vw, 1.35rem)/1.2 var(--display); letter-spacing: -.02em; color: var(--cream); }
+.tf-d { margin: 0 8px; font: 400 .95rem/1.5 var(--body); color: rgba(243, 242, 247, .66); }
+.tab-res { list-style: none; margin: clamp(40px, 6vh, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.tab-res li { padding: 26px clamp(12px, 2vw, 28px) 0 0; display: grid; gap: 8px; align-content: start; }
+.tab-res li + li { padding-left: clamp(12px, 2vw, 28px); border-left: 1px solid var(--line); }
+.tr-v { margin: 0; font: 300 clamp(2.6rem, 5vw, 4.6rem)/1 var(--display); letter-spacing: -.05em; }
+.tr-k { margin: 0; font: 400 .72rem/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); }
+.tr-d { margin: 0; font: 400 .92rem/1.5 var(--body); color: rgba(243, 242, 247, .6); max-width: 22rem; }
+.tab-excl { margin: clamp(36px, 5vh, 56px) auto 0; text-align: center; font: 400 1rem/1.6 var(--body); color: rgba(243, 242, 247, .7); max-width: 44rem; text-wrap: balance; }
+.tab-excl span { color: var(--cream); }
+.tab-excl .link { display: table; margin: 10px auto 0; }
+@media (max-width: 900px) { .tab-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .tab-feats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut) 6px; scrollbar-width: none; }
+  .tab-feats::-webkit-scrollbar { display: none; }
+  .tf { scroll-snap-align: start; }
+  .tab-res { grid-template-columns: none; }
+  .tab-res li, .tab-res li + li { padding: 22px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+}

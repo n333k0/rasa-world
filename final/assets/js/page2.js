@@ -57,7 +57,7 @@ addEventListener('keydown', e => e.key === 'Escape' && header.hasAttribute('data
 matchMedia('(min-width: 1024px)').addEventListener('change', m => m.matches && setMenu(false));
 
 /* ---------------------------------------------------------------- 01 hero: the film closes into a circle, the circle becomes the world */
-const hero = $('.hero'), heroPin = $('.hero-pin'), film = $('.film'), filmV = $('.film-v');
+const hero = $('.hero'), heroPin = $('.hero-pin'), film = $('.film'), filmV = $('.film-v'), filmBg = $('.film-bg');
 const tri = [...document.querySelectorAll('.tri-s')], triNav = [...document.querySelectorAll('.tri-nav a')], triNavEl = document.querySelector('.tri-nav');
 function heroScene() {
   // v2 (site-v2.html): the first half of the pin is the intro, three photos rising one over the other with a line each
@@ -86,6 +86,8 @@ function heroScene() {
   const fc = lerp(.5, cy, k) * H;
   setVar(film, '--it', Math.max(0, fc - h / 2).toFixed(1) + 'px'); setVar(film, '--ib', Math.max(0, H - fc - h / 2).toFixed(1) + 'px');
   setVar(film, '--il', ((W - w) / 2).toFixed(1) + 'px');
+  // the uncropped frame follows the circle's centre as it closes (the circle sits above the middle on phones)
+  setVar(film, '--vty', (fc - H / 2).toFixed(1) + 'px');
   // the headline's links step aside once it has faded, so the intro's own links can be clicked
   if (heroCopy) heroCopy.style.pointerEvents = c > .5 ? 'none' : '';
   setVar(film, '--ir', (lerp(0, D / 2, k)).toFixed(1) + 'px'); setVar(film, '--fs', (1 + k * .35).toFixed(3));
@@ -93,7 +95,7 @@ function heroScene() {
   // fv2 (owner, 2026-12-09): "RASA World" rises out of a mask, quickly, as the world forms (less scroll than before)
   const a = FV2 ? io(seg(p, .58, .66)) * (1 - io(seg(p, .94, 1))) : seg(p, .62, .74) * (1 - seg(p, .9, 1));
   setVar(heroPin, '--ao', a.toFixed(3)); setVar(heroPin, '--ay', ((1 - a) * 30).toFixed(1));
-  if (filmV) { const vis = p < .7; if (vis && filmV.paused) filmV.play().catch(() => {}); else if (!vis && !filmV.paused) filmV.pause(); }
+  [filmV, filmBg].forEach(v => { if (!v) return; const vis = p < .7; if (vis && v.paused) v.play().catch(() => {}); else if (!vis && !v.paused) v.pause(); });
 }
 
 /* ---------------------------------------------------------------- 02 ecosystem: three cards pass while the world holds the left */
