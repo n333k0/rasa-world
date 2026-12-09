@@ -19,7 +19,9 @@ const RW = window.RW || (window.RW = {});
 const root = document.documentElement;
 const BASE = new URL('../../', import.meta.url).href;
 // v2 (/final-v2/): floating worlds instead of the Earth in the hero, RASA things under "Demand more from life"
-const V2 = root.classList.contains('fv2') || /\/final-v2\//.test(location.pathname);   // the site's root, wherever it is hosted
+const V2 = root.classList.contains('fv2') || /\/final(-v2)?\//.test(location.pathname);
+// /final/ keeps the pixel Earth (land in dots) as the world; /final-v2/ the patterned planet. Both: one world, three universes
+const EARTH = V2 && !root.classList.contains('fplanet') && !/\/final-v2\//.test(location.pathname);   // the site's root, wherever it is hosted
 
 let cv = $('canvas.pt');
 if (!cv) { cv = document.createElement('canvas'); cv.className = 'pt'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv); }
@@ -79,8 +81,14 @@ for (let i = 0; i < N; i++) {
   }
   // ring: a crisp rim with a soft halo
   {
-    const a = rnd() * TAU, halo = rnd() < .25, r = 1 + (halo ? gauss() * .08 : gauss() * .008);
-    SH[5].set([Math.cos(a) * r, Math.sin(a) * r, gauss() * .02, halo ? .25 : 1], o);
+    const a = rnd() * TAU, halo = rnd() < .25;
+    if (V2) {   // owner, 2026-12-09: "more particle-y", not a white line competing with the text: a loose band of points
+      const r = 1 + gauss() * (halo ? .22 : .06);
+      SH[5].set([Math.cos(a) * r, Math.sin(a) * r, gauss() * .05, halo ? .12 : .3 + rnd() * .45], o);
+    } else {
+      const r = 1 + (halo ? gauss() * .08 : gauss() * .008);
+      SH[5].set([Math.cos(a) * r, Math.sin(a) * r, gauss() * .02, halo ? .25 : 1], o);
+    }
   }
   // horizon: a grid of points on a plane (the waves are added in the shader)
   {
@@ -93,7 +101,7 @@ for (let i = 0; i < N; i++) {
   // a patterned planet with three moons (the three names) and two small satellites. xyz is the point's place on its own
   // body; w carries the body (0 the planet, 1-5 the moons) and the brightness: w = body * 10 + brightness.
   {
-    const e = rnd(), body = e < .66 ? 0 : e < .75 ? 1 : e < .84 ? 2 : e < .93 ? 3 : e < .965 ? 4 : 5;
+    const e = rnd(), body = e < .7 ? 0 : e < .8 ? 1 : e < .9 ? 2 : 3;   // the world and its three universes, nothing else
     const rad = [.6, .15, .12, .135, .055, .045][body];
     const u = rnd() * 2 - 1, th = rnd() * TAU, la = Math.asin(u), r = Math.sqrt(1 - u * u);
     let b;
@@ -115,13 +123,14 @@ const U = {
   uRA: { value: new THREE.Matrix3() }, uRB: { value: new THREE.Matrix3() },
   uTime: { value: 0 }, uDpr: { value: 1 }, uPtr: { value: new THREE.Vector2(-1e4, -1e4) }, uView: { value: new THREE.Vector2(1, 1) },
   uScroll: { value: 0 }, uHi: { value: new THREE.Vector4(0, 0, 1, 0) }, uPt: { value: 1 },
+  uStag: { value: V2 ? .16 : .42 }, uFly: { value: V2 ? 8 : 22 },
   uMoon: { value: Array.from({ length: 5 }, () => new THREE.Vector3()) }, uHiId: { value: 0 },
 };
 const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: U,
   vertexShader: /* glsl */`
     attribute vec4 aS1, aS2, aS3, aS4, aS5, aS6, aS7, aS8, aS9, aS10; attribute vec4 aRnd;
-    uniform float uFrom, uTo, uK, uSA, uSB, uFA, uFB, uTime, uDpr, uScroll, uPt;
+    uniform float uStag, uFly; uniform float uFrom, uTo, uK, uSA, uSB, uFA, uFB, uTime, uDpr, uScroll, uPt;
     uniform vec3 uCA, uCB; uniform mat3 uRA, uRB; uniform vec2 uPtr, uView; uniform vec4 uHi; uniform vec3 uMoon[5]; uniform float uHiId;
     varying float vA; varying vec3 vCol; varying float vCore;
     vec4 shape(float s) {
@@ -168,13 +177,13 @@ const mat = new THREE.ShaderMaterial({
     }
     void main() {
       vec4 a = shape(uFrom), b = shape(uTo);
-      float k = smoothstep(aRnd.x * .42, .58 + aRnd.x * .42, uK);          // points leave at different times
+      float k = smoothstep(aRnd.x * uStag, 1. - uStag + aRnd.x * uStag, uK);   // points leave at different times
       float dA, dB, lA, lB;
       vec3 pa = place(a, uFrom, uRA, uCA, uSA, dA, lA), pb = place(b, uTo, uRB, uCB, uSB, dB, lB);
       vec3 s = mix(pa, pb, k);
       // in flight: a gentle sideways curl rather than an explosion
       float fly = sin(3.14159 * k);
-      s.xy += fly * 60. * vec2(sin(aRnd.y * 6.28 + uTime * .4), cos(aRnd.z * 6.28 + uTime * .3)) * (.4 + aRnd.w);
+      s.xy += fly * uFly * vec2(sin(aRnd.y * 6.28 + uTime * .4), cos(aRnd.z * 6.28 + uTime * .3)) * (.4 + aRnd.w);
       // the pointer parts the field
       vec2 dp = s.xy - uPtr; float pd = length(dp); s.xy += dp / max(pd, 1.) * 26. * exp(-pd * pd / 7000.);
       gl_Position = projectionMatrix * viewMatrix * vec4(s.x, -s.y, 0., 1.);
@@ -223,6 +232,12 @@ loadImg(BASE + 'assets/img/land-mask.png').then(im => {
     WW[i] = SH[0][i * 4 + 3];
   }
   geo.attributes.position.needsUpdate = true; geo.attributes.aS4.needsUpdate = true; geo.attributes.aW0.needsUpdate = true;
+  // /final/: the floating world is the pixel Earth (its land in dots), with the three universes around it
+  if (EARTH) {
+    for (let i = 0; i < N; i++) { const o = i * 4; if (SH[8][o + 3] >= 10) continue;
+      SH[8].set([SH[0][o] * .6, SH[0][o + 1] * .6, SH[0][o + 2] * .6, SH[0][o + 3] > .5 ? 1 : .14], o); }
+    geo.attributes.aS8.needsUpdate = true;
+  }
 }).catch(() => {});
 loadImg(BASE + 'assets/rasa-logo.svg').then(img => {
   const W = 868, H = 528, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
@@ -292,11 +307,23 @@ if (V2) {
   const O = {
     '.hero': () => () => {
       const p = RW.hero ?? 0, B = RW.heroBox || { x: W_() / 2, y: H_() / 2, D: Math.min(W_(), H_()) * .6 };
-      if (p < .3) return { s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .55 };
-      if (p < .6) return { s: 2, x: B.x, y: B.y, size: B.D * .5, f: .85, spin: .5 };
-      return { s: 8, x: B.x, y: B.y, size: B.D * .5 * .76, f: 1, spin: 0, hud: 1 };
+      if (p < .5) return { s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .55 };
+      // the film closes into a circle; the world takes exactly its place (planet radius .6 = the circle's radius)
+      return { s: 8, x: B.x, y: B.y, size: B.D * .5 / .6, f: 1, spin: 0, hud: 1, exact: 1 };
     },
-    '.numbers': sys, '.uni-intro': sys, '.portals': sys, '.pg-hero': sys,
+    // no other worlds (owner, 2026-12-09): the figures hold the RASA mark from the start
+    '.numbers': fn => el => { const r = fn(el); if (r.s === 0) { const g = rectOf($('.num-grid', el)), W = W_(), H = H_();
+      r.s = 1; r.mark = 1; r.size = W >= 900 ? Math.min(W * .44 / 2.4, H * .58 / 1.46) : g.width * .96 / 2.4; } r.spin = 0; return r; },
+    // the footprint: the points lie straight down as the map
+    '.footprint': fn => el => { const r = fn(el); if (r.s === 0) { const f = rectOf($('.fp-in', el)); Object.assign(r, { s: 4, size: f.width / 2, spin: 0, flat: 1 }); } return r; },
+    '.uni-intro': () => () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 }),
+    '.portals': fn => el => { const r = fn(el); if (r.s === 0) Object.assign(r, { s: 5, size: r.size * 1.2, spin: 0 }); return r; },
+    '.pg-hero': () => el => { const r = el.getBoundingClientRect(); return { s: 1, x: W_() / 2, y: r.top + r.height * .5, size: Math.min(W_(), H_()) * (phone ? .2 : .14), f: .4, spin: 0 }; },
+    // the slate and Tabulah's hub: a clean ring instead of the cube
+    '.slate': () => el => { const r = rectOf($('.slate-t', el) || el), m = Math.min(W_(), H_());
+      return { s: 5, x: W_() / 2, y: r ? r.top + r.height / 2 : H_() / 2, size: m * (phone ? .4 : .34), f: .4, spin: 0, ring: 1 }; },
+    '.tabulah': () => el => { const h = rectOf($('.hub-core', el)) || rectOf(el);
+      return { s: 5, x: h.left + h.width / 2, y: h.top + h.height / 2, size: Math.max(50, h.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; },
     // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another
     '.v2-end': () => el => {
       const r = el.getBoundingClientRect(), h = rectOf($('.end-t', el)), W = W_(), H = H_();
@@ -336,16 +363,14 @@ function fillText(idx, word) {
   geo.attributes['aS' + idx].needsUpdate = true;
 }
 // v2's moons: the three named ones float near their labels, the two small ones orbit all the way round
-const ORB = [[2.55, 1.08, .32], [.26, 1.14, .22], [-.62, 1.02, .38]];
+const ORB = [[2.55, .94, .32], [.26, .98, .22], [-.62, .9, .38]];
 function moons(t) {
   const M = U.uMoon.value;
   ORB.forEach(([a0, r0, z0], j) => {
     const a = a0 + .14 * Math.sin(t * .23 + j * 2.1), r = r0 + .05 * Math.sin(t * .37 + j);
     M[j].set(Math.cos(a) * r, Math.sin(a) * r * .92 + .03 * Math.sin(t * .5 + j), z0 + .18 * Math.sin(t * .19 + j * 1.3));
   });
-  [[1.32, .5, .11, 0], [1.45, -.38, .075, 2.4]].forEach(([r, inc, sp, ph], j) => {
-    const a = ph + t * sp; M[3 + j].set(Math.cos(a) * r, Math.sin(a) * r * Math.sin(inc), Math.sin(a) * r * Math.cos(inc));
-  });
+
 }
 
 /* ---------------------------------------------------------------- rotation per shape */

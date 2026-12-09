@@ -1,0 +1,234 @@
+/* RASA World, the final site (2026-12-09). On top of site-v2.css (v3's look). New here: the particle field (particles.js)
+   instead of the glass world, the glare that stays in the middle, the HUD on the world, the intro slider, "tabula rasa",
+   the venues strip, the brand logos on two lines and a smaller RASA mark in the "Atelier by RASA" lockup. */
+
+/* ---------------------------------------------------------------- layers: glare (0), particles (1), page (2) */
+.pt { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 1; }
+html[data-glass="front"] .pt { z-index: 6; }               /* over the portals while they open (page2.js sets it) */
+.room, .glass, .burst, .vswitch, .moon-tags { display: none !important; }
+
+/* the glare: always in the middle, its colours turning slowly, leaning a little towards the pointer (particles.js: --mx/--my) */
+.flare { position: fixed; left: 50%; top: 50%; z-index: 0; width: 0; height: 0; pointer-events: none;
+  transform: translate(var(--mx, 0), var(--my, 0)); transition: transform .2s linear; }
+.flare i { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%); filter: blur(60px); mix-blend-mode: screen; will-change: transform, filter; }
+.flare i:nth-child(1) { width: min(78vmin, 820px); height: min(58vmin, 600px);
+  background: radial-gradient(closest-side, rgba(180, 156, 255, .34), rgba(143, 211, 255, .12) 55%, transparent);
+  animation: fl-hue 18s linear infinite, fl-a 11s ease-in-out infinite alternate; }
+.flare i:nth-child(2) { width: min(46vmin, 520px); height: min(46vmin, 520px);
+  background: radial-gradient(closest-side, rgba(255, 159, 216, .2), rgba(255, 214, 168, .08) 60%, transparent);
+  animation: fl-hue 24s linear infinite reverse, fl-b 13s ease-in-out infinite alternate; }
+.flare i:nth-child(3) { width: min(22vmin, 240px); height: min(22vmin, 240px); filter: blur(30px);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .16), rgba(201, 247, 228, .06) 60%, transparent);
+  animation: fl-c 7s ease-in-out infinite alternate; }
+@keyframes fl-hue { to { filter: blur(60px) hue-rotate(360deg); } }
+@keyframes fl-a { from { transform: translate(-54%, -48%) rotate(-8deg); } to { transform: translate(-46%, -52%) rotate(10deg); } }
+@keyframes fl-b { from { transform: translate(-40%, -60%); } to { transform: translate(-62%, -42%); } }
+@keyframes fl-c { from { transform: translate(-50%, -50%) scale(.85); opacity: .7; } to { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .flare i { animation: none !important; } }
+
+/* ---------------------------------------------------------------- hero: logos on two lines, bigger; the HUD */
+.final .logos-2 .logos-row + .logos-row { margin-top: clamp(14px, 2vh, 22px); }
+.final .logos-2 .logos-row.rev .logos-track { animation-direction: reverse; animation-duration: 54s; }
+.final .logos-set img { height: clamp(24px, 2.5vw, 44px); max-width: 190px; opacity: .78; }
+.final .logos { width: min(100%, 60rem); }
+@media (max-width: 720px) { .final .logos-set img { height: 24px; max-width: 110px; } .final .logos-set { gap: 34px; padding-right: 34px; } }
+@media (max-height: 760px) and (min-width: 721px) { .final .logos-set img { height: 26px; } .final .logos { margin-top: 32px; } }
+
+/* "Enter RASA World" lands where the world has formed */
+.hero { position: relative; }
+.hero-mark { position: absolute; left: 0; width: 1px; height: 1px; top: calc((100% - 100svh) * .8); pointer-events: none; }
+
+/* the three names on the world, each with a line to its point (lines drawn by particles.js) */
+.hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: var(--on, 0); --R: min(31vw, 31svh); }
+.hud-lines { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: visible; pointer-events: none; }
+.hud-lines polyline { fill: none; stroke: rgba(243, 242, 247, .5); stroke-width: 1; transition: stroke .3s ease, opacity .3s ease; }
+.hud-lines polyline.back { opacity: .22; stroke-dasharray: 2 4; }
+.hud-lines polyline.hot { stroke: url(#holoStroke); stroke: #c9ccff; stroke-width: 1.4; }
+.hud-lines circle { fill: #f3f2f7; stroke: rgba(9, 9, 11, .6); stroke-width: 2; transition: r .3s ease, fill .3s ease; }
+.hud-lines circle.back { opacity: .35; }
+.hud-lines circle.hot { fill: #b49cff; r: 6; }
+.hud-i { position: absolute; display: grid; text-decoration: none; gap: 4px; width: max-content; max-width: 15.5rem; padding: 12px 16px 13px; border-radius: 14px; text-align: left;
+  color: var(--cream); background: rgba(14, 13, 20, .78); border: 1px solid rgba(255, 255, 255, .12);
+  transition: border-color .3s ease, background .3s ease, transform .4s var(--ease); }
+.hud[data-live] .hud-i { pointer-events: auto; }
+.hud-k { font: 400 .62rem/1 var(--mono); letter-spacing: .12em; color: var(--mute); }
+.hud-t { font: 300 clamp(1.05rem, 1.35vw, 1.4rem)/1.1 var(--display); letter-spacing: -.02em; }
+.hud-d { font: 400 .8rem/1.4 var(--body); color: var(--mute); max-height: 0; opacity: 0; overflow: hidden; transition: max-height .4s var(--ease), opacity .3s ease; }
+.hud-i:hover, .hud-i:focus-visible, .hud-i.hot { border-color: rgba(201, 204, 255, .55); background: rgba(22, 20, 32, .72); transform: translateY(-2px); }
+.hud-i:hover .hud-d, .hud-i:focus-visible .hud-d, .hud-i.hot .hud-d { max-height: 4em; opacity: 1; }
+.hud-i.hot .hud-t { background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: holo 8s linear infinite; }
+/* around the world: one on the left, two on the right */
+.hud-a { right: calc(50% + var(--R) + 1vw); top: 17%; }
+.hud-b { left: calc(50% + var(--R) + 1vw); top: 21%; }
+.hud-c { left: calc(50% + var(--R) + 1.5vw); top: 66%; }
+@media (max-width: 900px) {
+  .hud { --R: 41vw; }
+  .hud-i { max-width: 44vw; padding: 9px 12px 10px; }
+  .hud-t { font-size: 1rem; }
+  .hud-a { right: auto; left: 16px; top: calc(50% - var(--R) - 96px); }
+  .hud-b { left: auto; right: 16px; top: calc(50% - var(--R) - 64px); }
+  .hud-c { left: 50%; top: calc(50% + var(--R) + 22px); transform: translateX(-50%); }
+  .hud-c:hover, .hud-c.hot { transform: translateX(-50%) translateY(-2px); }
+  .hud-d { display: none; }
+}
+
+/* ---------------------------------------------------------------- the intro: one card, three lines that slide */
+.slides { position: relative; z-index: 2; padding: clamp(80px, 12vh, 140px) 0 clamp(40px, 6vh, 80px); }
+.sl-card { position: relative; height: min(78svh, 760px); min-height: 520px; border-radius: clamp(20px, 2.2vw, 32px); overflow: hidden; isolation: isolate;
+  background: #0c0b11; border: 1px solid var(--line); box-shadow: 0 50px 120px rgba(0, 0, 0, .55); }
+.sl-media, .sl-img { position: absolute; inset: 0; margin: 0; }
+.sl-img { opacity: 0; transition: opacity 1.1s var(--ease); }
+.sl-img img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 7s cubic-bezier(.2, .6, .2, 1); }
+.sl-img.on { opacity: 1; }
+.sl-img.on img { transform: scale(1.02); }
+.sl-img.ui { background: #07060a; }
+.sl-img.ui img { object-fit: cover; object-position: 60% 50%; }
+.sl-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 7, 11, .35), rgba(8, 7, 11, .05) 30%, rgba(8, 7, 11, .25) 60%, rgba(8, 7, 11, .9)),
+  radial-gradient(ellipse 70% 60% at 50% 62%, rgba(8, 7, 11, .55), transparent 70%); pointer-events: none; }
+.sl-copy { position: absolute; left: 0; right: 0; bottom: clamp(110px, 16%, 150px); display: grid; justify-items: center; text-align: center; padding: 0 var(--gut); }
+.sl-txt { grid-area: 1 / 1; display: grid; justify-items: center; gap: 14px; max-width: 46rem; }
+.sl-txt > * { opacity: 0; transform: translateY(22px); transition: opacity .5s ease, transform .7s var(--ease); }
+.sl-txt.on > * { opacity: 1; transform: none; }
+.sl-txt.on > :nth-child(2) { transition-delay: .08s; } .sl-txt.on > :nth-child(3) { transition-delay: .16s; } .sl-txt.on > :nth-child(4) { transition-delay: .24s; }
+.sl-txt:not(.on) { pointer-events: none; }
+.sl-k { margin: 0; display: inline-flex; gap: 10px; align-items: center; font: 400 .7rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lav); }
+.sl-k span { color: var(--mute); }
+.sl-t { margin: 0; font: 300 clamp(2.6rem, 6.4vw, 6.6rem)/.95 var(--display); letter-spacing: -.05em; color: var(--cream); text-shadow: 0 4px 40px rgba(0, 0, 0, .45); }
+.sl-d { margin: 0; font: 400 clamp(1rem, 1.3vw, 1.25rem)/1.45 var(--body); color: rgba(243, 242, 247, .82); }
+.sl-go { margin-top: 6px; }
+.sl-cap { position: absolute; left: var(--gut); top: 22px; margin: 0; font: 400 .62rem/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgba(243, 242, 247, .6); }
+.sl-nav { position: absolute; left: 50%; bottom: clamp(28px, 5%, 44px); transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 22px); width: min(640px, calc(100% - 2 * var(--gut))); }
+.sl-tab { appearance: none; border: 0; background: none; padding: 10px 0 0; cursor: pointer; display: grid; gap: 10px; text-align: left; color: var(--mute); font: 400 .7rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; transition: color .3s ease; }
+.sl-tab:hover, .sl-tab.on { color: var(--cream); }
+.sl-tab:focus-visible { outline: 1px solid var(--acc); outline-offset: 4px; border-radius: 4px; }
+.sl-bar { display: block; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.sl-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--holo); background-size: 200% 100%; }
+.sl-tab.done .sl-bar i { transform: scaleX(1); opacity: .5; }
+.sl-tab.on .sl-bar i { transform: scaleX(1); }
+.sl-card[data-running] .sl-tab.on .sl-bar i { animation: sl-fill var(--dur) linear both; }
+@keyframes sl-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 720px) {
+  .sl-card { height: 78svh; min-height: 480px; border-radius: 22px; }
+  .sl-copy { bottom: 104px; }
+  .sl-t { font-size: clamp(2.3rem, 11vw, 3.4rem); }
+  .sl-img.ui img { object-position: 72% 50%; }
+}
+
+/* ---------------------------------------------------------------- tabula rasa: one line, photos drifting round it */
+.slate { position: relative; z-index: 2; min-height: 104svh; display: grid; place-items: center; overflow: hidden; padding: 16vh 0; }
+.slate-in { position: relative; z-index: 2; text-align: center; display: grid; justify-items: center; gap: 18px; }
+.slate .eyebrow { justify-content: center; }
+.slate-t { margin: 0; max-width: 14ch; font: 300 clamp(2.8rem, 7.4vw, 8.2rem)/.92 var(--display); letter-spacing: -.055em; }
+.slate-d { margin: 0; max-width: 34ch; font: 400 clamp(1.05rem, 1.4vw, 1.35rem)/1.5 var(--body); color: var(--mute); }
+.slate-ph { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.sp { position: absolute; margin: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, .5); transform: translateY(var(--py, 0)); opacity: 0; transition: opacity 1.2s ease; }
+.slate.in .sp { opacity: .82; }
+.sp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sp.s1 { left: 5vw; top: 12%; width: clamp(150px, 15vw, 260px); aspect-ratio: 3 / 4; }
+.sp.s2 { right: 7vw; top: 8%; width: clamp(130px, 12vw, 210px); aspect-ratio: 2 / 3; transition-delay: .15s; }
+.sp.s3 { left: 12vw; bottom: 9%; width: clamp(170px, 17vw, 290px); aspect-ratio: 4 / 5; transition-delay: .3s; }
+.sp.s4 { right: 4vw; bottom: 14%; width: clamp(150px, 14vw, 240px); aspect-ratio: 4 / 5; transition-delay: .45s; }
+.sp.s5 { left: 44vw; top: 3%; width: clamp(110px, 9vw, 160px); aspect-ratio: 3 / 2; opacity: 0; transition-delay: .6s; }
+.slate.in .sp.s5 { opacity: .5; }
+@media (max-width: 720px) {
+  .slate { min-height: 110svh; }
+  .sp.s1 { left: -6vw; top: 6%; width: 34vw; } .sp.s2 { right: -4vw; top: 10%; width: 30vw; }
+  .sp.s3 { left: -2vw; bottom: 6%; width: 36vw; } .sp.s4 { right: -6vw; bottom: 10%; width: 34vw; } .sp.s5 { display: none; }
+  .slate.in .sp { opacity: .55; }
+}
+
+/* ---------------------------------------------------------------- footprint: three lines, the map in particles, the venues */
+.final .footprint { text-align: center; }
+.final .footprint .eyebrow { justify-content: center; }
+.final .fp-t { margin-left: auto; margin-right: auto; }
+.fp-points { list-style: none; margin: clamp(22px, 3vh, 34px) auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; max-width: 64rem; }
+.fp-points li { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03);
+  font: 400 clamp(.86rem, 1vw, .98rem)/1.2 var(--body); color: var(--cream); opacity: 0; transform: translateY(12px); transition: opacity .6s ease calc(var(--i) * .12s), transform .8s var(--ease) calc(var(--i) * .12s); }
+.fp-points.in li { opacity: 1; transform: none; }
+.fp-points li span { font: 400 .62rem/1 var(--mono); color: var(--mute); letter-spacing: .1em; }
+html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
+.venues { position: relative; z-index: 2; margin-top: clamp(40px, 7vh, 90px); }
+.venues-k { justify-content: center; margin-bottom: 18px; }
+.vn-row { overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); mask: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent); }
+.vn-track { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; width: max-content; animation: marquee 70s linear infinite; animation-play-state: paused; }
+.venues.in .vn-track { animation-play-state: running; }
+.vn-row:hover .vn-track { animation-play-state: paused; }
+.vn { position: relative; width: clamp(220px, 22vw, 340px); aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; flex: none; }
+.vn img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.vn:hover img { transform: scale(1.05); }
+.vn-c { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 12px; text-align: left; display: grid; gap: 2px; font: 400 .62rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute);
+  background: linear-gradient(transparent, rgba(8, 7, 11, .85)); }
+.vn-c b { font: 400 1rem/1.15 var(--body); letter-spacing: 0; text-transform: none; color: var(--cream); }
+@media (prefers-reduced-motion: reduce) { .vn-track { animation: none; } .vn-row { overflow-x: auto; } }
+
+/* ---------------------------------------------------------------- what we do: the Tabulah card shows the product */
+.final .pillars .eyebrow { justify-content: center; }
+.pl-card.pl-ui .pl-ph { background: radial-gradient(ellipse at 50% 40%, rgba(180, 156, 255, .22), #0c0b11 70%); }
+.pl-card.pl-ui .pl-ph img { object-fit: contain; object-position: 50% 30%; padding: 8% 4% 34%; }
+
+/* ---------------------------------------------------------------- tabulah: the real product beside the hub */
+.tab-shot { margin: 0; display: grid; gap: 12px; align-content: center; }
+.tab-shot img { width: 100%; height: auto; display: block; filter: drop-shadow(0 40px 70px rgba(0, 0, 0, .6)); }
+.tab-shot figcaption { font: 400 .62rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); text-align: center; }
+
+/* ---------------------------------------------------------------- Atelier: the RASA mark about a third smaller in the lockup */
+.final .lk-logo { width: clamp(30px, 2.4vw, 40px); }
+
+/* ---------------------------------------------------------------- the close: the line sits high, the sea of particles below */
+.final .v2-end { min-height: 100svh; place-items: start center; padding-top: 26vh; border-top: 0; }
+.final .foot { background: linear-gradient(transparent, rgba(8, 7, 11, .6) 30%); }
+
+/* ---------------------------------------------------------------- the figures: a full screen, so the world has room to become the mark */
+.final .numbers { min-height: 150svh; display: grid; align-content: center; }
+.final .numbers .wrap { position: sticky; top: 0; min-height: 100svh; display: grid; align-content: center; }
+.final .pg-room { display: none; }
+
+/* ---------------------------------------------------------------- inner pages: the homepage's centred logic. Each section's
+   opening (eyebrow, heading, lede) sits in the middle; cards, lists, forms and long reading stay as they are. */
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .eyebrow,
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-h2,
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-lede { text-align: center; margin-left: auto; margin-right: auto; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .eyebrow { justify-content: center; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-h2 { max-width: 22ch; text-wrap: balance; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-lede { max-width: 44rem; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-btns { justify-content: center; }
+.final.inner .pg-stats { justify-content: center; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > :is(.pg-chips, .pg-k) { justify-content: center; text-align: center; margin-left: auto; margin-right: auto; }
+
+/* v2 (/final-v2/): "Demand more from life." at the top of its screen, the RASA words in points below it */
+.fv2 .v2-end { min-height: 115svh; padding-top: 14vh; place-items: start center; }
+.fv2 .v2-end .end-t { position: relative; z-index: 2; }
+
+/* v2 hero names: plain text in small corner brackets (no card), a line from each to its moon */
+.fv2 .hud-i { --c: rgba(243, 242, 247, .62); --l: 9px; border: 0; border-radius: 0; padding: 10px 14px 11px;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px, linear-gradient(var(--c), var(--c)) left top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px, linear-gradient(var(--c), var(--c)) right top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l);
+  background-repeat: no-repeat; text-shadow: 0 1px 14px rgba(9, 9, 11, .9);
+  transition: --l .3s ease, transform .4s var(--ease); }
+.fv2 .hud-i:hover, .fv2 .hud-i:focus-visible, .fv2 .hud-i.hot { --c: #c9ccff; --l: 14px; border-color: transparent;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px, linear-gradient(var(--c), var(--c)) left top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px, linear-gradient(var(--c), var(--c)) right top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l);
+  background-repeat: no-repeat; }
+.fv2 .hud-lines polyline { stroke: rgba(243, 242, 247, .42); stroke-dasharray: 3 3; }
+.fv2 .hud-lines polyline.hot { stroke: #c9ccff; stroke-dasharray: none; }
+.fv2 .hud-lines circle { r: 3; }
+.fv2 .hud-d { contain: inline-size; }
+.fv2 .hud-i:hover .hud-d, .fv2 .hud-i:focus-visible .hud-d, .fv2 .hud-i.hot .hud-d { contain: none; max-width: 15rem; }
+
+/* no lonely last words: lines are balanced (headlines) or kept from orphaning (paragraphs) */
+.final h1, .final h2, .final h3, .final .after-t, .final .end-t { text-wrap: balance; }
+.final p { text-wrap: pretty; }
+/* the hero's "Where technology…" reads as one paragraph on phones, in even lines */
+@media (max-width: 720px) {
+  .final .hero-after .after-d { max-width: 20em; margin-inline: auto; text-wrap: balance; }
+  .final .hero-after .after-d br { display: none; }
+}
+/* the Tabulah mockup sits in the middle of its card */
+.final .pl-card.pl-ui .pl-ph img { object-position: 50% 50%; padding: 7% 5%; }
+.final .pillars-v3 .pl-card.pl-ui .pl-ph img, .final .pl-card.pl-ui .pl-ph img { transform: translateY(var(--py, 0px)); }

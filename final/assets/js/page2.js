@@ -5,7 +5,11 @@
 // default in CSS; this file only refines it.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // the circle the film closes into; the client site (html.site) makes it bigger so "RASA World" sits well inside it (2026-11-18)
-const heroD = () => document.documentElement.classList.contains('site') ? (innerWidth < 600 ? .82 : .62) : .44;
+const FV2 = document.documentElement.classList.contains('fv2');
+// fv2: the circle is the size of the floating world, and on phones it sits higher so "RASA World" can read below it
+const heroD = () => FV2 ? (innerWidth < 600 ? .52 : .46) : document.documentElement.classList.contains('site') ? (innerWidth < 600 ? .82 : .62) : .44;
+const heroCY = () => FV2 && innerWidth < 720 ? .41 : .5;
+const heroCopy = document.querySelector('.hero-copy');
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const seg = (t, a, b) => clamp((t - a) / (b - a));
@@ -59,7 +63,8 @@ function heroScene() {
   // v2 (site-v2.html): the first half of the pin is the intro, three photos rising one over the other with a line each
   // (client's Atlas Card reference); the film-into-world timeline then runs on the second half
   const P = pinP(hero), intro = tri.length > 0;
-  const p = intro ? seg(P, .47, 1) : P; RW.hero = p;
+  const fv2 = !!hero && hero.classList.contains('hero-world');
+  const p = fv2 ? .6 + .4 * P : intro ? seg(P, .47, 1) : P; RW.hero = p;
   if (intro) tri.forEach((t, i) => {
     const a = .1 + i * .12, r = io(seg(P, a, a + .09));
     const tx = seg(P, a + .05, a + .1) * (i < 2 ? 1 - seg(P, a + .12, a + .15) : 1) * (1 - seg(P, .44, .5));
@@ -68,15 +73,20 @@ function heroScene() {
   // measured on the pinned box, not the window: on phones the box is the small viewport (100svh) while innerHeight grows
   // when the browser bars hide, and the difference squashed the circle (owner, 2026-11-19: "not always a complete circle")
   const box = heroPin.getBoundingClientRect(), W = box.width, H = box.height, D = Math.min(W, H) * heroD();
-  RW.heroBox = { x: box.left + W / 2, y: box.top + H / 2, D };
+  const cy = heroCY();
+  RW.heroBox = { x: box.left + W / 2, y: box.top + H * cy, D };
   const c = intro ? o4(seg(P, .02, .09)) : o4(seg(p, 0, .16));
   setVar(heroPin, '--co', (1 - c).toFixed(3)); setVar(heroPin, '--cy', (-c * 80).toFixed(1) + 'px');
   const k = io(seg(p, .06, .58));
   const w = lerp(W, D, k), h = lerp(H, D, k);
-  setVar(film, '--it', ((H - h) / 2).toFixed(1) + 'px'); setVar(film, '--il', ((W - w) / 2).toFixed(1) + 'px');
+  const fc = lerp(.5, cy, k) * H;
+  setVar(film, '--it', Math.max(0, fc - h / 2).toFixed(1) + 'px'); setVar(film, '--ib', Math.max(0, H - fc - h / 2).toFixed(1) + 'px');
+  setVar(film, '--il', ((W - w) / 2).toFixed(1) + 'px');
+  // the headline's links step aside once it has faded, so the intro's own links can be clicked
+  if (heroCopy) heroCopy.style.pointerEvents = c > .5 ? 'none' : '';
   setVar(film, '--ir', (lerp(0, D / 2, k)).toFixed(1) + 'px'); setVar(film, '--fs', (1 + k * .35).toFixed(3));
   setVar(film, '--fo', (1 - seg(p, .56, .68)).toFixed(3));
-  const a = seg(p, .62, .74) * (1 - seg(p, .9, 1));
+  const a = fv2 ? seg(P, .02, .2) * (1 - seg(P, .8, 1)) : seg(p, .62, .74) * (1 - seg(p, .9, 1));
   setVar(heroPin, '--ao', a.toFixed(3)); setVar(heroPin, '--ay', ((1 - a) * 30).toFixed(1));
   if (filmV) { const vis = p < .7; if (vis && filmV.paused) filmV.play().catch(() => {}); else if (!vis && !filmV.paused) filmV.pause(); }
 }

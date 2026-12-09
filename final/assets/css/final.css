@@ -232,3 +232,63 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 /* the Tabulah mockup sits in the middle of its card */
 .final .pl-card.pl-ui .pl-ph img { object-position: 50% 50%; padding: 7% 5%; }
 .final .pillars-v3 .pl-card.pl-ui .pl-ph img, .final .pl-card.pl-ui .pl-ph img { transform: translateY(var(--py, 0px)); }
+
+/* v2: the three names closer to the floating system (owner, 2026-12-09: "not all spread out") */
+.fv2 .hud { --R: min(21vw, 23svh); }
+.fv2 .hud-a { right: calc(50% + var(--R) + 2vw); top: 24%; }
+.fv2 .hud-b { left: calc(50% + var(--R) + 2vw); top: 27%; }
+.fv2 .hud-c { left: calc(50% + var(--R) + 2.5vw); top: 62%; }
+@media (max-width: 900px) {
+  .fv2 .hud { --R: 34vw; }
+  .fv2 .hud-a { right: auto; left: 12px; top: calc(50% - var(--R) - 70px); }
+  .fv2 .hud-b { left: auto; right: 12px; top: calc(50% - var(--R) - 40px); }
+  .fv2 .hud-c { left: 50%; top: calc(50% + var(--R) + 6px); }
+}
+
+/* hero headline: two lines on desktop, three bigger lines on phones (owner, 2026-12-09) */
+.final .hero-t .hm { display: none; }
+@media (max-width: 720px) {
+  .final .hero-t .hd { display: none; }
+  .final .hero-t .hm { display: block; }
+  .final .hero-t { font-size: min(12vw, 3.9rem); line-height: .98; max-width: none; }
+  .final .hero-t .ln { white-space: nowrap; }
+}
+
+/* v2 order (owner, 2026-12-09): the film, then the intro full screen, then "Welcome to RASA World" */
+.fv2 .hero-film { position: relative; z-index: 2; height: 100vh; height: 100svh; overflow: hidden; }
+.fv2 .hf-film { position: absolute; inset: 0; }
+.fv2 .hf-v { width: 100%; height: 100%; object-fit: cover; transform: scale(1.22); filter: contrast(1.06) saturate(1.05); }
+.fv2 .hero-world { height: 240vh; }
+.fv2 .hero-world .hero-mark { top: calc((100% - 100svh) * .22); }
+.fv2 .slides { padding: 0; }
+.fv2 .slides > .wrap { max-width: none; padding: 0; margin: 0; width: 100%; }
+.fv2 .sl-card { height: 100vh; height: 100svh; min-height: 0; border-radius: 0; border: 0; box-shadow: none; }
+.fv2 .sl-cap { top: auto; bottom: clamp(28px, 5%, 44px); }
+@media (max-width: 720px) { .fv2 .sl-cap { display: none; } }
+
+/* ---- both versions (owner, 2026-12-09, after site-v3): the intro rises over the film, the film closes into the world's circle */
+.fv2 .film { clip-path: inset(var(--it, 0px) var(--il, 0px) var(--ib, var(--it, 0px)) round var(--ir, 0px)); }
+.fv2 .tri { z-index: 1; }
+.fv2 .tri-s figcaption { display: grid; justify-items: center; gap: 12px; text-align: center; pointer-events: auto; }
+.fv2 .tri-k { font: 400 .68rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lav, #c9ccff); }
+.fv2 .tri-d { font: 400 clamp(1rem, 1.3vw, 1.25rem)/1.45 var(--body); color: rgba(243, 242, 247, .86); text-shadow: 0 2px 20px rgba(0, 0, 0, .5); }
+.fv2 .tri-go { margin-top: 4px; color: #fff; }
+.fv2 .tri-ui img { object-position: 60% 50%; }
+/* /final/: the one-block slider takes the film's place */
+.fv2 .tri-sl::after { display: none; }
+.fv2 .slides-in { position: absolute; inset: 0; padding: 0; z-index: 1; }
+.fv2 .sl-wrap { position: absolute; inset: 0; }
+.fv2 .slides-in .sl-card { height: 100%; }
+.fv2 .tri-sl .sl-img img { transform: scale(1.12); }
+.fv2 .tri-sl .sl-img.on img { transform: scale(1.02); }
+/* the names, around a world the size of the circle */
+.fv2 .hud { --R: min(40vw, 40svh); }
+@media (max-width: 720px) {
+  /* phones: the world sits higher, "Welcome to RASA World" reads below it */
+  .fv2 .hero-after { place-content: end center; padding-bottom: max(9svh, 64px); }
+  .fv2 .hud { --R: 26vw; }
+  .fv2 .hud-a { top: calc(41% - var(--R) - 66px); }
+  .fv2 .hud-b { top: calc(41% - var(--R) - 30px); }
+  .fv2 .hud-c { top: calc(41% + var(--R) + 20px); left: auto; right: 12px; transform: none; }
+  .fv2 .hud-c:hover, .fv2 .hud-c.hot { transform: translateY(-2px); }
+}

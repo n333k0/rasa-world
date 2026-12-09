@@ -61,6 +61,11 @@
       track.append(set);
     }
   });
+  // both lines run at the same speed (owner, 2026-12-09): each loop's length sets its own duration
+  const LOGO_SPEED = innerWidth < 720 ? 34 : 48;   // px per second
+  const pace = () => tracks.forEach(t => { const tr = t.closest('.logos-track') || t; const w = tr.scrollWidth / 2; if (w > 0) tr.style.animationDuration = (w / LOGO_SPEED).toFixed(1) + 's'; });
+  pace(); addEventListener('load', pace); addEventListener('resize', pace);
+  tracks.forEach(t => t.querySelectorAll('img').forEach(i => i.addEventListener('load', pace, { once: true })));
 
   // v3 onwards (owner, 2026-11-12: the zoomed photo must be sharp): the photo that fills the screen is RASA's one HD frame
   // (1920 px, Google's Endless Summer Festival); the main stage joins the wall and L.A. Comic Con leaves it (Portalverse
