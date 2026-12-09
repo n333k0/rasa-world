@@ -124,17 +124,35 @@ html[data-glass="front"] .pt { z-index: 6; }               /* over the portals w
 .sp { position: absolute; margin: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, .5); transform: translateY(var(--py, 0)); opacity: 0; transition: opacity 1.2s ease; }
 .slate.in .sp { opacity: .82; }
 .sp img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.sp.s1 { left: 5vw; top: 12%; width: clamp(150px, 15vw, 260px); aspect-ratio: 3 / 4; }
-.sp.s2 { right: 7vw; top: 8%; width: clamp(130px, 12vw, 210px); aspect-ratio: 2 / 3; transition-delay: .15s; }
-.sp.s3 { left: 12vw; bottom: 9%; width: clamp(170px, 17vw, 290px); aspect-ratio: 4 / 5; transition-delay: .3s; }
-.sp.s4 { right: 4vw; bottom: 14%; width: clamp(150px, 14vw, 240px); aspect-ratio: 4 / 5; transition-delay: .45s; }
-.sp.s5 { left: 44vw; top: 3%; width: clamp(110px, 9vw, 160px); aspect-ratio: 3 / 2; opacity: 0; transition-delay: .6s; }
-.slate.in .sp.s5 { opacity: .5; }
+/* Chloe, 2026-12-09: three times the photos (15), a smaller line, no eyebrow */
+.slate { min-height: 120svh; padding: 20vh 0; }
+.slate-t { font-size: clamp(2.4rem, 5.6vw, 6.2rem); }
+.sp { border-radius: 14px; }
+.sp.s1  { left: 3vw;   top: 5%;     width: clamp(120px, 12vw, 220px); aspect-ratio: 3 / 4; }
+.sp.s2  { left: 19vw;  top: 2%;     width: clamp(100px, 9vw, 170px);  aspect-ratio: 4 / 3; transition-delay: .08s; }
+.sp.s3  { left: 33vw;  top: 7%;     width: clamp(90px, 8vw, 150px);   aspect-ratio: 3 / 4; transition-delay: .16s; }
+.sp.s4  { left: 52vw;  top: 1.5%;   width: clamp(110px, 10vw, 180px); aspect-ratio: 3 / 2; transition-delay: .24s; }
+.sp.s5  { right: 17vw; top: 8%;     width: clamp(90px, 8vw, 150px);   aspect-ratio: 4 / 5; transition-delay: .32s; }
+.sp.s6  { right: 3vw;  top: 3%;     width: clamp(110px, 11vw, 200px); aspect-ratio: 2 / 3; transition-delay: .4s; }
+.sp.s7  { left: 12vw;  top: 30%;    width: clamp(70px, 6vw, 110px);   aspect-ratio: 1 / 1; transition-delay: .48s; }
+.sp.s8  { right: 11vw; top: 34%;    width: clamp(80px, 7vw, 130px);   aspect-ratio: 4 / 5; transition-delay: .56s; }
+.sp.s9  { left: 2vw;   top: 42%;    width: clamp(100px, 9vw, 170px);  aspect-ratio: 4 / 5; transition-delay: .64s; }
+.sp.s10 { right: 1.5vw; top: 52%;   width: clamp(90px, 8vw, 150px);   aspect-ratio: 3 / 4; transition-delay: .72s; }
+.sp.s11 { left: 5vw;   bottom: 4%;  width: clamp(120px, 12vw, 220px); aspect-ratio: 4 / 3; transition-delay: .8s; }
+.sp.s12 { left: 24vw;  bottom: 2%;  width: clamp(90px, 8vw, 150px);   aspect-ratio: 3 / 4; transition-delay: .88s; }
+.sp.s13 { left: 40vw;  bottom: 5%;  width: clamp(110px, 11vw, 200px); aspect-ratio: 3 / 2; transition-delay: .96s; }
+.sp.s14 { right: 20vw; bottom: 2%;  width: clamp(100px, 9vw, 170px);  aspect-ratio: 4 / 5; transition-delay: 1.04s; }
+.sp.s15 { right: 3vw;  bottom: 6%;  width: clamp(110px, 11vw, 200px); aspect-ratio: 3 / 4; transition-delay: 1.12s; }
+.slate.in .sp.s7, .slate.in .sp.s8 { opacity: .5; }
 @media (max-width: 720px) {
-  .slate { min-height: 110svh; }
-  .sp.s1 { left: -6vw; top: 6%; width: 34vw; } .sp.s2 { right: -4vw; top: 10%; width: 30vw; }
-  .sp.s3 { left: -2vw; bottom: 6%; width: 36vw; } .sp.s4 { right: -6vw; bottom: 10%; width: 34vw; } .sp.s5 { display: none; }
-  .slate.in .sp { opacity: .55; }
+  .slate { min-height: 118svh; padding: 26svh 0; }
+  .slate-t { font-size: 11vw; }
+  .sp.s1  { left: -4vw; top: 3%;  width: 30vw; } .sp.s2 { left: 30vw; top: 1%; width: 26vw; } .sp.s6 { right: -4vw; top: 4%; width: 28vw; }
+  .sp.s4  { left: 6vw;  top: 17%; width: 20vw; aspect-ratio: 1; } .sp.s5 { right: 8vw; top: 18%; width: 20vw; }
+  .sp.s11 { left: -4vw; bottom: 3%; width: 32vw; } .sp.s13 { left: 31vw; bottom: 1%; width: 30vw; } .sp.s15 { right: -4vw; bottom: 4%; width: 28vw; }
+  .sp.s12 { left: 8vw; bottom: 18%; width: 18vw; } .sp.s14 { right: 8vw; bottom: 17%; width: 20vw; }
+  .sp.s3, .sp.s7, .sp.s8, .sp.s9, .sp.s10 { display: none; }
+  .slate.in .sp { opacity: .5; }
 }
 
 /* ---------------------------------------------------------------- footprint: three lines, the map in particles, the venues */
@@ -429,3 +447,14 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
   .tab-res { grid-template-columns: none; }
   .tab-res li, .tab-res li + li { padding: 22px 0; border-left: 0; border-bottom: 1px solid var(--line); }
 }
+
+/* Tabulah (Chloe, 2026-12-09): the dashboard fills the space beside the title; a second product shot sits under the graphic */
+.tab-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.tab-shot1 img { filter: drop-shadow(0 40px 70px rgba(0, 0, 0, .6)); }
+@media (max-width: 900px) { .tab-top { grid-template-columns: 1fr; } }
+
+/* Chloe, 2026-12-09: tighter gap between What we do and the numbers */
+.fv2 .pillars { padding-bottom: 40px; }
+.fv2 .numbers { padding-top: 40px; min-height: 0; }
+.fv2 .numbers .wrap { min-height: 58svh; }
+@media (max-width: 720px) { .fv2 .numbers { padding-top: 24px; } }
