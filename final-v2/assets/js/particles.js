@@ -174,7 +174,7 @@ const mat = new THREE.ShaderMaterial({
       vec3 s = mix(pa, pb, k);
       // in flight: a gentle sideways curl rather than an explosion
       float fly = sin(3.14159 * k);
-      s.xy += fly * 60. * vec2(sin(aRnd.y * 6.28 + uTime * .4), cos(aRnd.z * 6.28 + uTime * .3)) * (.4 + aRnd.w);
+      s.xy += fly * 22. * vec2(sin(aRnd.y * 6.28 + uTime * .4), cos(aRnd.z * 6.28 + uTime * .3)) * (.4 + aRnd.w);
       // the pointer parts the field
       vec2 dp = s.xy - uPtr; float pd = length(dp); s.xy += dp / max(pd, 1.) * 26. * exp(-pd * pd / 7000.);
       gl_Position = projectionMatrix * viewMatrix * vec4(s.x, -s.y, 0., 1.);
@@ -293,10 +293,15 @@ if (V2) {
     '.hero': () => () => {
       const p = RW.hero ?? 0, B = RW.heroBox || { x: W_() / 2, y: H_() / 2, D: Math.min(W_(), H_()) * .6 };
       if (p < .3) return { s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .55 };
-      if (p < .6) return { s: 2, x: B.x, y: B.y, size: B.D * .5, f: .85, spin: .5 };
-      return { s: 8, x: B.x, y: B.y, size: B.D * .5 * .76, f: 1, spin: 0, hud: 1 };
+      // no cube (owner, 2026-12-09): the dust gathers straight into the floating system, a little tighter so the names sit close
+      return { s: 8, x: B.x, y: B.y, size: B.D * .5 * (phone ? .8 : .66), f: 1, spin: 0, hud: 1 };
     },
-    '.numbers': sys, '.uni-intro': sys, '.portals': sys, '.pg-hero': sys,
+    '.numbers': sys,
+    // the slate and Tabulah's hub: a clean ring instead of the cube
+    '.slate': () => el => { const r = rectOf($('.slate-t', el) || el), m = Math.min(W_(), H_());
+      return { s: 5, x: W_() / 2, y: r ? r.top + r.height / 2 : H_() / 2, size: m * (phone ? .4 : .34), f: .4, spin: 0, ring: 1 }; },
+    '.tabulah': () => el => { const h = rectOf($('.hub-core', el)) || rectOf(el);
+      return { s: 5, x: h.left + h.width / 2, y: h.top + h.height / 2, size: Math.max(50, h.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; }, '.uni-intro': sys, '.portals': sys, '.pg-hero': sys,
     // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another
     '.v2-end': () => el => {
       const r = el.getBoundingClientRect(), h = rectOf($('.end-t', el)), W = W_(), H = H_();

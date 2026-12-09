@@ -59,7 +59,8 @@ function heroScene() {
   // v2 (site-v2.html): the first half of the pin is the intro, three photos rising one over the other with a line each
   // (client's Atlas Card reference); the film-into-world timeline then runs on the second half
   const P = pinP(hero), intro = tri.length > 0;
-  const p = intro ? seg(P, .47, 1) : P; RW.hero = p;
+  const fv2 = !!hero && hero.classList.contains('hero-world');
+  const p = fv2 ? .6 + .4 * P : intro ? seg(P, .47, 1) : P; RW.hero = p;
   if (intro) tri.forEach((t, i) => {
     const a = .1 + i * .12, r = io(seg(P, a, a + .09));
     const tx = seg(P, a + .05, a + .1) * (i < 2 ? 1 - seg(P, a + .12, a + .15) : 1) * (1 - seg(P, .44, .5));
@@ -76,7 +77,7 @@ function heroScene() {
   setVar(film, '--it', ((H - h) / 2).toFixed(1) + 'px'); setVar(film, '--il', ((W - w) / 2).toFixed(1) + 'px');
   setVar(film, '--ir', (lerp(0, D / 2, k)).toFixed(1) + 'px'); setVar(film, '--fs', (1 + k * .35).toFixed(3));
   setVar(film, '--fo', (1 - seg(p, .56, .68)).toFixed(3));
-  const a = seg(p, .62, .74) * (1 - seg(p, .9, 1));
+  const a = fv2 ? seg(P, .02, .2) * (1 - seg(P, .8, 1)) : seg(p, .62, .74) * (1 - seg(p, .9, 1));
   setVar(heroPin, '--ao', a.toFixed(3)); setVar(heroPin, '--ay', ((1 - a) * 30).toFixed(1));
   if (filmV) { const vis = p < .7; if (vis && filmV.paused) filmV.play().catch(() => {}); else if (!vis && !filmV.paused) filmV.pause(); }
 }
