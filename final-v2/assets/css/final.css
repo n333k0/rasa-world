@@ -292,3 +292,21 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
   .fv2 .hud-c { top: calc(41% + var(--R) + 20px); left: auto; right: 12px; transform: none; }
   .fv2 .hud-c:hover, .fv2 .hud-c.hot { transform: translateY(-2px); }
 }
+
+/* ---- 2026-12-09, owner: no glow anywhere; the particles carry a little more light instead */
+.fv2 .flare { display: none !important; }
+/* Tabulah's hub: no black block, just lines on the dark ground */
+.fv2 .hub-core { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34); }
+.fv2 .hub-nodes li { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+/* the bigger picture: the photos sit closer to the heading */
+.fv2 .gal-stage { top: 55%; }
+@media (max-width: 720px) { .fv2 .gal-stage { top: 52%; } }
+/* /final/'s slider: "Launch experiences." on one line, the block centred in the card */
+.fv2 .slides-in .sl-copy { top: 50%; bottom: auto; transform: translateY(-50%); }
+.fv2 .slides-in .sl-t { white-space: nowrap; font-size: min(6.2vw, 6.6rem); }
+@media (max-width: 720px) { .fv2 .slides-in .sl-t { font-size: 9vw; } .fv2 .slides-in .sl-copy { transform: translateY(-62%); } }
+/* the universes: an aim around each, a line between them (drawn by particles.js) */
+.fv2 .hud-lines .aim { fill: none; stroke: rgba(243, 242, 247, .7); stroke-width: 1.2; }
+.fv2 .hud-lines .aim.hot { stroke: #c9ccff; }
+.fv2 .hud-lines .link { stroke: rgba(201, 204, 255, .35); stroke-width: 1; stroke-dasharray: 2 6; animation: hudLink 2.4s linear infinite; }
+@keyframes hudLink { to { stroke-dashoffset: -16; } }

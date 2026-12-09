@@ -49,3 +49,4 @@ Every client request: what they asked, what we did, and whether it reached them.
 - /final/: the intro is one slider block (two blocks before RASA World); the world is the pixel Earth with the three universes.
 - /final-v2/: the three phases rise one over the other (site-v3), each with its line and link; the world is the patterned planet.
 - Previous builds kept in versions/final-2026-12-09-a and versions/final-v2-2026-12-09-a.
+- (later) Both: the centre glow removed (points a touch brighter instead); 137K+ community; each universe in a turning aim with dashed links between them; Tabulah's hub without the black fill; the wave of points behind "Demand more from life."; the gallery photos closer to their heading. /final/: universes kept clear of the Earth, slider reads "RASA Creates / Launch experiences." on one line, centred.

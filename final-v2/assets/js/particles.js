@@ -123,14 +123,14 @@ const U = {
   uRA: { value: new THREE.Matrix3() }, uRB: { value: new THREE.Matrix3() },
   uTime: { value: 0 }, uDpr: { value: 1 }, uPtr: { value: new THREE.Vector2(-1e4, -1e4) }, uView: { value: new THREE.Vector2(1, 1) },
   uScroll: { value: 0 }, uHi: { value: new THREE.Vector4(0, 0, 1, 0) }, uPt: { value: 1 },
-  uStag: { value: V2 ? .16 : .42 }, uFly: { value: V2 ? 8 : 22 },
+  uGain: { value: V2 ? 1.25 : 1 }, uStag: { value: V2 ? .16 : .42 }, uFly: { value: V2 ? 8 : 22 },
   uMoon: { value: Array.from({ length: 5 }, () => new THREE.Vector3()) }, uHiId: { value: 0 },
 };
 const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: U,
   vertexShader: /* glsl */`
     attribute vec4 aS1, aS2, aS3, aS4, aS5, aS6, aS7, aS8, aS9, aS10; attribute vec4 aRnd;
-    uniform float uStag, uFly; uniform float uFrom, uTo, uK, uSA, uSB, uFA, uFB, uTime, uDpr, uScroll, uPt;
+    uniform float uStag, uFly, uGain; uniform float uFrom, uTo, uK, uSA, uSB, uFA, uFB, uTime, uDpr, uScroll, uPt;
     uniform vec3 uCA, uCB; uniform mat3 uRA, uRB; uniform vec2 uPtr, uView; uniform vec4 uHi; uniform vec3 uMoon[5]; uniform float uHiId;
     varying float vA; varying vec3 vCol; varying float vCore;
     vec4 shape(float s) {
@@ -200,7 +200,7 @@ const mat = new THREE.ShaderMaterial({
       gl_PointSize = uDpr * uPt * (1.15 + aRnd.y * .9) * sp * (.75 + depth * .45) * (1. + hi * .6);
       vec3 cream = vec3(.96, .94, .9);
       vCol = mix(cream, holo(aRnd.z * .6 + s.x / uView.x * .5 + s.y / uView.y * .3 + uTime * .03), .34 + .25 * aRnd.w + hi * .5);
-      vA = w * lit * back * (.62 + .38 * sin(uTime * 1.6 + aRnd.w * 60.) * .5 + .19) * (1. + fly * .5) * (1. + hi * 1.6);
+      vA = uGain * w * lit * back * (.62 + .38 * sin(uTime * 1.6 + aRnd.w * 60.) * .5 + .19) * (1. + fly * .5) * (1. + hi * 1.6);
       vCore = sp;
     }`,
   fragmentShader: /* glsl */`
@@ -325,16 +325,9 @@ if (V2) {
     '.tabulah': () => el => { const h = rectOf($('.hub-core', el)) || rectOf(el);
       return { s: 5, x: h.left + h.width / 2, y: h.top + h.height / 2, size: Math.max(50, h.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; },
     // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another
-    '.v2-end': () => el => {
-      const r = el.getBoundingClientRect(), h = rectOf($('.end-t', el)), W = W_(), H = H_();
-      if (endLast < time - .5) { endStart = time; endI = -1; }
-      endLast = time;
-      const i = Math.floor((time - endStart) / 4.2) % (ENDW.length + 1);
-      if (i !== endI) { endI = i; if (i > 0) fillText(i % 2 ? 9 : 10, ENDW[i - 1]); }
-      const top = h ? h.bottom : r.top + r.height * .3, y = top + (r.bottom - top) * .45;
-      const sz = Math.min(W * .84 / 3.2, H * .42 / 1.46);
-      return { s: i === 0 ? 1 : i % 2 ? 9 : 10, x: W / 2, y, size: i === 0 ? sz * .62 : sz, f: .62, spin: 0 };
-    },
+    // "Demand more from life." with the wave of points running behind it (owner, 2026-12-09)
+    '.v2-end': () => el => { const h = rectOf($('.end-t', el)) || el.getBoundingClientRect();
+      return { s: 6, x: W_() / 2, y: h.top + h.height * .62, size: W_() / 2 / 1.3, f: .9, spin: 0, sea: 1 }; },
     '.foot': () => () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .5 }),
   };
   CH.forEach(c => { if (O[c.s]) c.fn = O[c.s](c.fn); });
@@ -367,7 +360,7 @@ const ORB = [[2.55, .94, .32], [.26, .98, .22], [-.62, .9, .38]];
 function moons(t) {
   const M = U.uMoon.value;
   ORB.forEach(([a0, r0, z0], j) => {
-    const a = a0 + .14 * Math.sin(t * .23 + j * 2.1), r = r0 + .05 * Math.sin(t * .37 + j);
+    const a = a0 + .14 * Math.sin(t * .23 + j * 2.1), r = (EARTH ? 1.12 : 1) * r0 + .05 * Math.sin(t * .37 + j);
     M[j].set(Math.cos(a) * r, Math.sin(a) * r * .92 + .03 * Math.sin(t * .5 + j), z0 + .18 * Math.sin(t * .19 + j * 1.3));
   });
 
@@ -390,7 +383,7 @@ function rotOf(s, ptr) {
 
 /* ---------------------------------------------------------------- HUD: the three names on the world */
 const hud = $('.hud'), hudItems = hud ? $$('.hud-i', hud) : [];
-let hudSvg = null, hudLines = [], hudDots = [], hudHot = -1;
+let hudSvg = null, hudLines = [], hudDots = [], hudHot = -1, hudAims = [], hudLinks = [];
 if (hud) {
   hudSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); hudSvg.setAttribute('class', 'hud-lines'); hudSvg.setAttribute('aria-hidden', 'true');
   hudItems.forEach((it, i) => {
@@ -400,10 +393,14 @@ if (hud) {
     it.addEventListener('pointerenter', set(i)); it.addEventListener('focus', set(i));
     it.addEventListener('pointerleave', set(-1)); it.addEventListener('blur', set(-1));
   });
+  if (V2) hudItems.forEach(() => {
+    const a = document.createElementNS(hudSvg.namespaceURI, 'path'); a.setAttribute('class', 'aim'); hudSvg.append(a); hudAims.push(a);
+    const l = document.createElementNS(hudSvg.namespaceURI, 'line'); l.setAttribute('class', 'link'); hudSvg.prepend(l); hudLinks.push(l);
+  });
   hud.prepend(hudSvg);
 }
 const hudLL = hudItems.map(it => { const [lo, la] = (it.dataset.ll || '0,0').split(',').map(Number); return ll2v(lo * D2R, la * D2R); });
-const v3 = new THREE.Vector3();
+const v3 = new THREE.Vector3(), hudPts = [];
 function hudFrame(on, place, rotM) {
   if (!hud) return;
   hud.style.setProperty('--on', on.toFixed(3)); hud.toggleAttribute('data-live', on > .5);
@@ -423,7 +420,18 @@ function hudFrame(on, place, rotM) {
     hudLines[i].classList.toggle('back', !front); hudLines[i].classList.toggle('hot', i === hudHot);
     hudDots[i].setAttribute('cx', ax.toFixed(1)); hudDots[i].setAttribute('cy', ay.toFixed(1));
     hudDots[i].classList.toggle('back', !front); hudDots[i].classList.toggle('hot', i === hudHot);
+    if (moon && hudAims[i]) {
+      // an aim (four corners) turning slowly round the universe, as in the reference
+      const h = [.15, .12, .135][i] * place.size * 1.3, c = h * .38, ang = time * 18 + i * 30;
+      const d = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => `M${(ax + sx * h).toFixed(1)},${(ay + sy * h - sy * c).toFixed(1)}V${(ay + sy * h).toFixed(1)}H${(ax + sx * h - sx * c).toFixed(1)}`).join('');
+      hudAims[i].setAttribute('d', d); hudAims[i].setAttribute('transform', `rotate(${(ang % 360).toFixed(1)} ${ax.toFixed(1)} ${ay.toFixed(1)})`);
+      hudAims[i].classList.toggle('hot', i === hudHot); hudAims[i].style.opacity = front ? 1 : .3;
+      hudPts[i] = [ax, ay];
+    }
   });
+  // the universes connected to one another
+  if (hudLinks.length && V2 && to === 8) hudLinks.forEach((l, i) => { const a = hudPts[i], b = hudPts[(i + 1) % hudPts.length];
+    if (!a || !b) return; l.setAttribute('x1', a[0].toFixed(1)); l.setAttribute('y1', a[1].toFixed(1)); l.setAttribute('x2', b[0].toFixed(1)); l.setAttribute('y2', b[1].toFixed(1)); });
 }
 
 /* ---------------------------------------------------------------- the glare: always in the middle, colour drifting, leaning to the pointer */
