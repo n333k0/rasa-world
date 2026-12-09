@@ -10,7 +10,15 @@ Write them like a normal email, not a document.
   A section label is just a short bold line followed by its paragraph, with the usual single gap.
 - In HTML mail, use plain `<p>` paragraphs (or `<br><br>`), so Gmail shows the same even spacing
   as the plain-text version.
-- Short and professional; sign off "Thanks,\nNeeko". Reply-all on the existing thread.
+- Short and professional; sign off "Thanks,\nNeeko". Reply on the thread the feedback came from
+  (reply-all there); don't move it to another thread.
+- Concise and executive. Neeko is the expert: state what was done and the recommendation, no over-explaining.
+- Not overly nice. Warmth only when it's earned; no gushing, no "hope this helps".
+- In an ongoing chain, don't re-greet ("Hi Chloe") or sign off at length. A short opener and "Thanks" or
+  "Best" is enough, like a person replying, not a template.
+- Write for the moment: a same-day reply can be brief and casual-professional; a slower one can say so
+  in a few words. Keep it human, never robotic.
+- If something is unclear or blocked, ask in one plain line (e.g. "Can you send a screenshot of X?").
 
 Example of the right shape:
 
