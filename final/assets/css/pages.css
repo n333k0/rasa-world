@@ -227,3 +227,62 @@ a.pg-press .pg-ph img, .pg-press a.pg-icard:hover .pg-ph img { transform: none; 
   .pg-stat:nth-last-child(2):nth-child(odd), .pg-stat:last-child:nth-child(even) { border-bottom: 0; }
   .pg-st { gap: .9rem; }
 }
+
+/* ====================================================================================================================
+   Final run (owner, 2026-12-09): everything centred, no hanging cards, the mockup whole, headlines out of a mask,
+   images in 3D, particle scenes. Applies to every inner page, in A, B and C.
+   ==================================================================================================================== */
+/* centred heads and the short copy under them */
+.pg-sec > .wrap:not(.pg-split) > .eyebrow, .pg-band > .wrap > .eyebrow { justify-content: center; text-align: center; }
+.pg-sec > .wrap:not(.pg-split) > .pg-h2, .pg-band > .wrap > .pg-h2 { margin-left: auto; margin-right: auto; text-align: center; }
+.pg-c { text-align: center; margin-left: auto !important; margin-right: auto !important; }
+.pg-c p { margin-left: auto; margin-right: auto; }
+.pg-sec > .wrap:not(.pg-split) > :is(.pg-btns, .pg-chips), .pg-band > .wrap > :is(.pg-btns, .pg-chips) { justify-content: center; }
+.pg-band { text-align: center; }
+.pg-band .pg-h2 { max-width: 20ch; }
+.pg-band .pg-lede { margin-left: auto; margin-right: auto; }
+
+/* card grids: pages.js picks the columns; a short last row is centred, never one card hanging on the left */
+.pg-grid[data-cols] { display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; }
+.pg-grid[data-cols] > * { flex: 0 0 calc((100% - (var(--cols) - 1) * clamp(12px, 1.4vw, 20px)) / var(--cols)); min-width: 0; box-sizing: border-box; }
+.pg-grid[data-cols="1"] > * { flex-basis: min(100%, 640px); }
+.pg-grid[data-cols] > .pg-icard { display: flex; flex-direction: column; }
+.pg-grid[data-cols] > .pg-icard .pg-cb { flex: 1; }
+.pg-grid.c2[data-cols] .pg-icard .pg-ph { flex: none; aspect-ratio: 4 / 3; min-height: 0; }
+
+/* numbers: one centred row, each with its line under it */
+.pg-stats { justify-content: center; }
+.pg-sec .pg-stat { text-align: center; justify-items: center; padding: 1.8rem 1.4rem 1.6rem; margin-right: 0; border-right: 1px solid var(--line); }
+.pg-sec .pg-stat:last-child { border-right: 0; }
+.pg-stat .pg-sd { margin: .4rem 0 0; max-width: 24rem; font-size: .95rem; line-height: 1.55; color: rgba(243, 242, 247, .7); text-transform: none; letter-spacing: 0; font-family: var(--body); }
+@media (max-width: 720px) {
+  .pg-sec .pg-stats.pg-stats-d { grid-template-columns: 1fr; }
+  .pg-sec .pg-stats.pg-stats-d .pg-stat { border-left: 0 !important; border-right: 0; border-bottom: 1px solid var(--line); padding-left: 0; padding-right: 0; }
+  .pg-sec .pg-stats.pg-stats-d .pg-stat:last-child { border-bottom: 0; }
+}
+
+/* product mockups: shown whole, no box (the dashboard has a transparent edge) */
+.pg-media.pg-mock { max-width: min(100%, 980px); margin: clamp(2rem, 5vh, 3.4rem) auto 0; border: 0; border-radius: 0; background: none; overflow: visible; }
+.pg-media.pg-mock img { max-height: none; object-fit: contain; height: auto; }
+
+/* headlines rise out of a mask, line by line */
+.mask .mw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.mask .mi { display: inline-block; transform: translateY(108%); transition: transform 1.05s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms); will-change: transform; }
+.mask.up .mi { transform: none; }
+.pg .mask .acc { background: none; animation: none; color: inherit; -webkit-text-fill-color: currentColor; }
+.pg .mask .acc .mi { background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: holo 10s linear infinite; }
+
+/* images: they arrive leaning back in 3D and settle; under the mouse they lean toward it */
+.tilt { transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .7s cubic-bezier(.16, 1, .3, 1); transform-style: preserve-3d; }
+.tilt img, .tilt video { transform: perspective(1100px) rotateX(9deg) translateY(28px) scale(.96); opacity: 0; transition: transform 1.3s cubic-bezier(.16, 1, .3, 1), opacity .9s ease; }
+.tilt.tilt-in img, .tilt.tilt-in video { transform: none; opacity: 1; }
+a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
+
+/* particle scenes (pfx.js) */
+.pfx { position: relative; width: 100%; pointer-events: none; }
+.pfx canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.pfx-hero { height: clamp(260px, 44vh, 520px); margin-top: clamp(10px, 3vh, 36px); }
+.pg-band.has-pfx { position: relative; padding-bottom: 0; overflow: hidden; }
+.pg-band .pfx-band { height: clamp(340px, 58vh, 640px); margin-top: clamp(-40px, -2vh, -10px); pointer-events: auto; }
+@media (max-width: 720px) { .pfx-hero { height: 280px; } .pg-band .pfx-band { height: 360px; } }
+@media (prefers-reduced-motion: reduce) { .tilt img, .tilt video { transform: none; opacity: 1; } }

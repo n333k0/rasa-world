@@ -1,0 +1,114 @@
+// RASA World, Tabulah feature scenes (owner, 2026-12-09: the six feature images were cropped and flat; "make them better and
+// better fit", keep the real screens, "write your message could be an animation of someone writing", "the phones could move").
+// Each <… data-tfx="rsvp|profiles|engage|message|upsell|checkin"> becomes a small live mockup built from the platform's real
+// screens and copy, drawn in the site's fonts and colours. Everything sits inside the frame (nothing is cropped), it animates
+// only while on screen, and reduced motion gets a still, finished frame. Styles: assets/css/tfx.css (loaded from here).
+(() => {
+  const me = document.querySelector('script[src*="assets/js/tfx.js"]');
+  const ROOT = me ? me.getAttribute('src').split('assets/js/tfx.js')[0] : '';
+  const IMG = ROOT + 'assets/img/final/';
+  if (!document.querySelector('link[href*="assets/css/tfx.css"]')) {
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=2'; document.head.appendChild(l);
+  }
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.6 11.5 12.5 4.8"/></svg>';
+  const grad = id => `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e9e1ff"/><stop offset=".5" stop-color="#b49cff"/><stop offset="1" stop-color="#ffc9a8"/></linearGradient></defs>`;
+  let gid = 0;
+
+  const GUESTS = [['YO', 'Yasmin Obando Osorio', 'yasmin.o@icloud.com', '#e8d96a'], ['LD', 'Lucero Diaz', 'luna@lucerod.co', '#9b6bff'], ['DF', 'Dominque Faubert', 'dominque@fau.com', '#7fd6a0'], ['MY', 'Mia Yanez', 'my.57yan@gmail.com', '#c86bff'], ['PD', 'Phoebe Davis', 'phoebe.davis@me.com', '#5fd3c4'], ['SC', 'Stevie Corso', 'stevie@corso.studio', '#53c27c'], ['SL', 'Silvana Luque', 'silvana@luque.mx', '#d06bd9'], ['EM', 'Elnaz Moghaddam', 'elnaz@berkle.io', '#8f7bff'], ['AN', 'Abbie Winn Neumayer', 'abbie@winn.co', '#6bd19a'], ['GP', 'Greta Post', 'greta@post.agency', '#c8a2ff'], ['DJ', 'Danica Johnson', 'danica.j@gmail.com', '#ff7a6b'], ['JS', 'Julie Sootman', 'julie@sootman.com', '#58c9b8']];
+  const row = ([i, n, e, c]) => `<li><b style="--c:${c}">${i}</b><span>${n}</span><i>${e}</i></li>`;
+
+  const S = {
+    rsvp: () => `
+      <div class="x-floor"></div>
+      <img class="x-phones" src="${IMG}tabulah/phones-passes.webp" alt="" loading="lazy" decoding="async">
+      <p class="x-chip x-pop"><span class="x-ok">${check}</span><span><b>RSVP confirmed</b><i>Galpin Aston Martin · Oct 17</i></span></p>`,
+
+    profiles: () => `
+      <div class="x-panel x-crm">
+        <p class="x-bar"><span class="x-dot"></span>RASA x Seaspice<em>Approved invites</em><span class="x-pill">1,061 contacts</span></p>
+        <p class="x-th"><span>Name</span><span>Email</span></p>
+        <div class="x-list"><ul>${GUESTS.map(row).join('')}</ul><ul aria-hidden="true">${GUESTS.map(row).join('')}</ul></div>
+      </div>
+      <div class="x-prof"><img src="${IMG}tabulah/fx/av-jennifer.webp" alt="" loading="lazy"><b>Jennifer Guzman</b><i>12 events · Miami, LA</i></div>
+      <span class="x-tag t1">VIP</span><span class="x-tag t2">Press</span><span class="x-tag t3">PR</span><span class="x-tag t4">Influencer</span>`,
+
+    engage: () => {
+      const node = (cls, t, sub, a, b, c) => `<div class="x-node ${cls}"><p class="x-nt">${t}<span>Edit</span></p><p class="x-ns">${sub}</p><p class="x-prog"><i></i></p><p class="x-stats"><span><b>${a}</b>Sent</span><span><b>${b}</b>Opened</span><span><b>${c}</b>Converted</span></p></div>`;
+      return `
+      <div class="x-panel x-flow">
+        <aside class="x-side"><p class="x-ws"><span class="x-dot"></span>F1 Miami</p><p class="x-nav">Dashboard</p><p class="x-nav">Patrons</p><p class="x-nav">Touchpoints</p><p class="x-nav on">Marketing campaigns</p>
+          <p class="x-tk">Tags</p><p class="x-tg"><i style="--c:#8f7bff"></i>GA ticket holder<b>210</b></p><p class="x-tg"><i style="--c:#5fd3c4"></i>VIP ticket holder<b>83</b></p><p class="x-tg"><i style="--c:#ffc9a8"></i>Table package<b>12</b></p><p class="x-tg"><i style="--c:#c86bff"></i>Noted interest<b>23</b></p></aside>
+        <p class="x-ft">Marketing campaigns <span>Add node</span></p>
+        <svg class="x-wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M60 25 H66"/><path d="M60 67 H66"/><path d="M44.5 36 V56"/><path class="x-run" d="M60 25 H66"/><path class="x-run" d="M44.5 36 V56"/><path class="x-run" d="M60 67 H66"/></svg>
+        ${node('n1', 'Influencers', 'SMS outreach · Sep 1', 100, 20, 35)}
+        ${node('n2', 'Influencers', 'Retargeting · Sep 5', 100, 20, 35)}
+        ${node('n3', 'VIPs', 'SMS outreach · Sep 1', 100, 20, 35)}
+        ${node('n4', 'VIPs', 'Retargeting · Sep 5', 100, 20, 35)}
+      </div>`;
+    },
+
+    message: () => {
+      const a = 'g' + (++gid), b = 'g' + (++gid);
+      return `
+      <svg class="x-ico x-bub" viewBox="0 0 64 64" aria-hidden="true">${grad(a)}<path fill="url(#${a})" d="M32 8c14.4 0 26 9.6 26 21.5S46.4 51 32 51c-2.6 0-5.1-.3-7.5-.9L13 56l2.6-10.2C9.7 41.9 6 36 6 29.5 6 17.6 17.6 8 32 8z"/><circle cx="21" cy="30" r="3.6" fill="#141218"/><circle cx="32" cy="30" r="3.6" fill="#141218"/><circle cx="43" cy="30" r="3.6" fill="#141218"/></svg>
+      <svg class="x-ico x-env" viewBox="0 0 64 64" aria-hidden="true">${grad(b)}<rect x="6" y="14" width="52" height="36" rx="5" fill="url(#${b})"/><path d="M8 17l24 18 24-18" fill="none" stroke="#141218" stroke-width="3" stroke-linejoin="round"/></svg>
+      <img class="x-av" src="${IMG}tabulah/fx/av-javier.webp" alt="" loading="lazy">
+      <div class="x-compose"><p class="x-to">To <b>Javier Fraire</b><span>SMS</span></p><p class="x-type"><span class="x-txt"></span><i class="x-caret"></i></p><p class="x-send">Send message</p></div>
+      <p class="x-chip x-sent"><span class="x-ok">${check}</span><span><b>Delivered</b><i>Read 2 min later</i></span></p>`;
+    },
+
+    upsell: () => {
+      const a = 'g' + (++gid);
+      return `
+      <div class="x-tiers"><span class="x-tier">General</span><span class="x-tier">VIP</span><span class="x-tier">Backstage</span></div>
+      <div class="x-up">
+        <p class="x-uh">Upgrade experience</p>
+        <div class="x-offer"><p class="x-badge">&#9733; Most popular</p><p class="x-ot">VIP upgrade<b>$120</b></p>
+          <ul><li>Skip the lines with priority entry</li><li>Relax in premium heated lounges</li><li>Enjoy exclusive private bars</li><li>Access VIP-only restrooms</li></ul>
+          <p class="x-buy"><span class="x-b1">Purchase</span><span class="x-b2">${check}Upgraded</span></p></div>
+      </div>
+      <svg class="x-ico x-arrow" viewBox="0 0 64 64" aria-hidden="true">${grad(a)}<path fill="url(#${a})" d="M40 6l16 20H46v32H34V26H24z"/><path fill="url(#${a})" opacity=".6" d="M18 26l11 13h-7v19h-8V39H7z"/></svg>`;
+    },
+
+    checkin: () => `
+      <div class="x-modal"><p class="x-pass">Pass #102384900<span>&times;</span></p><p class="x-mt">Ready to check in?</p>
+        <p class="x-f"><i>Access type</i>Early Bird Access</p><p class="x-f"><i>Name</i>Javier Fraire</p><p class="x-f"><i>Email</i>javier@rasa.world</p>
+        <p class="x-ci"><span class="x-c1">Check in</span><span class="x-c2">${check}Checked in</span></p><p class="x-cancel">Cancel</p></div>
+      <div class="x-phone"><span class="x-island"></span><p class="x-status">8:30</p>
+        <div class="x-card" style="--bg:url('${new URL(IMG + 'venues/pier-play-la-9.webp', location.href).href}')"><p class="x-ch"><span class="logo"></span><span><i>Member code</i>23JDS21D</span></p>
+          <p class="x-ev"><i>Next event</i>Pier Play<em>March 16th</em></p><p class="x-nm"><i>Name</i>Tristan Petit</p></div>
+        <div class="x-nfc"><span class="x-ring r1"></span><span class="x-ring r2"></span><span class="x-ring r3"></span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3.5" width="10" height="17" rx="2.2"/><path d="M10.5 6h3"/></svg></div>
+        <p class="x-hold">Hold near reader</p></div>
+      <p class="x-chip x-ver"><span class="x-ok">${check}</span><span><b>Pass verified</b><i>Smart check-in · 0.4s</i></span></p>`,
+  };
+
+  const MSG = ['Hey Javier, your table at Pier Play is ready.', 'Doors open at 9. Want to add a bottle on us?', 'Your VIP pass is in the app. See you tonight.'];
+  const typer = el => {
+    const out = el.querySelector('.x-txt'); let k = 0, i = 0, t = null, live = false;
+    const step = () => {
+      if (!live) return;
+      const m = MSG[k % MSG.length];
+      if (i <= m.length) { out.textContent = m.slice(0, i++); t = setTimeout(step, 38 + Math.random() * 60); return; }
+      el.classList.add('sent');
+      t = setTimeout(() => { el.classList.remove('sent'); out.textContent = ''; i = 0; k++; t = setTimeout(step, 500); }, 2600);
+    };
+    return { on() { if (live) return; live = true; step(); }, off() { live = false; clearTimeout(t); } };
+  };
+
+  const build = el => {
+    const kind = el.dataset.tfx; if (!S[kind] || el.dataset.tfxOn) return;
+    el.dataset.tfxOn = '1';
+    el.classList.add('tfx', 'tfx-' + kind);
+    el.innerHTML = `<div class="tfx-in">${S[kind]()}</div>`;
+    if (reduced) { el.classList.add('still'); if (kind === 'message') el.querySelector('.x-txt').textContent = MSG[0]; return; }
+    const ty = kind === 'message' ? typer(el) : null;
+    new IntersectionObserver(es => es.forEach(e => {
+      el.classList.toggle('on', e.isIntersecting);
+      if (ty) e.isIntersecting ? ty.on() : ty.off();
+    }), { rootMargin: '80px' }).observe(el);
+  };
+  const go = () => document.querySelectorAll('[data-tfx]').forEach(build);
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();
+  if ('MutationObserver' in window) { const mo = new MutationObserver(go); mo.observe(document.documentElement, { childList: true, subtree: true }); setTimeout(() => mo.disconnect(), 15000); }
+})();

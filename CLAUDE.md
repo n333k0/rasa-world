@@ -39,6 +39,14 @@ Example of the right shape:
     Thanks,
     Neeko
 
+## Images
+
+- Product mockups (phones, laptops, dashboards) are ALWAYS transparent cutouts (PNG/WebP with alpha), never
+  sitting on a solid black or coloured block. If a source only exists on a backdrop, cut it out first (keep any
+  glow as soft alpha) and check it over a white background before shipping. Full-bleed scene images that fill
+  their card edge to edge are the only exception.
+- Never crop a dashboard or UI screenshot: use object-fit: contain for mockups.
+
 ## Sites
 
 - Always share the live links: https://n333k0.github.io/rasa-world/final/ (A, the client's pick)
