@@ -42,5 +42,6 @@ Example of the right shape:
 ## Sites
 
 - Always share the live links: https://n333k0.github.io/rasa-world/final/ (A, the client's pick)
-  and https://n333k0.github.io/rasa-world/final-v2/ (B).
+  and https://n333k0.github.io/rasa-world/final-v2/ (B). Version C (A + Tristan's Ophelia graphic for
+  Tabulah): https://n333k0.github.io/rasa-world/final-c/ (build with VITE_VARIANT=c). Always the site's own fonts.
 - Log every client change in `docs/client-log.md` (rasa-world repo).
