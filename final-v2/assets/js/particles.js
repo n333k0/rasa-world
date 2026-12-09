@@ -36,7 +36,7 @@ const cam = new THREE.OrthographicCamera(0, 1, 0, -1, -4000, 4000);
 
 /* ---------------------------------------------------------------- the shapes */
 const phone = innerWidth < 720;
-const N = phone ? 36000 : 110000;
+const N = phone ? 36000 : (V2 ? 90000 : 110000);   // v2: a lighter field so it keeps pace with the scroll
 const NS = 11;
 const SH = Array.from({ length: NS }, () => new Float32Array(N * 4));
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
@@ -321,13 +321,22 @@ if (V2) {
     '.pg-hero': () => el => { const r = el.getBoundingClientRect(); return { s: 1, x: W_() / 2, y: r.top + r.height * .5, size: Math.min(W_(), H_()) * (phone ? .2 : .14), f: .4, spin: 0 }; },
     // the slate and Tabulah's hub: a clean ring instead of the cube
     '.slate': () => el => { const r = rectOf($('.slate-t', el) || el), m = Math.min(W_(), H_());
-      return { s: 5, x: W_() / 2, y: r ? r.top + r.height / 2 : H_() / 2, size: m * (phone ? .4 : .34), f: .4, spin: 0, ring: 1 }; },
+      return { s: 3, x: W_() / 2, y: r ? r.top + r.height / 2 : H_() / 2, size: m * (phone ? .46 : .4), f: .34, spin: .1, galaxy: 1 }; },
     '.tabulah': () => el => { const h = rectOf($('.hub-core', el)) || rectOf(el);
       return { s: 5, x: h.left + h.width / 2, y: h.top + h.height / 2, size: Math.max(50, h.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; },
     // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another
-    // "Demand more from life." with the wave of points running behind it (owner, 2026-12-09)
-    '.v2-end': () => el => { const h = rectOf($('.end-t', el)) || el.getBoundingClientRect();
-      return { s: 6, x: W_() / 2, y: h.top + h.height * .62, size: W_() / 2 / 1.3, f: .9, spin: 0, sea: 1 }; },
+    '.v2-end': () => el => {
+      if (EARTH) { const h = rectOf($('.end-t', el)) || el.getBoundingClientRect();   // /final/: the wave runs behind the line
+        return { s: 6, x: W_() / 2, y: h.top + h.height * .62, size: W_() / 2 / 1.3, f: .9, spin: 0, sea: 1 }; }
+      // /final-v2/: the line itself in points, then the RASA mark and the RASA names, one after another
+      const r = el.getBoundingClientRect(), W = W_(), H = H_();
+      if (endLast < time - .5) { endStart = time; endI = -1; }
+      endLast = time;
+      const i = Math.floor((time - endStart) / 4.2) % ENDSEQ.length, w = ENDSEQ[i];
+      if (i !== endI) { endI = i; if (w) { endBuf = to === 9 ? 10 : 9; fillText(endBuf, w); } }
+      const sz = Math.min(W * .9 / 3.2, H * .4 / 1.46);
+      return { s: w ? endBuf : 1, x: W / 2, y: r.top + r.height * .5, size: w ? sz : sz * .6, f: .66, spin: 0 };
+    },
     '.foot': () => () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .5 }),
   };
   CH.forEach(c => { if (O[c.s]) c.fn = O[c.s](c.fn); });
@@ -340,8 +349,8 @@ function chapter() {
 }
 
 /* ---------------------------------------------------------------- v2: words drawn in points */
-const ENDW = ['RASA Experiences', 'RASA Creates', 'Tabulah', 'Atelier by RASA'];
-let endStart = 0, endLast = -9, endI = -1;
+const ENDSEQ = ['Demand more from life.', null, 'RASA Experiences', 'RASA Creates', 'Tabulah', 'Atelier by RASA'];   // null: the RASA mark
+let endStart = 0, endLast = -9, endI = -1, endBuf = 9;
 const FONT = getComputedStyle(document.body).fontFamily || 'sans-serif';
 function fillText(idx, word) {
   const W = 1600, H = 280, c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -356,11 +365,11 @@ function fillText(idx, word) {
   geo.attributes['aS' + idx].needsUpdate = true;
 }
 // v2's moons: the three named ones float near their labels, the two small ones orbit all the way round
-const ORB = [[2.55, .94, .32], [.26, .98, .22], [-.62, .9, .38]];
+const ORB = [[2.55, .94, .32], [.5, .98, .22], [-.78, .9, .38]];   // up-left, up-right, down-right: clear of the line of text
 function moons(t) {
   const M = U.uMoon.value;
   ORB.forEach(([a0, r0, z0], j) => {
-    const a = a0 + .14 * Math.sin(t * .23 + j * 2.1), r = (EARTH ? 1.12 : 1) * r0 + .05 * Math.sin(t * .37 + j);
+    const a = a0 + .14 * Math.sin(t * .23 + j * 2.1), r = (EARTH ? 1.12 : phone ? .96 : 1.16) * r0 + .05 * Math.sin(t * .37 + j);
     M[j].set(Math.cos(a) * r, Math.sin(a) * r * .92 + .03 * Math.sin(t * .5 + j), z0 + .18 * Math.sin(t * .19 + j * 1.3));
   });
 
@@ -469,7 +478,8 @@ function frame(now) {
   }
   k = Math.min(1, k + dt / (reduced ? .01 : 1.7));
   // the target keeps up with the scroll; the size eases
-  const e = 1 - Math.exp(-dt * (t.exact ? 30 : 9));
+  // v2 (owner: "it lags a bit when you scroll"): once formed, the shape sits exactly on its section; it only eases mid-morph
+  const e = V2 && (k >= 1 || t.exact) ? 1 : 1 - Math.exp(-dt * (t.exact ? 30 : V2 ? 16 : 9));
   sh.x = lerp(sh.x, t.x, e); sh.y = lerp(sh.y, t.y, e); sh.size = lerp(sh.size, t.size, t.exact ? 1 : e); sh.f = lerp(sh.f, t.f, 1 - Math.exp(-dt * 4));
   // only the bodies turn (world, cube, galaxy); the mark, the map, the ring, the sea and the dust stay square to the screen
   for (const s of [0, 2, 3]) spinAcc[s] += dt * (reduced ? 0 : (s === to ? (t.spin ?? .2) : .2)) * (s === 0 ? .6 : 1);

@@ -310,3 +310,54 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 .fv2 .hud-lines .aim.hot { stroke: #c9ccff; }
 .fv2 .hud-lines .link { stroke: rgba(201, 204, 255, .35); stroke-width: 1; stroke-dasharray: 2 6; animation: hudLink 2.4s linear infinite; }
 @keyframes hudLink { to { stroke-dashoffset: -16; } }
+
+/* ---- /final-v2/ round (owner, 2026-12-09) */
+/* the video sharp (no upscale); the three phases fade in over it instead of wiping up as blocks */
+.fplanet .film-v { transform: none; }
+.fplanet .tri-s { clip-path: none; opacity: var(--r, 0); }
+.fplanet .tri-s img { transform: scale(calc(1.05 - var(--r, 0) * .05)); transform-origin: 50% 50%; }
+.fplanet .tri-s figcaption { top: 50%; }
+.fplanet .tri-nav { position: absolute; left: 50%; bottom: clamp(26px, 5vh, 44px); transform: translateX(-50%); z-index: 3; display: flex; gap: clamp(18px, 3vw, 44px);
+  opacity: calc(var(--co0, 1)); pointer-events: auto; }
+.fplanet .tri-nav a { font: 400 .68rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(243, 242, 247, .5); text-decoration: none;
+  padding-top: 10px; border-top: 2px solid rgba(255, 255, 255, .16); min-width: 9rem; transition: color .3s ease, border-color .3s ease; }
+.fplanet .tri-nav a.on { color: var(--cream); border-top-color: #c9ccff; }
+@media (max-width: 720px) { .fplanet .tri-nav { gap: 12px; width: calc(100% - 32px); } .fplanet .tri-nav a { min-width: 0; flex: 1; font-size: .58rem; } }
+/* the names around the bigger world */
+.fplanet .hud { --R: min(48vw, 52svh); }
+@media (max-width: 720px) { .fplanet .hud { --R: 27vw; } }
+/* the bigger picture: the photos right under the line */
+.fplanet .gal-stage { top: 49%; }
+@media (max-width: 720px) { .fplanet .gal-stage { top: 44%; } }
+/* the end: the line is drawn in points (particles.js); the text stays for screen readers */
+.fplanet .v2-end { min-height: 100svh; padding: 0; }
+.fplanet .v2-end .end-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* case studies as an editorial list */
+.wl { list-style: none; margin: clamp(28px, 5vh, 48px) 0 clamp(28px, 4vh, 40px); padding: 0; border-top: 1px solid var(--line); }
+.wl li { border-bottom: 1px solid var(--line); }
+.wl-a { display: grid; grid-template-columns: 3rem 9rem 1fr minmax(0, 15rem) 2rem; align-items: center; gap: clamp(14px, 2vw, 28px); padding: 14px 0; color: var(--cream); text-decoration: none; transition: background .3s ease; }
+.wl-n { font: 400 .7rem/1 var(--mono); color: var(--mute); letter-spacing: .1em; }
+.wl-ph { aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #111; }
+.wl-ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.wl-t { font: 300 clamp(1.05rem, 1.6vw, 1.5rem)/1.2 var(--display); letter-spacing: -.02em; }
+.wl-k { font: 400 .66rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.wl-go { justify-self: end; opacity: .5; transition: transform .3s ease, opacity .3s ease; }
+.wl-a:hover { background: rgba(255, 255, 255, .03); }
+.wl-a:hover .wl-ph img { transform: scale(1.06); }
+.wl-a:hover .wl-go { opacity: 1; transform: translateX(4px); }
+@media (max-width: 720px) {
+  .wl-a { grid-template-columns: 6.5rem 1fr 1.4rem; gap: 14px; }
+  .wl-n { display: none; }
+  .wl-k { grid-column: 2; grid-row: 2; margin-top: -8px; }
+  .wl-ph { grid-row: span 2; }
+  .wl-go { grid-row: span 2; grid-column: 3; grid-row-start: 1; }
+}
+
+/* both: "Welcome to RASA World" rises out of a mask, sharp and quick */
+.fv2 .hero-after { opacity: 1; }
+.fv2 .hero-after > * { transform: translateY(calc((1 - var(--ao, 0)) * 105%)); clip-path: inset(0 0 calc((1 - var(--ao, 0)) * 105%) 0); }
+.fv2 .hero-after > .after-t { transition-delay: 0s; }
+@media (max-width: 720px) {
+  .fplanet .hud-a { top: calc(41% - var(--R) - 92px); }
+  .fplanet .hud-b { top: calc(41% - var(--R) - 74px); }
+}

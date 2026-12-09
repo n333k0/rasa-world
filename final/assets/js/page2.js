@@ -5,9 +5,9 @@
 // default in CSS; this file only refines it.
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // the circle the film closes into; the client site (html.site) makes it bigger so "RASA World" sits well inside it (2026-11-18)
-const FV2 = document.documentElement.classList.contains('fv2');
+const FV2 = document.documentElement.classList.contains('fv2'), FPLANET = document.documentElement.classList.contains('fplanet');
 // fv2: the circle is the size of the floating world, and on phones it sits higher so "RASA World" can read below it
-const heroD = () => FV2 ? (innerWidth < 600 ? .52 : .46) : document.documentElement.classList.contains('site') ? (innerWidth < 600 ? .82 : .62) : .44;
+const heroD = () => FV2 ? (innerWidth < 600 ? .52 : FPLANET ? .54 : .46) : document.documentElement.classList.contains('site') ? (innerWidth < 600 ? .82 : .62) : .44;
 const heroCY = () => FV2 && innerWidth < 720 ? .41 : .5;
 const heroCopy = document.querySelector('.hero-copy');
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -58,17 +58,19 @@ matchMedia('(min-width: 1024px)').addEventListener('change', m => m.matches && s
 
 /* ---------------------------------------------------------------- 01 hero: the film closes into a circle, the circle becomes the world */
 const hero = $('.hero'), heroPin = $('.hero-pin'), film = $('.film'), filmV = $('.film-v');
-const tri = [...document.querySelectorAll('.tri-s')];
+const tri = [...document.querySelectorAll('.tri-s')], triNav = [...document.querySelectorAll('.tri-nav a')], triNavEl = document.querySelector('.tri-nav');
 function heroScene() {
   // v2 (site-v2.html): the first half of the pin is the intro, three photos rising one over the other with a line each
   // (client's Atlas Card reference); the film-into-world timeline then runs on the second half
   const P = pinP(hero), intro = tri.length > 0;
   const fv2 = !!hero && hero.classList.contains('hero-world');
   const p = fv2 ? .6 + .4 * P : intro ? seg(P, .47, 1) : P; RW.hero = p;
+  if (triNavEl) triNavEl.style.opacity = (io(seg(P, .1, .19)) * (1 - seg(P, .44, .5))).toFixed(3);
   if (intro) tri.forEach((t, i) => {
     const a = .1 + i * .12, r = io(seg(P, a, a + .09));
     const tx = seg(P, a + .05, a + .1) * (i < 2 ? 1 - seg(P, a + .12, a + .15) : 1) * (1 - seg(P, .44, .5));
     setVar(t, '--r', r.toFixed(4)); setVar(t, '--t', tx.toFixed(3));
+    if (triNav[i]) triNav[i].classList.toggle('on', r > .5 && !(tri[i + 1] && io(seg(P, .1 + (i + 1) * .12, .19 + (i + 1) * .12)) > .5));
   });
   // measured on the pinned box, not the window: on phones the box is the small viewport (100svh) while innerHeight grows
   // when the browser bars hide, and the difference squashed the circle (owner, 2026-11-19: "not always a complete circle")
@@ -86,7 +88,8 @@ function heroScene() {
   if (heroCopy) heroCopy.style.pointerEvents = c > .5 ? 'none' : '';
   setVar(film, '--ir', (lerp(0, D / 2, k)).toFixed(1) + 'px'); setVar(film, '--fs', (1 + k * .35).toFixed(3));
   setVar(film, '--fo', (1 - seg(p, .56, .68)).toFixed(3));
-  const a = fv2 ? seg(P, .02, .2) * (1 - seg(P, .8, 1)) : seg(p, .62, .74) * (1 - seg(p, .9, 1));
+  // fv2 (owner, 2026-12-09): "RASA World" rises out of a mask, quickly, as the world forms (less scroll than before)
+  const a = FV2 ? io(seg(p, .58, .66)) * (1 - io(seg(p, .94, 1))) : seg(p, .62, .74) * (1 - seg(p, .9, 1));
   setVar(heroPin, '--ao', a.toFixed(3)); setVar(heroPin, '--ay', ((1 - a) * 30).toFixed(1));
   if (filmV) { const vis = p < .7; if (vis && filmV.paused) filmV.play().catch(() => {}); else if (!vis && !filmV.paused) filmV.pause(); }
 }
