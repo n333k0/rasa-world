@@ -523,3 +523,11 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 @media (max-height: 820px) { .m-nav > a:not(.pill-cta):not(.m-ev) { font-size: clamp(1.8rem, 8vw, 2.5rem); padding: 2px 0; } .m-pages { margin-top: 14px; padding-top: 12px; gap: 4px 16px; } }
 /* external links and the ticker: a drawn arrow, never the ↗ character (phones turn it into an emoji) */
 .foot-cols a .ar, .tk-cta .ar { width: .62em; height: .62em; vertical-align: .08em; margin-left: .15em; }
+
+/* hero film (owner, 2026-12-09): always full screen. Desktop crops as little as possible (a 16:10 screen loses ~4% top and
+   bottom of the 1.45:1 film); only very wide screens keep the whole frame on its blurred copy. Phones fill the screen. */
+@media (max-aspect-ratio: 19/10) { .fv2 .film-v { object-fit: cover; } }
+@media (max-width: 720px) {
+  .fv2 .film-v { object-fit: cover; object-position: 50% 50%; }
+  .fv2 .film-shade { background: linear-gradient(180deg, rgba(9, 9, 11, .55), rgba(9, 9, 11, .3) 35%, rgba(9, 9, 11, .35) 60%, rgba(9, 9, 11, .85)); }
+}
