@@ -458,3 +458,36 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 .fv2 .numbers { padding-top: 40px; min-height: 0; }
 .fv2 .numbers .wrap { min-height: 58svh; }
 @media (max-width: 720px) { .fv2 .numbers { padding-top: 24px; } }
+
+/* Version C (/final-c/): Tabulah built around Tristan's Ophelia graphic, in the site's own type */
+.oph { display: grid; gap: clamp(28px, 4vh, 48px); }
+.oph-head { display: grid; gap: 18px; max-width: 52rem; }
+.oph-ai { display: grid; gap: 10px; justify-items: center; text-align: center; margin-top: clamp(24px, 5vh, 60px); }
+.oph-ai .eyebrow { justify-content: center; }
+.oph-t { margin: 0; font: 300 clamp(1.8rem, 3vw, 2.8rem)/1.05 var(--display); letter-spacing: -.04em; color: var(--cream); }
+.oph-s { margin: 0; font: 400 .95rem/1.5 var(--body); color: var(--mute); }
+.oph-hub { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
+.oph-side { list-style: none; margin: 0; padding: 0; display: grid; }
+.oph-side li { padding: 16px 0; border-bottom: 1px solid var(--line); font: 400 .72rem/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); }
+.oph-out li { text-align: right; }
+.oph-core { width: clamp(120px, 11vw, 160px); aspect-ratio: 1 / 1.1; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, rgba(186, 160, 255, .55), rgba(120, 200, 255, .35)); position: relative; }
+.oph-core::before { content: ""; position: absolute; inset: 2px; clip-path: inherit; background: radial-gradient(circle at 50% 40%, #1a1724, #0b0a10 75%); }
+.oph-core .logo { position: relative; width: 58%; color: var(--cream); }
+.oph-tree { width: 66%; height: 40px; margin: -12px auto -24px; display: block; }
+.oph-tree path { fill: none; stroke: rgba(186, 170, 255, .55); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.oph-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+.oph-card { display: grid; align-content: start; gap: 8px; padding: 22px 14px 14px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .08); background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .01)); }
+.oph-ct { margin: 0 8px; font: 300 clamp(1.4rem, 2vw, 2rem)/1.1 var(--display); letter-spacing: -.03em; color: var(--cream); }
+.oph-img { margin: 14px 0 0; aspect-ratio: 16 / 11; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 4%; padding: 6%; background: radial-gradient(ellipse at 50% 60%, rgba(140, 120, 255, .14), rgba(255, 255, 255, .02) 70%); }
+.oph-img img { min-width: 0; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, .5)); }
+.oph-img.n2 img:first-child { flex: 3; } .oph-img.n2 img:last-child { flex: 1; }
+.oph-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.oph-chips li { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font: 400 .7rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgba(243, 242, 247, .75); }
+@media (max-width: 900px) {
+  .oph-hub { grid-template-columns: 1fr; justify-items: center; }
+  .oph-side { width: 100%; } .oph-out li { text-align: left; }
+  .oph-core { order: -1; }
+  .oph-tree { display: none; }
+  .oph-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut) 6px; scrollbar-width: none; }
+  .oph-card { scroll-snap-align: start; }
+}
