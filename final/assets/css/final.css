@@ -194,3 +194,41 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 .final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-btns { justify-content: center; }
 .final.inner .pg-stats { justify-content: center; }
 .final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > :is(.pg-chips, .pg-k) { justify-content: center; text-align: center; margin-left: auto; margin-right: auto; }
+
+/* v2 (/final-v2/): "Demand more from life." at the top of its screen, the RASA words in points below it */
+.fv2 .v2-end { min-height: 115svh; padding-top: 14vh; place-items: start center; }
+.fv2 .v2-end .end-t { position: relative; z-index: 2; }
+
+/* v2 hero names: plain text in small corner brackets (no card), a line from each to its moon */
+.fv2 .hud-i { --c: rgba(243, 242, 247, .62); --l: 9px; border: 0; border-radius: 0; padding: 10px 14px 11px;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px, linear-gradient(var(--c), var(--c)) left top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px, linear-gradient(var(--c), var(--c)) right top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l);
+  background-repeat: no-repeat; text-shadow: 0 1px 14px rgba(9, 9, 11, .9);
+  transition: --l .3s ease, transform .4s var(--ease); }
+.fv2 .hud-i:hover, .fv2 .hud-i:focus-visible, .fv2 .hud-i.hot { --c: #c9ccff; --l: 14px; border-color: transparent;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px, linear-gradient(var(--c), var(--c)) left top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px, linear-gradient(var(--c), var(--c)) right top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l);
+  background-repeat: no-repeat; }
+.fv2 .hud-lines polyline { stroke: rgba(243, 242, 247, .42); stroke-dasharray: 3 3; }
+.fv2 .hud-lines polyline.hot { stroke: #c9ccff; stroke-dasharray: none; }
+.fv2 .hud-lines circle { r: 3; }
+.fv2 .hud-d { contain: inline-size; }
+.fv2 .hud-i:hover .hud-d, .fv2 .hud-i:focus-visible .hud-d, .fv2 .hud-i.hot .hud-d { contain: none; max-width: 15rem; }
+
+/* no lonely last words: lines are balanced (headlines) or kept from orphaning (paragraphs) */
+.final h1, .final h2, .final h3, .final .after-t, .final .end-t { text-wrap: balance; }
+.final p { text-wrap: pretty; }
+/* the hero's "Where technology…" reads as one paragraph on phones, in even lines */
+@media (max-width: 720px) {
+  .final .hero-after .after-d { max-width: 20em; margin-inline: auto; text-wrap: balance; }
+  .final .hero-after .after-d br { display: none; }
+}
+/* the Tabulah mockup sits in the middle of its card */
+.final .pl-card.pl-ui .pl-ph img { object-position: 50% 50%; padding: 7% 5%; }
+.final .pillars-v3 .pl-card.pl-ui .pl-ph img, .final .pl-card.pl-ui .pl-ph img { transform: translateY(var(--py, 0px)); }

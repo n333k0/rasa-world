@@ -220,3 +220,15 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 .fv2 .hud-lines circle { r: 3; }
 .fv2 .hud-d { contain: inline-size; }
 .fv2 .hud-i:hover .hud-d, .fv2 .hud-i:focus-visible .hud-d, .fv2 .hud-i.hot .hud-d { contain: none; max-width: 15rem; }
+
+/* no lonely last words: lines are balanced (headlines) or kept from orphaning (paragraphs) */
+.final h1, .final h2, .final h3, .final .after-t, .final .end-t { text-wrap: balance; }
+.final p { text-wrap: pretty; }
+/* the hero's "Where technology…" reads as one paragraph on phones, in even lines */
+@media (max-width: 720px) {
+  .final .hero-after .after-d { max-width: 20em; margin-inline: auto; text-wrap: balance; }
+  .final .hero-after .after-d br { display: none; }
+}
+/* the Tabulah mockup sits in the middle of its card */
+.final .pl-card.pl-ui .pl-ph img { object-position: 50% 50%; padding: 7% 5%; }
+.final .pillars-v3 .pl-card.pl-ui .pl-ph img, .final .pl-card.pl-ui .pl-ph img { transform: translateY(var(--py, 0px)); }

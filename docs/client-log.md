@@ -41,3 +41,4 @@ Every client request: what they asked, what we did, and whether it reached them.
 - The same floating system replaces the Earth in Numbers, the universes intro, the portals and the inner pages. The footprint keeps its globe and venue map.
 - "Demand more from life." now sits at the top of its screen; below it, the particles cycle the RASA logo, "RASA Experiences", "RASA Creates", "Tabulah" and "Atelier by RASA".
 - (later) V2 hero names changed from cards to plain text in small corner brackets, with dashed lines to their moons.
+- (later) Both versions: hero subline is one balanced paragraph on phones, no orphan words site-wide; Tabulah mockup centered in its card.

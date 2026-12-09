@@ -17,7 +17,9 @@ const seg = (t, a, b) => clamp((t - a) / (b - a));
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const RW = window.RW || (window.RW = {});
 const root = document.documentElement;
-const BASE = new URL('../../', import.meta.url).href;   // the site's root, wherever it is hosted
+const BASE = new URL('../../', import.meta.url).href;
+// v2 (/final-v2/): floating worlds instead of the Earth in the hero, RASA things under "Demand more from life"
+const V2 = root.classList.contains('fv2') || /\/final-v2\//.test(location.pathname);   // the site's root, wherever it is hosted
 
 let cv = $('canvas.pt');
 if (!cv) { cv = document.createElement('canvas'); cv.className = 'pt'; cv.setAttribute('aria-hidden', 'true'); document.body.prepend(cv); }
@@ -33,7 +35,7 @@ const cam = new THREE.OrthographicCamera(0, 1, 0, -1, -4000, 4000);
 /* ---------------------------------------------------------------- the shapes */
 const phone = innerWidth < 720;
 const N = phone ? 36000 : 110000;
-const NS = 8;
+const NS = 11;
 const SH = Array.from({ length: NS }, () => new Float32Array(N * 4));
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
 const rnd = Math.random;
@@ -87,6 +89,19 @@ for (let i = 0; i < N; i++) {
   }
   // dust: a sparse field (most points rest invisible)
   SH[7].set([rnd() * 2 - 1, rnd() * 2 - 1, rnd() * 2 - 1, rnd() < (phone ? .05 : .03) ? .55 + rnd() * .45 : 0], o);
+  // v2's system (owner, 2026-12-09: "a circle with other circles floating around, not pointing at a part of the world"):
+  // a patterned planet with three moons (the three names) and two small satellites. xyz is the point's place on its own
+  // body; w carries the body (0 the planet, 1-5 the moons) and the brightness: w = body * 10 + brightness.
+  {
+    const e = rnd(), body = e < .66 ? 0 : e < .75 ? 1 : e < .84 ? 2 : e < .93 ? 3 : e < .965 ? 4 : 5;
+    const rad = [.6, .15, .12, .135, .055, .045][body];
+    const u = rnd() * 2 - 1, th = rnd() * TAU, la = Math.asin(u), r = Math.sqrt(1 - u * u);
+    let b;
+    if (body === 0) { const band = .5 + .5 * Math.cos(la * 16); b = band > .62 ? 1 : (Math.abs(Math.sin(th * 6)) > .97 ? .7 : .16); }
+    else if (body <= 3) b = rnd() < .8 ? 1 : .4; else b = .9;
+    SH[8].set([Math.cos(th) * r * rad, u * rad, Math.sin(th) * r * rad, body * 10 + b], o);
+  }
+  SH[9].set(SH[1].subarray(o, o + 4), o); SH[10].set(SH[1].subarray(o, o + 4), o);
 }
 
 const geo = new THREE.BufferGeometry();
@@ -100,16 +115,17 @@ const U = {
   uRA: { value: new THREE.Matrix3() }, uRB: { value: new THREE.Matrix3() },
   uTime: { value: 0 }, uDpr: { value: 1 }, uPtr: { value: new THREE.Vector2(-1e4, -1e4) }, uView: { value: new THREE.Vector2(1, 1) },
   uScroll: { value: 0 }, uHi: { value: new THREE.Vector4(0, 0, 1, 0) }, uPt: { value: 1 },
+  uMoon: { value: Array.from({ length: 5 }, () => new THREE.Vector3()) }, uHiId: { value: 0 },
 };
 const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: U,
   vertexShader: /* glsl */`
-    attribute vec4 aS1, aS2, aS3, aS4, aS5, aS6, aS7; attribute vec4 aRnd;
+    attribute vec4 aS1, aS2, aS3, aS4, aS5, aS6, aS7, aS8, aS9, aS10; attribute vec4 aRnd;
     uniform float uFrom, uTo, uK, uSA, uSB, uFA, uFB, uTime, uDpr, uScroll, uPt;
-    uniform vec3 uCA, uCB; uniform mat3 uRA, uRB; uniform vec2 uPtr, uView; uniform vec4 uHi;
+    uniform vec3 uCA, uCB; uniform mat3 uRA, uRB; uniform vec2 uPtr, uView; uniform vec4 uHi; uniform vec3 uMoon[5]; uniform float uHiId;
     varying float vA; varying vec3 vCol; varying float vCore;
     vec4 shape(float s) {
-      vec4 v = s < .5 ? vec4(position, 0.) : s < 1.5 ? aS1 : s < 2.5 ? aS2 : s < 3.5 ? aS3 : s < 4.5 ? aS4 : s < 5.5 ? aS5 : s < 6.5 ? aS6 : aS7;
+      vec4 v = s < .5 ? vec4(position, 0.) : s < 1.5 ? aS1 : s < 2.5 ? aS2 : s < 3.5 ? aS3 : s < 4.5 ? aS4 : s < 5.5 ? aS5 : s < 6.5 ? aS6 : s < 7.5 ? aS7 : s < 8.5 ? aS8 : s < 9.5 ? aS9 : aS10;
       if (s < .5) v.w = aS1.w * 0. + v.w;                                   // (position.w is not passed: rebuilt below)
       return v;
     }
@@ -118,9 +134,22 @@ const mat = new THREE.ShaderMaterial({
     vec3 holo(float t) { t = fract(t) * 5.;
       vec3 c0 = vec3(.71, .61, 1.), c1 = vec3(.56, .83, 1.), c2 = vec3(.79, .97, .89), c3 = vec3(1., .84, .66), c4 = vec3(1., .62, .85);
       return t < 1. ? mix(c0, c1, t) : t < 2. ? mix(c1, c2, t - 1.) : t < 3. ? mix(c2, c3, t - 2.) : t < 4. ? mix(c3, c4, t - 3.) : mix(c4, c0, t - 4.); }
+    float body(vec4 v, float s) { return s > 7.5 && s < 8.5 ? floor(v.w / 10. + .001) : 0.; }
+    float bri(vec4 v, float s) { return v.w - body(v, s) * 10.; }
+    float isSolid(float s) { return (s < .5 || (s > 1.5 && s < 2.5) || (s > 7.5 && s < 8.5)) ? 1. : 0.; }
     vec3 place(vec4 v, float s, mat3 Rm, vec3 C, float S, out float depth, out float lit) {
       vec3 p = v.xyz;
-      if (s > 6.5) {                                                       // dust: fills the screen and drifts with the scroll
+      if (s > 7.5 && s < 8.5) {                                            // v2's system: each body lit and shaded on its own
+        float id = body(v, s); vec3 l = p, c = vec3(0.);
+        if (id < .5) { float a = uTime * .12; l = vec3(l.x * cos(a) + l.z * sin(a), l.y, -l.x * sin(a) + l.z * cos(a)); }
+        else { int j = int(id + .5) - 1; c = j == 0 ? uMoon[0] : j == 1 ? uMoon[1] : j == 2 ? uMoon[2] : j == 3 ? uMoon[3] : uMoon[4]; }
+        vec3 cr = Rm * c, n = normalize(Rm * l + 1e-5); p = cr + Rm * l;
+        depth = n.z * .5 + .5;
+        lit = .28 + .95 * clamp(dot(n, normalize(vec3(-.55, .6, .75))), 0., 1.);
+        if (id > .5 && cr.z < 0. && length(cr.xy) < .6) lit *= .12;          // a moon passing behind the planet
+        return vec3(C.x + p.x * S, C.y - p.y * S, p.z * S);
+      }
+      if (s > 6.5 && s < 7.5) {                                          // dust: fills the screen and drifts with the scroll
         p.y = mod(p.y + 1. - uScroll * .00022 * (.4 + aRnd.x), 2.) - 1.;
         p.xy += .02 * vec2(sin(uTime * .21 + aRnd.y * 40.), cos(uTime * .17 + aRnd.z * 40.));
         depth = p.z * .5 + .5; lit = 1.;
@@ -150,13 +179,14 @@ const mat = new THREE.ShaderMaterial({
       vec2 dp = s.xy - uPtr; float pd = length(dp); s.xy += dp / max(pd, 1.) * 26. * exp(-pd * pd / 7000.);
       gl_Position = projectionMatrix * viewMatrix * vec4(s.x, -s.y, 0., 1.);
       float depth = mix(dA, dB, k), lit = mix(lA, lB, k);
-      float w = mix(a.w * uFA, b.w * uFB, k);
+      float w = mix(bri(a, uFrom) * uFA, bri(b, uTo) * uFB, k);
       // the back of a solid body is barely there, so it reads as solid (Gather's look)
-      float solid = mix(uFrom < .5 || (uFrom > 1.5 && uFrom < 2.5) ? 1. : 0., uTo < .5 || (uTo > 1.5 && uTo < 2.5) ? 1. : 0., k);
+      float solid = mix(isSolid(uFrom), isSolid(uTo), k);
       float back = mix(1., smoothstep(.22, .62, depth), solid);
       // a highlighted place on the world (HUD hover)
       float hi = 0.;
       if (uHi.w > 0. && uTo < .5) { vec3 q = normalize(uRB * b.xyz); hi = uHi.w * smoothstep(.965, .998, dot(q, normalize(uHi.xyz))); }
+      if (uHiId > .5 && uTo > 7.5 && uTo < 8.5 && abs(body(b, uTo) - uHiId) < .5) hi = 1.;
       float sp = aRnd.y > .992 ? 1.9 : 1.;
       gl_PointSize = uDpr * uPt * (1.15 + aRnd.y * .9) * sp * (.75 + depth * .45) * (1. + hi * .6);
       vec3 cream = vec3(.96, .94, .9);
@@ -256,6 +286,32 @@ const CH = [
   // inner pages: a small world in the page's opening, dust below it
   ['.pg-hero', el => { const r = el.getBoundingClientRect(); return { s: 0, x: W_() / 2, y: r.top + r.height * .5, size: Math.min(W_(), H_()) * (phone ? .3 : .26), f: .45, spin: .15 }; }],
 ].map(([s, fn]) => ({ s, fn, el: $(s) })).filter(c => c.el);
+if (V2) {
+  // the Earth becomes the floating system wherever it stood alone; the footprint keeps its globe and map
+  const sys = fn => el => { const r = fn(el); if (r.s === 0) { r.s = 8; r.spin = 0; } return r; };
+  const O = {
+    '.hero': () => () => {
+      const p = RW.hero ?? 0, B = RW.heroBox || { x: W_() / 2, y: H_() / 2, D: Math.min(W_(), H_()) * .6 };
+      if (p < .3) return { s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .55 };
+      if (p < .6) return { s: 2, x: B.x, y: B.y, size: B.D * .5, f: .85, spin: .5 };
+      return { s: 8, x: B.x, y: B.y, size: B.D * .5 * .76, f: 1, spin: 0, hud: 1 };
+    },
+    '.numbers': sys, '.uni-intro': sys, '.portals': sys, '.pg-hero': sys,
+    // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another
+    '.v2-end': () => el => {
+      const r = el.getBoundingClientRect(), h = rectOf($('.end-t', el)), W = W_(), H = H_();
+      if (endLast < time - .5) { endStart = time; endI = -1; }
+      endLast = time;
+      const i = Math.floor((time - endStart) / 4.2) % (ENDW.length + 1);
+      if (i !== endI) { endI = i; if (i > 0) fillText(i % 2 ? 9 : 10, ENDW[i - 1]); }
+      const top = h ? h.bottom : r.top + r.height * .3, y = top + (r.bottom - top) * .45;
+      const sz = Math.min(W * .84 / 3.2, H * .42 / 1.46);
+      return { s: i === 0 ? 1 : i % 2 ? 9 : 10, x: W / 2, y, size: i === 0 ? sz * .62 : sz, f: .62, spin: 0 };
+    },
+    '.foot': () => () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .5 }),
+  };
+  CH.forEach(c => { if (O[c.s]) c.fn = O[c.s](c.fn); });
+}
 const DUST = { s: 7, x: innerWidth / 2, y: innerHeight / 2, size: 1, f: .7 };
 function chapter() {
   const mid = innerHeight / 2; let best = null;
@@ -263,16 +319,45 @@ function chapter() {
   return best;
 }
 
+/* ---------------------------------------------------------------- v2: words drawn in points */
+const ENDW = ['RASA Experiences', 'RASA Creates', 'Tabulah', 'Atelier by RASA'];
+let endStart = 0, endLast = -9, endI = -1;
+const FONT = getComputedStyle(document.body).fontFamily || 'sans-serif';
+function fillText(idx, word) {
+  const W = 1600, H = 280, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.font = `400 190px ${FONT}`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+  const tw = Math.min(W - 40, x.measureText(word).width); x.fillText(word, W / 2, H / 2, W - 40);
+  const d = x.getImageData(0, 0, W, H).data, on = [];
+  for (let y = 0; y < H; y += 1) for (let X = 0; X < W; X += 1) if (d[(y * W + X) * 4 + 3] > 128) on.push(X, y);
+  if (!on.length) return;
+  const sc = Math.min(.9 / 190, 3.2 / tw), s = SH[idx], n = on.length / 2;
+  for (let i = 0; i < N; i++) { const j = Math.floor(rnd() * n) * 2; s.set([(on[j] - W / 2) * sc + (rnd() - .5) * .003, -(on[j + 1] - H / 2) * sc, (rnd() - .5) * .06, rnd() < .7 ? 1 : .25], i * 4); }
+  geo.attributes['aS' + idx].needsUpdate = true;
+}
+// v2's moons: the three named ones float near their labels, the two small ones orbit all the way round
+const ORB = [[2.55, 1.08, .32], [.26, 1.14, .22], [-.62, 1.02, .38]];
+function moons(t) {
+  const M = U.uMoon.value;
+  ORB.forEach(([a0, r0, z0], j) => {
+    const a = a0 + .14 * Math.sin(t * .23 + j * 2.1), r = r0 + .05 * Math.sin(t * .37 + j);
+    M[j].set(Math.cos(a) * r, Math.sin(a) * r * .92 + .03 * Math.sin(t * .5 + j), z0 + .18 * Math.sin(t * .19 + j * 1.3));
+  });
+  [[1.32, .5, .11, 0], [1.45, -.38, .075, 2.4]].forEach(([r, inc, sp, ph], j) => {
+    const a = ph + t * sp; M[3 + j].set(Math.cos(a) * r, Math.sin(a) * r * Math.sin(inc), Math.sin(a) * r * Math.cos(inc));
+  });
+}
+
 /* ---------------------------------------------------------------- rotation per shape */
 const q = new THREE.Quaternion(), qx = new THREE.Quaternion(), m4 = new THREE.Matrix4();
 const AY = new THREE.Vector3(0, 1, 0), AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1);
 const spinAcc = new Float32Array(NS);
-const TILT = [-.32, 0, -.42, -1.08, 0, 0, -.3, 0];
+const TILT = [-.32, 0, -.42, -1.08, 0, 0, -.3, 0, -.22, 0, 0];
 // the world faces the Atlantic at rest, so the three marks below stay on its face
-const LON0 = [40 * D2R, 0, .6, 0, 0, 0, 0, 0];
+const LON0 = [40 * D2R, 0, .6, 0, 0, 0, 0, 0, 0, 0, 0];
 function rotOf(s, ptr) {
-  const yaw = LON0[s] + spinAcc[s] + (s === 1 ? ptr.x * .12 : s === 4 || s === 6 || s === 7 ? 0 : ptr.x * .5);
-  const pitch = TILT[s] + (s === 4 || s === 7 ? 0 : s === 1 ? ptr.y * .08 : ptr.y * .25);
+  const yaw = LON0[s] + spinAcc[s] + (s === 1 || s >= 9 ? ptr.x * .12 : s === 4 || s === 6 || s === 7 ? 0 : ptr.x * .5);
+  const pitch = TILT[s] + (s === 4 || s === 7 ? 0 : s === 1 || s >= 9 ? ptr.y * .08 : ptr.y * .25);
   q.setFromAxisAngle(AY, yaw).premultiply(qx.setFromAxisAngle(AX, pitch));
   if (s === 2) q.premultiply(qx.setFromAxisAngle(AZ, .2));
   return m4.makeRotationFromQuaternion(q);
@@ -301,8 +386,10 @@ function hudFrame(on, place, rotM) {
   const W = innerWidth, H = innerHeight;
   hudSvg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   hudItems.forEach((it, i) => {
-    v3.set(...hudLL[i]).applyMatrix4(rotM);
-    const ax = place.x + v3.x * place.size, ay = place.y - v3.y * place.size, front = v3.z > 0;
+    const moon = V2 && to === 8;
+    if (moon) v3.copy(U.uMoon.value[i]).applyMatrix4(rotM); else v3.set(...hudLL[i]).applyMatrix4(rotM);
+    let ax = place.x + v3.x * place.size, ay = place.y - v3.y * place.size;
+    const front = moon ? (v3.z > -.1 || Math.hypot(v3.x, v3.y) > .66) : v3.z > 0;
     const r = it.getBoundingClientRect();
     const left = r.left + r.width / 2 < ax;
     const ex = left ? r.right + 8 : r.left - 8, ey = r.top + r.height / 2;
@@ -353,6 +440,7 @@ function frame(now) {
   sh.x = lerp(sh.x, t.x, e); sh.y = lerp(sh.y, t.y, e); sh.size = lerp(sh.size, t.size, t.exact ? 1 : e); sh.f = lerp(sh.f, t.f, 1 - Math.exp(-dt * 4));
   // only the bodies turn (world, cube, galaxy); the mark, the map, the ring, the sea and the dust stay square to the screen
   for (const s of [0, 2, 3]) spinAcc[s] += dt * (reduced ? 0 : (s === to ? (t.spin ?? .2) : .2)) * (s === 0 ? .6 : 1);
+  if (V2) { moons(time); spinAcc[8] = Math.sin(time * .13) * .25; U.uHiId.value = to === 8 && hudHot >= 0 ? hudHot + 1 : 0; }
   // the world in the hero rocks gently instead of turning, so the three names stay on its face
   if (to === 0 && t.hud) spinAcc[0] = Math.sin(time * .22) * .32;
   U.uFrom.value = from; U.uTo.value = to; U.uK.value = k;
