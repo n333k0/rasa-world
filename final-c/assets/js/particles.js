@@ -117,7 +117,7 @@ for (let i = 0; i < N; i++) {
     // owner, 2026-12-09: "one platform behind every RASA experience". A wide dotted platform seen in perspective under the title,
     // the experiences as small spheres floating in an arc above it, each joined to the platform by a line that pulses upward.
     // Soft like the other shapes (no bright edge). Pillars: w 20 + id*2 + b; pulses: w 40 + id*2 + b (moved in the shader).
-    const e = rnd(), EX = i => { const q = i / 6; return [-.78 + i * .26, .2 + .12 * Math.sin(Math.PI * q), .06 + .025 * Math.sin(Math.PI * q)]; };
+    const e = rnd(), EX = i => { const q = i / 6; return [-.78 + i * .26, .38 + .12 * Math.sin(Math.PI * q), .065 + .025 * Math.sin(Math.PI * q)]; };   // owner: longer threads, planets higher
     if (e < .4) { const ring = rnd() < .55, ry = .22, cy = -.3;
       if (ring) { const k = 1 + Math.floor(rnd() * 5), r = k / 5, th = rnd() * TAU; SH[11].set([Math.cos(th) * r, cy + Math.sin(th) * r * ry, 0, (.12 + .2 * (Math.sin(th) < 0 ? 1 : .55)) * (1.1 - r * .45)], o); }
       else { const sp = Math.floor(rnd() * 16) / 16 * TAU, r = .08 + rnd() * .92; SH[11].set([Math.cos(sp) * r, cy + Math.sin(sp) * r * ry, 0, .1 + .14 * (1 - r)], o); } }
@@ -165,7 +165,7 @@ const mat = new THREE.ShaderMaterial({
       return v.w - body(v, s) * 10.; }
     vec3 bz(vec3 a, vec3 b, vec3 c, vec3 d, float t) { float u = 1. - t; return u*u*u*a + 3.*u*u*t*b + 3.*u*t*t*c + t*t*t*d; }
     vec3 flowAt(float id, float t) {
-      float q = id / 6., x = -.78 + id * .26, y = .2 + .12 * sin(3.14159 * q), r = .06 + .025 * sin(3.14159 * q);
+      float q = id / 6., x = -.78 + id * .26, y = .38 + .12 * sin(3.14159 * q), r = .065 + .025 * sin(3.14159 * q);
       return mix(vec3(x * .72, -.27, 0.), vec3(x, y - r, 0.), t);
     }
     float isSolid(float s) { return (s < .5 || (s > 1.5 && s < 2.5) || (s > 7.5 && s < 8.5)) ? 1. : 0.; }
@@ -356,9 +356,9 @@ if (V2) {
       return { s: 3, x: W_() / 2, y: r ? r.top + r.height / 2 : H_() / 2, size: m * (phone ? .46 : .4), f: .34, spin: .1, galaxy: 1 }; },
     // owner, 2026-12-09: at Tabulah's heading (with the link to the Tabulah page) the field becomes the Tabulah graphic
     '.tabulah': () => el => { const head = rectOf($('.tab-copy, .oph-head', el)), hub = rectOf($('.hub-core', el)), W = W_(), H = H_();
-      if (head && (!hub || head.bottom > H * .28)) { const wide = W >= 900, centred = !!$('.oph-head', el) || !wide;
-        const cx = centred ? W / 2 : head.left + head.width * .5, size = centred ? (wide ? Math.min(W * .34, 520) : W * .48) : Math.min(head.width * .5, 430);
-        return { s: 11, x: cx, y: head.top + head.height * (centred ? .44 : .46), size, f: .6, spin: 0, exact: 1 }; }
+      if (head && (!hub || head.bottom > H * .28)) { const wide = W >= 900, centred = true;   // the Tabulah title is centred in every version now
+        const cx = centred ? W / 2 : head.left + head.width * .5, size = centred ? (wide ? Math.min(W * .34, 540) : W * .5) : Math.min(head.width * .55, 470);
+        return { s: 11, x: cx, y: head.top + Math.min(head.height * .62, 330), size, f: .6, spin: 0, exact: 1 }; }
       if (!hub) return { s: 7, x: W / 2, y: H / 2, size: 1, f: .6 };
       return { s: 5, x: hub.left + hub.width / 2, y: hub.top + hub.height / 2, size: Math.max(50, hub.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; },
     // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another

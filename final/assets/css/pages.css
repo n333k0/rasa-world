@@ -296,7 +296,7 @@ a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) { .tilt img, .tilt video { transform: none; opacity: 1; } }
 
 /* the live platform (tfx.js): the full width of the page's frame */
-.pg-plat { width: 100%; max-width: 1240px; margin: clamp(24px, 4vh, 48px) auto 0; }
+.pg-plat { width: 100%; max-width: 1400px; margin: clamp(24px, 4vh, 48px) auto 0; }
 /* owner: the gradient words lost their descenders (the "g" of management): paint the gradient below the baseline too */
 .pg .mask .acc .mi { padding-bottom: .16em; margin-bottom: -.16em; }
 
@@ -320,3 +320,5 @@ a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
 .nl-pop .news { width: 100%; }
 .nl-x { position: absolute; right: 12px; top: 10px; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .06); color: var(--cream); font-size: 20px; line-height: 1; cursor: pointer; }
 .nl-x:hover { background: rgba(255, 255, 255, .12); }
+/* owner: on the Tabulah page the flow scene sits a little higher */
+.pg-tabulah .pg-hero > .pfx-hero { inset: -6% 0 -8%; }

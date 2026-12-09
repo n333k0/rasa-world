@@ -8,7 +8,7 @@
   const ROOT = me ? me.getAttribute('src').split('assets/js/tfx.js')[0] : '';
   const IMG = ROOT + 'assets/img/final/';
   if (!document.querySelector('link[href*="assets/css/tfx.css"]')) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=5'; document.head.appendChild(l);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=6'; document.head.appendChild(l);
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.6 11.5 12.5 4.8"/></svg>';
@@ -155,7 +155,15 @@
       while (feed.children.length > 5) feed.lastElementChild.remove();
       const c = nums.find(b => b.dataset.live); if (c) { c.dataset.n = +c.dataset.n + 1; c.textContent = fmt(+c.dataset.n, c); } };
     for (let i = 0; i < 4; i++) add();
-    return { on() { if (live) return; live = true; count(); tk = setInterval(add, 2300); }, off() { live = false; cancelAnimationFrame(raf); clearInterval(tk); }, still() { nums.forEach(b => b.textContent = fmt(+b.dataset.n, b)); } };
+    // the guest's phone goes through the events on the site (owner: "que vaya cambiando")
+    const ph = el.querySelector('.p-phone'), EV = [['lafw', 'LAFW', 'Saturday, May 3 · NeueHouse', 'Buy pass'], ['aston', 'Galpin Aston Martin', 'October 17 · Los Angeles', 'Buy pass'],
+      ['miss', 'Miss Sixty x Mowalola', 'December 12 · Los Angeles', 'Request access'], ['rave', '100 Thieves LAN Rave', 'October 4 · Los Angeles', 'Join waitlist']];
+    let ei = 0, pk = null;
+    EV.forEach(([k]) => { const im = new Image(); im.src = IMG + 'tabulah/fx/poster-' + k + '.webp'; });
+    const swap = () => { if (!ph) return; ph.classList.add('swap'); setTimeout(() => { const [k, t, d, b] = EV[++ei % EV.length];
+      ph.querySelector('.x-poster').src = IMG + 'tabulah/fx/poster-' + k + '.webp'; ph.querySelector('.x-et').textContent = t; ph.querySelector('.x-ed').textContent = d; ph.querySelector('.x-p1').textContent = b;
+      ph.classList.remove('swap'); }, 380); };
+    return { on() { if (live) return; live = true; count(); tk = setInterval(add, 2300); pk = setInterval(swap, 4200); }, off() { live = false; cancelAnimationFrame(raf); clearInterval(tk); clearInterval(pk); }, still() { nums.forEach(b => b.textContent = fmt(+b.dataset.n, b)); } };
   };
 
   const MSG = ['Hey Javier, your table at Pier Play is ready.', 'Doors open at 9. Want to add a bottle on us?', 'Your VIP pass is in the app. See you tonight.'];

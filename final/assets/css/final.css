@@ -541,3 +541,13 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
   .sp.s1 { left: 2vw; } .sp.s6 { right: 2vw; } .sp.s11 { left: 2vw; } .sp.s15 { right: 2vw; }
   .sp.s4 { aspect-ratio: auto !important; }
 }
+/* owner: Tabulah centred like the other sections (A and B): title, text and link in the middle, the product shot under them */
+.tab-top { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: clamp(28px, 5vh, 56px); }
+.tab-top .tab-copy { max-width: 56rem; display: flex; flex-direction: column; align-items: center; }
+.tab-top .tab-copy .eyebrow { justify-content: center; }
+.tab-top .h2 { text-wrap: balance; }
+.tab-top .tab-d { margin-left: auto; margin-right: auto; max-width: 40rem; }
+.tab-top .tab-shot1 { width: min(100%, 1080px); margin: 0; }
+/* owner: the scroll cue at the bottom centre, a short line under the word (every version) */
+.scroll-cue { left: 50%; right: auto; bottom: 22px; transform: translateX(-50%); flex-direction: column; gap: 10px; }
+.scroll-cue i { height: 44px; }

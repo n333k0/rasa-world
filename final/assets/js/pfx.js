@@ -111,6 +111,35 @@
       },
     },
 
+    // ---------------------------------------------------------------- Tabulah: one platform behind every experience (same as the home)
+    platform: {
+      init(w, h) {
+        const wide = w / h > 1.2, S = wide ? Math.min(w * .36, h * .6) : Math.min(w * .5, h * .4);
+        const EX = Array.from({ length: 7 }, (_, i) => { const q = i / 6; return [-.78 + i * .26, .38 + .12 * Math.sin(Math.PI * q), .065 + .025 * Math.sin(Math.PI * q)]; });
+        const rings = [];
+        for (let k = 1; k <= 5; k++) { const n = Math.round(k * 46 * Q); for (let j = 0; j < n; j++) rings.push([k / 5, j / n * Math.PI * 2]); }
+        const spokes = [];
+        for (let j = 0; j < 16; j++) for (let k = 2; k <= 40; k++) spokes.push([k / 40, j / 16 * Math.PI * 2]);
+        return { S, cx: w / 2, cy: h * (wide ? .44 : .4), EX, rings, spokes, ball: fib(Math.round(300 * Q)) };
+      },
+      draw(c, s, w, h, t, m, k) {
+        const { S, EX } = s, px = moved ? clamp(m.x - .5, -1, 1) * 10 : 0, py = moved ? clamp(m.y - .5, -1, 1) * 5 : 0;
+        const P = (x, y, d = 1) => [s.cx + x * S + px * d, s.cy - y * S + py * d];
+        c.fillStyle = INK;
+        // the platform: rings and spokes seen in perspective, soft, a little brighter at the front
+        const ry = .22, cy = -.3;
+        for (const [r, a] of s.rings) { const [x, y] = P(Math.cos(a) * r, cy + Math.sin(a) * r * ry, .5); dot(c, x, y, 1, (.1 + .16 * (Math.sin(a) < 0 ? 1 : .5)) * (1.1 - r * .5) * k); }
+        for (const [r, a] of s.spokes) { const [x, y] = P(Math.cos(a) * r, cy + Math.sin(a) * r * ry, .5); dot(c, x, y, .9, .1 * (1.1 - r) * k); }
+        EX.forEach(([ex, ey, er], i) => {
+          // the thread from the platform up to the experience, with two pulses rising
+          const a = P(ex * .72, -.27, .6), b = P(ex, ey - er, 1), L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(4, Math.round(L / 6));
+          for (let j = 0; j <= n; j++) { const q = j / n; dot(c, a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, .9, (.16 + .14 * Math.sin(Math.PI * q)) * k); }
+          for (let j = 0; j < 2; j++) { const q = (i * .37 + t * .16 + j / 2) % 1; dot(c, a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q, 2.2, .85 * Math.sin(Math.PI * q) * k); }
+          const o = P(ex, ey, 1); sphere(c, s.ball, o[0], o[1], er * S, t * .3 + i, k);
+        });
+      },
+    },
+
     // ---------------------------------------------------------------- closing band: a dotted world rising on the horizon (owner: no person)
     // (owner, 2026-12-09: "more like the world we had before", no glow, the person in the middle, much smaller, all in dots)
     dome: {
