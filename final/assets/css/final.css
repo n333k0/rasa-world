@@ -531,3 +531,13 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
   .fv2 .film-v { object-fit: cover; object-position: 50% 50%; }
   .fv2 .film-shade { background: linear-gradient(180deg, rgba(9, 9, 11, .55), rgba(9, 9, 11, .3) 35%, rgba(9, 9, 11, .35) 60%, rgba(9, 9, 11, .85)); }
 }
+
+/* Owner, 2026-12-09: the clean-slate photos are never cropped. Each shows its whole frame at its own shape and floats freely,
+   allowed past the edge of the section (but never past the screen's sides). */
+.slate { overflow: visible; overflow-x: clip; }
+.final .sp, .sp { aspect-ratio: auto !important; overflow: visible; background: none; }
+.sp img { height: auto; object-fit: contain; border-radius: inherit; }
+@media (max-width: 720px) {
+  .sp.s1 { left: 2vw; } .sp.s6 { right: 2vw; } .sp.s11 { left: 2vw; } .sp.s15 { right: 2vw; }
+  .sp.s4 { aspect-ratio: auto !important; }
+}

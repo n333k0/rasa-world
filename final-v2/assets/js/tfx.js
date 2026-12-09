@@ -8,7 +8,7 @@
   const ROOT = me ? me.getAttribute('src').split('assets/js/tfx.js')[0] : '';
   const IMG = ROOT + 'assets/img/final/';
   if (!document.querySelector('link[href*="assets/css/tfx.css"]')) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=2'; document.head.appendChild(l);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=3'; document.head.appendChild(l);
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.6 11.5 12.5 4.8"/></svg>';
@@ -31,7 +31,7 @@
         <div class="x-list"><ul>${GUESTS.map(row).join('')}</ul><ul aria-hidden="true">${GUESTS.map(row).join('')}</ul></div>
       </div>
       <div class="x-prof"><img src="${IMG}tabulah/fx/av-jennifer.webp" alt="" loading="lazy"><b>Jennifer Guzman</b><i>12 events · Miami, LA</i></div>
-      <span class="x-tag t1">VIP</span><span class="x-tag t2">Press</span><span class="x-tag t3">PR</span><span class="x-tag t4">Influencer</span>`,
+      <div class="x-tiers x-tags4"><span class="x-tier">VIP</span><span class="x-tier">Press</span><span class="x-tier">PR</span><span class="x-tier">Influencer</span></div>`,
 
     engage: () => {
       const node = (cls, t, sub, a, b, c) => `<div class="x-node ${cls}"><p class="x-nt">${t}<span>Edit</span></p><p class="x-ns">${sub}</p><p class="x-prog"><i></i></p><p class="x-stats"><span><b>${a}</b>Sent</span><span><b>${b}</b>Opened</span><span><b>${c}</b>Converted</span></p></div>`;
@@ -83,6 +83,59 @@
       <p class="x-chip x-ver"><span class="x-ok">${check}</span><span><b>Pass verified</b><i>Smart check-in · 0.4s</i></span></p>`,
   };
 
+  // the platform (owner, 2026-12-09: "redo and animate the mock-up of the platform... full screen... with all the information"):
+  // the real LA Fashion Week dashboard, rebuilt live. Numbers count up, charts grow, an automation runs, guests check in.
+  S.platform = () => {
+    const bars = (rows, max) => rows.map(([k, v]) => `<li><span>${k}</span><i><b style="--w:${(v / max * 100).toFixed(1)}%"></b></i><em>${v.toLocaleString('en-US')}</em></li>`).join('');
+    const sales = [38, 52, 46, 70, 64, 88, 76, 94, 82, 100, 90, 72];
+    const spend = [['Clara Mendoza', '$4,820'], ['Sophia Reynolds', '$3,960'], ['Lucas Turner', '$3,410'], ['Mia Johnson', '$2,880'], ['Ethan Caldwell', '$2,640']];
+    return `
+      <div class="p-win">
+        <aside class="p-side">
+          <p class="p-ev"><span class="logo"></span><span>LA Fashion Week<i>Returning Fall 2026</i></span></p>
+          <p class="p-nav on">Dashboard</p><p class="p-nav">Approved invites</p><p class="p-nav">Pending invites</p><p class="p-nav">Tracking links</p><p class="p-nav">Guest lists</p><p class="p-nav">Campaigns</p>
+          <div class="p-oph"><p class="p-ok"><span class="x-dot"></span>Ophelia</p><p class="p-sug">38 VIPs from last season haven't bought yet. Send them early access?</p><p class="p-ap"><span>Approve</span><i>Later</i></p></div>
+        </aside>
+        <div class="p-main">
+          <p class="p-top"><span class="p-h">Dashboard</span><span class="p-live"><i></i>Live · NeueHouse, Hollywood</span></p>
+          <p class="p-acts"><span>Identify VIPs</span><span>Create segment</span><span>Analyze engagement</span><span>Message by interest</span><span>Export audience</span></p>
+          <div class="p-kpis">
+            <div><i>Revenue</i><b data-n="43400" data-p="$">$0</b><em>+8% since yesterday</em></div>
+            <div><i>Tickets sold</i><b data-n="1350">0</b><em class="p-pr"><s></s></em><small>of 1,500</small></div>
+            <div><i>Checked in</i><b data-n="812" data-live="1">0</b><em>live at the door</em></div>
+            <div><i>Returning guests</i><b data-n="60" data-s="%">0%</b><em>40% new</em></div>
+          </div>
+          <div class="p-grid">
+            <section class="p-card p-sales"><p class="p-ct">Sales performance<span>Apr 20 - Apr 25</span></p><div class="p-cols">${sales.map((v, i) => `<i style="--h:${v}%;--d:${i * 60}ms"></i>`).join('')}</div><p class="p-legend"><span>GA <b>1,350</b></span><span>VIP <b>505</b></span><span>VVIP <b>120</b></span><span>Tables <b>24</b></span></p></section>
+            <section class="p-card"><p class="p-ct">Location distribution</p><ul class="p-bars">${bars([['Los Angeles', 980], ['Miami', 759], ['New York', 605], ['San Francisco', 380], ['Other', 320]], 980)}</ul></section>
+            <section class="p-card p-auto"><p class="p-ct">Automations</p><ul>
+              <li><span class="p-tag">Tier 1</span>VIP early access<em class="p-run">Running</em></li>
+              <li><span class="p-tag">Email</span>Campaign · Apr 29<em>Scheduled</em></li>
+              <li><span class="p-tag">SMS</span>Day-of reminder · May 1<em>Scheduled</em></li>
+              <li><span class="p-tag">Presale</span>Friends list · Apr 25<em class="p-sent">Sent</em></li>
+              <li><span class="p-tag">SMS</span>Lineup drop · Apr 20<em class="p-sent">Sent</em></li></ul></section>
+            <section class="p-card"><p class="p-ct">Top spenders</p><ol class="p-list">${spend.map(([n, v], i) => `<li><b>${i + 1}</b>${n}<em>${v}</em></li>`).join('')}</ol></section>
+            <section class="p-card"><p class="p-ct">Top occupations</p><ul class="p-bars">${bars([['Fashion', 1054], ['Tech', 850], ['Marketing', 540], ['Finance', 300], ['Other', 250]], 1054)}</ul></section>
+            <section class="p-card p-feed"><p class="p-ct">Check-ins<span class="p-live"><i></i>now</span></p><ul class="p-in"></ul></section>
+          </div>
+        </div>
+      </div>`;
+  };
+  const GUEST_IN = [['Clara Mendoza', 'VIP'], ['Jennifer Guzman', 'Press'], ['Javier Fraire', 'Early bird'], ['Sophia Reynolds', 'VVIP'], ['Lucas Turner', 'GA'], ['Mia Yanez', 'Influencer'], ['Phoebe Davis', 'Table 12'], ['Ethan Caldwell', 'VIP']];
+  const platform = el => {
+    const nums = [...el.querySelectorAll('[data-n]')], feed = el.querySelector('.p-in');
+    let raf = 0, tk = null, gi = 0, live = false;
+    const fmt = (v, b) => (b.dataset.p || '') + Math.round(v).toLocaleString('en-US') + (b.dataset.s || '');
+    const count = () => { const t0 = performance.now(); const go = now => { const q = Math.min(1, (now - t0) / 1600), e = 1 - Math.pow(1 - q, 3);
+      nums.forEach(b => { b.textContent = fmt(+b.dataset.n * e, b); }); if (q < 1 && live) raf = requestAnimationFrame(go); }; raf = requestAnimationFrame(go); };
+    const add = () => { const [n, tag] = GUEST_IN[gi++ % GUEST_IN.length]; const li = document.createElement('li');
+      li.innerHTML = `<b>${n.split(' ').map(w => w[0]).join('')}</b><span>${n}</span><em>${tag}</em>`; feed.prepend(li);
+      while (feed.children.length > 5) feed.lastElementChild.remove();
+      const c = nums.find(b => b.dataset.live); if (c) { c.dataset.n = +c.dataset.n + 1; c.textContent = fmt(+c.dataset.n, c); } };
+    for (let i = 0; i < 4; i++) add();
+    return { on() { if (live) return; live = true; count(); tk = setInterval(add, 2300); }, off() { live = false; cancelAnimationFrame(raf); clearInterval(tk); }, still() { nums.forEach(b => b.textContent = fmt(+b.dataset.n, b)); } };
+  };
+
   const MSG = ['Hey Javier, your table at Pier Play is ready.', 'Doors open at 9. Want to add a bottle on us?', 'Your VIP pass is in the app. See you tonight.'];
   const typer = el => {
     const out = el.querySelector('.x-txt'); let k = 0, i = 0, t = null, live = false;
@@ -101,8 +154,8 @@
     el.dataset.tfxOn = '1';
     el.classList.add('tfx', 'tfx-' + kind);
     el.innerHTML = `<div class="tfx-in">${S[kind]()}</div>`;
-    if (reduced) { el.classList.add('still'); if (kind === 'message') el.querySelector('.x-txt').textContent = MSG[0]; return; }
-    const ty = kind === 'message' ? typer(el) : null;
+    const ty = kind === 'message' ? typer(el) : kind === 'platform' ? platform(el) : null;
+    if (reduced) { el.classList.add('still'); if (kind === 'message') el.querySelector('.x-txt').textContent = MSG[0]; if (ty && ty.still) ty.still(); return; }
     new IntersectionObserver(es => es.forEach(e => {
       el.classList.toggle('on', e.isIntersecting);
       if (ty) e.isIntersecting ? ty.on() : ty.off();

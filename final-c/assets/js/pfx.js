@@ -2,7 +2,7 @@
 // all over the site", "without making it super heavy"). One small 2D-canvas engine, seven scenes, picked by
 // <canvas data-pfx="…">:
 //   flow    Tabulah: a sphere of guests splits into streams that run into the platform's grid and light it up
-//   dome    every closing band: a world rising on the horizon and someone standing in front of it; the head follows the mouse
+//   dome    every closing band: a dotted world rising on the horizon, someone small standing in front of it
 //   rings   orbits around a core          galaxy  a slow spiral of points          wave  a field of points that the mouse lifts
 //   net     a living network of nodes     globe   a dotted world with arcs and packets between cities
 // A scene only animates while it is on screen, uses fewer points on phones, and draws one still frame for reduced motion.
@@ -10,12 +10,18 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const phone = matchMedia('(max-width: 720px)').matches;
   const Q = phone ? .55 : 1;                                     // point budget
-  const DPR = Math.min(2, devicePixelRatio || 1);
+  const DPR = Math.min(1.5, devicePixelRatio || 1);
   const INK = '#ece8f6', LAV = '#c3b2ff', PEACH = '#ffd3b5';
   let BG = '#09090b';
   let mx = -1e4, my = -1e4, moved = false;
   addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; moved = true; }, { passive: true });
 
+  let LAND = null;                                                                // the continents, for the dome's world
+  { const me = document.querySelector('script[src*="assets/js/pfx.js"]'), root = me ? me.getAttribute('src').split('assets/js/pfx.js')[0] : '../';
+    if (document.querySelector('canvas[data-pfx="dome"]')) { const im = new Image(); im.onload = () => { const W = im.width, H = im.height, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, W, H).data;
+      LAND = (lo, la) => d[(Math.min(H - 1, Math.max(0, Math.floor((.5 - la / Math.PI) * H))) * W + (Math.floor(((lo / Math.PI + 1) / 2) * W) % W)) * 4] > 127; };
+      im.src = root + 'assets/img/land-mask.png'; } }
   const R = (a = 0, b = 1) => a + Math.random() * (b - a);
   const G = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;          // ~gaussian in [-1, 1]
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -104,90 +110,65 @@
       },
     },
 
-    // ---------------------------------------------------------------- closing band: a world on the horizon, someone watching
+    // ---------------------------------------------------------------- closing band: a world rising on the horizon, someone looking at it
+    // (owner, 2026-12-09: "more like the world we had before", no glow, the person in the middle, much smaller, all in dots)
     dome: {
       init(w, h) {
-        const Y = h * .74, cx = w * .5, rd = Math.min(w * (phone ? .42 : .27), h * .64);
-        const ground = Array.from({ length: Math.round(3200 * Q) }, () => { const z = Math.pow(Math.random(), 1.7); return [R(-.1, 1.1), z, R()]; });
-        const rim = Array.from({ length: Math.round(2200 * Q) }, () => { const out = Math.random() < .55; return [R(Math.PI, Math.PI * 2), out ? Math.abs(G()) * (Math.random() < .2 ? 26 : 5) : -Math.abs(G()) * 5, R()]; });
-        const inner = Array.from({ length: Math.round(600 * Q) }, () => { const a = R(Math.PI, Math.PI * 2), r = Math.sqrt(Math.random()); return [a, r, R()]; });
-        const stars = Array.from({ length: Math.round(170 * Q) }, () => [R(), Math.pow(Math.random(), 1.4) * .7, R(), R(.3, 1)]);
-        // the figure, seen from behind, facing the world (units of its height: feet at 0, up is negative); right half, mirrored
+        const Y = h * .7, cx = w * .5, rd = Math.min(w * (phone ? .4 : .26), h * .62);
+        const world = [];
+        const n = Math.round(6500 * Q);
+        for (let i = 0; i < n; i++) {
+          let lo, la, land = false, t = 0;
+          const wantLand = i < n * .7;
+          do { const u = Math.random() * 2 - 1; la = Math.asin(u); lo = Math.random() * Math.PI * 2 - Math.PI; land = LAND ? LAND(lo, la) : wantLand; t++; } while (LAND && land !== wantLand && t < 40);
+          if (land && LAND) { const st = (phone ? 1.6 : 1.1) * Math.PI / 180; la = Math.round(la / st) * st; lo = Math.round(lo * Math.cos(la) / st) * st / Math.max(.05, Math.cos(la)); }
+          world.push([lo, la, land ? 1 : .18]);
+        }
+        const rows = phone ? 16 : 22, cols = phone ? 60 : 120;
+        const stars = Array.from({ length: Math.round(120 * Q) }, () => [R(), Math.pow(Math.random(), 1.5) * .6, R(), R(.3, 1)]);
+        // the figure, from behind (units of its height, feet at 0): filled with dots, not outlined
         const half = [[.034, -.845], [.06, -.825], [.118, -.8], [.142, -.775], [.152, -.72], [.158, -.6], [.156, -.5], [.15, -.44], [.138, -.415], [.122, -.425], [.12, -.5], [.118, -.6], [.106, -.68], [.096, -.6], [.094, -.52], [.1, -.47], [.094, -.3], [.084, -.12], [.084, -.03], [.098, -.004], [.088, 0], [.032, 0], [.034, -.04], [.036, -.2], [.03, -.36], [.012, -.43], [0, -.44]];
         const poly = [...half, ...half.slice(0, -1).reverse().map(([x, y]) => [-x, y])];
         const inside = (x, y) => { let o = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [xi, yi] = poly[i], [xj, yj] = poly[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; };
-        let per = 0; const seg = poly.map((p, i) => { const q = poly[(i + 1) % poly.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); per += l; return [p, q, l]; });
-        const body = [];
-        for (let i = 0; i < Math.round(900 * Q); i++) {           // light on the edges
-          let d = Math.random() * per, sg = seg[0]; for (const s2 of seg) { if (d <= s2[2]) { sg = s2; break; } d -= s2[2]; }
-          const [p0, q0, l] = sg, u = d / l, nx = (q0[1] - p0[1]) / l, ny = -(q0[0] - p0[0]) / l, inn = Math.abs(G()) * .006;
-          body.push([lerp(p0[0], q0[0], u) - nx * inn, lerp(p0[1], q0[1], u) - ny * inn, 1, nx, ny]);
-        }
-        for (let i = 0; i < Math.round(500 * Q); i++) { const x = R(-.16, .16), y = R(-.85, 0); if (inside(x, y)) body.push([x, y, 0, 0, 0]); }
-        const head = Array.from({ length: Math.round(420 * Q) }, () => { const a = R(0, Math.PI * 2), rim2 = Math.random() < .75; return [a, rim2 ? 1 - Math.abs(G()) * .1 : Math.sqrt(Math.random()) * .85, rim2]; });
-        return { Y, cx, rd, ground, rim, inner, stars, poly, body, head, turn: .4, pitch: .3, comet: { t: R(2, 5) } };
+        const fig = [];
+        for (let y = -.84; y <= 0; y += .028) for (let x = -.16; x <= .16; x += .028) if (inside(x, y)) fig.push([x, y]);
+        for (let a = 0; a < Math.PI * 2; a += .45) for (const r of [.03, .058]) fig.push([Math.cos(a) * r, -.905 + Math.sin(a) * r * 1.08]);
+        fig.push([0, -.905]);
+        return { Y, cx, rd, world, rows, cols, stars, poly, fig, land: !!LAND, yaw: 0 };
       },
       draw(c, s, w, h, t, m, k) {
-        const { Y, cx } = s, rd = s.rd * (.85 + .15 * k);
+        if (!s.land && LAND) Object.assign(s, SCENES.dome.init(w, h));        // the continents arrived: rebuild once
+        const { Y, cx } = s, rd = s.rd * (.9 + .1 * k);
         c.fillStyle = INK;
-        for (const [x, y, ph, a] of s.stars) dot(c, x * w, y * h, 1, a * .5 * k * (.55 + .45 * Math.sin(t * 1.7 + ph * 20)));
-        // a comet now and then
-        const ct = t - s.comet.t;
-        if (ct > 0 && ct < 1.6) {
-          const x0 = w * .18, y0 = h * .08, x1 = w * .42, y1 = h * .3, q = ease(ct / 1.6);
-          for (let j = 0; j < 40; j++) { const b = q - j * .012; if (b < 0) break; dot(c, lerp(x0, x1, b) + G() * 1.5, lerp(y0, y1, b) + G() * 1.5, j ? 1.1 : 2.4, (1 - j / 40) * (1 - ct / 1.6) * .9 * k); }
-        } else if (ct > 1.6) s.comet.t = t + R(5, 9);
-        // inside the dome, a soft light the figure stands against
-        c.save(); c.beginPath(); c.arc(cx, Y, rd, Math.PI, Math.PI * 2); c.closePath(); c.clip();
-        const gl = c.createRadialGradient(cx, Y, rd * .05, cx, Y, rd);
-        gl.addColorStop(0, `rgba(196, 178, 255, ${.3 * k})`); gl.addColorStop(.55, `rgba(160, 132, 255, ${.12 * k})`); gl.addColorStop(1, 'rgba(120, 100, 255, 0)');
-        c.globalAlpha = 1; c.fillStyle = gl; c.fillRect(cx - rd, Y - rd, rd * 2, rd); c.restore(); c.fillStyle = INK;
-        // and a faint haze
-        for (const [a, r, ph] of s.inner) dot(c, cx + Math.cos(a) * r * rd, Y + Math.sin(a) * r * rd, 1, .1 * k * (.5 + .5 * Math.sin(t + ph * 9)));
-        // the rim of the world, glowing
-        for (const [a, off, ph] of s.rim) {
-          const r = rd + off, x = cx + Math.cos(a) * r, y = Y + Math.sin(a) * r;
-          dot(c, x, y, Math.abs(off) < 3 ? 1.5 : 1, (Math.abs(off) < 3 ? .85 : .32 / (1 + Math.abs(off) * .15)) * k * (.75 + .25 * Math.sin(t * 2 + ph * 30)));
+        for (const [x, y, ph, a] of s.stars) dot(c, x * w, y * h, 1, a * .45 * k * (.55 + .45 * Math.sin(t * 1.5 + ph * 20)));
+        // the world: land in neat rows of dots, the sea faint, lit from the upper left, turning; the mouse turns it a little more
+        s.yaw = lerp(s.yaw, moved ? clamp(m.x - .5, -1, 1) * .7 : 0, .04);
+        const rot = t * .06 + s.yaw, tl = -.32, cr = Math.cos(rot), sr = Math.sin(rot), ct = Math.cos(tl), st = Math.sin(tl);
+        for (const [lo, la, b] of s.world) {
+          const x0 = Math.cos(la) * Math.sin(lo), y0 = Math.sin(la), z0 = Math.cos(la) * Math.cos(lo);
+          const X = x0 * cr + z0 * sr; let Z = -x0 * sr + z0 * cr;
+          const Yv = y0 * ct - Z * st; Z = y0 * st + Z * ct;
+          if (Z < 0) continue;
+          const py = Y - Yv * rd; if (py > Y) continue;                       // under the horizon
+          const lit = .3 + .8 * Math.max(0, -.5 * X + .6 * Yv + .62 * Z);
+          dot(c, cx + X * rd, py, b > .5 ? 1.3 : 1, b * lit * (.45 + .55 * Z) * k);
         }
-        // the ground, rolling slowly toward us; brighter where the world touches it
-        for (const [x, z, ph] of s.ground) {
-          const X = cx + (x - .5) * w * (1 + z * 1.6), yy = Y + Math.pow(z, 1.25) * (h - Y + 20) + Math.sin(x * 14 + t * .5 + z * 8) * 2.5 * z;
-          const near = Math.exp(-Math.pow((X - cx) / (rd * 1.3), 2)) * Math.exp(-z * 5);
-          dot(c, X, yy, .7 + z * 1.6, (.12 + .25 * (1 - z) + near * .9) * k * (.8 + .2 * Math.sin(t * 2 + ph * 40)));
+        // the ground: a plain of dots in perspective, drifting slowly toward us
+        for (let j = 0; j < s.rows; j++) {
+          const z = Math.pow(((j + (t * .12) % 1) / s.rows), 1.6), yy = Y + 3 + z * (h - Y);
+          for (let i = 0; i < s.cols; i++) {
+            const u = i / (s.cols - 1), X = cx + (u - .5) * w * (.9 + z * 2.2);
+            if (X < -4 || X > w + 4) continue;
+            dot(c, X, yy, .8 + z * 1.4, (.1 + z * .45) * k);
+          }
         }
-        // the figure stands before the world, its back to us; the head turns toward the mouse
-        const H = rd * (phone ? .5 : .56), fx = cx + rd * .16, fy = Y + h * .025;
-        const neckY = fy - .845 * H;
-        let wt = .35, wp = .25;
-        if (moved) {
-          const r = c.canvas.getBoundingClientRect(), dx = (mx - r.left) - fx, dy = (my - r.top) - neckY;
-          wt = clamp(dx / (H * .9), -1, 1); wp = clamp(-dy / (H * 1.4), -.6, .9);
-        }
-        s.turn = lerp(s.turn, wt, .07); s.pitch = lerp(s.pitch, wp, .07);
-        const tu = s.turn, sg = Math.sign(tu) || 1, at = Math.abs(tu);
-        const hr = .068 * H, hc = [fx + tu * .03 * H, neckY - .062 * H - s.pitch * .016 * H];
-        const nose = [hc[0] + sg * hr * (.62 + .36 * at), hc[1] + hr * (.18 - s.pitch * .35)], nr = hr * .36 * Math.min(1, at * 1.5);
-        const lx = cx, ly = Y - rd * .25;                      // where the light comes from
-        // silhouette first (it hides the world), then the light on its edges
+        // the figure, small, in the middle, looking at the world
+        const H = rd * (phone ? .2 : .17), fx = cx, fy = Y + Math.max(10, h * .06);
         c.globalAlpha = k; c.fillStyle = BG;
         c.beginPath(); s.poly.forEach(([x, y], i) => c[i ? 'lineTo' : 'moveTo'](fx + x * H, fy + y * H)); c.closePath(); c.fill();
-        c.fillRect(fx - .032 * H, neckY - .03 * H, .064 * H, .05 * H);
-        c.beginPath(); c.ellipse(hc[0], hc[1], hr, hr * 1.08, 0, 0, Math.PI * 2); c.fill();
-        if (nr > .5) { c.beginPath(); c.arc(nose[0], nose[1], nr, 0, Math.PI * 2); c.fill(); }
+        c.beginPath(); c.ellipse(fx, fy - .905 * H, .068 * H, .074 * H, 0, 0, Math.PI * 2); c.fill();
         c.fillStyle = INK;
-        for (const [x, y, rim, nx, ny] of s.body) {
-          const X = fx + x * H, Yy = fy + y * H;
-          if (!rim) { dot(c, X, Yy, .8, .05 * k); continue; }
-          const vx = lx - X, vy = ly - Yy, vl = Math.hypot(vx, vy) || 1, lit = Math.max(0, (nx * vx + ny * vy) / vl);
-          dot(c, X, Yy, 1.15, (.3 + .65 * lit) * k);
-        }
-        for (const [a, r, rim] of s.head) {
-          const X = hc[0] + Math.cos(a) * r * hr, Yy = hc[1] + Math.sin(a) * r * hr * 1.08;
-          if (!rim) { dot(c, X, Yy, .8, .05 * k); continue; }
-          const vx = lx - X, vy = ly - Yy, vl = Math.hypot(vx, vy) || 1, lit = Math.max(0, (Math.cos(a) * vx + Math.sin(a) * vy) / vl);
-          dot(c, X, Yy, 1.15, (.25 + .6 * lit + .25 * Math.max(0, Math.cos(a) * sg) * at) * k);
-        }
-        if (nr > .5) for (let j = 0; j < 18; j++) { const a = j / 18 * Math.PI * 2; if (Math.cos(a) * sg < -.1) continue; dot(c, nose[0] + Math.cos(a) * nr, nose[1] + Math.sin(a) * nr, 1.1, .8 * k); }
+        for (const [x, y] of s.fig) dot(c, fx + x * H, fy + y * H, 1.1, .78 * k);
       },
     },
 

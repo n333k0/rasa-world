@@ -281,8 +281,14 @@ a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
 /* particle scenes (pfx.js) */
 .pfx { position: relative; width: 100%; pointer-events: none; }
 .pfx canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.pfx-hero { height: clamp(260px, 44vh, 520px); margin-top: clamp(10px, 3vh, 36px); }
+/* owner, 2026-12-09: the opening scene sits behind the title (no block of empty space under it); dimmed where the words are */
+.pg-hero > .pfx-hero { position: absolute; inset: 0; z-index: 0; height: auto; margin: 0;
+  -webkit-mask: radial-gradient(ellipse 46% 42% at 50% 52%, rgba(0, 0, 0, .28), #000 78%); mask: radial-gradient(ellipse 46% 42% at 50% 52%, rgba(0, 0, 0, .28), #000 78%); }
+.pg-hero:has(> .pfx-hero) > :not(.pfx) { position: relative; z-index: 1; }
 .pg-band.has-pfx { position: relative; padding-bottom: 0; overflow: hidden; }
-.pg-band .pfx-band { height: clamp(340px, 58vh, 640px); margin-top: clamp(-40px, -2vh, -10px); pointer-events: auto; }
-@media (max-width: 720px) { .pfx-hero { height: 280px; } .pg-band .pfx-band { height: 360px; } }
+.pg-band .pfx-band { height: clamp(300px, 46vh, 520px); margin-top: clamp(-40px, -2vh, -10px); pointer-events: auto; }
+@media (max-width: 720px) { .pg-band .pfx-band { height: 300px; } }
 @media (prefers-reduced-motion: reduce) { .tilt img, .tilt video { transform: none; opacity: 1; } }
+
+/* the live platform (tfx.js): the full width of the page's frame */
+.pg-plat { width: 100%; max-width: 1240px; margin: clamp(24px, 4vh, 48px) auto 0; }

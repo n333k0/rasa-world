@@ -36,8 +36,8 @@ const cam = new THREE.OrthographicCamera(0, 1, 0, -1, -4000, 4000);
 
 /* ---------------------------------------------------------------- the shapes */
 const phone = innerWidth < 720;
-const N = phone ? 36000 : (V2 ? 90000 : 110000);   // v2: a lighter field so it keeps pace with the scroll
-const NS = 11;
+const N = phone ? 30000 : (V2 ? 76000 : 90000);   // owner, 2026-12-09: "make the site run as fast as you can"
+const NS = 12;
 const SH = Array.from({ length: NS }, () => new Float32Array(N * 4));
 const TAU = Math.PI * 2, D2R = Math.PI / 180;
 const rnd = Math.random;
@@ -110,6 +110,22 @@ for (let i = 0; i < N; i++) {
     SH[8].set([Math.cos(th) * r * rad, u * rad, Math.sin(th) * r * rad, body * 10 + b], o);
   }
   SH[9].set(SH[1].subarray(o, o + 4), o); SH[10].set(SH[1].subarray(o, o + 4), o);
+  // 11, Tabulah (owner, 2026-12-09: the particles become the Tabulah graphic): a halftone sphere of guests on the left splits
+  // into four streams (w 20+), small spheres ride them (w 40+), and they run into a gridded platform with a wall on the right.
+  // Streams and riders move in the shader (FLOW below); xyz of a stream point is (its place along the stream, jitter, jitter).
+  {
+    // laid out flat, like the Tabulah page's scene: sphere at the left, the platform's wall (gates) and grid at the right
+    const e = rnd(), BL = [.25, .42], FL = [.42, -.45], DV = [.62, .14];
+    if (e < .3) { const u = rnd() * 2 - 1, th = rnd() * TAU, r = Math.sqrt(1 - u * u), n = [Math.cos(th) * r, u, Math.sin(th) * r];
+      const sh = Math.max(0, n[0] * -.5 + n[1] * .55 + n[2] * .67);
+      SH[11].set([-.8 + n[0] * .26, n[1] * .26, 0, n[2] < 0 ? 0 : .08 + sh * .95], o); }
+    else if (e < .5) { const id = Math.floor(rnd() * 4); SH[11].set([rnd(), gauss() * .005, 0, 20 + id * 2 + (rnd() < .5 ? .9 : .4)], o); }
+    else if (e < .58) { const id = Math.floor(rnd() * 4), u = rnd() * 2 - 1, th = rnd() * TAU, r = Math.sqrt(1 - u * u), z = Math.sin(th) * r;
+      const lt = Math.max(0, Math.cos(th) * r * -.5 + u * .55 + z * .67); SH[11].set([Math.cos(th) * r * .04, u * .04, 0, 40 + id * 2 + (z < 0 ? .05 : .2 + lt * .79)], o); }
+    else if (e < .9) { const along = rnd() < .5, a = Math.round(rnd() * 8) / 8, b = rnd(), u = along ? b : a, v = along ? a : b;
+      SH[11].set([FL[0] + (BL[0] - FL[0]) * v + DV[0] * u, FL[1] + (BL[1] - FL[1]) * v + DV[1] * u, 0, .2 + (1 - u) * .3], o); }
+    else { const v = rnd(), hgt = Math.abs(gauss()) * .05; SH[11].set([FL[0] + (BL[0] - FL[0]) * v - hgt * .3, FL[1] + (BL[1] - FL[1]) * v + hgt, 0, .45 + rnd() * .4], o); }
+  }
 }
 
 const geo = new THREE.BufferGeometry();
@@ -129,12 +145,12 @@ const U = {
 const mat = new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, uniforms: U,
   vertexShader: /* glsl */`
-    attribute vec4 aS1, aS2, aS3, aS4, aS5, aS6, aS7, aS8, aS9, aS10; attribute vec4 aRnd;
+    attribute vec4 aS1, aS2, aS3, aS4, aS5, aS6, aS7, aS8, aS9, aS10, aS11; attribute vec4 aRnd;
     uniform float uStag, uFly, uGain; uniform float uFrom, uTo, uK, uSA, uSB, uFA, uFB, uTime, uDpr, uScroll, uPt;
     uniform vec3 uCA, uCB; uniform mat3 uRA, uRB; uniform vec2 uPtr, uView; uniform vec4 uHi; uniform vec3 uMoon[5]; uniform float uHiId;
     varying float vA; varying vec3 vCol; varying float vCore;
     vec4 shape(float s) {
-      vec4 v = s < .5 ? vec4(position, 0.) : s < 1.5 ? aS1 : s < 2.5 ? aS2 : s < 3.5 ? aS3 : s < 4.5 ? aS4 : s < 5.5 ? aS5 : s < 6.5 ? aS6 : s < 7.5 ? aS7 : s < 8.5 ? aS8 : s < 9.5 ? aS9 : aS10;
+      vec4 v = s < .5 ? vec4(position, 0.) : s < 1.5 ? aS1 : s < 2.5 ? aS2 : s < 3.5 ? aS3 : s < 4.5 ? aS4 : s < 5.5 ? aS5 : s < 6.5 ? aS6 : s < 7.5 ? aS7 : s < 8.5 ? aS8 : s < 9.5 ? aS9 : s < 10.5 ? aS10 : aS11;
       if (s < .5) v.w = aS1.w * 0. + v.w;                                   // (position.w is not passed: rebuilt below)
       return v;
     }
@@ -144,7 +160,15 @@ const mat = new THREE.ShaderMaterial({
       vec3 c0 = vec3(.71, .61, 1.), c1 = vec3(.56, .83, 1.), c2 = vec3(.79, .97, .89), c3 = vec3(1., .84, .66), c4 = vec3(1., .62, .85);
       return t < 1. ? mix(c0, c1, t) : t < 2. ? mix(c1, c2, t - 1.) : t < 3. ? mix(c2, c3, t - 2.) : t < 4. ? mix(c3, c4, t - 3.) : mix(c4, c0, t - 4.); }
     float body(vec4 v, float s) { return s > 7.5 && s < 8.5 ? floor(v.w / 10. + .001) : 0.; }
-    float bri(vec4 v, float s) { return v.w - body(v, s) * 10.; }
+    float bri(vec4 v, float s) {
+      if (s > 10.5 && v.w >= 20.) { float b = mod(v.w - 20., 2.); float t = v.w >= 40. ? 1. : fract(v.x + uTime * .07 + aRnd.w * .02); return b * (v.w >= 40. ? 1. : .35 + .65 * sin(3.14159 * t)); }
+      return v.w - body(v, s) * 10.; }
+    vec3 bz(vec3 a, vec3 b, vec3 c, vec3 d, float t) { float u = 1. - t; return u*u*u*a + 3.*u*u*t*b + 3.*u*t*t*c + t*t*t*d; }
+    vec3 flowAt(float id, float t) {
+      float a = mix(-.5, .5, id / 3.), v = mix(.16, .85, id / 3.);
+      vec3 S = vec3(-.8 + cos(a) * .26, sin(a) * .26, 0.), E = vec3(.42 + (.25 - .42) * v, -.45 + .87 * v, 0.);
+      return bz(S, S + vec3(.38, 0., 0.), E - vec3(.38, 0., 0.), E, t);
+    }
     float isSolid(float s) { return (s < .5 || (s > 1.5 && s < 2.5) || (s > 7.5 && s < 8.5)) ? 1. : 0.; }
     vec3 place(vec4 v, float s, mat3 Rm, vec3 C, float S, out float depth, out float lit) {
       vec3 p = v.xyz;
@@ -157,6 +181,11 @@ const mat = new THREE.ShaderMaterial({
         lit = .28 + .95 * clamp(dot(n, normalize(vec3(-.55, .6, .75))), 0., 1.);
         if (id > .5 && cr.z < 0. && length(cr.xy) < .6) lit *= .12;          // a moon passing behind the planet
         return vec3(C.x + p.x * S, C.y - p.y * S, p.z * S);
+      }
+      if (s > 10.5 && v.w >= 20.) {                                       // Tabulah: streams and their riders move
+        float rider = step(40., v.w), id = floor((v.w - (rider > .5 ? 40. : 20.)) / 2.);
+        float t = rider > .5 ? fract(floor(aRnd.y * 3.) / 3. + id * .21 + uTime * .06) : fract(v.x + uTime * .07);
+        p = flowAt(id, t) + (rider > .5 ? v.xyz * (.4 + .6 * sin(3.14159 * t)) : vec3(0., v.y, v.z));
       }
       if (s > 6.5 && s < 7.5) {                                          // dust: fills the screen and drifts with the scroll
         p.y = mod(p.y + 1. - uScroll * .00022 * (.4 + aRnd.x), 2.) - 1.;
@@ -326,8 +355,13 @@ if (V2) {
     // the slate and Tabulah's hub: a clean ring instead of the cube
     '.slate': () => el => { const r = rectOf($('.slate-t', el) || el), m = Math.min(W_(), H_());
       return { s: 3, x: W_() / 2, y: r ? r.top + r.height / 2 : H_() / 2, size: m * (phone ? .46 : .4), f: .34, spin: .1, galaxy: 1 }; },
-    '.tabulah': () => el => { const h = rectOf($('.hub-core', el)) || rectOf(el);
-      return { s: 5, x: h.left + h.width / 2, y: h.top + h.height / 2, size: Math.max(50, h.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; },
+    // owner, 2026-12-09: at Tabulah's heading (with the link to the Tabulah page) the field becomes the Tabulah graphic
+    '.tabulah': () => el => { const head = rectOf($('.tab-copy, .oph-head', el)), hub = rectOf($('.hub-core', el)), W = W_(), H = H_();
+      if (head && (!hub || head.bottom > H * .28)) { const wide = W >= 900, centred = !!$('.oph-head', el) || !wide;
+        const cx = centred ? W / 2 : head.left + head.width * .55, size = centred ? (wide ? Math.min(W * .36, 560) : W * .44) : Math.min(head.width * .5, 440);
+        return { s: 11, x: cx, y: head.top + head.height * .5, size, f: .48, spin: 0, exact: 1 }; }
+      if (!hub) return { s: 7, x: W / 2, y: H / 2, size: 1, f: .6 };
+      return { s: 5, x: hub.left + hub.width / 2, y: hub.top + hub.height / 2, size: Math.max(50, hub.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; },
     // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another
     '.v2-end': () => el => {
       if (EARTH) { const h = rectOf($('.end-t', el)) || el.getBoundingClientRect();   // /final/: the wave runs behind the line
@@ -383,9 +417,9 @@ function moons(t) {
 const q = new THREE.Quaternion(), qx = new THREE.Quaternion(), m4 = new THREE.Matrix4();
 const AY = new THREE.Vector3(0, 1, 0), AX = new THREE.Vector3(1, 0, 0), AZ = new THREE.Vector3(0, 0, 1);
 const spinAcc = new Float32Array(NS);
-const TILT = [-.32, 0, -.42, -1.08, 0, 0, -.3, 0, -.22, 0, 0];
+const TILT = [-.32, 0, -.42, -1.08, 0, 0, -.3, 0, -.22, 0, 0, 0];
 // the world faces the Atlantic at rest, so the three marks below stay on its face
-const LON0 = [40 * D2R, 0, .6, 0, 0, 0, 0, 0, 0, 0, 0];
+const LON0 = [40 * D2R, 0, .6, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 function rotOf(s, ptr) {
   const yaw = LON0[s] + spinAcc[s] + (s === 1 || s >= 9 ? ptr.x * .12 : s === 4 || s === 6 || s === 7 ? 0 : ptr.x * .5);
   const pitch = TILT[s] + (s === 4 || s === 7 ? 0 : s === 1 || s >= 9 ? ptr.y * .08 : ptr.y * .25);
