@@ -19,7 +19,7 @@ Write them like a normal email, not a document.
 - Write for the moment: a same-day reply can be brief and casual-professional; a slower one can say so
   in a few words. Keep it human, never robotic.
 - Never tell the client a link or file "doesn't open" or that we can't access something: it looks
-  unprofessional. If a link is blocked for the agent, ask Neeko to open it on his computer (or attach his
+  unprofessional. If a link is blocked for the agent, ask Neeko to open it on their computer (or attach their
   machine) instead.
 - Any email that touches a limitation, a blocker, or something unverified goes to Neeko as a DRAFT to
   review first. Do not send it.
