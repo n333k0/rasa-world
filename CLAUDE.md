@@ -21,8 +21,8 @@ Write them like a normal email, not a document.
 - Never tell the client a link or file "doesn't open" or that we can't access something: it looks
   unprofessional. If a link is blocked for the agent, ask Neeko to open it on their computer (or attach their
   machine) instead.
-- Any email that touches a limitation, a blocker, or something unverified goes to Neeko as a DRAFT to
-  review first. Do not send it.
+- For now, EVERY email on this project goes to Neeko as a draft to review first. Never send without
+  their explicit OK.
 - If something is genuinely unclear on the client's side, ask in one plain line.
 
 Example of the right shape:
