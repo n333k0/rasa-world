@@ -53,3 +53,26 @@ Example of the right shape:
   and https://n333k0.github.io/rasa-world/final-v2/ (B). Version C (A + Tristan's Ophelia graphic for
   Tabulah): https://n333k0.github.io/rasa-world/final-c/ (build with VITE_VARIANT=c). Always the site's own fonts.
 - Log every client change in `docs/client-log.md` (rasa-world repo).
+
+## Design rules learned from the owner's reviews (apply without being asked)
+
+- Propagate every fix. When you change an element (a title, a band, a logo block, a CTA, a footer detail), find every
+  page that has the same element and change it there too, in A, B and C. Never fix one instance.
+- Titles: 2 balanced lines, never an orphan word or a lone arrow on its own line. Use `text-wrap: balance`, and a `<br>`
+  with a space before it (`word <br>word`) for long titles; on phones the `<br>` is hidden and the line re-balances.
+  Measure: no h1/h2 over 2 lines on desktop (long press headlines at most 3).
+- Centre blocks "like always": eyebrows, headings, short copy, chips and buttons centred. A narrow column
+  (`.pg-narrow`, articles) is centred on the page, not stuck left.
+- Proof/logo blocks: heading and copy centred, stats, then the logos LAST (finishing the block), smaller, with air.
+- One closing CTA per page. Never two consecutive closing blocks or a duplicated "Start your brief". Keep the best
+  copy in the final band with both buttons (primary + "See the work"). Audit CTA logic on every page you touch.
+- Particles: a page's scene sits behind its title (not behind the cards below it); no page reuses a scene another page
+  already uses when a fresh one is possible. The closing world sits below the buttons, never behind words or buttons.
+  No particle wave in the footer.
+- Chip groups: small chips, a label per group, clear space between groups, everything centred.
+- Accent: the last phrase of a heading in `.acc` (e.g. "Insights <acc>& updates</acc>").
+- Review like the owner before reporting: scroll-through screenshots (reveals need a scroll) of every touched page at
+  1440 and 390, an automatic scan for 3+ line headings, and the page audit (no console errors). Look at the images;
+  don't report until they're right.
+- Deploy flow: bump `?r=` cache keys for changed CSS/JS, build A/B/C, copy into rasa-world, log in Spanish
+  (`- NN. ...`), commit and push both repos to main and the claude branch, then confirm the live CSS key.
