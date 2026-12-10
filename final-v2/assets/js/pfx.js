@@ -144,7 +144,7 @@
     // (owner, 2026-12-09: "more like the world we had before", no glow, the person in the middle, much smaller, all in dots)
     dome: {
       init(w, h) {
-        const Y = h * .72, cx = w * .5, rd = Math.min(w * (phone ? .5 : .39), h * .68);   // owner: ~50% bigger, rising behind the buttons
+        const Y = h - 1, cx = w * .5, rd = Math.min(w * (phone ? .5 : .39), h * .68);   // owner: ~50% bigger, rising behind the buttons
         const world = [];
         const n = Math.round(6500 * Q);
         for (let i = 0; i < n; i++) {
@@ -183,18 +183,57 @@
           const lit = .3 + .8 * Math.max(0, -.5 * X + .6 * Yv + .62 * Z);
           dot(c, cx + X * rd, py, b > .5 ? 1.3 : 1, b * lit * (.45 + .55 * Z) * k);
         }
-        // the ground: a plain of dots in perspective, drifting slowly toward us
-        for (let j = 0; j < s.rows; j++) {
-          const z = Math.pow(((j + (t * .12) % 1) / s.rows), 1.6), yy = Y + 3 + z * (h - Y);
-          for (let i = 0; i < s.cols; i++) {
-            const u = i / (s.cols - 1), X = cx + (u - .5) * w * (.9 + z * 2.2);
-            if (X < -4 || X > w + 4) continue;
-            dot(c, X, yy, .8 + z * 1.4, (.1 + z * .45) * k);
-          }
-        }
       },
     },
 
+
+    // ---------------------------------------------------------------- "How Tabulah compares" (owner, 2026-12-10): one small drawing per card
+    // own: guests stream in and join one sphere that keeps growing (the profile your brand owns)
+    own: {
+      init(w, h) { const u = Math.min(w, h) * .34; return { u, core: fib(Math.round(420 * Q)), inc: Array.from({ length: Math.round(46 * Q) }, () => [R(0, Math.PI * 2), R(), R(.6, 1.2)]) }; },
+      draw(c, s, w, h, t, m, k) {
+        const cx = w / 2, cy = h / 2, u = s.u * (.92 + .08 * k);
+        c.fillStyle = INK; sphere(c, s.core, cx, cy, u * .62, t * .25, k, -.3);
+        c.fillStyle = LAV;
+        for (const [a0, ph, sp] of s.inc) { const q = (t * .18 * sp + ph) % 1, a = a0 + q * 2.4, r = u * (1.55 - q * .95);
+          dot(c, cx + Math.cos(a) * r, cy + Math.sin(a) * r * .8, 1.4, Math.sin(q * Math.PI) * .85 * k); }
+      },
+    },
+    // pieces: three separate blocks, each turning on its own; the links between them never close
+    pieces: {
+      init(w, h) { const u = Math.min(w / 3.6, h * .42); const cube = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) for (let l = 0; l < 5; l++) if ([i, j, l].some(v => v === 0 || v === 4)) cube.push([i / 2 - 1, j / 2 - 1, l / 2 - 1]); return { u, cube }; },
+      draw(c, s, w, h, t, m, k) {
+        const cy = h / 2, u = s.u * .3;
+        [-1, 0, 1].forEach((n, i) => { const cx = w / 2 + n * s.u * 1.05, rot = t * (.3 + i * .12) + i, cr = Math.cos(rot), sr = Math.sin(rot), tl = -.45, ct = Math.cos(tl), st = Math.sin(tl);
+          c.fillStyle = INK;
+          for (const [x, y, z] of s.cube) { const X = x * cr + z * sr; let Z = -x * sr + z * cr; const Y = y * ct - Z * st; Z = y * st + Z * ct;
+            dot(c, cx + X * u, cy + Y * u + Math.sin(t * .8 + i * 2) * 4, 1 + (Z + 1.7) * .45, (.2 + (Z + 1.7) * .28) * k); }
+          if (n < 1) { c.fillStyle = LAV; for (let d = 0; d < 6; d++) { const q = d / 6, x = cx + u * 1.9 + q * (s.u * 1.05 - u * 3.8); dot(c, x, cy, 1.2, (q < .55 ? .55 : .1) * k * (.6 + .4 * Math.sin(t * 3 - d))); } } });
+      },
+    },
+    // frags: one picture broken into pieces that drift apart and never quite meet again
+    frags: {
+      init(w, h) { const u = Math.min(w, h) * .3; return { u, pts: fib(Math.round(420 * Q)).map(p => [...p, Math.floor(((Math.atan2(p[2], p[0]) + Math.PI) / (Math.PI * 2)) * 5) % 5]) }; },
+      draw(c, s, w, h, t, m, k) {
+        const cx = w / 2, cy = h / 2, u = s.u, rot = t * .2, cr = Math.cos(rot), sr = Math.sin(rot), gap = .22 + .12 * Math.sin(t * .6);
+        for (const [x, y, z, g] of s.pts) { const a = (g + .5) / 5 * Math.PI * 2 - Math.PI, ox = Math.cos(a) * gap, oz = Math.sin(a) * gap;
+          const X = (x + ox) * cr + (z + oz) * sr, Z = -(x + ox) * sr + (z + oz) * cr; if (Z < -.25) continue;
+          const sh = Math.max(0, X * L[0] + y * L[1] + Z * L[2]); c.fillStyle = g === 0 ? LAV : INK;
+          dot(c, cx + X * u, cy + (y * .98 - Z * .12) * u, .7 + sh * 1.6, (.12 + sh * .9) * k); }
+      },
+    },
+    // wheel: a large flywheel turning; a small audience drifts in and becomes part of its ring
+    wheel: {
+      init(w, h) { const u = Math.min(w, h) * .36; return { u, ring: Array.from({ length: Math.round(520 * Q) }, () => [R(0, Math.PI * 2), G() * .06, R()]), aud: Array.from({ length: Math.round(40 * Q) }, () => [R(), R(-1, 1), R(-1, 1)]) }; },
+      draw(c, s, w, h, t, m, k) {
+        const cx = w / 2, cy = h / 2, u = s.u, tl = .42;
+        for (const [a0, dr, b] of s.ring) { const a = a0 + t * .35, r = 1 + dr, x = Math.cos(a) * r, z = Math.sin(a) * r;
+          c.fillStyle = INK; dot(c, cx + x * u, cy + z * u * tl, .8 + (z + 1) * .6, (.15 + (z + 1) * .3) * (.6 + .4 * b) * k); }
+        c.fillStyle = LAV;
+        for (const [ph, jx, jy] of s.aud) { const q = (t * .12 + ph) % 1, sx = cx + u * .05 + jx * u * .14, sy = cy - u * .78 + jy * u * .1, a = -Math.PI / 2 + q * 2.2, tx = cx + Math.cos(a) * u, ty = cy + Math.sin(a) * u * tl;
+          const e = q * q * (3 - 2 * q); dot(c, lerp(sx, tx, e), lerp(sy, ty, e), 1.5, (1 - q * .7) * .9 * k); }
+      },
+    },
     // ---------------------------------------------------------------- orbits around a core
     rings: {
       init(w, h) {

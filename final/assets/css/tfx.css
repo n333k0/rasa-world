@@ -357,3 +357,38 @@
 .tfx .p-gc1 { left: .5%; top: 6%; transform: rotate(-8deg); }
 .tfx .p-gc3 { display: block; left: 16.5%; top: 40%; transform: rotate(7deg); }
 .tfx .p-gc2 { left: .5%; top: 74%; transform: rotate(-6deg); }
+
+/* owner (2026-12-10): the dashboard in the same navy as the other Tabulah shots; one kind of bar; the RASA mark above the event */
+.tfx-platform { --tb: 132, 168, 255; background: radial-gradient(ellipse 60% 55% at 50% 45%, rgba(var(--tb), .12), transparent 72%); }
+.tfx-platform .p-win { background: linear-gradient(180deg, #121722, #0c0f16); box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 9) rgba(0, 0, 0, .55), 0 0 0 1px rgba(var(--tb), .08); }
+.tfx-platform .p-side { background: rgba(var(--tb), .025); }
+.tfx-platform .p-nav.on, .tfx-platform .p-acts span:first-child { background: rgba(var(--tb), .15); border-color: rgba(var(--tb), .42); }
+.tfx-platform .p-oph { background: rgba(var(--tb), .07); border-color: rgba(var(--tb), .24); animation: none; }
+.tfx-platform .p-kpis > div, .tfx-platform .p-card { background: rgba(var(--tb), .035); border-color: rgba(var(--tb), .1); }
+.tfx-platform .p-ev { display: grid; justify-items: start; gap: calc(var(--u) * .35); font: 500 calc(var(--u) * 1.05)/1.2 var(--body); }
+.tfx-platform .p-ev .logo { width: calc(var(--u) * 3.4); margin-bottom: calc(var(--u) * .5); }
+.tfx-platform .p-ev b { font-weight: 500; }
+/* bars: thin, fully rounded, white into blue, the same in every chart */
+.tfx-platform .p-bars i { height: calc(var(--u) * .42); border-radius: 9em; background: rgba(var(--tb), .1); }
+.tfx-platform .p-bars i b { background: linear-gradient(90deg, rgba(var(--tb), .75), #f3f5ff); border-radius: 9em; }
+.tfx-platform .p-cols { border-bottom-color: rgba(var(--tb), .16); }
+.tfx-platform .p-cols i, .tfx-platform.on .p-sales .p-cols i { width: calc(var(--u) * .42); border-radius: 9em; background: linear-gradient(0deg, rgba(var(--tb), .75), #f3f5ff); }
+.tfx-platform .p-cols i:nth-child(10) { background: linear-gradient(0deg, rgba(var(--tb), .9), #fff); box-shadow: 0 0 calc(var(--u) * 1) rgba(var(--tb), .55); }
+/* a smaller live dot */
+.tfx-platform .p-live i { width: calc(var(--u) * .45); height: calc(var(--u) * .45); animation-name: tfx-ping-s; }
+@keyframes tfx-ping-s { to { box-shadow: 0 0 0 calc(var(--u) * .5) rgba(126, 224, 168, 0); } }
+/* guest cards: navy glass, a clear hierarchy, and they change with the event */
+.tfx-platform .p-gc { background: rgba(28, 34, 50, .9); border-color: rgba(var(--tb), .2); transition: opacity .38s ease; }
+.tfx-platform .p-gc.swap { opacity: 0; }
+.tfx-platform .p-gc1 b { font: 500 calc(var(--u) * 1.1)/1.1 var(--body); }
+.tfx-platform .p-gc1 p span { background: rgba(var(--tb), .22); color: var(--cr); border: 1px solid rgba(var(--tb), .35); }
+.tfx-platform .p-gc2 { display: flex; align-items: center; gap: calc(var(--u) * 1); padding: calc(var(--u) * 1) calc(var(--u) * 1.5) calc(var(--u) * 1) calc(var(--u) * 1.2); }
+.tfx-platform .p-gc2 b { margin: 0; font: 300 calc(var(--u) * 3.2)/.9 var(--display, var(--body)); letter-spacing: -.04em; }
+.tfx-platform .p-gc2 span { display: grid; gap: calc(var(--u) * .3); }
+.tfx-platform .p-gc2 i { font: 500 calc(var(--u) * .9)/1.1 var(--body); color: var(--cr); }
+.tfx-platform .p-gc2 em { margin: 0; font: 400 calc(var(--u) * .72)/1.1 var(--body); color: rgba(243, 242, 247, .55); }
+.tfx-platform .p-gc3 i { font: 400 calc(var(--u) * .72)/1.1 var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: rgba(243, 242, 247, .5); }
+.tfx-platform .p-gc3 b { margin-top: calc(var(--u) * .3); font: 500 calc(var(--u) * 1.15)/1.1 var(--body); }
+/* bigger bars (owner, 2026-12-10: "we have space") */
+.tfx-platform .p-bars i { height: calc(var(--u) * .62); }
+.tfx-platform .p-cols i, .tfx-platform.on .p-sales .p-cols i { width: calc(var(--u) * .78); }

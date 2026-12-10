@@ -8,7 +8,7 @@
   const ROOT = me ? me.getAttribute('src').split('assets/js/tfx.js')[0] : '';
   const IMG = ROOT + 'assets/img/final/';
   if (!document.querySelector('link[href*="assets/css/tfx.css"]')) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=6'; document.head.appendChild(l);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=7'; document.head.appendChild(l);
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.6 11.5 12.5 4.8"/></svg>';
@@ -110,7 +110,7 @@
     return `
       <div class="p-win">
         <aside class="p-side">
-          <p class="p-ev"><span class="logo"></span><span>LA Fashion Week<i>Returning Fall 2026</i></span></p>
+          <div class="p-ev"><span class="logo"></span><b>LA Fashion Week</b><i>Returning Fall 2026</i></div>
           <p class="p-nav on">Dashboard</p><p class="p-nav">Approved invites</p><p class="p-nav">Pending invites</p><p class="p-nav">Tracking links</p><p class="p-nav">Guest lists</p><p class="p-nav">Campaigns</p>
           <div class="p-oph"><p class="p-ok"><span class="x-dot"></span>Ophelia</p><p class="p-sug">38 VIPs from last season haven't bought yet. Send them early access?</p><p class="p-ap"><span>Approve</span><i>Later</i></p></div>
         </aside>
@@ -139,8 +139,8 @@
         </div>
       </div>
       ${appPhone('p-phone', 'lafw', 'LAFW', 'Saturday, May 3 · NeueHouse', 'Buy pass')}
-      <div class="p-gc p-gc1"><img src="${IMG}tabulah/fx/av-jennifer.webp" alt="" loading="lazy"><p><span>VIP</span><span>Press</span></p><b>Clara Mendoza</b></div>
-      <div class="p-gc p-gc2"><i>Events attended</i><b>8</b><em>Miami · New York</em></div>
+      <div class="p-gc p-gc1"><img src="${IMG}tabulah/fx/av-jennifer.webp" alt="" loading="lazy"><b>Clara Mendoza</b><p><span>VIP</span><span>Press</span></p></div>
+      <div class="p-gc p-gc2"><b>8</b><span><i>Events attended</i><em>Miami · New York</em></span></div>
       <div class="p-gc p-gc3"><i>Invited by</i><b>Sophia Reynolds</b><em>24 guests</em></div>`;
   };
   const GUEST_IN = [['Clara Mendoza', 'VIP'], ['Jennifer Guzman', 'Press'], ['Javier Fraire', 'Early bird'], ['Sophia Reynolds', 'VVIP'], ['Lucas Turner', 'GA'], ['Mia Yanez', 'Influencer'], ['Phoebe Davis', 'Table 12'], ['Ethan Caldwell', 'VIP']];
@@ -160,7 +160,15 @@
       ['miss', 'Miss Sixty x Mowalola', 'December 12 · Los Angeles', 'Request access'], ['rave', '100 Thieves LAN Rave', 'October 4 · Los Angeles', 'Join waitlist']];
     let ei = 0, pk = null;
     EV.forEach(([k]) => { const im = new Image(); im.src = IMG + 'tabulah/fx/poster-' + k + '.webp'; });
-    const swap = () => { if (!ph) return; ph.classList.add('swap'); setTimeout(() => { const [k, t, d, b] = EV[++ei % EV.length];
+    // the guest cards change with the event (owner, 2026-12-10)
+    const GC = [['Clara Mendoza', 'jennifer', ['VIP', 'Press'], 8, 'Miami · New York', 'Sophia Reynolds', 24], ['Javier Fraire', 'javier', ['VIP', 'Early bird'], 5, 'Los Angeles · Monaco', 'Lucas Turner', 12],
+      ['Jennifer Guzman', 'jennifer', ['Press', 'Influencer'], 11, 'Paris · Milan', 'Mia Yanez', 31], ['Ethan Caldwell', 'javier', ['GA', 'Creator'], 3, 'Los Angeles · San Diego', 'Phoebe Davis', 9]];
+    ['jennifer', 'javier'].forEach(a => { const im = new Image(); im.src = IMG + 'tabulah/fx/av-' + a + '.webp'; });
+    const swap = () => { if (!ph) return; ph.classList.add('swap'); el.querySelectorAll('.p-gc').forEach(g => g.classList.add('swap')); setTimeout(() => { const [k, t, d, b] = EV[++ei % EV.length];
+      const [gn, av, tg, ne, nc, inv, ng] = GC[ei % GC.length], q = c => el.querySelector(c);
+      q('.p-gc1 img').src = IMG + 'tabulah/fx/av-' + av + '.webp'; q('.p-gc1 b').textContent = gn; q('.p-gc1 p').innerHTML = tg.map(t => `<span>${t}</span>`).join('');
+      q('.p-gc2 b').textContent = ne; q('.p-gc2 em').textContent = nc; q('.p-gc3 b').textContent = inv; q('.p-gc3 em').textContent = ng + ' guests';
+      el.querySelectorAll('.p-gc').forEach(g => g.classList.remove('swap'));
       ph.querySelector('.x-poster').src = IMG + 'tabulah/fx/poster-' + k + '.webp'; ph.querySelector('.x-et').textContent = t; ph.querySelector('.x-ed').textContent = d; ph.querySelector('.x-p1').textContent = b;
       ph.classList.remove('swap'); }, 380); };
     return { on() { if (live) return; live = true; count(); tk = setInterval(add, 2300); pk = setInterval(swap, 4200); }, off() { live = false; cancelAnimationFrame(raf); clearInterval(tk); clearInterval(pk); }, still() { nums.forEach(b => b.textContent = fmt(+b.dataset.n, b)); } };

@@ -322,3 +322,9 @@ a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
 .nl-x:hover { background: rgba(255, 255, 255, .12); }
 /* owner: on the Tabulah page the flow scene sits a little higher */
 .pg-tabulah .pg-hero > .pfx-hero { inset: -6% 0 -8%; }
+
+/* owner (2026-12-10): How Tabulah compares, taller cards, each with its own small drawing in dots (one family) */
+.pg-cmp-card { min-height: clamp(440px, 46vw, 560px); }
+.pg-cfx { position: relative; height: clamp(170px, 15vw, 230px); margin: -6px -6px 18px; border-radius: 16px; background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(150, 140, 255, .07), transparent 75%); }
+.pg-cfx canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (max-width: 720px) { .pg-cmp-card { min-height: 0; } .pg-cfx { height: 180px; } }
