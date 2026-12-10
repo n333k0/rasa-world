@@ -301,6 +301,42 @@
       },
     },
 
+    // ---------------------------------------------------------------- Event Calendar: the year as a slow ribbon of days,
+    // twelve months of dots wound into a tilted ring; the dates with events glow and pulse (owner, 2026-12-10: "could be nicer")
+    year: {
+      init(w, h) {
+        const days = [], ev = [];
+        const rows = phone ? 5 : 7, step = phone ? 2 : 1;
+        for (let d = 0; d < 365; d += step) for (let r = 0; r < rows; r++) days.push([d, r / (rows - 1) - .5, R(0, 6.28)]);
+        for (let i = 0; i < 26; i++) ev.push([Math.floor(R(0, 365)), R(-.5, .5), R(0, 6.28)]);
+        return { days, ev, tx: 0, ty: 0 };
+      },
+      draw(c, s, w, h, t, m, k) {
+        const wide = w / h > 1.2, RX = wide ? Math.min(w * .4, h * .78) : w * .46, cx = w / 2, cy = h * .47;
+        const inside = moved && m.x > -.1 && m.x < 1.1 && m.y > -.2 && m.y < 1.2;
+        s.tx = lerp(s.tx, inside ? (m.x - .5) * .5 : 0, .04); s.ty = lerp(s.ty, inside ? (m.y - .5) * .3 : 0, .04);
+        const rot = t * .05 + s.tx, tilt = .42 + s.ty * .5, ct = Math.cos(tilt), st = Math.sin(tilt);
+        const P = (d, v) => {                                    // a day on the ribbon: angle round the year, v across the band
+          const a = d / 365 * Math.PI * 2 + rot, wob = Math.sin(a * 3 + t * .4) * .05;
+          const rr = 1 + v * .16, x = Math.cos(a) * rr, z = Math.sin(a) * rr, y = v * .22 + wob;
+          const Y = y * ct - z * st, Z = y * st + z * ct;
+          return [cx + x * RX, cy + Y * RX, Z];
+        };
+        c.fillStyle = INK;
+        for (const [d, v, ph] of s.days) {
+          const [X, Y, Z] = P(d, v), front = (Z + 1.2) / 2.4, month = (d % 30.4) < 1.2;
+          dot(c, X, Y, .6 + front * 1.5 + (month ? .7 : 0), (.06 + front * .5 + (month ? .18 : 0)) * k * (.85 + .15 * Math.sin(t * 1.4 + ph)));
+        }
+        c.fillStyle = LAV;
+        for (const [d, v, ph] of s.ev) {
+          const [X, Y, Z] = P(d, v), front = (Z + 1.2) / 2.4, pulse = .5 + .5 * Math.sin(t * 1.8 + ph);
+          c.globalAlpha = (.05 + .12 * pulse) * front * k; c.beginPath(); c.arc(X, Y, 6 + pulse * 10 * front, 0, 6.283); c.fill();
+          dot(c, X, Y, 1.6 + front * 2.4, (.35 + .6 * front) * k);
+        }
+        c.globalAlpha = 1;
+      },
+    },
+
     // ---------------------------------------------------------------- a living network
     net: {
       init(w, h) { return { n: Array.from({ length: Math.round(80 * Q) }, () => ({ x: R(0, w), y: R(0, h), vx: R(-.25, .25), vy: R(-.2, .2), s: R(1.2, 2.6) })) }; },

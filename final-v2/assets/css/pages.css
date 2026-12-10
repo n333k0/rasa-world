@@ -328,3 +328,41 @@ a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
 .pg-cfx { position: relative; height: clamp(170px, 15vw, 230px); margin: -6px -6px 18px; border-radius: 16px; background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(150, 140, 255, .07), transparent 75%); }
 .pg-cfx canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 @media (max-width: 720px) { .pg-cmp-card { min-height: 0; } .pg-cfx { height: 180px; } }
+
+/* ==================================================================================== owner, round 52 (2026-12-10) */
+/* every title in balanced lines, never one word or an arrow left alone on a line */
+.pg-h1, .pg-h2, .pg-h3, .pg-ct { text-wrap: balance; }
+/* long page titles: two lines, set a little smaller so each line fits (the <br> marks the break; phones re-balance) */
+.pg-hero .pg-h1.pg-h1-l { font-size: clamp(2.3rem, min(4.5vw, 9.2vh), 4.7rem); max-width: none; line-height: 1.02; }
+@media (max-width: 720px) { .pg-h1-l br, .pg-h2 br { display: none; } }
+/* the opening scene sits behind the title on every page (as on Tabulah), not behind the cards further down */
+.pg-hero > .pfx-hero { inset: -6% 0 auto; height: clamp(520px, 90vh, 900px); }
+.pg-tabulah .pg-hero > .pfx-hero { inset: -6% 0 -8%; height: auto; }
+/* proof blocks ("Powering legendary events…"): everything centred, the logos last, smaller, with more air */
+.pg-sec > .wrap:not(.pg-split) > .pg-h3 { margin-left: auto; margin-right: auto; text-align: center; max-width: 30ch; }
+.pg-sec > .wrap:not(.pg-split) > .pg-prose { margin-left: auto; margin-right: auto; text-align: center; }
+.final .pg-mq.logos, .pg-mq.logos { margin-top: clamp(2.4rem, 6vh, 4rem); }
+.pg-mq .logos-set { gap: clamp(52px, 6vw, 104px); padding-right: clamp(52px, 6vw, 104px); }
+.pg-mq .logos-set img { height: clamp(20px, 1.9vw, 32px); max-width: 150px; }
+@media (max-width: 720px) { .pg-mq .logos-set img { height: 20px; max-width: 96px; } .pg-mq .logos-set { gap: 40px; padding-right: 40px; } }
+/* closing bands: a bigger title; the world sits under the buttons, never behind words or buttons */
+.pg-band .pg-h2 { font-size: clamp(2.4rem, min(5.4vw, 10vh), 5.4rem); max-width: 22ch; }
+.pg-band .pfx-band { height: clamp(360px, 58vh, 660px); margin-top: clamp(-150px, -12vh, -70px); }
+@media (max-width: 720px) { .pg-band .pfx-band { height: 320px; margin-top: -60px; } }
+/* Atelier "Unlock your legendary event": two labelled groups of smaller chips, spaced, then the closing line */
+.pg-unlock { max-width: 60rem; margin: clamp(30px, 5vh, 52px) auto 0; text-align: center; }
+.pg-unlock .pg-prose { margin: 0 auto; max-width: none; }
+.pg-unlock .pg-k { margin: 0 0 16px; }
+.pg-unlock .pg-chips { justify-content: center; gap: 12px 14px; margin: 0; }
+.pg-unlock .pg-chips + * { margin-top: clamp(38px, 6vh, 60px); }
+.pg-unlock .pg-chips li { padding: 9px 15px; font-size: .62rem; }
+.pg-h3.pg-close-line { margin: clamp(56px, 9vh, 96px) auto 0; text-align: center; max-width: 24ch; font-size: clamp(1.6rem, 2.6vw, 2.6rem); }
+/* articles: the reading column centred on the page, the title centred above it */
+.pg-narrow { margin-left: auto; margin-right: auto; }
+/* a heading with its own line break runs as wide as it needs (two lines); long statement headings in three */
+.pg-h2:has(br), .pg-h3:has(br) { max-width: none !important; }
+.pg-h2.pg-h2-long { max-width: 50ch !important; }
+.pg-sec > .wrap:not(.pg-split) > .pg-h3 { max-width: 40ch; }
+/* article and press headlines are long: a little smaller and wider, so they settle in two or three balanced lines */
+.pg-article-hero .pg-h1 { font-size: clamp(1.9rem, min(3.4vw, 7.4vh), 3.5rem); max-width: 34ch; }
+.pg-article-hero > .pg-narrow { max-width: 66rem; }

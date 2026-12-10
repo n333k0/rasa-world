@@ -280,6 +280,9 @@ loadImg(BASE + 'assets/rasa-logo.svg').then(img => {
 /* ---------------------------------------------------------------- the director: which shape, where, per section */
 const W_ = () => innerWidth, H_ = () => innerHeight;
 const rectOf = s => { const e = typeof s === 'string' ? $(s) : s; return e ? e.getBoundingClientRect() : null; };
+// owner (12-10): the sea wave that used to close the footer now runs behind one inner page's title (<section class="pg-hero" data-pt="sea">)
+const PGSEA = el => { if (el.dataset.pt !== 'sea') return null; const h = rectOf($('.pg-h1', el)) || el.getBoundingClientRect();
+  return { s: 6, x: W_() / 2, y: h.top + h.height * .8, size: W_() / 2 / 1.3, f: .62, spin: 0, sea: 1 }; };
 const secP = el => { const r = el.getBoundingClientRect(); return clamp((innerHeight - r.top) / (r.height + innerHeight)); };
 const CH = [
   ['.hero', () => {
@@ -325,10 +328,11 @@ const CH = [
   ['.close', el => { const r = rectOf($('.close-in', el)) || rectOf(el); return { s: 3, x: W_() / 2, y: r.top + r.height / 2, size: Math.min(W_(), H_()) * .46, f: .45, spin: .12, galaxy: 1 }; }],
   ['.work', () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 })],
   ['.v2-end', el => { const r = el.getBoundingClientRect(); return { s: 6, x: W_() / 2, y: r.top + r.height * .8, size: W_() / 2 / 1.3, f: 1, spin: 0, sea: 1 }; }],
-  ['.foot', () => ({ s: 6, x: W_() / 2, y: H_() * .9, size: W_() / 2 / 1.3, f: .55, spin: 0, sea: 1 }) ],
+  // owner (12-10): no wave in the footer, only the quiet dust
+  ['.foot', () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .5 }) ],
   // inner pages: a small world in the page's opening, dust below it
   // (owner, 2026-12-09) the mark used to sit behind the page title; the opening now gets the landing's quiet dust
-  ['.pg-hero', () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 })],
+  ['.pg-hero', el => PGSEA(el) || ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 })],
 ].map(([s, fn]) => ({ s, fn, el: $(s) })).filter(c => c.el);
 if (V2) {
   // the Earth becomes the floating system wherever it stood alone; the footprint keeps its globe and map
@@ -350,7 +354,7 @@ if (V2) {
     '.footprint': fn => el => { const r = fn(el); if (r.s === 0) { const f = rectOf($('.fp-in', el)); Object.assign(r, { s: 4, size: f.width / 2, spin: 0, flat: 1 }); } return r; },
     '.uni-intro': () => () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 }),
     '.portals': fn => el => { const r = fn(el); if (r.s === 0) Object.assign(r, { s: 5, size: r.size * 1.2, spin: 0 }); return r; },
-    '.pg-hero': () => () => ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 }),   // dust: the mark used to sit behind the title
+    '.pg-hero': () => el => PGSEA(el) || ({ s: 7, x: W_() / 2, y: H_() / 2, size: 1, f: .7 }),   // dust: the mark used to sit behind the title
     // the slate and Tabulah's hub: a clean ring instead of the cube
     '.slate': () => el => { const r = rectOf($('.slate-t', el) || el), m = Math.min(W_(), H_());
       return { s: 3, x: W_() / 2, y: r ? r.top + r.height / 2 : H_() / 2, size: m * (phone ? .46 : .4), f: .34, spin: .1, galaxy: 1 }; },
@@ -383,7 +387,8 @@ if (V2) {
 const DUST = { s: 7, x: innerWidth / 2, y: innerHeight / 2, size: 1, f: .7 };
 function chapter() {
   const mid = innerHeight / 2; let best = null;
-  for (const c of CH) { const r = c.el.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) best = c; }
+  for (const c of CH) { const r = c.el.getBoundingClientRect(), low = c.el.dataset.pt === 'sea' ? innerHeight * .3 : mid;   // a short opening with the sea keeps it while its title is up
+    if (r.top <= mid && r.bottom > low) best = c; }
   return best;
 }
 
