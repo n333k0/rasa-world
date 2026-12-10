@@ -17,9 +17,9 @@
 <link rel="stylesheet" href="./assets/css/rasa6.css?r=12">
 <link rel="stylesheet" href="./assets/css/site.css?r=16">
 <link rel="stylesheet" href="./assets/css/site-v2.css?r=11">
-<link rel="stylesheet" href="./assets/css/final.css?r=15">
+<link rel="stylesheet" href="./assets/css/final.css?r=18">
 <script>document.documentElement.classList.add('js');</script>
-  <script type="module" crossorigin src="./assets/index-BoPHZQrv.js"></script>
+  <script type="module" crossorigin src="./assets/index-DZTkBMg8.js"></script>
 </head>
 <body>
 <!-- RASA World, the final site (2026-12-09). One page, one link. The page is React (src/); the scroll scenes, the particle
@@ -29,5 +29,13 @@
 <div class="grain" aria-hidden="true"></div>
 <div id="root"></div>
 <noscript><p style="color:#f3efe6;font-family:sans-serif;padding:2rem">RASA World needs JavaScript. <a style="color:#b49cff" href="./pages/contact.html">Contact us</a>.</p></noscript>
+<script>
+/* owner: "Scroll" sits in the middle of the space between the partner logos and the bottom of the screen */
+(() => { const place = () => { const c = document.querySelector('.scroll-cue'), L = document.querySelector('.hero .logos, .logos.logos-2'); if (!c || !L) return false;
+    const box = c.offsetParent || c.parentNode, hb = box.getBoundingClientRect(), lb = L.getBoundingClientRect().bottom - hb.top, room = hb.height - lb, h = c.offsetHeight;
+    if (room > h + 8) c.style.bottom = Math.round((room - h) / 2) + 'px'; return true; };
+  const tick = (n = 0) => { if (!place() && n < 80) setTimeout(() => tick(n + 1), 100); };
+  addEventListener('DOMContentLoaded', () => tick()); addEventListener('load', () => setTimeout(place, 300)); addEventListener('resize', () => requestAnimationFrame(place)); })();
+</script>
 </body>
 </html>

@@ -16,6 +16,29 @@ if (slate && sp.length && !reduced) {
   };
   requestAnimationFrame(tick);
 }
+// owner (2026-12-10): the photos lean towards the mouse in 3D and follow it a little; all of them drift slightly with it
+if (slate && sp.length && !reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  const m = { x: -1e4, y: -1e4 }, st = sp.map(() => ({ mx: 0, my: 0, rx: 0, ry: 0, s: 1 }));
+  addEventListener('pointermove', e => { m.x = e.clientX; m.y = e.clientY; }, { passive: true });
+  document.addEventListener('pointerleave', () => { m.x = m.y = -1e4; });
+  let last = performance.now();
+  const step = now => {
+    requestAnimationFrame(step);
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    const r = slate.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+    const e = 1 - Math.exp(-dt * 7), gx = m.x < -1e3 ? 0 : m.x / innerWidth - .5, gy = m.y < -1e3 ? 0 : m.y / innerHeight - .5;
+    sp.forEach((f, i) => {
+      const s = st[i], b = f.getBoundingClientRect(), cx = b.left + b.width / 2 - s.mx, cy = b.top + b.height / 2 - s.my;
+      const nx = (m.x - cx) / (b.width / 2 + 60), ny = (m.y - cy) / (b.height / 2 + 60), hot = Math.abs(nx) < 1 && Math.abs(ny) < 1, d = +f.dataset.depth || .15;
+      const t = hot ? { mx: (m.x - cx) * .14, my: (m.y - cy) * .14, rx: -ny * 14, ry: nx * 16, s: 1.06 } : { mx: gx * d * 90, my: gy * d * 70, rx: 0, ry: 0, s: 1 };
+      for (const k in t) s[k] += (t[k] - s[k]) * e;
+      f.style.setProperty('--mx', s.mx.toFixed(2) + 'px'); f.style.setProperty('--my', s.my.toFixed(2) + 'px');
+      f.style.setProperty('--rx', s.rx.toFixed(2) + 'deg'); f.style.setProperty('--ry', s.ry.toFixed(2) + 'deg'); f.style.setProperty('--ms', s.s.toFixed(4));
+      f.classList.toggle('hot', hot);
+    });
+  };
+  requestAnimationFrame(step);
+}
 if ('IntersectionObserver' in window) {
   const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: .15 });
   $$('.slate, .venues, .fp-points').forEach(el => io.observe(el));

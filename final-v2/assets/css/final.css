@@ -551,3 +551,31 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 /* owner: the scroll cue at the bottom centre, a short line under the word (every version) */
 .scroll-cue { left: 50%; right: auto; bottom: 22px; transform: translateX(-50%); flex-direction: column; gap: 10px; }
 .scroll-cue i { height: 44px; }
+/* owner: no shadows on the floating slate photos (they read as dark blocks) */
+.sp, .final .sp { box-shadow: none !important; filter: none; }
+.sp img { box-shadow: none; }
+/* owner: partner logos 15% smaller, same position and speed (the gaps stay, so there is more room between them) */
+.final .logos-set img { height: clamp(20.4px, 2.125vw, 37.4px); max-width: 161px; }
+@media (max-width: 720px) { .final .logos-set img { height: 20.4px; max-width: 94px; } }
+@media (max-height: 760px) and (min-width: 721px) { .final .logos-set img { height: 22.1px; } }
+
+/* owner (2026-12-10): the slate photos lean in 3D towards the mouse and follow it a little */
+.sp { transform: perspective(900px) translate3d(var(--mx, 0px), calc(var(--py, 0px) + var(--my, 0px)), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--ms, 1)); will-change: transform; }
+.slate.in .sp.hot { opacity: 1; z-index: 3; }
+/* Endless Summer moves up into the empty lower left, so the photos ring the title */
+@media (min-width: 721px) { .sp.s11 { left: 15vw; top: 57%; bottom: auto; } }
+/* owner (2026-12-10): the map's pins, lines and names pop in once the particles land as the map, and leave with them */
+html.pt-on .footprint .fp-pin { transform: scale(0); opacity: 0; transition: transform .3s ease, opacity .25s ease; }
+html.pt-on .footprint.fp-on .fp-pin { transform: scale(1); opacity: 1; transition: transform .75s cubic-bezier(.3, 1.9, .5, 1) calc(var(--i) * .07s), opacity .3s ease calc(var(--i) * .07s); }
+html.pt-on .footprint .fp-lines line { stroke-dashoffset: 80; transition: stroke-dashoffset .35s ease; }
+html.pt-on .footprint.fp-on .fp-lines line { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.2, .8, .2, 1) calc(.25s + var(--i) * .07s); }
+html.pt-on .footprint .fp-lab { opacity: 0; translate: 0 8px; filter: blur(5px); transition: opacity .3s ease, translate .3s ease, filter .3s ease; }
+html.pt-on .footprint.fp-on .fp-lab { opacity: .92; translate: 0 0; filter: blur(0); transition: opacity .6s ease calc(.45s + var(--i) * .07s), translate .7s cubic-bezier(.2, .8, .2, 1) calc(.45s + var(--i) * .07s), filter .6s ease calc(.45s + var(--i) * .07s); }
+/* owner (2026-12-10): the /03 Tabulah card gets a real event behind its phones, so it sits with the two photo cards */
+.pl-ph:has(> .pl-tfx) { --plbg: url(../img/final/carousel/main9.webp); background: #0c0b11; isolation: isolate; }
+.pl-ph:has(> .pl-tfx)::before { content: ""; position: absolute; inset: -4%; z-index: -1; background: var(--plbg) 50% 50% / cover no-repeat; filter: saturate(1.1) brightness(.72); transform: translateY(var(--py, 0px)) scale(1.04); }
+.pl-ph:has(> .pl-tfx) .pl-tfx { z-index: 1; background: linear-gradient(180deg, rgba(10, 9, 15, .35), rgba(10, 9, 15, .1) 30%, rgba(10, 9, 15, .2) 60%, rgba(10, 9, 15, .82)), radial-gradient(ellipse 70% 50% at 50% 48%, rgba(10, 9, 15, .55), transparent 75%) !important; }
+.pl-ph.bg-dj { --plbg: url(../img/final/carousel/pier-play-day2-4.webp); }
+.pl-ph.bg-venue { --plbg: url(../img/final/carousel/img-0459.webp); }
+.pl-ph.bg-wash { --plbg: url(../img/final/tabulah/fx/poster-aston.webp); }
+.pl-ph.bg-wash::before { filter: blur(40px) saturate(1.5) brightness(.55); inset: -20%; }

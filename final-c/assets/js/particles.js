@@ -505,6 +505,7 @@ size(); addEventListener('resize', size);
 
 let cur = Object.assign({}, DUST, { f: 0 }), prev = Object.assign({}, DUST, { f: 0 }), from = 7, to = 7, k = 1, hudOn = 0, last = performance.now(), time = 0;
 const shown = { x: cur.x, y: cur.y, size: cur.size, f: 0 };
+const fpEl = document.querySelector('.footprint'); let fpOn = false;
 const sh = Object.assign({}, shown);
 function frame(now) {
   requestAnimationFrame(frame);
@@ -538,6 +539,8 @@ function frame(now) {
   // HUD: on while the world rests in the hero
   hudOn = lerp(hudOn, t.hud && k > .6 ? 1 : 0, 1 - Math.exp(-dt * 5));
   hudFrame(hudOn, sh, rB);
+  // owner (2026-12-10): the map's pins, lines and names only show once the points have landed as the map, and go as they leave
+  if (fpEl) { const on = to === 4 && k > .7 && !!c && c.s === '.footprint'; if (on !== fpOn) { fpOn = on; fpEl.classList.toggle('fp-on', on); } }
   if (hudHot >= 0 && to === 0) { U.uHi.value.set(...hudLL[hudHot], 1); } else U.uHi.value.w = lerp(U.uHi.value.w, 0, .2);
   if (flare) { flare.style.setProperty('--mx', (lp.x * 14).toFixed(2) + 'vw'); flare.style.setProperty('--my', (lp.y * 12).toFixed(2) + 'vh'); }
   R.clear(); R.render(scene, cam);
