@@ -282,6 +282,7 @@ const W_ = () => innerWidth, H_ = () => innerHeight;
 const rectOf = s => { const e = typeof s === 'string' ? $(s) : s; return e ? e.getBoundingClientRect() : null; };
 // owner (12-10): the sea wave that used to close the footer now runs behind one inner page's title (<section class="pg-hero" data-pt="sea">)
 const PGSEA = el => { if (el.dataset.pt !== 'sea') return null; const h = rectOf($('.pg-h1', el)) || el.getBoundingClientRect();
+  if (phone) { const l = rectOf($('.pg-lede', el)) || h; return { s: 6, x: W_() / 2, y: l.bottom + 56, size: W_() / 2 / 1.3, f: .5, spin: 0, sea: 1 }; }   // phones: under the words
   return { s: 6, x: W_() / 2, y: h.top + h.height * .8, size: W_() / 2 / 1.3, f: .62, spin: 0, sea: 1 }; };
 const secP = el => { const r = el.getBoundingClientRect(); return clamp((innerHeight - r.top) / (r.height + innerHeight)); };
 const CH = [
@@ -364,7 +365,8 @@ if (V2) {
         const cx = centred ? W / 2 : head.left + head.width * .5, size = centred ? (wide ? Math.min(W * .34, 540) : W * .4) : Math.min(head.width * .55, 470);
         // owner (12-10): a funnel framing the heading, the spheres just above the eyebrow, the small platform under the button
         if (wide) { const sz = Math.min((head.height + 50) / .86, W * .4, 560); return { s: 11, x: cx, y: head.top - 30 + .56 * sz, size: sz, f: .6, spin: 0, exact: 1 }; }
-        return { s: 11, x: cx, y: head.top + Math.min(head.height * .62, 330), size, f: .6, spin: 0, exact: 1 }; }
+        // owner (12-10): on phones too the spheres sit just above the heading (as on desktop), the funnel running down behind it
+        { const sz = Math.min(W * .4, (head.height + 50) / .86); return { s: 11, x: cx, y: head.top - 26 + .56 * sz, size: sz, f: .6, spin: 0, exact: 1 }; } }
       if (!hub) return { s: 7, x: W / 2, y: H / 2, size: 1, f: .6 };
       return { s: 5, x: hub.left + hub.width / 2, y: hub.top + hub.height / 2, size: Math.max(50, hub.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; },
     // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another

@@ -399,7 +399,8 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 /* the intro's words fade out before the mask: the circle is picture only */
 .fv2 .film .sl-copy, .fv2 .film .sl-nav, .fv2 .film .sl-cap, .fv2 .film .sl-shade, .fv2 .film .film-shade { opacity: var(--tx, 1); }
 @media (max-width: 720px) {
-  .fv2 .hero-copy { padding: clamp(112px, 22svh, 160px) var(--gut) 0; justify-content: center; transform: translateY(var(--cy, 0px)); }
+  /* owner (12-10): the same gap above the headline (under the menu) as under the logos: centred in the space below the menu */
+  .fv2 .hero-copy { padding: 104px var(--gut) 0; justify-content: center; transform: translateY(var(--cy, 0px)); }
   .fv2 .logos { margin-top: 36px; }
 }
 @media (max-width: 720px) and (max-height: 600px) { .fv2 .logos { margin-top: 20px; } }
@@ -595,3 +596,8 @@ p, .pg-cd, .pg-lede { text-wrap: pretty; }
 .foot .foot-cols a { color: rgba(243, 242, 247, .7); font-weight: 400; }
 .foot .foot-cols a:hover { color: #fff; }
 @media (min-width: 1100px) { .foot .foot-cols { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* owner (12-10), phones: the slate reads as one block, the photos pulled in close around the title */
+@media (max-width: 720px) {
+  .slate { min-height: 0; padding: 200px 0 210px; }
+  .sp.s4, .sp.s5, .sp.s12, .sp.s14 { display: none; }   /* three photos above the title, three below, none overlapping */
+}
