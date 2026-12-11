@@ -601,3 +601,35 @@ p, .pg-cd, .pg-lede { text-wrap: pretty; }
   .slate { min-height: 0; padding: 200px 0 210px; }
   .sp.s4, .sp.s5, .sp.s12, .sp.s14 { display: none; }   /* three photos above the title, three below, none overlapping */
 }
+/* Chloe (12-11): the hero carries the RASA logo instead of a headline */
+.hero-t.hero-logo { display: flex; justify-content: center; margin: 0 0 clamp(18px, 3vh, 30px); line-height: 1; }
+.hero-logo .logo { width: clamp(190px, 23vw, 340px); color: var(--cream); filter: drop-shadow(0 6px 40px rgba(0, 0, 0, .35)); }
+
+@media (max-width: 720px) { .hero-logo .logo { width: 52vw; } }
+
+/* Chloe (12-11): venue photos a touch bigger */
+.vn { width: clamp(260px, 25vw, 380px); }
+@media (max-width: 720px) { .vn { width: 72vw; } }
+/* Chloe (12-11): the slate photos bigger and clustered round the title; the whole gallery fits one screen */
+@media (min-width: 721px) {
+  .slate { min-height: 100svh; padding: 0; }
+  .sp.s1  { left: 4vw;  top: 4%;  right: auto; bottom: auto; width: 14vw; }
+  .sp.s2  { left: 21vw; top: 3%;  right: auto; bottom: auto; width: 11vw; }
+  .sp.s3  { left: 36vw; top: 0;   right: auto; bottom: auto; width: 10vw; }
+  .sp.s4  { left: 50vw; top: 2%;  right: auto; bottom: auto; width: 12vw; }
+  .sp.s5  { right: 21vw; top: 5%; left: auto; bottom: auto; width: 10vw; }
+  .sp.s9  { right: 3vw; top: 4%;  left: auto; bottom: auto; width: 14vw; }
+  .sp.s6  { left: 2vw;  top: 38%; right: auto; bottom: auto; width: 12vw; }
+  .sp.s7  { left: 16vw; top: 46%; right: auto; bottom: auto; width: 9vw; }
+  .sp.s8  { right: 15vw; top: 46%; left: auto; bottom: auto; width: 9vw; }
+  .sp.s10 { right: 2vw; top: 40%; left: auto; bottom: auto; width: 11vw; }
+  .sp.s11 { left: 5vw;  top: auto; bottom: 3%; right: auto; width: 14vw; }
+  .sp.s12 { left: 22vw; top: auto; bottom: 6%; right: auto; width: 10vw; }
+  .sp.s13 { left: 37vw; top: auto; bottom: 1%; right: auto; width: 13vw; }
+  .sp.s14 { right: 25vw; top: auto; bottom: 5%; left: auto; width: 10vw; }
+  .sp.s15 { right: 6vw; top: auto; bottom: 3%; left: auto; width: 14vw; }
+  .slate.in .sp, .slate.in .sp.s7, .slate.in .sp.s8 { opacity: .9; }
+}
+/* Chloe (12-11): the /01 /02 /03 cards at half their height */
+.pillars-v3 .pl-ph, .final .pillars-v3 .pl-ph { aspect-ratio: 16 / 10; }
+@media (max-width: 900px) { .pillars-v3 .pl-ph { aspect-ratio: 16 / 10; } }

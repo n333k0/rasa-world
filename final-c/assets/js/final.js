@@ -49,7 +49,7 @@ if ('IntersectionObserver' in window) {
 // the mouse, swipe, scroll sideways, use the arrow keys or the arrows; the drift resumes a moment after.
 const rows = $$('.vn-row');
 if (rows.length) {
-  const SPEED = innerWidth < 720 ? 40 : 72;                          // px per second
+  const SPEED = innerWidth < 720 ? 70 : 130;                         // px per second (Chloe, 12-11: faster)
   const now = () => performance.now();
   const R = rows.map((el, i) => ({ el, dir: i % 2 ? -1 : 1, pos: 0, half: 0, hold: 0, tween: null, set: -1, hover: false }));
   const measure = r => { r.half = r.el.querySelector('.vn-track').scrollWidth / 2; };

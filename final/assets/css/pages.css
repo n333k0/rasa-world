@@ -366,3 +366,12 @@ a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
 /* article and press headlines are long: a little smaller and wider, so they settle in two or three balanced lines */
 .pg-article-hero .pg-h1 { font-size: clamp(1.9rem, min(3.4vw, 7.4vh), 3.5rem); max-width: 34ch; }
 .pg-article-hero > .pg-narrow { max-width: 66rem; }
+
+/* Chloe (12-11): one even rhythm between sections, about an inch (96px), on every inner page */
+.pg-sec { padding: 48px 0; }
+.pg-hero:has(> .pfx-hero) + .pg-sec, .pg-tight .pg-hero + .pg-sec { padding-top: 48px; }
+.pg-sec .pg-stats { margin-top: 40px; margin-bottom: 0; }
+.pg-sec .pg-stats + .pg-mq.logos, .final .pg-sec .pg-stats + .pg-mq.logos { margin-top: 56px; }
+/* Atelier: the film whole (square, never cropped) and at a calmer size */
+.pg-media.pg-film { max-width: min(100%, 620px); margin: clamp(32px, 5vh, 48px) auto 0; aspect-ratio: 1; }
+.pg-media.pg-film video { width: 100%; height: 100%; max-height: none; object-fit: contain; }
