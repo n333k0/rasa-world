@@ -8,7 +8,7 @@
   const ROOT = me ? me.getAttribute('src').split('assets/js/tfx.js')[0] : '';
   const IMG = ROOT + 'assets/img/final/';
   if (!document.querySelector('link[href*="assets/css/tfx.css"]')) {
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=7'; document.head.appendChild(l);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = ROOT + 'assets/css/tfx.css?r=8'; document.head.appendChild(l);
   }
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const check = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.6 11.5 12.5 4.8"/></svg>';

@@ -392,3 +392,8 @@
 /* bigger bars (owner, 2026-12-10: "we have space") */
 .tfx-platform .p-bars i { height: calc(var(--u) * .62); }
 .tfx-platform .p-cols i, .tfx-platform.on .p-sales .p-cols i { width: calc(var(--u) * .78); }
+/* owner (12-11): the /03 card is half as tall now: the three phones smaller and higher, whole inside it */
+.pl-tfx.tfx-passes .x-app { --pu: .2cqw; }
+.pl-tfx.tfx-passes .a1, .pl-tfx.tfx-passes .a3 { top: 13% !important; }
+.pl-tfx.tfx-passes .a2 { top: 6% !important; }
+.pl-tfx.tfx-passes .a1 { left: 14%; } .pl-tfx.tfx-passes .a3 { left: 62%; } .pl-tfx.tfx-passes .a2 { left: 38%; }
