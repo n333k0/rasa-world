@@ -325,7 +325,8 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 /* ---- 2026-12-09, owner: no glow anywhere; the particles carry a little more light instead */
 .fv2 .flare { display: none !important; }
 /* Tabulah's hub: no black block, just lines on the dark ground */
-.fv2 .hub-core { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34); }
+.fv2 .hub-core { background: transparent; box-shadow: none; } /* owner (12-15): no thin outline circle; the little world is the core */
+.fv2 .hub-core span { text-shadow: 0 0 18px rgba(9, 9, 11, .9), 0 0 4px rgba(9, 9, 11, .9); }
 .fv2 .hub-nodes li { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
 /* the bigger picture: the photos sit closer to the heading */
 .fv2 .gal-stage { top: 55%; }
@@ -757,3 +758,11 @@ p, .pg-cd, .pg-lede { text-wrap: pretty; }
 .pg-press .pg-pword span { font: 600 clamp(1.1rem, 1.6vw, 1.5rem)/1 var(--body); letter-spacing: -.01em; color: var(--cream); opacity: .92; }
 .pi-slide[hidden] { display: none; }
 .pi .pi-k { display: block; text-align: center; }
+
+.fv2 .hub-lines circle { stroke: none; }
+/* owner (12-15): no element taller than the viewport; mockups fit the screen with their captions */
+.tf-ph img, .tf-ph video { width: auto; max-height: min(58vh, 540px); }
+.pg-grid.c2 .pg-icard .pg-ph { min-height: min(clamp(260px, 32vw, 520px), 46vh); }
+.pg-icard .pg-ph { max-height: 60vh; }
+/* viewport fit: the four experience cards go two across on laptop widths so no card is taller than the screen */
+@media (min-width: 700px) and (max-width: 1399px) { .pg-exp { --cols: 2 !important; } .pg-exp .pg-icard .pg-ph { aspect-ratio: 16 / 9 !important; } }

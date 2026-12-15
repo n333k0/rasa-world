@@ -368,7 +368,8 @@ if (V2) {
         // owner (12-10): on phones too the spheres sit just above the heading (as on desktop), the funnel running down behind it
         { const sz = Math.min(W * .4, (head.height + 50) / .86); return { s: 11, x: cx, y: head.top - 26 + .56 * sz, size: sz, f: .6, spin: 0, exact: 1 }; } }
       if (!hub) return { s: 7, x: W / 2, y: H / 2, size: 1, f: .6 };
-      return { s: 5, x: hub.left + hub.width / 2, y: hub.top + hub.height / 2, size: Math.max(50, hub.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; },
+      // owner (12-15): no thick white ring around the hub; a small, quieter world sits behind "Tabulah" instead
+      return { s: 0, x: hub.left + hub.width / 2, y: hub.top + hub.height / 2, size: Math.max(44, hub.width * .5), f: .38, spin: .35, exact: 1 }; },
     // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another
     '.v2-end': () => el => {
       if (EARTH) { const h = rectOf($('.end-t', el)) || el.getBoundingClientRect();   // /final/: the wave runs behind the line

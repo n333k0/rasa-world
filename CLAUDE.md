@@ -58,9 +58,11 @@ Example of the right shape:
 
 ## Sites
 
-- Always share the live links: https://n333k0.github.io/rasa-world/final/ (A, the client's pick)
-  and https://n333k0.github.io/rasa-world/final-v2/ (B). Version C (A + Tristan's Ophelia graphic for
-  Tabulah): https://n333k0.github.io/rasa-world/final-c/ (build with VITE_VARIANT=c). Always the site's own fonts.
+- ONE link only (owner, 2026-12-15): https://n333k0.github.io/rasa-world/final/ (A, the big-headline hero). Never send
+  final-v2/ (B), final-c/ (C), site.html or branch links to the client or the owner.
+  Source: n333k0/rasa-world-new-web (`npx vite build`, then copy dist/ into rasa-world/final/). Always the site's own fonts.
+- One session owns the site at a time. Before starting a round, `git fetch` both repos and check no other session is
+  mid-round (two sessions did the 12-15 round in parallel and collided).
 - Log every client change in `docs/client-log.md` (rasa-world repo).
 
 ## Design rules learned from the owner's reviews (apply without being asked)
@@ -85,3 +87,6 @@ Example of the right shape:
   don't report until they're right.
 - Deploy flow: bump `?r=` cache keys for changed CSS/JS, build A/B/C, copy into rasa-world, log in Spanish
   (`- NN. ...`), commit and push both repos to main and the claude branch, then confirm the live CSS key.
+- Viewport fit (owner, 2026-12-15): no element taller than the viewport. Mockups (phones, dashboards, screenshots) are
+  capped so the whole thing plus its caption fits on screen (`max-height: ~60vh`, `object-fit: contain`). Check at 1440×900
+  and 390×844 on every page you touch; the full-screen hero film is the only exception.
