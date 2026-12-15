@@ -24,7 +24,8 @@ const pinP = el => { const r = el.getBoundingClientRect(); return clamp(-r.top /
 /* ---------------------------------------------------------------- smooth scroll */
 let lenis = null;
 if (!reduced && window.Lenis) {
-  lenis = new window.Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+  // Tristan (12-15): scroll a little slower so the reveals are not missed when scrolling fast
+  lenis = new window.Lenis({ duration: 1.35, wheelMultiplier: .7, touchMultiplier: .85, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
   $$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
     const id = a.getAttribute('href'); const t = id.length > 1 && $(id); if (!t) return;
     e.preventDefault();

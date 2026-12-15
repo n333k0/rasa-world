@@ -280,7 +280,7 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
   .final .hero-t .hd { display: none; }
   .final .hero-t .hm { display: block; }
   .final .hero-t { font-size: min(12vw, 3.9rem); line-height: .98; max-width: none; }
-  .final .hero-t .ln { white-space: nowrap; }
+  .final .hero-t .ln { white-space: nowrap; display: block; }
 }
 
 /* v2 order (owner, 2026-12-09): the film, then the intro full screen, then "Welcome to RASA World" */
@@ -663,3 +663,97 @@ p, .pg-cd, .pg-lede { text-wrap: pretty; }
   .oph-side li::after { left: 0; right: 0; background: var(--line); }
 }
 @media (prefers-reduced-motion: reduce) { .oph-side li::before, .oph-trunk::after, .oph-beam, .oph-core::after { animation: none; opacity: 0; } }
+
+/* Product integration (Tristan, 12-15): the Lovable carousel, kept as it is there. Home Tabulah and the Tabulah page (showcase.js) */
+.pi { grid-column: 1 / -1; width: 100%; margin: clamp(56px, 9vh, 110px) auto 0; }
+.pi-k { text-align: center; margin: 0 0 22px; }
+.pi-tabs { position: relative; display: flex; justify-content: center; gap: clamp(18px, 4vw, 64px); border-bottom: 1px solid var(--line); padding: 0 0 18px; }
+.pi-tab { appearance: none; background: none; border: 0; padding: 6px 4px; cursor: pointer; opacity: .42; transition: opacity .3s ease; display: grid; place-items: center; height: 46px; }
+.pi-tab img { height: 30px; width: auto; max-width: 150px; object-fit: contain; filter: brightness(0) invert(1); }
+.pi-tab:hover, .pi-tab[aria-selected="true"] { opacity: 1; }
+.pi-tab:focus-visible { outline: 1px solid var(--acc); outline-offset: 4px; border-radius: 4px; }
+.pi-bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--acc); transition: transform .5s var(--ease), width .5s var(--ease); }
+.pi-stage { position: relative; }
+.pi-slide { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: clamp(32px, 5vh, 56px) 0 0; }
+.pi-slide.on { animation: piIn .6s var(--ease) both; }
+@keyframes piIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.pi-copy { display: grid; gap: 18px; justify-items: start; }
+.pi-logo { height: 54px; width: auto; max-width: 220px; object-fit: contain; filter: brightness(0) invert(1); }
+.pi-d { margin: 0; font: 400 clamp(1rem, 1.35vw, 1.25rem)/1.5 var(--body); color: var(--mute); max-width: 36ch; }
+.pi-img { margin: 0; display: grid; place-items: center; min-height: clamp(220px, 30vw, 420px); }
+.pi-img img { width: 100%; height: auto; max-height: clamp(260px, 34vw, 480px); object-fit: contain; display: block; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .55)); }
+.pi-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: clamp(20px, 3vh, 32px); }
+.pi-n { margin: 0 10px 0 0; font: 400 .72rem/1 var(--mono); letter-spacing: .12em; color: var(--mute); }
+.pi-arr { appearance: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--cream); cursor: pointer; display: grid; place-items: center; transition: border-color .3s ease, background .3s ease; }
+.pi-arr:hover { border-color: var(--acc); background: rgba(180, 156, 255, .08); }
+.pi-arr svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 860px) {
+  .pi-slide { grid-template-columns: 1fr; text-align: center; }
+  .pi-copy { justify-items: center; }
+  .pi-logo { height: 40px; }
+  .pi-img { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .pi-tabs { justify-content: space-between; gap: 8px; }
+  .pi-tab img { height: 20px; max-width: 74px; }
+}
+@media (prefers-reduced-motion: reduce) { .pi-slide.on { animation: none; } .pi-bar { transition: none; } }
+
+/* Tabulah page (Neeko 6.0, 12-15): the brand flows from the Lovable Tabulah page (Rivian, WHEN Justice x Pier Play LA) */
+.tf-sec .wrap { text-align: center; }
+.tf-sec .pg-prose { margin-left: auto; margin-right: auto; }
+.tf-row { list-style: none; margin: clamp(32px, 5vh, 56px) 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(14px, 2.4vw, 36px); align-items: start; }
+.tf-ph { display: grid; gap: 8px; justify-items: center; }
+.tf-n { margin: 0; font: 400 .72rem/1 var(--mono); letter-spacing: .12em; color: var(--acc); }
+.tf-l { margin: 0; font: 500 .95rem/1.3 var(--body); color: var(--cream); }
+.tf-cap { margin: 0; font: 400 .84rem/1.45 var(--body); color: var(--mute); max-width: 26ch; min-height: 2.9em; }
+.tf-ph figure { margin: 10px 0 0; width: 100%; display: grid; place-items: center; }
+.tf-ph img, .tf-ph video { width: 100%; max-width: 260px; height: auto; display: block; object-fit: contain; filter: drop-shadow(0 30px 50px rgba(0, 0, 0, .55)); }
+.tf-foot { margin: 28px 0 0; font: 400 .62rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.tf-groups { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 32px); margin-top: clamp(32px, 5vh, 56px); }
+.tf-group { border: 1px solid var(--line); border-radius: 18px; padding: clamp(20px, 2.6vw, 36px); background: rgba(246, 244, 238, .02); }
+.tf-gk { margin: 0; font: 400 .72rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lav); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; }
+.tf-gk span { color: var(--mute); }
+.tf-group .tf-row { margin-top: 24px; }
+.tf-chips { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.tf-chips li { font: 400 .78rem/1 var(--body); color: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; }
+@media (max-width: 860px) {
+  .tf-4 { grid-auto-flow: row; grid-template-columns: 1fr 1fr; row-gap: 40px; }
+  .tf-groups { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) { .tf-cap { min-height: 0; } }
+
+/* Services, Our capabilities (Neeko 6.0, 12-15: "very clunky"): four even cards, the list as clean label / detail rows */
+.pg-caps { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 24px); margin-top: clamp(32px, 5vh, 52px); text-align: left; }
+.pg-cap { border: 1px solid var(--line); border-radius: 18px; padding: clamp(24px, 3vw, 40px); background: rgba(246, 244, 238, .02); display: grid; gap: 12px; align-content: start; }
+.pg-cap .pg-k { margin: 0; color: var(--acc); }
+.pg-cap .pg-ct { margin: 0; }
+.pg-cap > .pg-cd { margin: 0 0 6px; color: var(--mute); }
+.pg-cap-l { margin: 0; display: grid; }
+.pg-cap-l div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.pg-cap-l dt { font: 500 .9rem/1.4 var(--body); color: var(--cream); }
+.pg-cap-l dd { margin: 0; font: 400 .88rem/1.5 var(--body); color: var(--mute); }
+.pg-caps-sec .pg-btns { justify-content: center; margin-top: clamp(28px, 4vh, 44px); }
+@media (max-width: 860px) { .pg-caps { grid-template-columns: 1fr; } .pg-cap-l div { grid-template-columns: 1fr; gap: 4px; } }
+
+/* Atelier, "Unlock your legendary event" (Neeko 6.0, 12-15): a moving reel of photos above the pills, like the landing */
+.at-reel { position: relative; display: flex; overflow: hidden; margin: clamp(28px, 4vh, 44px) calc(var(--gut) * -1) clamp(28px, 4vh, 40px); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.at-track { list-style: none; margin: 0; padding: 0 0 0 clamp(12px, 1.4vw, 20px); display: flex; gap: clamp(12px, 1.4vw, 20px); flex: none; animation: atReel 60s linear infinite; }
+.at-reel:hover .at-track { animation-play-state: paused; }
+.at-track li { position: relative; flex: none; width: clamp(220px, 22vw, 340px); aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; }
+.at-track img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.at-track li:hover img { transform: scale(1.05); }
+.at-track span { position: absolute; left: 12px; bottom: 12px; font: 400 .7rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cream); background: rgba(10, 10, 10, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; }
+@keyframes atReel { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .at-track { animation: none; } .at-reel { overflow-x: auto; } }
+.pg-foot-note { margin: 0 auto; max-width: 70ch; text-align: center; font: 400 .66rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+/* Our story (Neeko 6.0): the team photo only exists at 1000px; shown at that size so it stays sharp until the original arrives */
+.pg-media-team { max-width: min(1000px, 100%); margin-left: auto; margin-right: auto; }
+.pg-media-team img { width: 100%; height: auto; }
+
+/* Press (Neeko 6.0, 12-15: "logos not showing right"): one logo band for every card, white logos at the same size, never cropped */
+.pg-press .pg-ph { aspect-ratio: 16 / 6; background: rgba(246, 244, 238, .035); border-bottom: 1px solid var(--line); display: grid; place-items: center; }
+.pg-press .pg-ph img { position: static; width: auto; height: auto; max-width: 58%; max-height: 46px; object-fit: contain; padding: 0; opacity: .92; }
+.pg-press .pg-pword span { font: 600 clamp(1.1rem, 1.6vw, 1.5rem)/1 var(--body); letter-spacing: -.01em; color: var(--cream); opacity: .92; }
+.pi-slide[hidden] { display: none; }
+.pi .pi-k { display: block; text-align: center; }
