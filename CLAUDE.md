@@ -39,6 +39,15 @@ Example of the right shape:
     Thanks,
     Neeko
 
+## Access to crucial sources (do this before moving on)
+
+- When the work depends on something only the owner's machine can reach (Lovable projects, their Chrome
+  sign-ins, private files), and this session can't reach it, stop and set up access FIRST: propose a session
+  on their computer (or attaching their machine) with a ready-to-paste prompt. Don't carry on with a partial
+  version or guess the missing content.
+- After that session reports back, verify its output actually arrived (e.g. the branch exists on origin and has
+  the files) before starting the work that depends on it.
+
 ## Images
 
 - Product mockups (phones, laptops, dashboards) are ALWAYS transparent cutouts (PNG/WebP with alpha), never
