@@ -8,7 +8,8 @@
 //  - Each section says which shape it wants and where (DIRECTOR below); points glide there, a few at a time.
 //  - In the hero, the HUD: the three names on the world, with lines to their points; they light the world when hovered.
 // Drawn on its own fixed canvas (.pt) in screen pixels. Reads window.RW (hero progress, the hero circle, the portal).
-import * as THREE from '../vendor/three/three.module.js';
+// owner (12-15, speed): only the parts of three.js this file uses, minified (1.27 MB -> 476 KB); source: vendor-src/three.module.js (r169), rebuilt with esbuild
+import * as THREE from '../vendor/three/three.min.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));

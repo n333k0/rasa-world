@@ -92,3 +92,11 @@ Every client request: what they asked, what we did, and whether it reached them.
   - Hub de Tabulah en la home: fuera el anillo blanco grueso de partículas y el círculo fino; ahora un mundo pequeño y más tenue detrás de "Tabulah".
   - Regla nueva: ningún elemento más alto que la pantalla. Teléfonos de los flujos de Rivian y WHEN Justice con tope de alto según la pantalla (máx. 58% del alto); tarjetas de RASA Experiences (Atelier, Our story) de dos en dos en laptops con foto 16:9. Revisado a 1280×720, 1440×900, 1920×950, 2560×1300 y 390×844: solo el video del hero ocupa la pantalla completa, a propósito.
   - Notas: un solo link (/final/), una sola sesión trabajando el sitio a la vez.
+- 58. Dueño (2026-12-15), solo A:
+  - Logos: todos servidos desde el sitio, recortados a su tinta y con tamaño por peso visual (no por altura): 100 Thieves y Hawke Media ya no quedan chicos; Rivian vuelve a verse. Las dos filas más separadas en la home y en las páginas internas; la línea de "Scroll" más larga.
+  - Mundo del cierre: el mismo tamaño en todas las páginas y siempre a la misma distancia del último texto o botón.
+  - Our Story: el título al doble (solo ahí) y "and" pasa a la segunda línea del texto; la pestaña ya no dice "Atelier".
+  - Press: cuatro columnas, banda de logo más fina, logos y nombres con el mismo peso visual, titulares más chicos.
+  - Home: grano de película sutil sobre el video (sin costo de velocidad).
+  - Velocidad: three.js recortado y minificado (1,27 MB a 476 KB); todas las imágenes y videos que venían de rasaworld.com ahora están en el sitio (no se rompen cuando el dominio apunte acá); los dos videos pesados re-codificados (68 MB a 7 MB, 35 MB a 11 MB).
+  - Texto: palabras que suben con un leve giro, eyebrows que cierran su espaciado, intros que entran suave (como Nights of Wonder).

@@ -1,63 +1,64 @@
 // RASA World concept: the lists the page builds from (logos, moments, cases). Every image is RASA's own, loaded from
 // rasaworld.com; each subject appears once on the page (Thrill City and Pier Play photos live in their universes).
 (() => {
-  const R = 'https://rasaworld.com';
+  // every image is the site's own copy (12-15): rasaworld.com will point at this site, so nothing may load from it
+  const R = (document.documentElement.classList.contains('inner') ? '../' : (document.querySelector('meta[name="rw-base"]')?.content || '')) + 'assets/img/rw';
   // every brand on Tristan's Atelier page (2026-12-09: "make sure all the logos are there"), in his order, then the newer
   // ones on rasaworld.com. A path starting with "local:" is one of this site's own files (L.A. Comic Con, cut from his page).
+  // owner (12-15): every logo is this site's own file, trimmed to its ink, and sized by how big it LOOKS, not by its
+  // height: [file, name, width/height of the ink, how much of that box is ink]. A wide wordmark gets shorter, a compact
+  // or light mark (100 Thieves, Hawke Media) gets taller, so all of them carry the same visual weight.
   const LOGOS = [
-    ['/assets/logo-01-DZCC9xT9.svg', 'Dom Pérignon'], ['/assets/logo-05-C6PciuE7.svg', 'Kirgo'],
-    ['/assets/logo-honeybirdette-D5xiYCtl.webp', 'Honey Birdette'], ['/assets/logo-playboy-BgjDph_v.webp', 'Playboy'],
-    ['local:assets/img/final/logos/logo-lacomiccon.webp', 'L.A. Comic Con'], ['/assets/logo-cocacola-4LufY7pb.webp', 'Coca-Cola'],
-    ['/__l5e/assets-v1/542f8518-3b28-4a9a-9c49-eba0a5047ee5/logo-oakley.webp', 'Oakley'], ['/assets/logo-hornitos-CnqmGS2z.webp', 'Hornitos'],
-    ['/assets/logo-haku-CojirZ36.webp', 'Haku Vodka'], ['/assets/logo-196-D3HaoAe0.webp', '-196 Vodka Seltzer'],
-    ['/assets/logo-vitaminwater-C7W6XLjo.webp', 'Vitaminwater'], ['/assets/logo-six-CR2wz6Dq.webp', 'Six Flags Magic Mountain'],
-    ['/assets/logo-07-eBOm7Brk.webp', 'Rivian'], ['/assets/logo-09-DDKYYC6E.svg', 'Moët & Chandon'],
-    ['/assets/logo-10-OrgLCHE_.svg', 'Aston Martin'], ['/assets/logo-11-GUM3paBh.svg', 'SoundCloud'],
-    ['/assets/logo-pioneer-DaCm5N56.webp', 'Pioneer DJ'], ['/assets/logo-lafw-DM3Ie9aH.webp', 'LA Fashion Week'],
-    ['/assets/logo-hawkemedia-white-C1XveWkB.webp', 'Hawke Media'], ['/assets/logo-bioderma-DCXUeg0X.webp', 'Bioderma'],
-    ['/assets/logo-hlorenzo-box-BZl_FP8N.webp', 'H. Lorenzo'], ['/assets/logo-100thieves-BovwdfpI.svg', '100 Thieves'],
-    ['/__l5e/assets-v1/f656fd19-a2dc-4a6b-83ad-25ea6c7e59d8/logo-sony-white.webp', 'Sony'],
-    ['/__l5e/assets-v1/e067a2d3-1663-4d2c-80a5-61990d7ab217/logo-topo-chico-white.webp', 'Topo Chico'],
-    ['/__l5e/assets-v1/b5329180-12fb-444a-9298-5edd58da1bf6/logo-silk-the-rich-solid-white.webp', 'Silk the Rich'],
-    ['/__l5e/assets-v1/6b7e84cb-3acd-4130-a106-2caec6041c45/logo-sports-research-white.webp', 'Sports Research'],
-    ['/__l5e/assets-v1/c0b7036f-4e60-4264-b591-b42babeb9a48/logo-fun-guy-white.webp', 'Fun Guy'],
-    ['/__l5e/assets-v1/0ca3f14a-6334-4d75-9c64-f8816b40b3a3/logo-mr-pibb-white.webp', 'Mr Pibb'],
+    ['dom-perignon.svg', 'Dom Pérignon', 4.3, .19], ['kirgo.svg', 'Kirgo', 7.55, .44], ['honey-birdette.webp', 'Honey Birdette', 4.37, .15],
+    ['playboy.webp', 'Playboy', 3.01, .28], ['la-comic-con.webp', 'L.A. Comic Con', 2.15, .62], ['coca-cola.webp', 'Coca-Cola', 3.17, .34],
+    ['oakley.webp', 'Oakley', 2.67, .28], ['hornitos.webp', 'Hornitos', 6.9, .33], ['haku-vodka.webp', 'Haku Vodka', 1.97, .27],
+    ['196-vodka-seltzer.webp', '-196 Vodka Seltzer', 1.12, .41], ['vitaminwater.webp', 'Vitaminwater', 7.41, .43],
+    ['six-flags-magic-mountain.webp', 'Six Flags Magic Mountain', 2.12, .27], ['rivian.svg', 'Rivian', 5.01, .22],
+    ['moet-chandon.svg', 'Moët & Chandon', 9.33, .25], ['aston-martin.svg', 'Aston Martin', 4.38, .26], ['soundcloud.svg', 'SoundCloud', 8.31, .32],
+    ['pioneer-dj.webp', 'Pioneer DJ', 2.11, .62], ['la-fashion-week.webp', 'LA Fashion Week', 2.68, .26], ['hawke-media.webp', 'Hawke Media', 2.82, .16],
+    ['bioderma.webp', 'Bioderma', 5.04, .33], ['h-lorenzo.webp', 'H. Lorenzo', 4.69, .37], ['100-thieves.svg', '100 Thieves', 1.68, .25],
+    ['sony.webp', 'Sony', 5.41, .44], ['topo-chico.webp', 'Topo Chico', 3.68, .36], ['silk-the-rich.webp', 'Silk the Rich', 7.82, .17],
+    ['sports-research.webp', 'Sports Research', 3.84, .23], ['fun-guy.webp', 'Fun Guy', 1.72, .68], ['mr-pibb.webp', 'Mr Pibb', 1.91, .63],
   ];
+  // optical size: about equal area (dampened), nudged by ink density; 1 = a 4:1 wordmark of average weight
+  const K = (ar, d) => Math.min(1.6, Math.max(.68, Math.pow(4 / ar, .42) * Math.min(1.2, Math.max(.85, Math.pow(.3 / d, .25)))));
+  const logoImg = ([f, alt, ar, d], hidden) => { const i = el('img'); i.src = ROOT + 'assets/img/final/logos/brands/' + f; i.alt = hidden ? '' : alt;
+    i.width = Math.round(ar * 60); i.height = 60; i.style.setProperty('--k', K(ar, d).toFixed(3)); i.decoding = 'async'; return i; };
   // the wall of moments; `main` is the one that fills the screen first
   const MOMENTS = [
-    ['/assets/gallery-1-CS34uoOq.webp', 'Candlelit Vibes'],
-    ['/assets/gallery-2-BWx7be6z.webp', 'Goddess Hour'],
-    ['/assets/gallery-3-DtZvYu6H.webp', 'Neon Nights'],
-    ['/assets/gallery-4-BgxMr3gP.webp', 'Electric Soul'],
-    ['/assets/gallery-lacc-BqGUZ9Zz.webp', 'LA Comic Con'],
-    ['/assets/gallery-5-DGEtzWCb.webp', 'Future Vision'],
-    ['/__l5e/assets-v1/3122c96b-074b-4156-9708-3e03bc4cc5cf/rasa-purple-stage.webp', 'RASA Main Stage', 'main'],
-    ['/__l5e/assets-v1/92f360ab-ca24-40be-ae3e-4c767de8239d/pier-play-seahorse.webp', 'Pier Play Creatures'],
-    ['/assets/gallery-6-BwHXiwlQ.webp', 'Stage Takeover'],
-    ['/__l5e/assets-v1/049d8989-030d-4067-9c39-43d199b8ff82/rasa-red-lasers.webp', 'Laser Storm'],
-    ['/assets/gallery-7-DFsBW9ve.webp', 'Festival Magic'],
-    ['/assets/gallery-8-fIX-X96N.webp', 'Crowd Energy'],
-    ['/assets/gallery-venue-C9Y8klu-.webp', 'Cathedral Vibes'],
+    ['/gallery-1-CS34uoOq.webp', 'Candlelit Vibes'],
+    ['/gallery-2-BWx7be6z.webp', 'Goddess Hour'],
+    ['/gallery-3-DtZvYu6H.webp', 'Neon Nights'],
+    ['/gallery-4-BgxMr3gP.webp', 'Electric Soul'],
+    ['/gallery-lacc-BqGUZ9Zz.webp', 'LA Comic Con'],
+    ['/gallery-5-DGEtzWCb.webp', 'Future Vision'],
+    ['/rasa-purple-stage.webp', 'RASA Main Stage', 'main'],
+    ['/pier-play-seahorse.webp', 'Pier Play Creatures'],
+    ['/gallery-6-BwHXiwlQ.webp', 'Stage Takeover'],
+    ['/rasa-red-lasers.webp', 'Laser Storm'],
+    ['/gallery-7-DFsBW9ve.webp', 'Festival Magic'],
+    ['/gallery-8-fIX-X96N.webp', 'Crowd Energy'],
+    ['/gallery-venue-C9Y8klu-.webp', 'Cathedral Vibes'],
   ];
   // every case links to its own page (round 3: pages/case-<slug>.html, built from rasaworld.com's case studies); all 12
   const CASES = [
-    ['Santa Monica Pier, CA', 'Hawkefest 2026', 'A Renaissance takeover of the Santa Monica Pier', '/__l5e/assets-v1/eb0d7f7a-d5ab-4af2-aa88-7bb977730846/hawkefest-card.webp', 'hawkefest-2026'],
-    ['H. Lorenzo, Los Angeles', 'H. Lorenzo', 'Mowalola × Miss Sixty launch', '/__l5e/assets-v1/bcb95da5-9a0b-455c-b3c2-0acde9cf8035/hlorenzo-mowalola-cover.webp', 'hlorenzo-mowalola-miss-sixty'],
-    ['Mountain View', 'Google', 'Visitor Experience: Endless Summer Festival', '/assets/case-google--RZdNVEq.webp', 'google-visitor-experience'],
-    ['Los Angeles', 'Portalverse', "L.A. Comic Con's official closing", '/assets/case-portalverse-Bd66J1Ry.webp', 'portalverse'],
-    ['Miami', 'Delta', '80 years of service in Miami', '/__l5e/assets-v1/b7ca131a-774d-4bf6-88e0-feae76b0970a/delta-hero-collage.webp', 'delta'],
-    ['Los Angeles', 'Honey Birdette × Playboy', "'Club Honey'", '/assets/case-honeybirdette-Cv8kaL8w.webp', 'honey-birdette'],
-    ['Santa Monica Pier', 'Pier Play', 'Day-to-night on the Santa Monica Pier', '/assets/case-pierplay-BB06VCA4.webp', 'pier-play'],
-    ['Six Flags Magic Mountain', 'Thrill City', 'Roller coasters and music, two nights', '/assets/case-sixflags-DLY0lQ8i.webp', 'thrill-city'],
-    ['W Hotel Hollywood', 'LA Fashion Week 2025', 'The official afterparty', '/assets/case-lafw-C8hyXqqN.webp', 'lafw'],
-    ['Nightingale, Los Angeles', 'ClickUp', 'LA Tech Week closing party', '/assets/clickup-3-BnDIYDXu.webp', 'clickup'],
-    ['Los Angeles, CA', 'Rivian', 'During Frieze Los Angeles', '/assets/case-rivian-CJPJIk3o.webp', 'rivian'],
-    ['Six Flags Magic Mountain', 'Aston Martin Galpin', 'A private brand experience', '/assets/astonmartin-3-BaHCbhlY.webp', 'aston-martin'],
+    ['Santa Monica Pier, CA', 'Hawkefest 2026', 'A Renaissance takeover of the Santa Monica Pier', '/hawkefest-card.webp', 'hawkefest-2026'],
+    ['H. Lorenzo, Los Angeles', 'H. Lorenzo', 'Mowalola × Miss Sixty launch', '/hlorenzo-mowalola-cover.webp', 'hlorenzo-mowalola-miss-sixty'],
+    ['Mountain View', 'Google', 'Visitor Experience: Endless Summer Festival', '/case-google--RZdNVEq.webp', 'google-visitor-experience'],
+    ['Los Angeles', 'Portalverse', "L.A. Comic Con's official closing", '/case-portalverse-Bd66J1Ry.webp', 'portalverse'],
+    ['Miami', 'Delta', '80 years of service in Miami', '/delta-hero-collage.webp', 'delta'],
+    ['Los Angeles', 'Honey Birdette × Playboy', "'Club Honey'", '/case-honeybirdette-Cv8kaL8w.webp', 'honey-birdette'],
+    ['Santa Monica Pier', 'Pier Play', 'Day-to-night on the Santa Monica Pier', '/case-pierplay-BB06VCA4.webp', 'pier-play'],
+    ['Six Flags Magic Mountain', 'Thrill City', 'Roller coasters and music, two nights', '/case-sixflags-DLY0lQ8i.webp', 'thrill-city'],
+    ['W Hotel Hollywood', 'LA Fashion Week 2025', 'The official afterparty', '/case-lafw-C8hyXqqN.webp', 'lafw'],
+    ['Nightingale, Los Angeles', 'ClickUp', 'LA Tech Week closing party', '/clickup-3-BnDIYDXu.webp', 'clickup'],
+    ['Los Angeles, CA', 'Rivian', 'During Frieze Los Angeles', '/case-rivian-CJPJIk3o.webp', 'rivian'],
+    ['Six Flags Magic Mountain', 'Aston Martin Galpin', 'A private brand experience', '/astonmartin-3-BaHCbhlY.webp', 'aston-martin'],
   ];
   const BASE = document.documentElement.classList.contains('inner') ? '' : document.documentElement.classList.contains('final') ? (document.querySelector('meta[name="rw-base"]')?.content || '/') + 'pages/' : 'pages/';   // inner pages live in pages/
   const ROOT = document.documentElement.classList.contains('inner') ? '../' : (document.querySelector('meta[name="rw-base"]')?.content || '');
   const src = p => p.startsWith('local:') ? ROOT + p.slice(6) : R + p;
-  window.RASA_LOGOS = LOGOS.map(([p, alt]) => ({ src: src(p), alt }));
+  window.RASA_LOGOS = LOGOS.map(([f, alt]) => ({ src: ROOT + 'assets/img/final/logos/brands/' + f, alt }));
 
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 
@@ -67,7 +68,7 @@
     const mine = tracks.length > 1 ? LOGOS.filter((_, i) => i % tracks.length === t) : LOGOS;
     for (let k = 0; k < 2; k++) {                    // two copies so the marquee loops without a seam
       const set = el('div', 'logos-set'); if (k) set.setAttribute('aria-hidden', 'true');
-      mine.forEach(([p, alt]) => { const i = el('img'); i.src = src(p); i.alt = k ? '' : alt; i.loading = 'eager'; i.decoding = 'async'; if (!k) i.fetchPriority = 'high'; set.append(i); });
+      mine.forEach(l => { const i = logoImg(l, k); i.loading = 'eager'; if (!k) i.fetchPriority = 'high'; set.append(i); });
       track.append(set);
     }
   });
@@ -82,7 +83,7 @@
   // already shows it)
   if (document.documentElement.classList.contains('v3')) {
     const i = MOMENTS.findIndex(m => m[2] === 'main'); MOMENTS[i] = [MOMENTS[i][0], MOMENTS[i][1]];
-    MOMENTS.splice(MOMENTS.findIndex(m => m[1] === 'LA Comic Con'), 1, ['/assets/stats-google-hd-t8VwnFEH.webp', 'Endless Summer Festival', 'main']);
+    MOMENTS.splice(MOMENTS.findIndex(m => m[1] === 'LA Comic Con'), 1, ['/stats-google-hd-t8VwnFEH.webp', 'Endless Summer Festival', 'main']);
   }
   window.RASA_MOMENTS = MOMENTS.map(([src, name]) => ({ src: R + src, name }));
   // final site: the carousel takes the client's new photos (Drive folder, 2026-12-02), served from this site
@@ -113,5 +114,5 @@
   });
 
   // inner pages: a wall of every partner logo where rasaworld.com shows its logo marquee ("Trusted by")
-  document.querySelectorAll('[data-logos-wall]').forEach(w => LOGOS.forEach(([p, alt]) => { const i = el('img'); i.src = src(p); i.alt = alt; i.loading = 'lazy'; w.append(i); }));
+  document.querySelectorAll('[data-logos-wall]').forEach(w => LOGOS.forEach(l => { const i = logoImg(l); i.loading = 'lazy'; w.append(i); }));
 })();

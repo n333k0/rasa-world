@@ -90,6 +90,16 @@
     } else heads.forEach(show);
   }
 
+  // owner (12-15, "subtle animations in the text, like Nights of Wonder"): eyebrows draw their letters in, the intro
+  // copy drifts up after its headline. Transform, opacity and letter-spacing only, once each.
+  if (!reduced && 'IntersectionObserver' in window) {
+    const soft = $$('.pg .eyebrow, .pg .pg-k, .pg-hero .pg-lede, .pg-hero .pg-prose, .pg-band .pg-prose, .pg-sec > .wrap > .pg-lede');
+    soft.forEach(el => { el.classList.add('rise'); if (el.matches('.eyebrow, .pg-k')) el.classList.add('rise-k');
+      const hero = el.closest('.pg-hero, .pg-band'); if (hero && el.matches('.pg-lede, .pg-prose')) el.style.setProperty('--rd', '260ms'); });
+    const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); so.unobserve(e.target); } }), { threshold: .15 });
+    soft.forEach(el => so.observe(el));
+  }
+
   // images: they arrive tilted back in 3D and settle; under a mouse they lean toward it
   const pics = $$('.pg-icard .pg-ph:not([data-tfx]), .pg-media, .pg-shot');
   if (!reduced) {
