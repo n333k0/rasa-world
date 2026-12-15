@@ -86,7 +86,7 @@ No dedicated photo in A for: VIP Events, Frieze, SXSW. The case-study photos bel
 
 ## case-studies-venues/ (Project A case studies not yet in final/pages)
 
-A's deck has 17 case studies. Already in final/pages: Pier Play, Thrill City, Google, Delta, Portalverse, Hawkefest 2026, Rivian, Aston Martin, LAFW, Honey Birdette (plus ClickUp and H. Lorenzo x Mowalola x Miss Sixty, which aren't in A's list). Missing, captured below. Photos are in display order ("In the frame"); the source for each is `<preview>/__l5e/assets-v1/<the uuid/filename after the 2-digit prefix>`, listed in full in sources.txt.
+A's deck has 17 case studies. Already in final/pages: Pier Play, Thrill City, Google, Delta, Portalverse, Hawkefest 2026, Rivian, Aston Martin, LAFW, Honey Birdette (plus ClickUp and H. Lorenzo x Mowalola x Miss Sixty, which aren't in A's list). Missing, captured below. Photos are in display order ("In the frame"); the source for each is `<preview>/__l5e/assets-v1/<the uuid/filename after the 2-digit prefix>`, listed in full in case-studies-venues/sources.txt.
 
 ### when-justice/ (02 of 17, #when-justice)
 Eyebrow: 02 / WHEN JUSTICE. Title: **WHEN Justice, Pier Play**

@@ -1,32 +1,31 @@
-cove-beach/01-venue-cove-2-hr.jpg
-cove-beach/02-venue-cove-1.jpg
-cove-beach/03-venue-cove-3.jpg
-cove-beach/04-venue-cove-5.jpg
-cove-beach/05-venue-cove-6.jpg
-cove-beach/06-venue-cove-7.jpg
-ibiza/01-ibiza-private-island.jpg
-ibiza/02-venue-ibiza-5-hr.jpg
-ibiza/03-venue-ibiza-7-hr.jpg
-ibiza/04-venue-ibiza-4-hr.jpg
-ibiza/05-venue-ibiza-6-hr.jpg
-ibiza/06-venue-ibiza-1-hr.jpg
-monuments/01-venue-eiffel-2-hr.jpg
-monuments/02-venue-eiffel-3.jpg
-monuments/03-venue-eiffel-6.jpg
-monuments/04-venue-eiffel-7.jpg
-monuments/05-venue-eiffel-1.jpg
-monuments/06-venue-eiffel-5.jpg
-transamerica/01-transamerica-pyramid.jpg
-transamerica/02-social-sf-event-clean.webp
-transamerica/03-skybar-pyramid-bar.webp
-transamerica/04-market-corrected.webp
-when-justice/01-wj-impact-partner.jpg
-when-justice/02-wj-wtf.jpg
-when-justice/03-when-sky-deck.jpg
-when-justice/04-when-ferris-night.jpg
-when-justice/05-when-neon.jpg
-when-justice/06-when-hotline.jpg
-when-justice/07-when-lounge.jpg
-when-justice/08-when-selfie.jpg
-when-justice/09-when-ambassador.jpg
-Prefix: https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/  (strip the 2-digit prefix; uuids in copy.md commit history / see below)
+when-justice/01-wj-impact-partner.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/6030145e-1ba5-43b1-9394-3fb79f8b0715/wj-impact-partner.jpg
+when-justice/02-wj-wtf.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/56338aba-3461-4e16-9f1c-c7162913c309/wj-wtf.jpg
+when-justice/03-when-sky-deck.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/7d919499-2f05-4466-a893-00e0ecfa653d/when-sky-deck.jpg
+when-justice/04-when-ferris-night.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/2d4b5983-5f4a-40c4-8a25-8af748a88da6/when-ferris-night.jpg
+when-justice/05-when-neon.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/1fea04a5-366b-4478-ad6e-84d2584cc657/when-neon.jpg
+when-justice/06-when-hotline.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/1e3e320f-2025-4b63-8d2b-70485cd1dc7d/when-hotline.jpg
+when-justice/07-when-lounge.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/fcafc021-f525-4510-a17e-7227884723a9/when-lounge.jpg
+when-justice/08-when-selfie.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/5f1986a3-98e7-409a-bb30-66fe20b17019/when-selfie.jpg
+when-justice/09-when-ambassador.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/ac5bc668-e85c-463b-b16c-46df64fa7ee1/when-ambassador.jpg
+monuments/01-venue-eiffel-2-hr.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/5379cfb4-ea71-48a5-bbda-19510d0962d8/venue-eiffel-2-hr.jpg
+monuments/02-venue-eiffel-3.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/0e4700ad-a0d2-4eb7-8b01-c6ef3e019a9e/venue-eiffel-3.jpg
+monuments/03-venue-eiffel-6.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/59c856b8-8eb3-4e2b-9d00-6865587e1a08/venue-eiffel-6.jpg
+monuments/04-venue-eiffel-7.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/1f2bd2b0-52bd-471f-aeed-cd0ba40365fd/venue-eiffel-7.jpg
+monuments/05-venue-eiffel-1.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/d846c935-3853-4bd6-9fdd-580ca39bde85/venue-eiffel-1.jpg
+monuments/06-venue-eiffel-5.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/e2b9a116-c034-4239-b107-4e586b4bf704/venue-eiffel-5.jpg
+transamerica/01-transamerica-pyramid.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/1ef3326c-43ad-44e8-b1c4-be0e556e1c48/transamerica-pyramid.jpg
+transamerica/02-social-sf-event-clean.webp  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/3e76763c-c1b6-497c-be38-5114c8761b6a/social-sf-event-clean.webp
+transamerica/03-skybar-pyramid-bar.webp  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/e940c907-553f-4717-b378-2310bdd3e4bc/skybar-pyramid-bar.webp
+transamerica/04-market-corrected.webp  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/df5a1e05-11f5-4c70-bdda-addd9503e925/market-corrected.webp
+cove-beach/01-venue-cove-2-hr.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/8281c997-4bab-497d-a173-4e39637b10da/venue-cove-2-hr.jpg
+cove-beach/02-venue-cove-1.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/5d276d3c-2243-402d-abfc-8e0b6d78ac97/venue-cove-1.jpg
+cove-beach/03-venue-cove-3.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/d65f3177-3925-4181-a5a5-ce45cd34370a/venue-cove-3.jpg
+cove-beach/04-venue-cove-5.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/97a6046d-5246-47ce-ad93-a26d3fc27402/venue-cove-5.jpg
+cove-beach/05-venue-cove-6.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/3abf9b18-c142-4bb8-b0b7-405c56e08940/venue-cove-6.jpg
+cove-beach/06-venue-cove-7.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/c6eef5a6-8391-489d-989f-e3750198bea6/venue-cove-7.jpg
+ibiza/01-ibiza-private-island.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/a96e9ffd-1a40-4fe2-8576-9df7a6a4823b/ibiza-private-island.jpg
+ibiza/02-venue-ibiza-5-hr.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/81016a96-5f37-46b9-8754-3e2ffc3e5c82/venue-ibiza-5-hr.jpg
+ibiza/03-venue-ibiza-7-hr.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/2a5ae22b-f655-42d6-933b-50cbd617a451/venue-ibiza-7-hr.jpg
+ibiza/04-venue-ibiza-4-hr.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/858a7039-7fa9-461c-97f6-a0ab2fd348a7/venue-ibiza-4-hr.jpg
+ibiza/05-venue-ibiza-6-hr.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/055be4ce-def4-4ca4-9a54-5890c4021fdf/venue-ibiza-6-hr.jpg
+ibiza/06-venue-ibiza-1-hr.jpg  https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/d12bf5d2-2292-4755-92f0-f0090e05827a/venue-ibiza-1-hr.jpg
