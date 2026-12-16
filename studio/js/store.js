@@ -1,0 +1,35 @@
+// One store for the whole app: the event record and everything around it.
+// Saved in the browser so a demo keeps its state; a real build swaps this for the Studio API.
+import * as D from './data.js';
+
+const KEY = 'rasa-studio-v1';
+const fresh = () => JSON.parse(JSON.stringify({
+  role: 'producer',
+  events: D.EVENTS, briefs: D.BRIEFS, approvals: D.APPROVALS, log: D.LOG, run: D.RUN,
+  agents: Object.fromEntries(D.AGENTS.map(a => [a.id, a.level])),
+  conn: Object.fromEntries(D.CONNECTORS.map(c => [c.id, c.state])),
+  cfg: { modelUrl: '' },
+  campaigns: [],
+  activations: [{ id: 'x1', ev: 'e2', partner: 'Rivian', outcome: 'Test drive booked', places: ['tier', 'offer', 'question', 'pass'], price: 45, target: 400, state: 'waiting',
+    funnel: [['Saw the partner', 18400], ['Clicked the offer', 2140], ['Booked a test drive', 312], ['Confirmed by Rivian', 248]] }],
+  directions: {},
+  checkins: { e5: 742 },
+  incidents: [{ t: '7:52 pm', text: 'Coat check queue over 10 min, second line opened', ok: true }],
+  seq: 8,
+}));
+
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.events) return s; } catch (e) {} return fresh(); }
+export const S = load();
+let t; export function save() { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 120); }
+export function reset() { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#/home'; location.reload(); }
+
+const subs = new Set();
+export const on = fn => (subs.add(fn), () => subs.delete(fn));
+export const emit = what => subs.forEach(fn => fn(what));
+
+const clock = () => { const d = new Date(); let h = d.getHours(), m = d.getMinutes(); const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return `${h}:${String(m).padStart(2, '0')} ${ap}`; };
+// the event bus: every change is logged with who did it
+export function log(who, text, ev) { S.log.unshift({ t: clock(), who, text, ev }); S.log = S.log.slice(0, 60); save(); emit('log'); }
+export const ev = id => S.events.find(e => e.id === id);
+export const nextId = p => p + (++S.seq);
+export { clock };
