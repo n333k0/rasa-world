@@ -411,3 +411,6 @@ a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
   .pg-gal figure, .pg-gal:has(> :nth-child(3):last-child) figure { height: 34vw; }
   .pg-gal:has(> :last-child:nth-child(odd)) > :first-child { height: 56vw; }
 }
+/* nothing may ever widen the page sideways on a phone */
+html, body { overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }

@@ -800,3 +800,10 @@ p, .pg-cd, .pg-lede { text-wrap: pretty; }
 .film-grain { position: absolute; inset: -60px; z-index: 1; pointer-events: none; background: url("../img/final/grain.webp") repeat; background-size: 160px; opacity: .085; animation: grain 1s steps(6) infinite; will-change: transform; }
 @keyframes grain { 0% { transform: translate(0, 0); } 17% { transform: translate(-37px, 22px); } 33% { transform: translate(28px, -41px); } 50% { transform: translate(-19px, -12px); } 67% { transform: translate(44px, 31px); } 83% { transform: translate(-48px, 9px); } 100% { transform: translate(0, 0); } }
 @media (prefers-reduced-motion: reduce) { .film-grain { animation: none; } }
+/* phones (12-16): the Tabulah mockup rows pushed the page to 520px wide (images kept their natural width);
+   each mockup now fits its column as well as the screen height */
+.tf-ph { min-width: 0; }
+.tf-ph img, .tf-ph video { max-width: 100%; }
+/* nothing may ever widen the page sideways on a phone (iOS lets the page pan if anything pokes out) */
+html, body { overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
