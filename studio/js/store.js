@@ -1,8 +1,9 @@
 // One store for the whole app: the event record and everything around it.
 // Saved in the browser so a demo keeps its state; a real build swaps this for the Studio API.
 import * as D from './data.js';
+import * as W from './world.js';
 
-const KEY = 'rasa-studio-v1';
+const KEY = 'rasa-studio-v2';
 const fresh = () => JSON.parse(JSON.stringify({
   role: 'producer',
   events: D.EVENTS, briefs: D.BRIEFS, approvals: D.APPROVALS, log: D.LOG, run: D.RUN,
@@ -15,13 +16,16 @@ const fresh = () => JSON.parse(JSON.stringify({
   directions: {},
   checkins: { e5: 742 },
   incidents: [{ t: '7:52 pm', text: 'Coat check queue over 10 min, second line opened', ok: true }],
-  seq: 8,
+  seq: 20,
+  session: null, // { user, preview } — set by sign-in
+  deals: W.DEALS, invoices: W.INVOICES, files: W.FILES, assets: W.ASSETS, threads: W.THREADS, holds: W.HOLDS, offers: W.OFFERS,
+  guest: W.GUEST, audit: W.AUDIT, label: W.LABEL || null, booked: [],
 }));
 
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.events) return s; } catch (e) {} return fresh(); }
 export const S = load();
 let t; export function save() { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 120); }
-export function reset() { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#/home'; location.reload(); }
+export function reset() { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#/signin'; location.reload(); }
 
 const subs = new Set();
 export const on = fn => (subs.add(fn), () => subs.delete(fn));
@@ -31,5 +35,7 @@ const clock = () => { const d = new Date(); let h = d.getHours(), m = d.getMinut
 // the event bus: every change is logged with who did it
 export function log(who, text, ev) { S.log.unshift({ t: clock(), who, text, ev }); S.log = S.log.slice(0, 60); save(); emit('log'); }
 export const ev = id => S.events.find(e => e.id === id);
+// every meaningful action is written to the audit trail with the person and account behind it
+export function audit(who, acct, text) { S.audit.unshift([clock(), who, acct, text]); S.audit = S.audit.slice(0, 80); save(); }
 export const nextId = p => p + (++S.seq);
 export { clock };

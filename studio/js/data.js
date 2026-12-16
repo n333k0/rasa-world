@@ -11,23 +11,31 @@ export const BRANDS = {
   delta: { name: 'Delta', img: 'img/ev-delta.webp' },
   aston: { name: 'Aston Martin', img: 'img/ev-aston.webp' },
   lumen: { name: 'Lumen Audio', img: 'img/m-club.webp' },
+  northwind: { name: 'Northwind Bank', img: 'img/m-carousel.webp' },
+  afterglow: { name: 'Afterglow Society', img: 'img/m-lasers.webp' },
 };
 
 export const EVENTS = [
-  { id: 'e1', name: 'Rivian R2 Launch Night', brand: 'rivian', stage: 'produce', date: '2027-02-26', city: 'Los Angeles', venue: 'v1', format: 'Launch', guests: 600, budget: 420000, spent: 188000, img: 'img/ev-rivian.webp', hero: 'img/hx-rivian.webp',
+  { id: 'e1', client: 'rivian', model: 'Elevate', talent: ['t1', 't2'], vendors: ['novaav'], name: 'Rivian R2 Launch Night', brand: 'rivian', stage: 'produce', date: '2027-02-26', city: 'Los Angeles', venue: 'v1', format: 'Launch', guests: 600, budget: 420000, spent: 188000, img: 'img/ev-rivian.webp', hero: 'img/hx-rivian.webp',
     outcome: { label: 'Test drives booked', target: 1200, now: 0, unit: '' }, health: 'good', next: 'Run of show sign-off · Jan 12' },
-  { id: 'e2', name: 'Pier Play: Summer Edition', brand: 'rasa', stage: 'invite', date: '2027-06-12', city: 'Santa Monica', venue: 'v1', format: 'Festival', guests: 5000, budget: 610000, spent: 142000, img: 'img/ev-pierplay.webp', hero: 'img/hx-pierplay.webp',
+  { id: 'e2', client: 'hq', model: 'RASA original', sponsors: ['rivian', 'nomad'], agencyClients: ['nomad'], talent: ['t3'], vendors: ['novaav'], name: 'Pier Play: Summer Edition', brand: 'rasa', stage: 'invite', date: '2027-06-12', city: 'Santa Monica', venue: 'v1', format: 'Festival', guests: 5000, budget: 610000, spent: 142000, img: 'img/ev-pierplay.webp', hero: 'img/hx-pierplay.webp',
     outcome: { label: 'Tickets sold', target: 5000, now: 3410, unit: '' }, sold: 3410, returning: 0.41, health: 'good', next: 'Pre-sale wave 2 · Jan 8' },
-  { id: 'e3', name: 'Delta One Lounge Night', brand: 'delta', stage: 'plan', date: '2027-03-14', city: 'Miami', venue: 'v8', format: 'VIP event', guests: 250, budget: 180000, spent: 9000, img: 'img/ev-delta.webp', hero: 'img/hx-delta.webp',
+  { id: 'e3', client: 'delta', model: 'Elevate', talent: ['t3'], name: 'Delta One Lounge Night', brand: 'delta', stage: 'plan', date: '2027-03-14', city: 'Miami', venue: 'v8', format: 'VIP event', guests: 250, budget: 180000, spent: 9000, img: 'img/ev-delta.webp', hero: 'img/hx-delta.webp',
     outcome: { label: 'Premium card sign-ups', target: 400, now: 0, unit: '' }, health: 'warn', next: 'Pick a creative direction · Dec 19' },
-  { id: 'e4', name: 'Aston Martin Vantage Preview', brand: 'aston', stage: 'approve', date: '2027-01-29', city: 'Beverly Hills', venue: 'v5', format: 'VIP event', guests: 150, budget: 240000, spent: 0, img: 'img/ev-aston.webp', hero: 'img/hx-aston.webp',
+  { id: 'e4', client: 'aston', model: 'Manifest', talent: ['t5'], vendors: ['novaav'], name: 'Aston Martin Vantage Preview', brand: 'aston', stage: 'approve', date: '2027-01-29', city: 'Beverly Hills', venue: 'v5', format: 'VIP event', guests: 150, budget: 240000, spent: 0, img: 'img/ev-aston.webp', hero: 'img/hx-aston.webp',
     outcome: { label: 'Private viewings booked', target: 60, now: 0, unit: '' }, health: 'warn', next: 'Scope and budget approval · Dec 18' },
-  { id: 'e5', name: 'Nights of Wonder', brand: 'rasa', stage: 'live', date: '2026-12-10', end: '2026-12-27', city: 'San Francisco', venue: 'v3', format: 'Ticketed event', guests: 1200, budget: 520000, spent: 486000, img: 'img/ev-transamerica.webp', hero: 'img/hx-transamerica.webp',
+  { id: 'e5', client: 'hq', model: 'RASA original', talent: ['t2'], name: 'Nights of Wonder', brand: 'rasa', stage: 'live', date: '2026-12-10', end: '2026-12-27', city: 'San Francisco', venue: 'v3', format: 'Ticketed event', guests: 1200, budget: 520000, spent: 486000, img: 'img/ev-transamerica.webp', hero: 'img/hx-transamerica.webp',
     outcome: { label: 'Guests tonight', target: 1200, now: 742, unit: '' }, sold: 18240, returning: 0.36, health: 'good', next: 'Tonight · doors 7:00 pm' },
-  { id: 'e6', name: 'Thrill City 2026', brand: 'rasa', stage: 'done', date: '2026-10-24', city: 'Los Angeles', venue: 'v2', format: 'Festival', guests: 9800, budget: 1250000, spent: 1180000, img: 'img/ev-thrillcity.webp', hero: 'img/hx-thrillcity.webp',
+  { id: 'e6', client: 'hq', model: 'RASA original', sponsors: ['aston', 'rivian'], talent: ['t1', 't4'], vendors: ['novaav'], name: 'Thrill City 2026', brand: 'rasa', stage: 'done', date: '2026-10-24', city: 'Los Angeles', venue: 'v2', format: 'Festival', guests: 9800, budget: 1250000, spent: 1180000, img: 'img/ev-thrillcity.webp', hero: 'img/hx-thrillcity.webp',
     outcome: { label: 'Returning guests', target: 0.35, now: 0.38, unit: '%' }, sold: 9800, returning: 0.38, nps: 71, health: 'done', next: 'Report shared · Nov 6' },
-  { id: 'e7', name: 'MONUMENTS: Paris 2027', brand: 'rasa', stage: 'brief', date: '2027-09-18', city: 'Paris', venue: null, format: 'Landmark', guests: 900, budget: 0, spent: 0, img: 'img/ev-eiffel.webp', hero: 'img/hx-eiffel.webp',
+  { id: 'e7', client: 'hq', model: 'RASA original', name: 'MONUMENTS: Paris 2027', brand: 'rasa', stage: 'brief', date: '2027-09-18', city: 'Paris', venue: null, format: 'Landmark', guests: 900, budget: 0, spent: 0, img: 'img/ev-eiffel.webp', hero: 'img/hx-eiffel.webp',
     outcome: { label: 'Partner revenue', target: 750000, now: 0, unit: '$' }, health: 'good', next: 'Partner shortlist · Jan 15' },
+  { id: 'e8', client: 'northwind', agency: 'halo', model: 'White-label', name: 'Northwind Client Summit', brand: 'northwind', stage: 'approve', date: '2027-04-22', city: 'New York', venue: null, format: 'Customer summit', guests: 600, budget: 390000, spent: 12000, img: 'img/m-lasers.webp', hero: 'img/hx-thrillcity.webp',
+    outcome: { label: 'Client meetings booked', target: 240, now: 0, unit: '' }, health: 'good', next: 'Concept approval · Dec 21' },
+  { id: 'o1', org: 'afterglow', model: 'Tabulah', name: 'Afterglow: Solstice', brand: 'afterglow', stage: 'invite', date: '2026-12-21', city: 'Los Angeles', venue: null, format: 'Ticketed event', guests: 450, budget: 0, spent: 0, img: 'img/m-purple.webp', hero: 'img/m-purple.webp',
+    outcome: { label: 'Tickets sold', target: 450, now: 388, unit: '' }, sold: 388, returning: 0.44, health: 'good', next: 'Final release · Dec 18' },
+  { id: 'o2', org: 'afterglow', model: 'Tabulah', name: 'Afterglow Rooftop Series', brand: 'afterglow', stage: 'plan', date: '2027-02-13', city: 'Los Angeles', venue: null, format: 'Series', guests: 300, budget: 0, spent: 0, img: 'img/m-lasers.webp', hero: 'img/m-lasers.webp',
+    outcome: { label: 'Tickets sold', target: 900, now: 0, unit: '' }, health: 'good', next: 'Announce · Jan 6' },
 ];
 
 export const BRIEFS = [
@@ -81,11 +89,14 @@ export const VENDORS = [
 ];
 
 export const APPROVALS = [
-  { id: 'a1', ev: 'e4', title: 'Scope and budget', detail: '$240K · 150 guests · Jan 29', who: 'Aston Martin', state: 'waiting', kind: 'scope' },
-  { id: 'a2', ev: 'e1', title: 'Venue hold: Santa Monica Pier', detail: 'Feb 26 · held until Dec 22', who: 'RASA producer', state: 'held', kind: 'venue' },
-  { id: 'a3', ev: 'e3', title: 'Creative direction', detail: 'Three directions ready to choose from', who: 'Delta', state: 'waiting', kind: 'creative' },
-  { id: 'a4', ev: 'e2', title: 'Partner tier: Test-drive pass', detail: 'Rivian confirms outcome tracking', who: 'Rivian', state: 'waiting', kind: 'partner' },
-  { id: 'a5', ev: 'e1', title: 'Talent offer: Sora Vale', detail: '$35K · headline set 60 min', who: 'RASA producer', state: 'waiting', kind: 'talent' },
+  { id: 'a1', for: 'aston', ev: 'e4', title: 'Scope and budget', detail: '$240K · 150 guests · Jan 29', who: 'Aston Martin', state: 'waiting', kind: 'scope' },
+  { id: 'a2', for: 'pier', ev: 'e1', title: 'Venue hold: Santa Monica Pier', detail: 'Feb 26 · held until Dec 22', who: 'RASA producer', state: 'held', kind: 'venue' },
+  { id: 'a3', for: 'delta', ev: 'e3', title: 'Creative direction', detail: 'Three directions ready to choose from', who: 'Delta', state: 'waiting', kind: 'creative' },
+  { id: 'a4', for: 'rivian', ev: 'e2', title: 'Partner tier: Test-drive pass', detail: 'Rivian confirms outcome tracking', who: 'Rivian', state: 'waiting', kind: 'partner' },
+  { id: 'a5', for: 'hq', ev: 'e1', title: 'Talent offer: Sora Vale', detail: '$35K · headline set 60 min', who: 'RASA producer', state: 'waiting', kind: 'talent' },
+  { id: 'a6', for: 'rivian', ev: 'e1', title: 'Run of show v3', detail: 'Reveal moved to 8:00 pm, test drives until 10:30', who: 'Rivian', state: 'waiting', kind: 'creative' },
+  { id: 'a7', for: 'northwind', ev: 'e8', title: 'Concept: After Hours Summit', detail: 'Day sessions, then the city opens up at night', who: 'Northwind Bank', state: 'waiting', kind: 'creative' },
+  { id: 'a8', for: 'aston', ev: 'e4', title: 'Guest list: 150 invitations', detail: 'Owners, press and 20 tastemakers', who: 'Aston Martin', state: 'waiting', kind: 'guests' },
 ];
 
 export const RUN = {

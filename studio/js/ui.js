@@ -37,3 +37,6 @@ export function bars(rows, { w = 320, h = 110 } = {}) {
   const mx = Math.max(...rows.map(r => r[1])) || 1, bw = w / rows.length;
   return `<svg class="chart" viewBox="0 0 ${w} ${h + 16}" aria-hidden="true"><defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3b2ff"/><stop offset="1" stop-color="#8fd3ff" stop-opacity=".55"/></linearGradient></defs>${rows.map((r, i) => { const bh = (r[1] / mx) * (h - 6); return `<rect x="${(i * bw + bw * .18).toFixed(1)}" y="${(h - bh).toFixed(1)}" width="${(bw * .64).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="url(#bg1)"/><text x="${(i * bw + bw / 2).toFixed(1)}" y="${h + 13}" text-anchor="middle">${esc(r[0])}</text>`; }).join('')}</svg>`;
 }
+
+// a person: their photo if they chose one, otherwise initials on the holo gradient
+export const avatar = (name, img) => img ? `<img class="avi" src="${img}" alt="">` : `<span class="avi avh">${esc(String(name || '?').split(' ').map(w => w[0]).slice(0, 2).join(''))}</span>`;

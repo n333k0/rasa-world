@@ -13,8 +13,8 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/hanken-grotesk-latin.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/instrument-sans-latin.woff2">
 <link rel="stylesheet" href="../final/assets/fonts-web/fonts.css">
-<link rel="stylesheet" href="studio.css?r=1">
-<link rel="modulepreload" href="js/app.js?r=1">
+<link rel="stylesheet" href="studio.css?r=2">
+<link rel="modulepreload" href="js/app.js">
 <style>html.boot .shell,html.boot .tabbar{opacity:0}.shell,.tabbar{transition:opacity .45s ease}</style>
 <script>document.documentElement.classList.add('boot')</script>
 </head>
@@ -67,7 +67,7 @@
 <div class="shell" id="shell">
   <aside class="side"><div class="sbin">
     <a class="brand" href="#/home" aria-label="RASA Studio home"><i class="rl" aria-label="RASA"></i><span>Studio</span><span class="ver">Preview</span></a>
-    <button class="ws" id="ws" type="button"><img class="av" id="wsAv" alt=""><span><b id="wsName">RASA Atelier</b><small id="wsSub">Producer workspace</small></span><svg class="i car"><use href="#i-down"/></svg></button>
+    <button class="ws" id="ws" type="button" data-act="me"><img class="av" id="wsAv" alt=""><span><b id="wsName">RASA Atelier</b><small id="wsSub">Producer workspace</small></span><svg class="i car"><use href="#i-down"/></svg></button>
     <nav class="nav" id="nav" aria-label="Scenes"></nav>
     <button class="ask" type="button" data-act="cmd"><span class="beam on"></span><i class="rl" aria-label="RASA"></i><span>Ask Studio…</span><kbd>⌘K</kbd></button>
   </div></aside>
@@ -77,19 +77,24 @@
       <div class="crumb" id="crumb"></div>
       <span class="tsp"></span>
       <button class="search" type="button" data-act="cmd"><svg class="i"><use href="#i-search"/></svg>Search or ask anything<kbd>⌘K</kbd></button>
-      <div class="role" id="role" role="group" aria-label="View as"></div>
+      <button class="pvbtn" type="button" data-act="pv" hidden></button>
       <button class="ib" type="button" data-act="notes" aria-label="Notifications"><svg class="i"><use href="#i-bell"/></svg><i class="dot"></i></button>
-      <img class="me" src="img/host.webp" alt="You">
+      <button class="mebtn" type="button" data-act="me" aria-label="Your account"></button>
     </div>
     <div class="mtop">
       <a class="brand" href="#/home" aria-label="RASA Studio home"><i class="rl" aria-label="RASA"></i><span>Studio</span></a>
-      <div class="role" id="roleM" role="group" aria-label="View as"></div>
+      <span class="tsp" style="flex:1"></span>
+      <button class="pvbtn" type="button" data-act="pv" hidden></button>
+      <button class="mebtn" type="button" data-act="me" aria-label="Your account"></button>
     </div>
+    <div id="pv"></div>
     <div class="view" id="view" tabindex="-1"></div>
   </main>
 </div>
 
 <nav class="tabbar" id="tabbar" aria-label="Main"></nav>
+<div id="gatebox"></div>
+<div class="menu" id="menu" role="menu"></div>
 
 <div class="scrim" id="scrim" data-act="close"></div>
 <section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ask Studio">
@@ -104,6 +109,6 @@
 </section>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script type="module" src="js/app.js?r=1"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

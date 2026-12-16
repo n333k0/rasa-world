@@ -1,5 +1,7 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
+import { isHQ } from './accounts.js';
+import { assist } from './assist.js';
 import { S, save, log, ev, nextId, emit } from './store.js';
 import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js';
 import { adapters } from './connectors.js';
@@ -53,11 +55,12 @@ const INTENTS = [
 ];
 
 export async function conduct(text, ui) {
+  if (!isHQ()) return assist(text, ui);
   const t = ' ' + text.toLowerCase() + ' ';
   const intent = INTENTS.find(i => i.test(t));
   // a configured cloud model gets the first word; the local crew still does the work it can verify
   if (adapters.model.configured()) {
-    try { const r = await adapters.model.plan(text, { role: S.role, events: S.events.map(e => ({ id: e.id, name: e.name, stage: e.stage })) }); if (r && r.reply) ui.say(esc(r.reply)); }
+    try { const r = await adapters.model.plan(text, { role: 'hq', events: S.events.map(e => ({ id: e.id, name: e.name, stage: e.stage })) }); if (r && r.reply) ui.say(esc(r.reply)); }
     catch (e) { ui.say(`The cloud model didn't answer (${esc(e.message)}), so the local crew is handling this.`); }
   }
   if (!intent) return fallback(text, ui);

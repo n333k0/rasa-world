@@ -1,12 +1,13 @@
 // Every scene of Studio. Each returns its HTML; mount() wires anything live and returns a cleanup.
 import { S, save, log, ev, emit, nextId, clock } from './store.js';
+import { scoped, isHQ } from './accounts.js';
 import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js';
 import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js';
 import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title } from './ui.js';
 
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const stageName = id => (STAGES.find(s => s[0] === id) || [0, id])[1];
-const visibleEvents = () => S.role === 'brand' ? S.events.filter(e => e.brand === 'aston') : S.role === 'partner' ? S.events.filter(e => ['e1', 'e2'].includes(e.id)) : S.events;
+const visibleEvents = () => scoped();
 const stCls = e => e.stage === 'live' ? 'live' : e.stage === 'done' ? 'done' : '';
 const evCard = (e, i = 0) => `<a class="ev rv" style="--i:${i}" href="#/event/${e.id}/overview"><img src="${e.img}" alt="" loading="lazy"><span class="st ${stCls(e)}"><i></i>${stageName(e.stage)}</span><span class="lb"><span class="mono">${esc(BRANDS[e.brand]?.name || '')} · ${esc(e.city)}</span><b>${esc(e.name)}</b><small>${day(e.date, true)}${e.end ? ' to ' + day(e.end) : ''} · ${num(e.guests)} guests</small></span></a>`;
 const stateChip = s => ({ waiting: chip('Waiting', 'warn'), held: chip('Held, not booked', 'sky'), approved: chip('Approved', 'good'), declined: chip('Declined', 'bad'), booked: chip('Booked', 'good'), draft: chip('Draft', '') })[s] || chip(s);
@@ -25,18 +26,18 @@ const home = {
     const evs = visibleEvents(), wait = S.approvals.filter(a => a.state === 'waiting' && evs.some(e => e.id === a.ev));
     const live = ev('e5'), n = S.checkins.e5;
     const pipe = evs.filter(e => !['done'].includes(e.stage)).reduce((a, e) => a + (e.budget || 0), 0);
-    const sugs = S.role === 'brand' ? ["What's left to approve for the Vantage Preview?", 'Show me the run of show', 'How are guest RSVPs going?'] : S.role === 'partner' ? ['How is the test-drive tier doing?', 'Show the leads that opted in', 'What does Pier Play look like?'] : ['Plan a launch for 300 VIPs in LA this April', "What's waiting for approval?", 'Invite Pier Play alumni to the summer pre-sale', 'How did Thrill City do?'];
-    return `${head(today(), greet() + ',', WHO[S.role] + '.', S.role === 'producer' ? `${wait.length} approvals need you. Nights of Wonder is live tonight. The crew drafted ${S.log.length} things since yesterday.` : 'Everything about your event lives here. Ask anything, approve what is ready, see results as they happen.')}
+    const sugs = false ? ["What's left to approve for the Vantage Preview?", 'Show me the run of show', 'How are guest RSVPs going?'] : false ? ['How is the test-drive tier doing?', 'Show the leads that opted in', 'What does Pier Play look like?'] : ['Plan a launch for 300 VIPs in LA this April', "What's waiting for approval?", 'Invite Pier Play alumni to the summer pre-sale', 'How did Thrill City do?'];
+    return `${head(today(), greet() + ',', 'Neeko' + '.', true ? `${wait.length} approvals need you. Nights of Wonder is live tonight. The crew drafted ${S.log.length} things since yesterday.` : 'Everything about your event lives here. Ask anything, approve what is ready, see results as they happen.')}
     ${composer('Ask the crew to plan, invite, approve or report…', sugs)}
     <div class="grid g4 keep2 rv" style="--i:3;margin-top:22px">
-      <div class="card stat"><div class="v">${S.role === 'producer' ? money(pipe) : evs.length}</div><div class="l">${S.role === 'producer' ? 'Pipeline in production' : 'Your events'}</div></div>
+      <div class="card stat"><div class="v">${true ? money(pipe) : evs.length}</div><div class="l">${true ? 'Pipeline in production' : 'Your events'}</div></div>
       <div class="card stat"><div class="v">${wait.length}</div><div class="l">Waiting for approval</div></div>
       <div class="card stat"><div class="v">38%</div><div class="l">Returning guests</div><div class="d up">+4 pts vs last edition</div></div>
       <div class="card stat"><div class="v">4 of 5</div><div class="l">Events hit their brief</div></div>
     </div>
     <div class="grid g3" style="margin-top:14px">
       <section class="card span2 rv" style="--i:4"><div class="ch"><h3>Needs you</h3><span class="n">${wait.length}</span><span class="fl"></span><a class="chip" href="#/events">All events</a></div>${wait.length ? wait.slice(0, 4).map(apRow).join('') : '<p class="muted">Nothing is waiting. The crew will flag the next decision here.</p>'}</section>
-      ${S.role !== 'partner' ? `<a class="card rv" style="--i:5;text-decoration:none;display:block" href="#/live"><div class="ch"><span class="st live"><i></i>Live now</span><span class="fl"></span>${ic('right')}</div><h3>${esc(live.name)}</h3><p class="muted" style="margin:6px 0 14px">Transamerica Pyramid · tonight</p><div class="row">${ring(n / live.guests, num(n), 'in')}<div class="fl"><div class="stat"><div class="v" style="font-size:28px">${pct(n / live.guests)}</div><div class="l">of ${num(live.guests)} capacity</div></div></div></div></a>` : `<a class="card rv" style="--i:5;text-decoration:none;display:block" href="#/partners"><div class="ch"><h3>Test-drive tier</h3><span class="fl"></span>${ic('right')}</div><div class="stat"><div class="v">248</div><div class="l">Confirmed test drives at Pier Play</div></div></a>`}
+      ${true ? `<a class="card rv" style="--i:5;text-decoration:none;display:block" href="#/live"><div class="ch"><span class="st live"><i></i>Live now</span><span class="fl"></span>${ic('right')}</div><h3>${esc(live.name)}</h3><p class="muted" style="margin:6px 0 14px">Transamerica Pyramid · tonight</p><div class="row">${ring(n / live.guests, num(n), 'in')}<div class="fl"><div class="stat"><div class="v" style="font-size:28px">${pct(n / live.guests)}</div><div class="l">of ${num(live.guests)} capacity</div></div></div></div></a>` : `<a class="card rv" style="--i:5;text-decoration:none;display:block" href="#/partners"><div class="ch"><h3>Test-drive tier</h3><span class="fl"></span>${ic('right')}</div><div class="stat"><div class="v">248</div><div class="l">Confirmed test drives at Pier Play</div></div></a>`}
     </div>
     <div class="grid g3" style="margin-top:14px">
       <section class="span2 rv" style="--i:6"><div class="ch" style="padding:0 4px"><h3>Your events</h3><span class="fl"></span><a class="chip" href="#/events">Pipeline</a></div><div class="grid g2">${evs.filter(e => e.stage !== 'done').slice(0, 4).map(evCard).join('')}</div></section>
@@ -310,3 +311,4 @@ const connections = {
 
 export const SCENES = { home, briefs, events, event: room, creative, venues, talent, audience, partners, live, insights, crew, connections };
 export { DIRS, PLACES, planFor };
+export { evCard, apRow, logRow, stateChip, composer, today, greet, stageName, AG, stCls };
