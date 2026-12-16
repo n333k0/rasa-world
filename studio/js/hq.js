@@ -1,13 +1,13 @@
 // RASA HQ: the admin side. Everything here is only ever seen by RASA's own team.
-import { S, save, log, ev, nextId } from './store.js?v=4';
-import { reg, ROUTES } from './routes.js?v=4';
-import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=4';
-import { DEAL_STAGES, CALENDAR } from './world.js?v=4';
-import { VENDORS, AGENTS } from './data.js?v=4';
-import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=4';
-import { act, refresh } from './bus.js?v=4';
-import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=4';
-import { card, stat, invChip, thread } from './parts.js?v=4';
+import { S, save, log, ev, nextId } from './store.js?v=6';
+import { reg, ROUTES } from './routes.js?v=6';
+import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=6';
+import { DEAL_STAGES, CALENDAR } from './world.js?v=6';
+import { VENDORS, AGENTS } from './data.js?v=6';
+import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=6';
+import { act, refresh } from './bus.js?v=6';
+import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=6';
+import { card, stat, invChip, thread, flowCard } from './parts.js?v=6';
 
 const H = 'hq';
 const acctRow = id => { const a = ACCOUNTS[id]; return `<a class="li" href="#/clients/${id}"><img class="th" src="${a.img}" alt="" loading="lazy"><div class="tx"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></div>${ic('right')}</a>`; };
@@ -32,14 +32,14 @@ reg(H, 'home', {
     ];
     return `${head(today(), greet() + ',', 'Neeko.', `${mine.length === 1 ? 'One decision needs' : mine.length + ' decisions need'} RASA. ${onClients.length === 1 ? 'One is' : onClients.length + ' are'} waiting on clients. Nights of Wonder is live tonight.`)}
     ${composer('Ask the crew to plan, sell, invite or report…', ['Plan a launch for 300 VIPs in LA this April', 'Which Pier Play packages are still open?', "What's waiting on clients?"])}
-    <div class="grid g4 keep2 rv" style="--i:3;margin-top:22px">${stat(money(weighted), 'Weighted pipeline', `${S.deals.filter(d => d.stage !== 'won').length} open deals`)}${stat(money(booked), 'Booked for 2027', '+18% vs this time last year', true)}${stat(pct(sold / total), 'Sponsorship sold', `${sold} of ${total} packages`)}${stat('38%', 'Guests who come back', '+4 pts year on year', true)}</div>
+    <div class="grid g4 keep2 rv" data-w="stats" style="--i:3;margin-top:22px">${stat(money(weighted), 'Weighted pipeline', `${S.deals.filter(d => d.stage !== 'won').length} open deals`)}${stat(money(booked), 'Booked for 2027', '+18% vs this time last year', true)}${stat(pct(sold / total), 'Sponsorship sold', `${sold} of ${total} packages`)}${stat('38%', 'Guests who come back', '+4 pts year on year', true)}</div>
     <div class="grid g3" style="margin-top:14px">
-      ${card('Today’s brief', `<div class="stack">${brief.map(([icn, t, d, h, l]) => `<a class="li" href="${h}"><span class="rb" style="width:36px;height:36px">${ic(icn)}</span><div class="tx"><b style="white-space:normal">${esc(t)}</b><small style="white-space:normal">${esc(d)}</small></div><span class="chip">${esc(l)}</span></a>`).join('')}</div><p class="muted" style="margin:14px 2px 0;font-size:13px">That’s everything for today. The crew watches the rest.</p>`, 'span2', 4)}
-      ${card('Decisions for RASA', mine.length ? mine.slice(0, 4).map(apRow).join('') : '<p class="muted">Nothing waits on RASA.</p>', '', 5, `<a class="chip" href="#/inbox">Inbox</a>`)}
+      ${card('Today’s brief', `<div class="stack">${brief.map(([icn, t, d, h, l]) => `<a class="li" href="${h}"><span class="rb" style="width:36px;height:36px">${ic(icn)}</span><div class="tx"><b style="white-space:normal">${esc(t)}</b><small style="white-space:normal">${esc(d)}</small></div><span class="chip">${esc(l)}</span></a>`).join('')}</div><p class="muted" style="margin:14px 2px 0;font-size:13px">That’s everything for today. The crew watches the rest.</p>`, 'span2" data-w="brief', 4)}
+      ${card('Decisions for RASA', mine.length ? mine.slice(0, 4).map(apRow).join('') : '<p class="muted">Nothing waits on RASA.</p>', '" data-w="decisions', 5, `<a class="chip" href="#/inbox">Inbox</a>`)}
     </div>
     <div class="grid g3" style="margin-top:14px">
-      <section class="span2 rv" style="--i:6"><div class="ch" style="padding:0 4px"><h3>Events in motion</h3><span class="fl"></span><a class="chip" href="#/events">All events</a></div><div class="grid g2">${S.events.filter(e => !e.org && e.stage !== 'done').slice(0, 4).map(evCard).join('')}</div></section>
-      ${card('Waiting on clients', onClients.slice(0, 5).map(a => `<div class="li"><img class="th" src="${ACCOUNTS[a.for]?.img || 'img/m-purple.webp'}" alt="" loading="lazy"><div class="tx"><b>${esc(a.title)}</b><small>${esc(ACCOUNTS[a.for]?.name || '')} · ${esc(a.detail)}</small></div><button class="btn sm" data-act="nudge" data-id="${a.id}">Nudge</button></div>`).join('') || '<p class="muted">No one owes RASA an answer.</p>', '', 7)}
+      <section class="span2 rv" data-w="events" style="--i:6"><div class="ch" style="padding:0 4px"><h3>Events in motion</h3><span class="fl"></span><a class="chip" href="#/events">All events</a></div><div class="grid g2">${S.events.filter(e => !e.org && e.stage !== 'done').slice(0, 4).map(evCard).join('')}</div></section>
+      ${card('Waiting on clients', onClients.slice(0, 5).map(a => `<div class="li"><img class="th" src="${ACCOUNTS[a.for]?.img || 'img/m-purple.webp'}" alt="" loading="lazy"><div class="tx"><b>${esc(a.title)}</b><small>${esc(ACCOUNTS[a.for]?.name || '')} · ${esc(a.detail)}</small></div><button class="btn sm" data-act="nudge" data-id="${a.id}">Nudge</button></div>`).join('') || '<p class="muted">No one owes RASA an answer.</p>', '" data-w="clients', 7)}
     </div>`;
   },
 });
@@ -116,6 +116,7 @@ reg(H, 'calendar', {
     const all = CALENDAR.flatMap(c => c.packs), value = all.reduce((a, p) => a + p[1] * p[2], 0), soldV = all.reduce((a, p) => a + p[1] * p[3], 0);
     return `${head('RASA originals · 2027', 'The calendar brands', 'activate on.', 'Every RASA event with its audience and its packages. Brands see the same calendar in their portal and can ask for a package.', `<button class="btn pri" data-act="cmd" data-q="Match Pier Play packages to brands in our pipeline">${ic('spark')}Match brands</button>`)}
     <div class="grid g3 keep2 rv" style="--i:1;margin-bottom:14px">${stat(money(value), 'Inventory on the calendar')}${stat(money(soldV), 'Sold')}${stat(pct(soldV / value), 'Sold so far', 'Category exclusivity on every presenting slot')}</div>
+    ${S.requests.map(r => flowCard(r, 'req', `${ACCOUNTS[r.acct].name}: ${r.name}`)).join('')}
     <div class="stack">${CALENDAR.map((c, i) => `<article class="card pad0 rv" style="--i:${i + 2};overflow:hidden"><div class="cal"><img src="${c.img}" alt="" loading="lazy"><div style="padding:18px"><span class="mono muted">${esc(c.date)} · ${esc(c.city)}</span><h3 style="font:300 28px/1.08 var(--display);letter-spacing:-.03em;margin:8px 0 6px">${esc(c.name)}</h3><p class="muted" style="margin:0 0 14px;font-size:13.5px">${esc(c.guests)} · ${esc(c.aud)}</p>
       ${c.packs.map(([n, price, qty, sold]) => `<div class="pk"><div class="fl"><b>${esc(n)}</b><small>${money(price)} · ${sold} of ${qty} sold</small></div><div style="width:120px">${bar(sold / qty, sold === qty ? 'warn' : 'holo')}</div>${sold < qty ? `<button class="btn sm" data-act="offer-pack" data-id="${c.id}" data-n="${esc(n)}">Offer</button>` : chip('Sold out', 'warn')}</div>`).join('')}</div></div></article>`).join('')}</div>`;
   },

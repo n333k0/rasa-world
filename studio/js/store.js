@@ -1,15 +1,16 @@
 // One store for the whole app: the event record and everything around it.
 // Saved in the browser so a demo keeps its state; a real build swaps this for the Studio API.
-import * as D from './data.js?v=4';
-import * as W from './world.js?v=4';
+import * as D from './data.js?v=6';
+import * as W from './world.js?v=6';
 
-const KEY = 'rasa-studio-v2';
+const KEY = 'rasa-studio-v3';
 const fresh = () => JSON.parse(JSON.stringify({
   role: 'producer',
   events: D.EVENTS, briefs: D.BRIEFS, approvals: D.APPROVALS, log: D.LOG, run: D.RUN,
   agents: Object.fromEntries(D.AGENTS.map(a => [a.id, a.level])),
   conn: Object.fromEntries(D.CONNECTORS.map(c => [c.id, c.state])),
-  cfg: { modelUrl: '' },
+  cfg: { modelUrl: '', types: W.EVENT_TYPES, off: {}, limits: { approve: 5000, admin: 25000 } },
+  prefs: {}, onboarded: {}, feed: W.FEED, requests: [], drops: W.DROPS, dropCfg: {}, draftEv: null,
   campaigns: [],
   activations: [{ id: 'x1', ev: 'e2', partner: 'Rivian', outcome: 'Test drive booked', places: ['tier', 'offer', 'question', 'pass'], price: 45, target: 400, state: 'waiting',
     funnel: [['Saw the partner', 18400], ['Clicked the offer', 2140], ['Booked a test drive', 312], ['Confirmed by Rivian', 248]] }],

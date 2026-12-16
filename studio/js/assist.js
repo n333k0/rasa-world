@@ -1,10 +1,10 @@
 // Ask, outside RASA HQ: the same Ask bar, but it only reads what this account can see,
 // answers from confirmed data, and never approves, pays or sends on anyone's behalf.
-import { S, save, ev, nextId, log } from './store.js?v=4';
-import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=4';
-import { parseBrief } from './agent.js?v=4';
-import { esc, money, num, pct, day, daysTo } from './ui.js?v=4';
-import { wait } from './bus.js?v=4';
+import { S, save, ev, nextId, log } from './store.js?v=6';
+import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=6';
+import { parseBrief } from './agent.js?v=6';
+import { esc, money, num, pct, day, daysTo } from './ui.js?v=6';
+import { wait } from './bus.js?v=6';
 
 const has = (t, ...w) => w.some(x => t.includes(x));
 const list = items => `<div class="stack" style="margin-top:8px">${items.join('')}</div>`;

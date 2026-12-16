@@ -454,3 +454,36 @@ html.signedout .shell,html.signedout .tabbar{display:none}
 .pf{padding:14px;border-radius:18px;background:rgba(255,255,255,.04);box-shadow:var(--r)}
 .pf .v{font:300 30px/1 var(--display);letter-spacing:-.03em}.pf .l{font-size:12.5px;color:var(--c2);margin:6px 0 10px}
 .src{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--sky)}
+
+/* ---------- customization: settings, event creator, flow, tour */
+.gform{display:grid;gap:8px}.gform .inp{min-width:0;width:100%}.gform .btn{width:100%;justify-content:center}
+.tg{justify-content:space-between;gap:14px;padding:9px 0;cursor:pointer}.tg+.tg{border-top:1px solid rgba(255,255,255,.06)}
+.tg span{min-width:0}.tg b{display:block;font-weight:400;font-size:14px}.tg small{display:block;font-size:12px;color:var(--c3);margin-top:2px}
+button.sw{cursor:pointer}
+.swatches{display:flex;gap:10px;margin:10px 0 14px}.swatches button{width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.swatches button.on{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--c)}
+.adm{display:flex;align-items:center;gap:8px;margin:28px 4px 12px;color:var(--peach)}
+.chip.off{opacity:.42;text-decoration:line-through}
+button.chip{cursor:pointer}
+.yn{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:6px 0;color:var(--c2)}.yn svg.i{color:var(--bad)}.yn.y svg.i{color:var(--good)}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.quick .chip{text-decoration:none}
+.types{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ty{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;border-radius:18px;background:var(--panel);box-shadow:var(--r);text-align:left;transition:background .3s,box-shadow .3s,transform .3s var(--ease)}
+.ty img{width:52px;height:52px;border-radius:13px;object-fit:cover;flex:none}.ty b{display:block;font:500 14.5px/1.2 var(--display)}.ty small{display:block;font-size:12px;color:var(--c3);margin-top:3px}
+.ty.on{background:rgba(195,178,255,.14);box-shadow:var(--ron),0 0 0 1.5px var(--acc)}.ty:active{transform:scale(.985)}
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.fs{position:relative;display:grid;justify-items:center;gap:8px;font-size:12.5px;color:var(--c3);text-align:center}
+.fs i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:500 12px/1 var(--mono);font-style:normal;background:rgba(255,255,255,.06);box-shadow:var(--r);position:relative;z-index:1}
+.fs::before{content:"";position:absolute;top:15px;left:-50%;width:100%;height:1px;background:rgba(255,255,255,.14)}.fs:first-child::before{display:none}
+.fs.done{color:var(--c2)}.fs.done i{background:rgba(158,240,196,.16);color:var(--good)}.fs.done::before{background:var(--good);opacity:.5}
+.fs.now{color:#fff}.fs.now i{background:var(--acc);color:var(--ink)}
+.covers{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}.covers button{border-radius:10px;overflow:hidden;aspect-ratio:4/3;opacity:.7}.covers img{width:100%;height:100%;object-fit:cover}.covers button.on{opacity:1;box-shadow:0 0 0 2px var(--acc)}
+.tour{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:rgba(5,6,12,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:tin .4s ease both}
+.tcard{position:relative;width:min(480px,100%);max-height:calc(100svh - 32px);overflow:auto;padding:26px 24px 20px;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(16,18,30,.94);box-shadow:var(--r),0 40px 80px -30px rgba(0,0,0,.9)}
+.tcard>:not(.beam){position:relative;z-index:4}
+.tcard h2{margin:16px 0 10px;font:300 30px/1.06 var(--display);letter-spacing:-.03em;text-wrap:balance}.tcard p{margin:0;color:var(--c2);text-wrap:balance}
+.tdots{display:flex;gap:6px}.tdots i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.14)}.tdots i.on{background:var(--acc)}
+.tlist{margin-top:14px}
+@media (max-width:1023px){
+  .types{grid-template-columns:1fr 1fr;gap:8px}.ty{flex-direction:column;align-items:flex-start;padding:8px}.ty img{width:100%;height:auto;aspect-ratio:16/9}
+  .fs{font-size:10.5px}.fs span{text-wrap:balance}
+}

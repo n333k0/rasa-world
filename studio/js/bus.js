@@ -7,3 +7,5 @@ let _refresh = () => {};
 export const setRefresh = fn => { _refresh = fn; };
 export const refresh = () => _refresh();
 export const wait = ms => new Promise(r => setTimeout(r, ms));
+// places where a module can hook into the shell: the home post-process and the first-run tour
+export const hooks = {};

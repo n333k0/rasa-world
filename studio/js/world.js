@@ -128,3 +128,46 @@ export const AUDIT = [
   ['Yesterday', 'Clara Weiss', 'Aston Martin', 'Approved the Vantage reveal sequence v2'],
   ['Yesterday', 'Tessa Hale', 'Halo & Co.', 'Changed white-label domain to live.haloandco.com'],
 ];
+
+// What an event can switch on. Each event carries its own list, so no two need to look alike.
+export const MODULES = [
+  ['guests', 'Guest list and RSVPs', 'Invitations, waitlist, check-in'], ['tickets', 'Ticketing', 'Tiers, drops, all-in prices'],
+  ['creative', 'Creative review', 'Versions, comments, approvals'], ['sponsors', 'Sponsors', 'Packages, outcomes, proof pack'],
+  ['talent', 'Talent', 'Offers, riders, call sheets'], ['live', 'Live mode', 'Door, run of show, incidents'],
+  ['content', 'Photos and clips', 'Delivered to guests and brands after the night'], ['report', 'Results report', 'The outcome, with sources'],
+];
+// Event types. RASA's admins can add, change or remove these in Settings.
+export const EVENT_TYPES = [
+  { id: 'vip', name: 'VIP dinner or salon', note: '20 to 150 guests, invitation only', img: 'img/f-vip.webp', guests: 60, mods: ['guests', 'creative', 'talent', 'content', 'report'], outcome: 'Private meetings booked' },
+  { id: 'launch', name: 'Product launch', note: 'Press, creators and a reveal', img: 'img/f-launch.webp', guests: 300, mods: ['guests', 'creative', 'talent', 'live', 'content', 'report'], outcome: 'Pre-orders and press mentions' },
+  { id: 'activation', name: 'Brand activation or pop-up', note: 'Inside a RASA event or on its own', img: 'img/m-carousel.webp', guests: 2000, mods: ['creative', 'sponsors', 'live', 'content', 'report'], outcome: 'Samples redeemed and opt-ins' },
+  { id: 'festival', name: 'Festival or flagship', note: 'Thousands of guests, many partners', img: 'img/f-fest.webp', guests: 5000, mods: ['guests', 'tickets', 'creative', 'sponsors', 'talent', 'live', 'content', 'report'], outcome: 'Tickets sold' },
+  { id: 'ticketed', name: 'Ticketed night', note: 'A club night, concert or series', img: 'img/f-tix.webp', guests: 450, mods: ['tickets', 'guests', 'talent', 'live', 'report'], outcome: 'Tickets sold' },
+  { id: 'summit', name: 'Summit or conference', note: 'Sessions by day, a night to remember', img: 'img/f-summit.webp', guests: 600, mods: ['guests', 'creative', 'sponsors', 'live', 'content', 'report'], outcome: 'Meetings booked' },
+  { id: 'gala', name: 'Gala or milestone', note: 'Anniversaries, awards, celebrations', img: 'img/f-conf.webp', guests: 400, mods: ['guests', 'creative', 'talent', 'live', 'content', 'report'], outcome: 'Guest NPS' },
+  { id: 'landmark', name: 'Landmark takeover', note: 'A pier, a park, a monument', img: 'img/v-palace.webp', guests: 900, mods: ['guests', 'tickets', 'creative', 'sponsors', 'talent', 'live', 'content', 'report'], outcome: 'Partner revenue' },
+  { id: 'custom', name: 'Something new', note: 'Start blank and switch on what you need', img: 'img/m-purple.webp', guests: 200, mods: ['guests', 'report'], outcome: 'You decide' },
+];
+export const COVERS = ['img/hx-thrillcity.webp', 'img/hx-pierplay.webp', 'img/m-purple.webp', 'img/m-lasers.webp', 'img/f-vip.webp', 'img/f-launch.webp', 'img/hx-transamerica.webp', 'img/v-palace.webp'];
+// What each kind of account can show or hide on its own home.
+export const WIDGETS = {
+  hq: [['stats', 'Numbers at a glance'], ['brief', 'Today’s brief'], ['decisions', 'Decisions for RASA'], ['events', 'Events in motion'], ['clients', 'Waiting on clients']],
+  brand: [['stats', 'Numbers at a glance'], ['needs', 'Needs you'], ['next', 'Your next event'], ['events', 'Your events'], ['side', 'Team messages and shortcuts']],
+  organizer: [['stats', 'Numbers at a glance'], ['sales', 'Sales this week'], ['drop', 'Next drop'], ['events', 'Your events'], ['grow', 'Grow with RASA']],
+  venue: [['stats', 'Numbers at a glance'], ['holds', 'Hold requests'], ['docs', 'Documents']],
+  supplier: [['stats', 'Numbers at a glance'], ['offers', 'Offers'], ['call', 'Next call sheet']],
+};
+WIDGETS.agency = WIDGETS.brand;
+export const DROPS = [
+  { id: 'dr1', org: 'afterglow', ev: 'o1', name: 'Solstice final release', when: 'Dec 18 · 10:00 am', wait: 212, notify: 540, left: 62, state: 'scheduled' },
+  { id: 'dr2', org: 'afterglow', ev: 'o2', name: 'Rooftop series announce', when: 'Jan 6 · noon', wait: 0, notify: 540, left: 900, state: 'draft' },
+  { id: 'dr3', org: 'hq', ev: 'e2', name: 'Pier Play presale, wave 2', when: 'Jan 8 · 10:00 am', wait: 1840, notify: 6200, left: 1590, state: 'scheduled' },
+  { id: 'dr4', org: 'hq', ev: 'e5', name: 'Nights of Wonder, last 4 nights', when: 'Sent Dec 14', wait: 0, notify: 2100, left: 310, state: 'sent' },
+];
+// The shared activity feed: one line per thing that everyone on the event should know.
+export const FEED = [
+  { ev: 'e1', t: '10:12 am', who: 'Jordan Reyes', org: 'RASA World', text: 'Uploaded run of show v3' },
+  { ev: 'e1', t: '9:42 am', who: 'Jordan Reyes', org: 'RASA World', text: 'Asked Santa Monica Pier for a first-option hold, Feb 26' },
+  { ev: 'e4', t: 'Yesterday', who: 'Clara Weiss', org: 'Aston Martin', text: 'Approved the Vantage reveal sequence v2' },
+  { ev: 'e4', t: 'Dec 12', who: 'Jordan Reyes', org: 'RASA World', text: 'Shared the scope and budget for approval' },
+];

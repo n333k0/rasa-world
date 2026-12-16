@@ -1,11 +1,11 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
-import { isHQ } from './accounts.js?v=4';
-import { assist } from './assist.js?v=4';
-import { S, save, log, ev, nextId, emit } from './store.js?v=4';
-import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=4';
-import { adapters } from './connectors.js?v=4';
-import { money, num, pct, day, esc } from './ui.js?v=4';
+import { isHQ } from './accounts.js?v=6';
+import { assist } from './assist.js?v=6';
+import { S, save, log, ev, nextId, emit } from './store.js?v=6';
+import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=6';
+import { adapters } from './connectors.js?v=6';
+import { money, num, pct, day, esc } from './ui.js?v=6';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -55,6 +55,10 @@ const INTENTS = [
 ];
 
 export async function conduct(text, ui) {
+  // the AI works with data. It never changes the app itself: that is configuration, done by people in Settings.
+  if (/\b(change|edit|add|remove|rename|customi[sz]e|redesign|hide|move|delete|turn off|turn on)\b.*\b(menu|page|screen|platform|app|dashboard|layout|colou?rs?|theme|button|tab|feature|settings|logo|sidebar|navigation|role|permission)s?\b/i.test(text)) {
+    return ui.say(`I work with your data: I can find things, add and update events, guests, briefs and campaigns, and draft plans and reports.<br>I can’t change the app itself. ${isHQ() ? 'You do that in Settings, and platform configuration is admin only.' : 'You choose your own home and shortcuts in Settings; the rest is set by your RASA team.'}`, [['Open Settings', '#/settings']]);
+  }
   if (!isHQ()) return assist(text, ui);
   const t = ' ' + text.toLowerCase() + ' ';
   const intent = INTENTS.find(i => i.test(t));

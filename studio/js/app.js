@@ -1,15 +1,17 @@
 // RASA Studio shell: sign-in, the account's navigation, scenes, the Ask sheet and every shared action.
-import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=4';
-import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=4';
-import { conduct, parseBrief } from './agent.js?v=4';
-import { connect, disconnect } from './connectors.js?v=4';
-import { VENUES, AGENTS } from './data.js?v=4';
-import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf } from './accounts.js?v=4';
-import { $, $$, esc, ic, toast, avatar } from './ui.js?v=4';
-import { A, FORMS, setRefresh, wait } from './bus.js?v=4';
+import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=6';
+import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=6';
+import { conduct, parseBrief } from './agent.js?v=6';
+import { connect, disconnect } from './connectors.js?v=6';
+import { VENUES, AGENTS } from './data.js?v=6';
+import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=6';
+import { $, $$, esc, ic, toast, avatar } from './ui.js?v=6';
+import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=6';
+import { feed } from './parts.js?v=6';
 
 const routes = () => ROUTES[kind()] || {};
-const navItems = () => (NAV[kind()] || []).flatMap(([, it]) => it);
+const offList = () => (S.cfg.off || {})[kind()] || [];
+const navItems = () => (NAV[kind()] || []).flatMap(([, it]) => it).filter(x => !offList().includes(x[0]));
 
 /* ---------- shell: the account decides the brand mark, navigation and tab bar */
 function brandMark() {
@@ -31,7 +33,8 @@ function shell(cur) {
   document.documentElement.dataset.kind = k || 'out';
   $$('.brand').forEach(b => b.innerHTML = brandMark());
   const isOn = id => cur === id || (cur === 'event' && id === 'events');
-  $('#nav').innerHTML = (NAV[k] || []).map(([g, it]) => (g ? `<p class="ng">${g}</p>` : '') + it.map(([id, nm, icn]) => `<a class="ni ${isOn(id) ? 'on' : ''} ${id === 'live' && k === 'hq' ? 'live' : ''}" href="#/${id}">${ic(icn)}<span>${nm}</span>${badge(id)}</a>`).join('')).join('');
+  const off = offList(); document.documentElement.style.setProperty('--acc', prefs().accent || '#c3b2ff');
+  $('#nav').innerHTML = (NAV[k] || []).map(([g, it]) => [g, it.filter(x => !off.includes(x[0]))]).filter(([, it]) => it.length).map(([g, it]) => (g ? `<p class="ng">${g}</p>` : '') + it.map(([id, nm, icn]) => `<a class="ni ${isOn(id) ? 'on' : ''} ${id === 'live' && k === 'hq' ? 'live' : ''}" href="#/${id}">${ic(icn)}<span>${nm}</span>${badge(id)}</a>`).join('')).join('');
   $('#wsAv').src = a.img; $('#wsName').textContent = a.name; $('#wsSub').textContent = previewing() ? 'Preview, read-only' : a.sub;
   const tab = ([id, nm, icn]) => `<a href="#/${id}" class="${isOn(id) ? 'on' : ''}">${ic(icn)}<span>${nm}</span>${badge(id) ? '<i class="dot"></i>' : ''}</a>`;
   const t = TABS[k] || TABS.brand;
@@ -77,12 +80,12 @@ function render(keepScroll) {
   let { name, p } = parse();
   const out = !S.session || !USERS[S.session.user];
   document.documentElement.classList.toggle('signedout', out);
-  if (out) { $('#gatebox').innerHTML = gate(); document.title = 'Sign in · RASA Studio'; setBg('img/bg-home.webp'); return; }
+  if (out) { $('#tour').innerHTML = ''; $('#gatebox').innerHTML = gate(); document.title = 'Sign in · RASA Studio'; setBg('img/bg-home.webp'); return; }
   $('#gatebox').innerHTML = '';
   if (name === 'signin') { location.replace('#/home'); return; }
   // a route this account doesn't have, or an event it may not see, goes home: the URL is never a way around access
   const R = routes();
-  if (name !== 'more' && !R[name]) { name = 'home'; p = []; }
+  if (name !== 'more' && (!R[name] || offList().includes(name))) { name = 'home'; p = []; }
   if (name === 'event' && !sees(ev(p[0]))) { name = 'home'; p = []; }
   const sc = name === 'more' ? MORE : R[name];
   const key = acctId() + ':' + name + '/' + p.join('/');
@@ -96,6 +99,8 @@ function render(keepScroll) {
     document.title = (c ? c + ' · ' : '') + (kind() === 'organizer' ? 'Tabulah' : 'RASA Studio');
     setBg(sc.bg || (name === 'event' ? (ev(p[0])?.hero || ev(p[0])?.img) : null) || 'img/bg-home.webp');
     if (sc.mount) { const r = sc.mount(view, p); if (typeof r === 'function') cleanup = r; }
+    if (name === 'home' && hooks.home) hooks.home(view);
+    if (hooks.tour) hooks.tour();
     $$('.tabs', view).forEach(row => { const o = $('.on', row); if (o && row.scrollWidth > row.clientWidth) row.scrollLeft = o.offsetLeft - (row.clientWidth - o.offsetWidth) / 2; });
     $$('.board', view).forEach(b => { const f = () => b.classList.toggle('more', b.scrollLeft + b.clientWidth < b.scrollWidth - 8); f(); b.addEventListener('scroll', f, { passive: true }); });
     window.scrollTo(0, y);
@@ -117,7 +122,7 @@ function closeMenu() { $('#menu').classList.remove('on'); }
 function meMenu(el) {
   const u = me(), real = USERS[S.session.user], a = ACCOUNTS[real.acct];
   popover(`<div class="mh">${avatar(u.name, u.img)}<div><b>${esc(real.name)}</b><small>${esc(real.title)} · ${esc(a.name)}</small></div></div>
-    <a class="mi" href="#/${kind() === 'hq' ? 'access' : kind() === 'guest' ? 'profile' : 'team'}" data-act="menu-close">${ic('gear')}Account and access</a>
+    <a class="mi" href="#/${kind() === 'guest' ? 'profile' : 'settings'}" data-act="menu-close">${ic('gear')}Settings</a>
     <button class="mi" type="button" data-act="switch">${ic('users')}Switch account</button>
     <button class="mi" type="button" data-act="reset">${ic('undo')}Reset sample data</button>
     <button class="mi" type="button" data-act="signout">${ic('arrow')}Sign out</button>`, el);
@@ -187,9 +192,9 @@ addEventListener('keydown', e => { if (!S.session) return; if ((e.metaKey || e.c
 
 /* ---------- actions */
 const inThread = (el, st) => { const ac = el.closest('#thread') && el.closest('.ac'); if (ac) ac.innerHTML = `<span class="chip ${st === 'declined' ? '' : 'good'}"><i></i>${st === 'held' ? 'Held' : st === 'declined' ? 'Declined' : st === 'changes' ? 'Changes asked' : 'Approved'}</span>`; };
-import { trail } from './accounts.js?v=4';
+import { trail } from './accounts.js?v=6';
 // actions that only read or move around stay available in preview; everything else is blocked there
-const SAFE = new Set(['source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
+const SAFE = new Set(['tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
 Object.assign(A, {
   cmd: el => openCmd(el.dataset.q, el.dataset.voice),
   ask: el => { inp.value = el.dataset.q; send(); },
@@ -204,9 +209,9 @@ Object.assign(A, {
   sso: () => toast('SSO (Google, Microsoft, Okta) signs you into your company’s account. Pick a preview account below for now.'),
   switch: () => { closeMenu(); signOut(); thread.innerHTML = ''; render(false); },
   signout: () => { closeMenu(); trail('Signed out'); signOut(); thread.innerHTML = ''; location.hash = '#/signin'; render(false); },
-  approve: el => { const a = S.approvals.find(x => x.id === el.dataset.id); if (!a || a.state !== 'waiting') return; a.state = a.kind === 'venue' ? 'held' : 'approved'; inThread(el, a.state); log('conductor', `${nameOf(acctId())} approved: ${a.title}`, a.ev); trail(`Approved: ${a.title}`); toast(a.kind === 'venue' ? 'Hold confirmed. It isn’t booked until the contract is signed.' : 'Approved. Your RASA team has been told.'); render(true); },
+  approve: el => { const a = S.approvals.find(x => x.id === el.dataset.id); if (!a || a.state !== 'waiting') return; a.state = a.kind === 'venue' ? 'held' : 'approved'; inThread(el, a.state); log('conductor', `${nameOf(acctId())} approved: ${a.title}`, a.ev); trail(`Approved: ${a.title}`); feed(a.ev, `Approved: ${a.title}`); toast(a.kind === 'venue' ? 'Hold confirmed. It isn’t booked until the contract is signed.' : 'Approved. Your RASA team has been told.'); render(true); },
   decline: el => { const a = S.approvals.find(x => x.id === el.dataset.id); if (!a || a.state !== 'waiting') return; a.state = 'declined'; inThread(el, a.state); log('conductor', `${nameOf(acctId())} declined: ${a.title}`, a.ev); trail(`Declined: ${a.title}`); toast('Declined. Nothing was sent.'); render(true); },
-  changes: el => { const a = S.approvals.find(x => x.id === el.dataset.id); if (!a || a.state !== 'waiting') return; a.state = 'changes'; inThread(el, 'changes'); trail(`Asked for changes: ${a.title}`); toast('Change request sent to your RASA team.'); render(true); },
+  changes: el => { const a = S.approvals.find(x => x.id === el.dataset.id); if (!a || a.state !== 'waiting') return; a.state = 'changes'; inThread(el, 'changes'); trail(`Asked for changes: ${a.title}`); feed(a.ev, `Asked for changes: ${a.title}`); toast('Change request sent to your RASA team.'); render(true); },
   hold: el => { const v = VENUES.find(x => x.id === el.dataset.id); S.approvals.unshift({ id: nextId('a'), for: 'hq', ev: 'e1', title: 'Venue hold: ' + v.name, detail: v.free[0] + ' · requested, not held yet', who: 'You', state: 'waiting', kind: 'venue' }); log('producer', 'Requested a hold at ' + v.name, 'e1'); trail('Requested a hold at ' + v.name); save(); toast('Hold requested. It waits in your inbox.'); render(true); },
   'gen-plan': async el => { const b = S.briefs.find(x => x.id === el.dataset.id), box = $('#bplan'); box.classList.add('working'); el.disabled = true; el.innerHTML = 'The crew is drafting…'; await wait(1700); b.plan = planFor(b); log('strategist', 'Drafted a preliminary plan for ' + b.company); save(); render(true); },
   'send-plan': el => { const b = S.briefs.find(x => x.id === el.dataset.id); S.approvals.unshift({ id: nextId('a'), for: 'hq', ev: 'e7', title: 'Send plan to ' + b.name, detail: b.company + ' · email draft ready', who: 'You', state: 'waiting', kind: 'message' }); save(); toast('The email is drafted. It sends when you approve it in your inbox.'); render(true); },
@@ -235,7 +240,7 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const el = e.target.closest('[data-set]'); if (!el) return;
   if (!canWrite()) { toast('Preview is read-only.'); return; }
-  const tgt = el.dataset.on === 'label' ? S.label : S.draftAct; if (!tgt) return;
+  const tgt = ({ label: S.label, draftEv: S.draftEv, limits: S.cfg.limits })[el.dataset.on] || S.draftAct; if (!tgt) return;
   const k = el.dataset.set; tgt[k] = el.type === 'number' ? Math.max(1, +el.value || 1) : el.type === 'checkbox' ? el.checked : el.value; save(); render(true);
 });
 document.addEventListener('submit', e => {
@@ -249,7 +254,7 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- boot: show once fonts and the first picture are ready, so nothing jumps */
-import('./portals.js?v=4').then(() => import('./hq.js?v=4')).finally(() => {
+import('./portals.js?v=6').then(() => import('./hq.js?v=6')).then(() => import('./custom.js?v=6')).finally(() => {
   render(false);
   const first = new Image(); first.src = 'img/bg-home.webp';
   let shown = false; const show = () => { if (shown) return; shown = true; document.documentElement.classList.remove('boot'); };

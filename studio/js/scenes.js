@@ -1,9 +1,10 @@
 // Every scene of Studio. Each returns its HTML; mount() wires anything live and returns a cleanup.
-import { S, save, log, ev, emit, nextId, clock } from './store.js?v=4';
-import { scoped, isHQ } from './accounts.js?v=4';
-import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=4';
-import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=4';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title } from './ui.js?v=4';
+import { S, save, log, ev, emit, nextId, clock } from './store.js?v=6';
+import { flowCard, feedCard, setupPanel } from './parts.js?v=6';
+import { scoped, isHQ } from './accounts.js?v=6';
+import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=6';
+import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=6';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title } from './ui.js?v=6';
 
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const stageName = id => (STAGES.find(s => s[0] === id) || [0, id])[1];
@@ -96,14 +97,14 @@ const events = {
   bg: 'img/bg-events.webp', crumb: () => 'Events',
   render(p) {
     const evs = visibleEvents(), view = p[0] === 'list' ? 'list' : 'board';
-    return `${head(`${evs.length} events · sample data`, 'Every event,', 'one pipeline.', 'From brief to the next edition. Health, budget and the next decision on every card.', `<div class="tabs"><a href="#/events" class="${view === 'board' ? 'on' : ''}">Board</a><a href="#/events/list" class="${view === 'list' ? 'on' : ''}">List</a></div><button class="btn pri" data-act="cmd" data-q="Plan a launch for 300 VIPs in LA this April">${ic('plus')}New event</button>`)}
+    return `${head(`${evs.length} events · sample data`, 'Every event,', 'one pipeline.', 'From brief to the next edition. Health, budget and the next decision on every card.', `<div class="tabs"><a href="#/events" class="${view === 'board' ? 'on' : ''}">Board</a><a href="#/events/list" class="${view === 'list' ? 'on' : ''}">List</a></div><a class="btn pri" href="#/create">${ic('plus')}New event</a>`)}
     ${view === 'board' ? `<div class="board rv" style="--i:1">${STAGES.map(([id, nm]) => { const list = evs.filter(e => e.stage === id); return `<div class="col"><h4>${nm} <em>${list.length}</em></h4>${list.map(e => `<a class="kc" href="#/event/${e.id}/overview"><img src="${e.img}" alt="" loading="lazy"><b>${esc(e.name)}</b><small>${day(e.date)} · ${esc(e.city)} · ${num(e.guests)} guests</small>${e.budget ? bar(e.spent / e.budget, e.spent / e.budget > .9 ? 'warn' : '') : ''}<small style="margin-top:8px">${esc(e.next)}</small></a>`).join('') || '<p class="muted" style="font-size:12.5px;margin:4px">Nothing here</p>'}</div>`; }).join('')}</div>`
     : `<div class="card rv" style="--i:1">${evs.map(e => `<a class="li er" href="#/event/${e.id}/overview"><img class="th" src="${e.img}" alt="" loading="lazy"><div class="tx"><b>${esc(e.name)}</b><small>${esc(BRANDS[e.brand]?.name)} · ${day(e.date, true)} · ${esc(e.city)}</small></div><span class="ac">${chip(stageName(e.stage), e.stage === 'live' ? 'bad' : e.stage === 'done' ? 'good' : 'acc2')}<span class="muted" style="font-size:12.5px;min-width:64px;text-align:right;align-self:center">${e.budget ? money(e.budget) : 'TBD'}</span></span></a>`).join('')}</div>`}`;
   },
 };
 
 /* ------------------------------------------------------------------ Event room */
-const TABS = [['overview', 'Overview'], ['run', 'Run of show'], ['budget', 'Budget'], ['team', 'Team'], ['guests', 'Guests'], ['approvals', 'Approvals']];
+const TABS = [['overview', 'Overview'], ['run', 'Run of show'], ['budget', 'Budget'], ['team', 'Team'], ['guests', 'Guests'], ['approvals', 'Approvals'], ['setup', 'Customize']];
 const room = {
   bg: null, crumb: p => ev(p[0])?.name || 'Event',
   render(p) {
@@ -147,6 +148,8 @@ const room = {
       const list = S.approvals.filter(a => a.ev === e.id);
       body = `<section class="card rv" style="--i:2"><div class="ch"><h3>Approvals</h3><span class="fl"></span><span class="n">Proposed, held, approved and booked always look different</span></div>${list.length ? list.map(apRow).join('') : '<p class="muted">No approvals on this event yet.</p>'}</section>`;
     }
+    if (tab === 'setup') body = setupPanel(e);
+    if (tab === 'overview') body = flowCard(e, 'ev') + body + feedCard(e);
     return top + body;
   },
 };

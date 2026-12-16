@@ -58,23 +58,23 @@ export const NAV = {
   hq: [[null, [['home', 'Today', 'home'], ['inbox', 'Inbox', 'inbox'], ['pipeline', 'Pipeline', 'cash']]],
     ['Clients and events', [['clients', 'Clients', 'users'], ['events', 'Events', 'cal'], ['calendar', '2027 calendar', 'ticket']]],
     ['Make', [['creative', 'Creative', 'spark'], ['network', 'Network', 'globe']]],
-    ['Guests', [['audience', 'Audience', 'users'], ['partners', 'Sponsors', 'hand']]],
+    ['Guests', [['audience', 'Audience', 'users'], ['partners', 'Sponsors', 'hand'], ['drops', 'Drops', 'bell']]],
     ['Run', [['live', 'Live', 'live'], ['insights', 'Insights', 'chart'], ['finance', 'Finance', 'cash']]],
-    ['System', [['crew', 'AI crew', 'crew'], ['access', 'Team and access', 'lock'], ['connections', 'Connections', 'plug']]]],
+    ['System', [['crew', 'AI crew', 'crew'], ['access', 'Team and access', 'lock'], ['connections', 'Connections', 'plug'], ['settings', 'Settings', 'gear']]]],
   brand: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check']]],
     ['Your events', [['review', 'Creative review', 'eye'], ['guests', 'Guests', 'users'], ['sponsorships', 'Sponsorships', 'hand'], ['reports', 'Reports', 'chart']]],
-    ['Account', [['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['team', 'Team', 'crew']]]],
+    ['Account', [['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   agency: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check']]],
     ['Your clients', [['clients', 'Clients', 'users'], ['review', 'Creative review', 'eye'], ['guests', 'Guests', 'users'], ['reports', 'Reports', 'chart']]],
-    ['Account', [['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['whitelabel', 'White-label', 'wand'], ['team', 'Team', 'crew']]]],
+    ['Account', [['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['whitelabel', 'White-label', 'wand'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   organizer: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['sales', 'Sales', 'ticket']]],
-    ['Guests', [['audience', 'Audience', 'users'], ['campaigns', 'Campaigns', 'msg'], ['loyalty', 'Loyalty', 'star']]],
+    ['Guests', [['audience', 'Audience', 'users'], ['campaigns', 'Campaigns', 'msg'], ['loyalty', 'Loyalty', 'star'], ['drops', 'Drops', 'bell']]],
     ['Run', [['live', 'Door', 'scan'], ['reports', 'Reports', 'chart']]],
-    ['Account', [['upgrade', 'RASA services', 'spark'], ['billing', 'Plan and payouts', 'cash'], ['team', 'Team', 'crew']]]],
+    ['Account', [['upgrade', 'RASA services', 'spark'], ['billing', 'Plan and payouts', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   venue: [[null, [['home', 'Home', 'home'], ['dates', 'Dates and holds', 'cal'], ['programmes', 'Programmes', 'ticket']]],
-    ['Partner', [['revenue', 'Revenue share', 'cash'], ['docs', 'Permits and docs', 'file'], ['reports', 'Reports', 'chart'], ['messages', 'Messages', 'msg']]]],
+    ['Partner', [['revenue', 'Revenue share', 'cash'], ['docs', 'Permits and docs', 'file'], ['reports', 'Reports', 'chart'], ['messages', 'Messages', 'msg'], ['settings', 'Settings', 'gear']]]],
   supplier: [[null, [['home', 'Home', 'home'], ['offers', 'Offers', 'inbox'], ['schedule', 'Call sheets', 'clock']]],
-    ['Account', [['docs', 'Contracts and riders', 'file'], ['payments', 'Payments', 'cash'], ['messages', 'Messages', 'msg']]]],
+    ['Account', [['docs', 'Contracts and riders', 'file'], ['payments', 'Payments', 'cash'], ['messages', 'Messages', 'msg'], ['settings', 'Settings', 'gear']]]],
   guest: [[null, [['home', 'Tickets', 'ticket'], ['discover', 'Discover', 'globe'], ['membership', 'Membership', 'star'], ['profile', 'You and your data', 'shield']]]],
 };
 // Phone tab bar per kind: four destinations around the Ask button.
@@ -89,7 +89,7 @@ export const TABS = {
 };
 
 /* ---------- session: who is signed in and which account the screen speaks for */
-import { S, save } from './store.js?v=4';
+import { S, save } from './store.js?v=6';
 export const me = () => USERS[S.session?.user] || null;
 export const acctId = () => S.session?.preview || me()?.acct || null;
 export const acct = () => ACCOUNTS[acctId()] || null;
@@ -124,7 +124,9 @@ export function signIn(user) { S.session = { user, preview: null }; save(); }
 export function signOut() { S.session = null; save(); }
 export function preview(id) { if (!S.session) return; S.session.preview = id && id !== 'hq' ? id : null; save(); }
 // the audit trail line for anything a person does
-import { audit } from './store.js?v=4';
+import { audit } from './store.js?v=6';
 export const trail = text => audit(me()?.name || 'Someone', nameOf(acctId()), text);
 // whose eyes the screen is for: in a preview, the client's own lead person, never the RASA admin
 export const viewer = () => previewing() ? (Object.values(USERS).find(u => u.acct === acctId()) || me()) : me();
+// each person's own choices: what their home shows, their shortcuts, their alerts. In a preview, the client's choices, read-only.
+export const prefs = () => { const u = previewing() ? (Object.keys(USERS).find(id => USERS[id].acct === acctId()) || S.session.user) : S.session.user; S.prefs = S.prefs || {}; return S.prefs[u] || (S.prefs[u] = { hide: [], links: [], accent: '', notif: { digest: true, approvals: true, sms: true, push: false } }); };
