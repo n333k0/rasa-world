@@ -1,8 +1,8 @@
 // Pieces shared by RASA HQ and every portal.
-import { S, save } from './store.js';
-import { USERS, me, trail } from './accounts.js';
-import { form, refresh } from './bus.js';
-import { esc, ic, chip } from './ui.js';
+import { S, save } from './store.js?v=3';
+import { USERS, me, trail } from './accounts.js?v=3';
+import { form, refresh } from './bus.js?v=3';
+import { esc, ic, chip } from './ui.js?v=3';
 
 export const card = (t, body, cls = '', i = 2, extra = '') => `<section class="card rv ${cls}" style="--i:${i}"><div class="ch"><h3>${t}</h3><span class="fl"></span>${extra}</div>${body}</section>`;
 export const stat = (v, l, d = '', up = false) => `<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div>${d ? `<div class="d ${up ? 'up' : ''}">${d}</div>` : ''}</div>`;

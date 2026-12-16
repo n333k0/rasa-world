@@ -1,12 +1,12 @@
 // RASA Studio shell: sign-in, the account's navigation, scenes, the Ask sheet and every shared action.
-import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js';
-import { ROUTES, DIRS, planFor, liveScene } from './routes.js';
-import { conduct, parseBrief } from './agent.js';
-import { connect, disconnect } from './connectors.js';
-import { VENUES, AGENTS } from './data.js';
-import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf } from './accounts.js';
-import { $, $$, esc, ic, toast, avatar } from './ui.js';
-import { A, FORMS, setRefresh, wait } from './bus.js';
+import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=3';
+import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=3';
+import { conduct, parseBrief } from './agent.js?v=3';
+import { connect, disconnect } from './connectors.js?v=3';
+import { VENUES, AGENTS } from './data.js?v=3';
+import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf } from './accounts.js?v=3';
+import { $, $$, esc, ic, toast, avatar } from './ui.js?v=3';
+import { A, FORMS, setRefresh, wait } from './bus.js?v=3';
 
 const routes = () => ROUTES[kind()] || {};
 const navItems = () => (NAV[kind()] || []).flatMap(([, it]) => it);
@@ -187,7 +187,7 @@ addEventListener('keydown', e => { if (!S.session) return; if ((e.metaKey || e.c
 
 /* ---------- actions */
 const inThread = (el, st) => { const ac = el.closest('#thread') && el.closest('.ac'); if (ac) ac.innerHTML = `<span class="chip ${st === 'declined' ? '' : 'good'}"><i></i>${st === 'held' ? 'Held' : st === 'declined' ? 'Declined' : st === 'changes' ? 'Changes asked' : 'Approved'}</span>`; };
-import { trail } from './accounts.js';
+import { trail } from './accounts.js?v=3';
 // actions that only read or move around stay available in preview; everything else is blocked there
 const SAFE = new Set(['source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
 Object.assign(A, {
@@ -249,7 +249,7 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- boot: show once fonts and the first picture are ready, so nothing jumps */
-import('./portals.js').then(() => import('./hq.js')).finally(() => {
+import('./portals.js?v=3').then(() => import('./hq.js?v=3')).finally(() => {
   render(false);
   const first = new Image(); first.src = 'img/bg-home.webp';
   let shown = false; const show = () => { if (shown) return; shown = true; document.documentElement.classList.remove('boot'); };
