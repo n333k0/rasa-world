@@ -1,16 +1,16 @@
 // The creator's toolkit: who Studio serves and why, the tools each kind of account gets
 // (brain dump, budget builder, ROI, production map, sponsor portal, venue spaces, availability),
 // keyboard jumps, and the spotlight tour that walks a new person round the real screen.
-import { S, save, ev, nextId, log } from './store.js?v=10';
-import { reg, ROUTES } from './routes.js?v=10';
-import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=10';
-import { VENUES, TALENT } from './data.js?v=10';
-import { CALENDAR, WIDGETS } from './world.js?v=10';
-import { SCENES } from './scenes.js?v=10';
-import { parseBrief } from './agent.js?v=10';
-import { A, act, refresh, hooks } from './bus.js?v=10';
-import { card, stat } from './parts.js?v=10';
-import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=10';
+import { S, save, ev, nextId, log } from './store.js?v=11';
+import { reg, ROUTES } from './routes.js?v=11';
+import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=11';
+import { VENUES, TALENT } from './data.js?v=11';
+import { CALENDAR, WIDGETS } from './world.js?v=11';
+import { SCENES } from './scenes.js?v=11';
+import { parseBrief } from './agent.js?v=11';
+import { A, act, refresh, hooks } from './bus.js?v=11';
+import { card, stat } from './parts.js?v=11';
+import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=11';
 
 const K = () => (S.kit = S.kit || { budget: { guests: 300, city: 'Los Angeles', type: 'launch', nights: 1, level: 'signature' }, roi: { spend: 40000, guests: 2000, optin: 0.45, conv: 0.04, value: 180, reach: 900000 }, dump: '', prod: {}, avail: {} });
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -65,36 +65,24 @@ reg('hq', 'platform', {
 
 /* ================================================================== Brain dump: say the idea, get a brief */
 const TYPE_OF = { 'Product launch': 'launch', 'VIP event': 'vip', 'Festival': 'festival', 'Ticketed event': 'ticketed', 'Summit': 'summit', 'Conference': 'summit', 'Gala': 'gala', 'Landmark': 'landmark', 'Activation': 'activation', 'Pop-up': 'activation' };
-let dumpRec = null;
 reg(['hq', 'brand', 'agency', 'organizer'], 'dump', {
   bg: 'img/bg-briefs.webp', crumb: () => 'Brain dump',
   render() {
     const t = K().dump, b = t.trim().length > 12 ? parseBrief(t) : null;
     return `${head('Brain dump', 'Say it messy,', 'get a brief.', 'Talk or type the idea the way you would to a friend. Studio pulls out the guests, city, date, format and budget, then hands it to the event creator.')}
     <div class="grid g3">
-      <section class="comp rv span2 ${dumpRec ? 'voice' : ''}" id="dumpBox" style="--i:1;min-height:260px">
+      <section class="comp rv span2" id="dumpBox" data-onvoice="kb-dump" style="--i:1;min-height:260px"><span class="beam"></span>
         <textarea id="dumpIn" rows="8" placeholder="e.g. Launch our first headphones to 300 tastemakers in LA in April. Press, creators, a listening room, and pre-orders on the night…" style="min-height:180px;font-size:19px">${esc(t)}</textarea>
-        <div class="vbar"><span class="vwave" aria-hidden="true">${Array.from({ length: 28 }, (_, i) => `<i style="--d:${(i * 137) % 900}ms;--h:${(0.35 + ((i * 53) % 60) / 100).toFixed(2)}"></i>`).join('')}</span><small>Listening… tap ✓ when you’re done</small><button class="rb send" type="button" data-act="kb-mic" aria-label="Stop">${ic('check')}</button></div>
-        <div class="crow"><span class="lk"><i class="rl"></i>Brain dump</span><span style="flex:1"></span><button class="rb" type="button" data-act="kb-mic" aria-label="Speak">${ic('mic')}</button><button class="btn pri" type="button" data-act="kb-dump">${ic('wand')}Make it a brief</button></div>
+        <div class="vbar"><button class="rb" type="button" data-vx aria-label="Cancel voice">${ic('x')}</button><canvas class="vwave" aria-hidden="true"></canvas><button class="rb send" type="button" data-vok aria-label="Keep what you said">${ic('check')}</button></div>
+        <div class="crow"><span class="lk"><i class="rl"></i>Brain dump</span><span class="fl"></span><button class="rb" type="button" data-mic aria-label="Talk">${ic('mic')}</button><button class="btn pri" type="button" data-act="kb-dump">${ic('wand')}Make it a brief</button></div>
       </section>
       ${card('What Studio heard', b ? `<div class="stack">${[['Guests', num(b.guests)], ['City', b.city], ['When', day(b.date, true)], ['Format', b.format], ['Budget guide', money(b.budget)], ['Outcome', b.outcome || 'Set with your team']].map(([k, v]) => `<div class="row"><span class="muted fl">${k}</span><b>${esc(v)}</b></div>`).join('')}</div><button class="btn pri" style="width:100%;justify-content:center;margin-top:16px" data-act="kb-brief">${ic('arrow')}Open in the event creator</button>` : `<p class="muted" style="margin:0">${sents('Talk or type, then tap Make it a brief. The fields appear here.')}</p>`, '', 2)}
     </div>`;
   },
-  mount(view) { const ta = $('#dumpIn', view); if (!ta) return; const f = () => { K().dump = ta.value; save(); }; ta.addEventListener('input', f); ta.addEventListener('blur', () => refresh()); return () => { if (dumpRec) { dumpRec.stop(); dumpRec = null; } }; },
+  // the mic here is the same as the agent's (dock.js): tap once, see the wave, tap ✓ and the brief appears
+  mount(view) { const ta = $('#dumpIn', view); if (!ta || ta._on) return; ta._on = 1; ta.addEventListener('input', () => { K().dump = ta.value; save(); }); ta.addEventListener('blur', () => refresh()); },
 });
 act('kb-dump', () => { const ta = $('#dumpIn'); if (ta) K().dump = ta.value; save(); if (K().dump.trim().length < 12) { toast('Say or type a sentence or two first.'); return; } refresh(); });
-act('kb-mic', () => {
-  if (dumpRec) { dumpRec.stop(); return; }
-  const SR = self.SpeechRecognition || self.webkitSpeechRecognition; if (!SR) { toast('Voice needs Chrome, Edge or Safari. You can type instead.'); return; }
-  const r = new SR(), ta = $('#dumpIn'); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = true;
-  let base = ta.value ? ta.value.trim() + ' ' : '', live = true;
-  $('#dumpBox').classList.add('voice');
-  r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; ta.value = base + t; K().dump = ta.value; const b = $('#dumpBox'); b.classList.add('talk'); clearTimeout(r.q); r.q = setTimeout(() => b.classList.remove('talk'), 700); };
-  r.onend = () => { if (live) { base = ta.value ? ta.value.trim() + ' ' : ''; try { r.start(); } catch (e) {} } };
-  r.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') { dumpRec && dumpRec.stop(); toast('Allow the microphone for this site, then tap the mic again.'); } };
-  dumpRec = { stop() { live = false; try { r.stop(); } catch (e) {} dumpRec = null; save(); refresh(); } };
-  try { r.start(); } catch (e) { dumpRec.stop(); }
-});
 act('kb-brief', () => {
   const b = parseBrief(K().dump), k = kind(), type = Object.entries(TYPE_OF).find(([f]) => b.format.toLowerCase().includes(f.toLowerCase()))?.[1] || (k === 'organizer' ? 'ticketed' : 'launch');
   const t = S.cfg.types.find(x => x.id === type) || S.cfg.types[0];
@@ -266,8 +254,8 @@ addEventListener('keydown', e => {
 
 /* ================================================================== Spotlight tour: highlights the real screen, one thing at a time, and stops when you say */
 const navSel = id => `#nav a[href="#/${id}"], #tabbar a[href="#/${id}"]`;
-const ASK = ['.side .ask, #tabbar .tc', 'Ask, or just talk', 'Tap here (or press ⌘K) and type, or tap the mic and speak. The crew answers from your data and stops before anything costs money or reaches a guest.'];
-const ME = ['.top .mebtn, .mtop .mebtn', 'You, your settings', 'Settings, switching account, and this tour again whenever you want it.'];
+const ASK = ['.top .askbtn, #tabbar .tc', 'Ask Studio, your agent', 'It opens beside the page and keeps your chats. Type, talk or add files: it drafts and creates events for you, and stops before anything costs money or reaches a guest.'];
+const ME = ['.top .mebtn, .mtop .mebtn', 'You', 'Your profile, notifications, shortcuts and this tour again whenever you want it. The workspace button in the sidebar is the account: its people, plan and settings.'];
 const TOUR = {
   hq: [[ '#ws', 'This is RASA HQ', 'Every client, event, deal and dollar, in one workspace.'], ['.view .comp', 'Your crew, on the home page', 'Brief the AI crew in one sentence. It shows a plan before anything runs.'], ['[data-w=decisions], [data-w=stats]', 'What needs RASA', 'Decisions and numbers at a glance. Switch cards off in Settings.'], [navSel('dump'), 'Brain dump', 'Say a messy idea and get a structured brief.'], [navSel('production'), 'Production map', 'Every step, its owner and what a bottleneck costs.'], ['.top .pvbtn, .mtop .pvbtn', 'Preview as', 'See any client’s portal exactly as they do, read-only.'], [navSel('platform'), 'Who Studio serves', 'Every client type and why they use Studio. Use it to pitch.'], ASK, ME],
   brand: [['[data-w=needs]', 'Decisions, one tap each', 'Approve scope, creative and spend right here, or ask for changes.'], ['[data-w=next]', 'Your next event', 'Days to go and the next milestone.'], [navSel('dump'), 'Brain dump', 'Talk through an idea; it becomes a brief your RASA team can price.'], [navSel('budget'), 'Budget builder', 'A credible range before the first call.'], [navSel('venues'), 'Venues and talent', 'The RASA network, with fit scores and open dates.'], [navSel('roi'), 'ROI calculator', 'Answer the CFO before and after.'], ASK, ME],
@@ -322,7 +310,7 @@ act('spot-noop', () => {});
 { const orig = A['tour-skip']; act('tour-skip', (el, e) => { const fresh = !(S.spotDone || {})[S.session.user]; orig(el, e); if (fresh && el.tagName !== 'A') setTimeout(startSpot, 500); }); }
 
 /* ================================================================== Search: a palette that jumps anywhere (like Remoto AIOS). Ask is the crew; search is places. */
-import { myApprovals, mine } from './accounts.js?v=10';
+import { myApprovals, mine } from './accounts.js?v=11';
 const box = (id, cls) => { let n = $('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.className = cls; document.body.appendChild(n); } return n; };
 function commands() {
   const k = kind(), off = (S.cfg.off || {})[k] || [], out = [];

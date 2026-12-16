@@ -1,10 +1,10 @@
 // Every scene of Studio. Each returns its HTML; mount() wires anything live and returns a cleanup.
-import { S, save, log, ev, emit, nextId, clock } from './store.js?v=10';
-import { flowCard, feedCard, setupPanel } from './parts.js?v=10';
-import { scoped, isHQ } from './accounts.js?v=10';
-import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=10';
-import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=10';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title } from './ui.js?v=10';
+import { S, save, log, ev, emit, nextId, clock } from './store.js?v=11';
+import { flowCard, feedCard, setupPanel } from './parts.js?v=11';
+import { scoped, isHQ } from './accounts.js?v=11';
+import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=11';
+import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=11';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=11';
 
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const stageName = id => (STAGES.find(s => s[0] === id) || [0, id])[1];
@@ -18,8 +18,8 @@ const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good mor
 const WHO = { producer: 'Neeko', brand: 'Aston Martin team', partner: 'Rivian team' };
 const DN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const today = () => { const d = new Date(); return `${DN[d.getDay()]} · ${MN[d.getMonth()]} ${d.getDate()}`; };
-// the composer on a page is a real input: you type (or talk) right here and the crew answers underneath it
-const composer = (ph, sugs) => `<form class="comp working rv inline" style="--i:1" autocomplete="off"><span class="beam"></span><textarea rows="1" placeholder="${esc(ph)}" enterkeyhint="send" aria-label="Ask the crew"></textarea><div class="vbar" aria-live="polite"><span class="vwave" aria-hidden="true"><i style="--d:0ms;--h:0.35"></i><i style="--d:137ms;--h:0.88"></i><i style="--d:274ms;--h:0.81"></i><i style="--d:411ms;--h:0.74"></i><i style="--d:548ms;--h:0.67"></i><i style="--d:685ms;--h:0.60"></i><i style="--d:822ms;--h:0.53"></i><i style="--d:59ms;--h:0.46"></i><i style="--d:196ms;--h:0.39"></i><i style="--d:333ms;--h:0.92"></i><i style="--d:470ms;--h:0.85"></i><i style="--d:607ms;--h:0.78"></i><i style="--d:744ms;--h:0.71"></i><i style="--d:881ms;--h:0.64"></i><i style="--d:118ms;--h:0.57"></i><i style="--d:255ms;--h:0.50"></i><i style="--d:392ms;--h:0.43"></i><i style="--d:529ms;--h:0.36"></i><i style="--d:666ms;--h:0.89"></i><i style="--d:803ms;--h:0.82"></i><i style="--d:40ms;--h:0.75"></i><i style="--d:177ms;--h:0.68"></i><i style="--d:314ms;--h:0.61"></i><i style="--d:451ms;--h:0.54"></i><i style="--d:588ms;--h:0.47"></i><i style="--d:725ms;--h:0.40"></i><i style="--d:862ms;--h:0.93"></i><i style="--d:99ms;--h:0.86"></i></span><small>Listening… speak, then tap ✓</small><button class="rb" type="button" data-vx aria-label="Cancel voice">${ic('x')}</button><button class="rb send" type="button" data-vok aria-label="Send what you said">${ic('check')}</button></div><div class="crow"><span class="lk"><i class="rl"></i>Studio <em>×</em> Crew</span><span style="flex:1"></span><button class="rb" type="button" data-mic aria-label="Speak">${ic('mic')}</button><button class="rb send" type="submit" aria-label="Send">${ic('up')}</button></div></form><div class="ithread"></div><div class="sugs rv" style="--i:2">${sugs.map(s => `<button class="chip" type="button" data-act="cmd" data-q="${esc(s)}">${ic('spark')}${esc(s)}</button>`).join('')}</div>`;
+// the composer on a page is a real input: type, talk or drop a file right here; the conversation opens in the agent panel beside the page
+const composer = (ph, sugs) => `<form class="comp rv inline" style="--i:1" autocomplete="off">${compBody(ph)}</form><div class="sugs rv" style="--i:2">${sugs.map(s => `<button class="chip" type="button" data-act="cmd" data-q="${esc(s)}">${ic('spark')}${esc(s)}</button>`).join('')}</div>`;
 
 /* ------------------------------------------------------------------ Home */
 const home = {

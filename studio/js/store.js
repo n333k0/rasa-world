@@ -1,7 +1,7 @@
 // One store for the whole app: the event record and everything around it.
 // Saved in the browser so a demo keeps its state; a real build swaps this for the Studio API.
-import * as D from './data.js?v=10';
-import * as W from './world.js?v=10';
+import * as D from './data.js?v=11';
+import * as W from './world.js?v=11';
 
 const KEY = 'rasa-studio-v3';
 const fresh = () => JSON.parse(JSON.stringify({
@@ -23,7 +23,9 @@ const fresh = () => JSON.parse(JSON.stringify({
   guest: W.GUEST, audit: W.AUDIT, label: W.LABEL || null, booked: [],
 }));
 
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.events) return s; } catch (e) {} return fresh(); }
+// saved demos keep their state, and pick up sample items added since (by id, never twice)
+const topUp = (have, add) => { add.forEach(x => { if (!have.some(y => y.id === x.id)) have.push(JSON.parse(JSON.stringify(x))); }); };
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.events) { if ((s.mig || 0) < 5) { topUp(s.approvals, D.APPROVALS); topUp(s.assets, W.ASSETS); s.mig = 5; } return s; } } catch (e) {} return { ...fresh(), mig: 5 }; }
 export const S = load();
 let t; export function save() { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 120); }
 export function reset() { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#/signin'; location.reload(); }

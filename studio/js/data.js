@@ -102,6 +102,14 @@ export const APPROVALS = [
   { id: 'a6', for: 'rivian', ev: 'e1', title: 'Run of show v3', detail: 'Reveal moved to 8:00 pm, test drives until 10:30', who: 'Rivian', state: 'waiting', kind: 'creative' },
   { id: 'a7', for: 'northwind', ev: 'e8', title: 'Concept: After Hours Summit', detail: 'Day sessions, then the city opens up at night', who: 'Northwind Bank', state: 'waiting', kind: 'creative' },
   { id: 'a8', for: 'aston', ev: 'e4', title: 'Guest list: 150 invitations', detail: 'Owners, press and 20 tastemakers', who: 'Aston Martin', state: 'waiting', kind: 'guests' },
+  { id: 'a9', for: 'rivian', ev: 'e1', title: 'Catering: menu and bars', detail: '$54K · 3 courses, 2 bars, quote valid to Jan 5', who: 'RASA producer', state: 'waiting', kind: 'budget' },
+  { id: 'a10', for: 'delta', ev: 'e3', title: 'Guest list: 120 invitations', detail: 'Diamond Medallion members, press and crew', who: 'Delta', state: 'waiting', kind: 'guests' },
+  { id: 'a11', for: 'aston', ev: 'e4', title: 'Talent: string quartet at arrival', detail: '$12K · 60 minutes, then DJ', who: 'RASA producer', state: 'waiting', kind: 'talent' },
+  { id: 'a12', for: 'northwind', ev: 'e8', title: 'Venue hold: Bob Hope Patriotic Hall', detail: 'Mar 18 · held until Jan 8', who: 'Halo & Co.', state: 'waiting', kind: 'venue' },
+  { id: 'a13', for: 'nomad', ev: 'e2', title: 'Activation: tasting bar at Pier Play', detail: '$18K · both nights, paid per opted-in lead', who: 'Halo & Co.', state: 'waiting', kind: 'partner' },
+  { id: 'a14', for: 'hq', ev: 'e2', title: 'Sponsor deck: Pier Play 2027', detail: 'Solace, Rivian and Nomad tiers, ready to send', who: 'Partnerships agent', state: 'waiting', kind: 'message' },
+  { id: 'a15', for: 'hq', ev: 'e6', title: 'Final invoice: Thrill City', detail: '$96K to Aston Martin, net 15', who: 'RASA finance', state: 'waiting', kind: 'budget' },
+  { id: 'a16', for: 'hq', ev: 'e5', title: 'Crew overtime: Nights of Wonder', detail: '+$4.2K · 2 extra hours for strike', who: 'Producer agent', state: 'waiting', kind: 'budget' },
 ];
 
 export const RUN = {

@@ -1,12 +1,12 @@
 // Making Studio your own: personal settings, admin-only platform configuration, the event creator,
 // Drops, and the first-run tour. People configure the app here; the AI never does.
-import { S, save, log, ev, nextId } from './store.js?v=10';
-import { reg } from './routes.js?v=10';
-import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=10';
-import { MODULES, WIDGETS } from './world.js?v=10';
-import { act, form, refresh, hooks } from './bus.js?v=10';
-import { card, stat, feed } from './parts.js?v=10';
-import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=10';
+import { S, save, log, ev, nextId } from './store.js?v=11';
+import { reg } from './routes.js?v=11';
+import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=11';
+import { MODULES, WIDGETS } from './world.js?v=11';
+import { act, form, refresh, hooks } from './bus.js?v=11';
+import { card, stat, feed } from './parts.js?v=11';
+import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=11';
 
 const tg = (label, on, actName, attrs, small = '') => `<label class="row tg"><span><b>${label}</b>${small ? `<small>${small}</small>` : ''}</span><button type="button" class="sw ${on ? 'on' : ''}" data-act="${actName}" ${attrs} aria-label="${label}"></button></label>`;
 const ACCENTS = [['', 'Lavender', '#c3b2ff'], ['#8fd3ff', 'Sky', '#8fd3ff'], ['#c9f7e4', 'Mint', '#c9f7e4'], ['#ffd6a8', 'Peach', '#ffd6a8'], ['#ff9fd8', 'Pink', '#ff9fd8']];
@@ -131,7 +131,7 @@ function tourSteps() {
 }
 function drawTour() {
   const s = tourSteps(); step = Math.min(step, s.length - 1); const last = step === s.length - 1, canCreate = ['hq', 'brand', 'agency', 'organizer'].includes(kind());
-  $('#tour').innerHTML = `<div class="tour"><div class="tcard"><span class="beam on"></span><div class="tdots">${s.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>${s[step]}
+  $('#tour').innerHTML = `<div class="tour"><div class="tcard"><span class="beam"></span><div class="tdots">${s.map((_, i) => `<i class="${i === step ? 'on' : ''}"></i>`).join('')}</div>${s[step]}
     <div class="row" style="margin-top:22px;flex-wrap:wrap"><button class="btn sm" data-act="tour-skip">${last ? 'Go to home' : 'Skip'}</button><span class="fl"></span>${step ? `<button class="btn sm" data-act="tour-back">Back</button>` : ''}${last ? (canCreate ? `<a class="btn pri" href="#/create" data-act="tour-skip">${ic('plus')}Create an event</a>` : `<button class="btn pri" data-act="tour-skip">Done</button>`) : `<button class="btn pri" data-act="tour-next">Next${ic('arrow')}</button>`}</div></div></div>`;
 }
 hooks.tour = () => { const box = $('#tour'); if (!S.session || previewing() || /tour=0/.test(location.search) || S.onboarded[S.session.user]) { if (box.innerHTML) box.innerHTML = ''; return; } drawTour(); };

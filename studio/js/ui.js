@@ -40,3 +40,9 @@ export function bars(rows, { w = 320, h = 110 } = {}) {
 
 // a person: their photo if they chose one, otherwise initials on the holo gradient
 export const avatar = (name, img) => img ? `<img class="avi" src="${img}" alt="">` : `<span class="avi avh">${esc(String(name || '?').split(' ').map(w => w[0]).slice(0, 2).join(''))}</span>`;
+
+// the inside of every composer (the agent panel's and the ones on pages): files, text, a full-width voice wave, and the tool row
+export const compBody = (ph, ctx = '') => `<span class="beam"></span><div class="atts"></div>
+<textarea rows="1" placeholder="${esc(ph)}" enterkeyhint="send" aria-label="${esc(ph)}"></textarea>
+<div class="vbar"><button class="rb" type="button" data-vx aria-label="Cancel voice">${ic('x')}</button><canvas class="vwave" aria-hidden="true"></canvas><button class="rb send" type="button" data-vok aria-label="Send what you said">${ic('check')}</button></div>
+<div class="crow"><button class="rb" type="button" data-att aria-label="Add files" title="Add files or photos">${ic('plus')}</button><input type="file" multiple hidden data-file>${ctx}<span class="fl"></span><button class="rb" type="button" data-mic aria-label="Talk" title="Talk">${ic('mic')}</button><button class="rb send" type="submit" aria-label="Send">${ic('up')}</button></div>`;

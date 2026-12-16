@@ -18,24 +18,26 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/hanken-grotesk-latin.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/instrument-sans-latin.woff2">
 <link rel="stylesheet" href="../final/assets/fonts-web/fonts.css">
-<link rel="stylesheet" href="studio.css?r=10">
-<link rel="modulepreload" href="js/app.js?v=10">
-<link rel="modulepreload" href="js/store.js?v=10">
-<link rel="modulepreload" href="js/data.js?v=10">
-<link rel="modulepreload" href="js/world.js?v=10">
-<link rel="modulepreload" href="js/routes.js?v=10">
-<link rel="modulepreload" href="js/scenes.js?v=10">
-<link rel="modulepreload" href="js/parts.js?v=10">
-<link rel="modulepreload" href="js/bus.js?v=10">
-<link rel="modulepreload" href="js/ui.js?v=10">
-<link rel="modulepreload" href="js/accounts.js?v=10">
-<link rel="modulepreload" href="js/agent.js?v=10">
-<link rel="modulepreload" href="js/assist.js?v=10">
-<link rel="modulepreload" href="js/connectors.js?v=10">
-<link rel="modulepreload" href="js/portals.js?v=10">
-<link rel="modulepreload" href="js/hq.js?v=10">
-<link rel="modulepreload" href="js/custom.js?v=10">
-<link rel="modulepreload" href="js/kit.js?v=10">
+<link rel="stylesheet" href="studio.css?r=11">
+<link rel="modulepreload" href="js/app.js?v=11">
+<link rel="modulepreload" href="js/store.js?v=11">
+<link rel="modulepreload" href="js/data.js?v=11">
+<link rel="modulepreload" href="js/world.js?v=11">
+<link rel="modulepreload" href="js/routes.js?v=11">
+<link rel="modulepreload" href="js/scenes.js?v=11">
+<link rel="modulepreload" href="js/parts.js?v=11">
+<link rel="modulepreload" href="js/bus.js?v=11">
+<link rel="modulepreload" href="js/ui.js?v=11">
+<link rel="modulepreload" href="js/accounts.js?v=11">
+<link rel="modulepreload" href="js/agent.js?v=11">
+<link rel="modulepreload" href="js/assist.js?v=11">
+<link rel="modulepreload" href="js/connectors.js?v=11">
+<link rel="modulepreload" href="js/portals.js?v=11">
+<link rel="modulepreload" href="js/hq.js?v=11">
+<link rel="modulepreload" href="js/custom.js?v=11">
+<link rel="modulepreload" href="js/kit.js?v=11">
+<link rel="modulepreload" href="js/crew.js?v=11">
+<link rel="modulepreload" href="js/dock.js?v=11">
 <style>html.boot .shell,html.boot .tabbar{opacity:0}.shell,.tabbar{transition:opacity .45s ease}</style>
 <script>document.documentElement.classList.add('boot')</script>
 </head>
@@ -80,6 +82,8 @@
   <symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M3.6 12.4l1.1-1.1M11.3 4.7l1.1-1.1"/></symbol>
   <symbol id="i-lock" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1.8"/><path d="M5.5 7V5.5a2.5 2.5 0 0 1 5 0V7"/></symbol>
   <symbol id="i-eye" viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 16 16"><path d="M8.5 2.5H4a1.5 1.5 0 0 0-1.5 1.5v8A1.5 1.5 0 0 0 4 13.5h8a1.5 1.5 0 0 0 1.5-1.5V7.5"/><path d="M12 2.2a1.3 1.3 0 0 1 1.8 1.8L8.5 9.3 6.5 9.5l.2-2z"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 16 16"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.2a1 1 0 0 0 1 .8h3.8a1 1 0 0 0 1-.8l.6-8.2"/></symbol>
   <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5 4 2.5 6.5 5 9"/><path d="M2.5 6.5h7a3.5 3.5 0 0 1 0 7H6"/></symbol>
 </svg>
 
@@ -88,9 +92,8 @@
 <div class="shell" id="shell">
   <aside class="side"><div class="sbin">
     <a class="brand" href="#/home" aria-label="RASA Studio home"><i class="rl" aria-label="RASA"></i><span>Studio</span><span class="ver">Preview</span></a>
-    <button class="ws" id="ws" type="button" data-act="me"><img class="av" id="wsAv" alt=""><span><b id="wsName">RASA Atelier</b><small id="wsSub">Producer workspace</small></span><svg class="i car"><use href="#i-down"/></svg></button>
+    <button class="ws" id="ws" type="button" data-act="ws" aria-label="Workspace"><img class="av" id="wsAv" alt=""><span><b id="wsName">RASA Atelier</b><small id="wsSub">Producer workspace</small></span><svg class="i car"><use href="#i-down"/></svg></button>
     <nav class="nav" id="nav" aria-label="Scenes"></nav>
-    <button class="ask" type="button" data-act="cmd"><span class="beam on"></span><i class="rl" aria-label="RASA"></i><span>Ask Studio…</span><kbd>⌘J</kbd></button>
   </div></aside>
 
   <main class="main">
@@ -101,6 +104,7 @@
       <button class="pvbtn" type="button" data-act="pv" hidden></button>
       <button class="ib" type="button" data-act="notes" aria-label="Notifications"><svg class="i"><use href="#i-bell"/></svg><i class="dot"></i></button>
       <button class="mebtn" type="button" data-act="me" aria-label="Your account"></button>
+      <button class="askbtn" type="button" data-act="cmd" aria-label="Ask Studio, the agent (⌘J)"><span class="beam on"></span><i class="rl" aria-hidden="true"></i><span>Ask Studio</span><kbd>⌘J</kbd></button>
     </div>
     <div class="mtop">
       <a class="brand" href="#/home" aria-label="RASA Studio home"><i class="rl" aria-label="RASA"></i><span>Studio</span></a>
@@ -120,20 +124,20 @@
 <div id="tour"></div>
 <div class="menu" id="menu" role="menu"></div>
 
-<div class="scrim" id="scrim" data-act="close"></div>
-<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Ask Studio">
-  <div class="hd"><span class="mono muted">Studio crew</span><span class="tsp" style="flex:1"></span><button class="ib" type="button" data-act="close" aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <div class="bd" id="thread"></div>
-  <div style="padding:0 16px 16px">
-    <form class="comp" id="cmdForm" autocomplete="off"><span class="beam on"></span>
-      <textarea id="cmdIn" rows="2" placeholder="Plan a launch for 300 VIPs in LA this April…" enterkeyhint="send"></textarea>
-      <div class="vbar" aria-live="polite"><span class="vwave" aria-hidden="true"><i style="--d:0ms;--h:0.35"></i><i style="--d:137ms;--h:0.88"></i><i style="--d:274ms;--h:0.81"></i><i style="--d:411ms;--h:0.74"></i><i style="--d:548ms;--h:0.67"></i><i style="--d:685ms;--h:0.60"></i><i style="--d:822ms;--h:0.53"></i><i style="--d:59ms;--h:0.46"></i><i style="--d:196ms;--h:0.39"></i><i style="--d:333ms;--h:0.92"></i><i style="--d:470ms;--h:0.85"></i><i style="--d:607ms;--h:0.78"></i><i style="--d:744ms;--h:0.71"></i><i style="--d:881ms;--h:0.64"></i><i style="--d:118ms;--h:0.57"></i><i style="--d:255ms;--h:0.50"></i><i style="--d:392ms;--h:0.43"></i><i style="--d:529ms;--h:0.36"></i><i style="--d:666ms;--h:0.89"></i><i style="--d:803ms;--h:0.82"></i><i style="--d:40ms;--h:0.75"></i><i style="--d:177ms;--h:0.68"></i><i style="--d:314ms;--h:0.61"></i><i style="--d:451ms;--h:0.54"></i><i style="--d:588ms;--h:0.47"></i><i style="--d:725ms;--h:0.40"></i><i style="--d:862ms;--h:0.93"></i><i style="--d:99ms;--h:0.86"></i></span><small>Listening… speak, then tap ✓</small><button class="rb" type="button" id="vx" data-vx aria-label="Cancel voice"><svg class="i"><use href="#i-x"/></svg></button><button class="rb send" type="button" id="vok" data-vok aria-label="Send what you said"><svg class="i"><use href="#i-check"/></svg></button></div>
-      <div class="crow"><span class="lk"><i class="rl"></i>Studio <em>×</em> Crew</span><span style="flex:1"></span><button class="rb" type="button" id="micBtn" data-mic aria-label="Speak"><svg class="i"><use href="#i-mic"/></svg></button><button class="rb send" type="submit" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button></div>
-    </form>
+<div class="scrim" id="scrim" data-act="dk-close"></div>
+<aside class="dock" id="dock" aria-label="Ask Studio, the agent" aria-hidden="true"><span class="beam"></span>
+  <div class="dk-grip" title="Drag to resize"></div>
+  <div class="dk-hd">
+    <button class="dk-t" type="button" data-act="dk-hist" aria-label="Your chats"><i class="rl" aria-hidden="true"></i><span id="dkTitle">New chat</span><svg class="i"><use href="#i-down"/></svg></button>
+    <button class="ib" type="button" data-act="dk-new" aria-label="New chat" title="New chat"><svg class="i"><use href="#i-pen"/></svg></button>
+    <button class="ib" type="button" data-act="dk-close" aria-label="Close the agent" title="Close (⌘J)"><svg class="i"><use href="#i-x"/></svg></button>
   </div>
-</section>
+  <div class="dk-hist" id="dkHist"></div>
+  <div class="bd" id="thread" aria-live="polite"></div>
+  <div class="dk-ft"><form class="comp" id="cmdForm" autocomplete="off"></form></div>
+</aside>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script type="module" src="js/app.js?v=10"></script>
+<script type="module" src="js/app.js?v=11"></script>
 </body>
 </html>

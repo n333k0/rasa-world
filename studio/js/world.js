@@ -66,6 +66,12 @@ export const ASSETS = [
   { id: 'r4', ev: 'e4', name: 'Vantage reveal sequence', img: 'img/hx-aston.webp', v: 2, state: 'approved', due: 'Dec 10', comments: [['Clara Weiss', 'Approved. Keep the reveal under 90 seconds.', 'v2']] },
   { id: 'r5', ev: 'e8', name: 'Summit stage design', img: 'img/m-carousel.webp', v: 1, state: 'waiting', due: 'Dec 21', comments: [] },
   { id: 'r6', ev: 'e2', name: 'Rivian test-drive pass', img: 'img/tab-passes.webp', v: 2, state: 'waiting', due: 'Dec 22', comments: [['Sam Okafor', 'Pass now shows the booking time.', 'v2']] },
+  { id: 'r7', ev: 'e1', name: 'Test-drive lane signage', img: 'img/m-rivian4.webp', v: 1, state: 'waiting', due: 'Dec 20', comments: [['Jordan Reyes', 'Lane markers in Rivian yellow, booking QR at each bay.', 'v1']] },
+  { id: 'r8', ev: 'e3', name: 'Lounge menu card', img: 'img/m-club.webp', v: 2, state: 'waiting', due: 'Dec 20', comments: [['Ana Ruiz', 'Swap the dessert wine for a Delta signature cocktail.', 'v1']] },
+  { id: 'r9', ev: 'e4', name: 'Owner invitation', img: 'img/hx-aston.webp', v: 1, state: 'waiting', due: 'Dec 19', comments: [] },
+  { id: 'r10', ev: 'e8', name: 'Summit badge and app', img: 'img/tab-checkin.webp', v: 1, state: 'waiting', due: 'Dec 23', comments: [] },
+  { id: 'r11', ev: 'e2', name: 'Pier Play 2027 poster', img: 'img/hx-pierplay.webp', v: 3, state: 'waiting', due: 'Dec 22', comments: [['Sam Okafor', 'Sponsor row now sits under the dates.', 'v3']] },
+  { id: 'r12', ev: 'e6', name: 'Thrill City recap film, cut 2', img: 'img/hx-thrillcity.webp', v: 2, state: 'waiting', due: 'Dec 18', comments: [['Jordan Reyes', 'Shorter open, more of the crowd.', 'v1']] },
 ];
 
 // Message threads between an account and its RASA team.

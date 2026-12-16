@@ -70,7 +70,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .crumb b{color:#fff;font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .crumb .mono{color:var(--c3)}
 .tsp{flex:1}
-.search{display:flex;align-items:center;gap:8px;height:38px;min-width:220px;padding:0 10px 0 14px;border-radius:999px;background:rgba(5,7,11,.36);box-shadow:var(--r);color:var(--c3);font-size:13px}
+.search{display:flex;align-items:center;gap:8px;height:38px;min-width:220px;padding:0 9px 0 14px;border-radius:999px;background:rgba(5,7,11,.36);box-shadow:var(--r);color:var(--c3);font-size:13px}
 .search kbd{margin-left:auto;font:500 10px/1 var(--mono);color:var(--c3)}
 .ib{position:relative;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);box-shadow:var(--r);flex:none}
 .ib .dot{position:absolute;top:7px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--pink)}
@@ -201,7 +201,7 @@ button.li{width:100%;text-align:left}
    (The old version re-coloured the whole box every frame and froze the sign-in on laptops.) */
 .beam{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .6s var(--ease);overflow:hidden;container-type:size;padding:1.5px;
   -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-.beam.on,.working>.beam{opacity:1}
+.beam.on,.plan.working>.beam,.comp:focus-within>.beam,.comp.voice>.beam,.comp.drop>.beam,.dock.busy>.beam{opacity:1}
 .beam::before{content:"";position:absolute;inset:0;opacity:.9;
   background:radial-gradient(90px 44px at 32% 0,#8fd3ff,transparent),radial-gradient(70px 36px at 10% 0,#b49cff,transparent),radial-gradient(40px 80px at 0 66%,#c9f7e4,transparent),
    radial-gradient(200px 36px at 74% 100%,#8fd3ff,transparent),radial-gradient(90px 28px at 52% 100%,#b49cff,transparent),radial-gradient(80px 36px at 94% 0,#ff9fd8,transparent),radial-gradient(52px 50px at 100% 28%,#c9f7e4,transparent)}
@@ -209,7 +209,7 @@ button.li{width:100%;text-align:left}
   background:conic-gradient(transparent 0 54%,rgba(255,255,255,.12) 57%,rgba(255,255,255,.45) 61%,rgba(255,255,255,.9) 66%,rgba(255,255,255,.45) 71%,rgba(255,255,255,.12) 75%,transparent 78%);
   animation:ba 2.6s linear infinite paused}
 @supports (width:hypot(1px,1px)){.beam::after{width:hypot(100cqw,100cqh)}}
-.beam.on::after,.working>.beam::after{animation-play-state:running}
+.beam.on::after,.plan.working>.beam::after,.comp:focus-within>.beam::after,.comp.voice>.beam::after,.dock.busy>.beam::after{animation-play-state:running}
 @keyframes ba{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){.beam::after{animation:none}}
 
@@ -230,10 +230,6 @@ button.li{width:100%;text-align:left}
 /* command sheet */
 .scrim{position:fixed;inset:0;z-index:60;background:rgba(5,6,12,.55);opacity:0;pointer-events:none;transition:opacity .35s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;z-index:61;left:50%;top:8vh;width:min(760px,calc(100vw - 32px));max-height:84vh;display:flex;flex-direction:column;border-radius:28px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(16,20,36,.92);box-shadow:var(--r),0 40px 100px -30px rgba(0,0,0,.8);transform:translate(-50%,16px) scale(.98);opacity:0;pointer-events:none;transition:opacity .35s var(--ease),transform .5s var(--ease)}
-.sheet.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.sheet .hd{display:flex;align-items:center;gap:10px;padding:16px 16px 0 20px}
-.sheet .bd{overflow:auto;padding:14px 16px 18px;scrollbar-width:thin}
 .msg{display:flex;gap:10px;margin:12px 0}
 .msg.mine{justify-content:flex-end}
 .msg .bub{max-width:82%;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.07);box-shadow:var(--r);font-size:14px;line-height:1.45}
@@ -341,8 +337,6 @@ select.inp{appearance:none;-webkit-appearance:none}
   .tabbar .tc{flex:none;width:58px;height:52px;align-self:center;margin:0 2px;border-radius:26px;position:relative;display:grid;place-items:center;color:var(--ink);background:var(--holo);background-size:220% 100%;background-position:30% 0;box-shadow:0 10px 26px -10px rgba(180,156,255,.8)}
   .tabbar .tc svg.i{width:22px;height:22px}
   .tabbar .tc::after{content:"";position:absolute;inset:-5px;border-radius:31px;box-shadow:0 0 0 1px rgba(255,255,255,.14);pointer-events:none}
-  .sheet{top:auto;bottom:0;left:0;width:100%;max-height:88vh;border-radius:28px 28px 0 0;transform:translateY(30px);padding-bottom:env(safe-area-inset-bottom)}
-  .sheet.on{transform:none}
   .board{grid-template-columns:repeat(7,minmax(74vw,1fr))}
   .hero{min-height:260px}
   .hero .in{padding:20px}
@@ -490,18 +484,11 @@ button.chip{cursor:pointer}
 }
 
 /* voice: tap to talk. The wave only moves with transforms, so it stays smooth on phones. */
-.vbar{display:none;align-items:center;gap:10px;margin-top:10px}
+.vbar{display:none;align-items:center;gap:12px;margin-top:8px}
 .comp.voice .vbar{display:flex}.comp.voice .crow{display:none}
 .comp.voice textarea{min-height:52px;color:#fff}
 .comp.voice textarea:placeholder-shown::placeholder{color:transparent}
-.vwave{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:3px;overflow:hidden}
-.vwave i{flex:1;max-width:5px;min-width:2px;height:100%;border-radius:3px;background:linear-gradient(180deg,#c3b2ff,#8fd3ff);transform:scaleY(.12);transform-origin:center;animation:vw 1.1s ease-in-out var(--d) infinite;will-change:transform}
-.comp.talk .vwave i{animation-duration:.42s}
-@keyframes vw{0%,100%{transform:scaleY(.12)}50%{transform:scaleY(var(--h))}}
-.comp:not(.talk) .vwave i{opacity:.55}
-.vbar small{flex:none;font-size:12.5px;color:var(--c3);white-space:nowrap}
-@media (max-width:520px){.vbar small{display:none}}
-@media (prefers-reduced-motion:reduce){.vwave i{animation:none;transform:scaleY(.4)}}
+.vwave{flex:1;min-width:0;width:100%;height:24px;display:block}
 
 /* sign-in: the RASA hero film behind the card. The card is a solid tint, not a live blur, so the film never makes it re-blur each frame. */
 .gvid{position:fixed;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
@@ -549,13 +536,8 @@ html.signedout .grain{display:none}
 @media (prefers-reduced-motion:reduce){.spot-hole,.spot-card{transition:none;animation:none}}
 .dac em.tag,.mi em.tag{display:inline-block;width:auto;margin:0 0 0 8px;padding:2px 7px;font:600 9px/1.3 var(--mono);letter-spacing:.12em;white-space:nowrap;overflow:visible}
 
-/* Ask sheet: centred on the screen (from any page without its own composer) */
-@media (min-width:1024px){.sheet{top:50%;transform:translate(-50%,calc(-50% + 16px)) scale(.98)}.sheet.on{transform:translate(-50%,-50%)}}
 /* the composer on a page is a real input; the conversation grows under it */
 .comp.inline textarea{min-height:52px;max-height:200px;overflow-y:auto}
-.ithread{display:none}
-.ithread.on{display:block;margin-top:10px;padding:4px 6px}
-.ithread .msg .bub{background:rgba(16,20,36,.72)}.ithread .msg.mine .bub{background:rgba(195,178,255,.18)}
 /* one line, then “…”; the full text shows on hover */
 .ws>span{min-width:0;flex:1}.ws b,.ws small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mi{min-width:0}.dac em,.li small,.li b,.tool small,.tool b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -586,3 +568,120 @@ kbd{font:500 10px/1 var(--mono);padding:4px 6px;border-radius:6px;background:rgb
 .ni2 time{flex:none;font:500 10px/1 var(--mono);color:var(--c3)}
 .ni2.new{background:rgba(195,178,255,.08)}.ni2.new b::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff6b8a;vertical-align:2px}
 .mtop .ib{width:38px;height:38px;flex:none}
+
+/* ================================================================== the agent panel (round 5) */
+:root{--dockw:420px}
+.search kbd,.askbtn kbd{margin-left:auto;height:20px;display:grid;place-items:center;padding:0 8px;border-radius:999px}
+.askbtn{position:relative;display:flex;align-items:center;gap:9px;height:38px;padding:0 9px 0 14px;border-radius:999px;font-size:13px;color:#fff;background:rgba(5,7,11,.42);box-shadow:var(--r);flex:none}
+.askbtn>:not(.beam){position:relative;z-index:4}
+.askbtn .rl{width:20px;height:12px}
+.askbtn kbd{margin-left:6px}
+html.docked .askbtn{background:var(--on);box-shadow:var(--ron)}
+html.docked .askbtn .beam{opacity:0}
+.dock{position:fixed;z-index:62;top:14px;right:14px;bottom:14px;width:var(--dockw);display:flex;flex-direction:column;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02)),rgba(14,16,28,.92);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--r),0 30px 80px -30px rgba(0,0,0,.8);transform:translate3d(calc(100% + 30px),0,0);visibility:hidden;transition:transform .45s var(--ease),visibility 0s linear .45s}
+.dock.on{transform:none;visibility:visible;transition:transform .45s var(--ease)}
+.dock>:not(.beam):not(.dk-grip){position:relative;z-index:4}
+html.signedout .dock,html.signedout .scrim{display:none}
+.dk-grip{position:absolute;z-index:6;left:-5px;top:24px;bottom:24px;width:10px;cursor:col-resize;border-radius:6px;touch-action:none}
+.dk-grip::after{content:"";position:absolute;left:4px;top:50%;width:2px;height:36px;margin-top:-18px;border-radius:2px;background:rgba(255,255,255,.18);opacity:0;transition:opacity .2s}
+.dk-grip:hover::after,.dock.sizing .dk-grip::after{opacity:1}
+.dock.sizing{transition:none;-webkit-user-select:none;user-select:none}
+.dk-hd{display:flex;align-items:center;gap:8px;padding:12px 12px 8px}
+.dk-t{flex:1;min-width:0;display:flex;align-items:center;gap:9px;height:38px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.05);box-shadow:var(--r);font-size:13.5px;text-align:left}
+.dk-t span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk-t .rl{width:20px;height:12px}.dk-t svg.i{flex:none;opacity:.7;transition:transform .25s}
+.dock.histon .dk-t svg.i{transform:rotate(180deg)}
+.dk-hist{display:none;margin:0 12px 8px;padding:6px;border-radius:18px;background:rgba(5,7,11,.55);box-shadow:var(--r);max-height:56%;overflow:auto;scrollbar-width:thin}
+.dk-hist.on{display:block}
+.dk-hist .hh{display:flex;align-items:center;gap:8px;padding:6px 4px 8px 8px}.dk-hist .hh .mono{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow{display:flex;align-items:center;gap:2px;padding-right:4px;border-radius:12px}
+.hrow>button:first-child{flex:1;min-width:0;text-align:left;padding:8px 10px;border-radius:12px}
+.hrow b{display:block;font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow small{display:block;font-size:11.5px;color:var(--c3)}
+.hrow.on,.hrow:hover{background:rgba(255,255,255,.06)}
+.hrow .ib{width:30px;height:30px;background:none;box-shadow:none;opacity:.55}.hrow .ib:hover{opacity:1}.hrow .ib svg.i{width:14px;height:14px}
+.dock .bd{flex:1;min-height:0;overflow:auto;padding:2px 14px 10px;scrollbar-width:thin;overscroll-behavior:contain}
+.dk-ft{padding:0 12px 12px}
+.dock .comp{padding:12px 10px 10px 14px;border-radius:22px}
+.dock .comp textarea,.comp.inline textarea{min-height:26px;max-height:200px;overflow-y:auto}
+.dock .comp textarea{font-size:15.5px}
+.crow .fl{flex:1}
+.ctx{display:inline-flex;align-items:center;gap:6px;min-width:0;max-width:62%;height:28px;padding:0 10px;border-radius:999px;font-size:11.5px;color:var(--c3);background:rgba(255,255,255,.05)}
+.ctx:empty{display:none}
+.ctx span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ctx svg.i{width:13px;height:13px;flex:none}
+/* who answered: each reply says which agent handled it */
+.bub .by{display:flex;align-items:center;gap:6px;margin:-1px 0 7px;font:500 9.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c3)}
+.bub .by svg.i{width:12px;height:12px}
+.msg.typing .bub{display:flex;gap:5px;padding:14px 16px}
+.msg.typing .bub i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.35;animation:tdot 1.1s ease-in-out infinite}
+.msg.typing .bub i:nth-child(2){animation-delay:.15s}.msg.typing .bub i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{30%{opacity:1;transform:translateY(-3px)}}
+.cando{list-style:none;padding:0;margin:8px 0 10px}.cando li{display:flex;gap:8px;align-items:flex-start;margin:5px 0}.cando svg.i{color:var(--good);width:14px;height:14px;flex:none;margin-top:3px}
+/* the empty chat */
+.dk-empty{padding:30px 4px 8px;text-align:center}
+.dk-empty>.rl{width:44px;height:26px;color:#fff}
+.dk-empty h3{font:500 24px/1.15 var(--display);letter-spacing:-.01em;margin:14px 0 8px;text-wrap:balance}
+.dk-empty p{color:var(--c2);font-size:13.5px;line-height:1.5;text-wrap:balance;margin:0 auto 18px;max-width:36ch}
+.dk-sugs{display:flex;flex-direction:column;align-items:center;gap:8px}
+.dk-empty .dk-tip{font-size:11.5px;color:var(--c3);margin:20px auto 0;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px}
+.dk-tip svg.i{width:12px;height:12px}
+/* files and photos in a composer and in the chat */
+.atts{display:flex;flex-wrap:wrap;gap:6px}.atts:empty{display:none}.comp.has .atts{margin-bottom:10px}
+.att,.fchip{display:inline-flex;align-items:center;gap:8px;max-width:220px;height:40px;padding:4px 6px 4px 4px;border-radius:12px;background:rgba(255,255,255,.07);box-shadow:var(--r)}
+.att img,.fchip img{width:32px;height:32px;border-radius:8px;object-fit:cover;flex:none}
+.att>svg.i,.fchip>svg.i{width:16px;height:16px;margin:0 2px 0 8px;flex:none}
+.att>span{min-width:0;flex:1}
+.att b,.fchip b{display:block;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att small,.fchip small{display:block;font-size:10.5px;color:var(--c3)}
+.fchip{display:inline-grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-content:center}
+.fchip>img,.fchip>svg.i{grid-row:span 2}
+.att button{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;flex:none;opacity:.7}.att button svg.i{width:11px;height:11px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.msg.mine .bub:has(.fchips){max-width:90%}
+.comp.drop{box-shadow:var(--r),0 0 0 2px rgba(195,178,255,.55)}
+/* the draft an agent builds with you */
+.msg .bub:has(.dcard){flex:1;max-width:none;padding:10px}
+.dcard{border-radius:16px;overflow:hidden;background:rgba(5,7,11,.45);box-shadow:var(--r)}
+.dimg{position:relative;height:118px}.dimg img{width:100%;height:100%;object-fit:cover;display:block}
+.dimg .st{position:absolute;left:10px;bottom:10px;display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font:500 9.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;background:rgba(11,9,18,.62);color:#fff}
+.dimg .st i{width:6px;height:6px;border-radius:50%;background:var(--warn)}
+.dbody{padding:12px}
+.dname{display:block;font:500 19px/1.15 var(--display);letter-spacing:-.01em;margin-bottom:9px}
+.dmeta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.drow{display:flex;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.06);font-size:13px}
+.drow span{color:var(--c3);flex:none;width:92px}.drow b{font-weight:500;min-width:0}
+.dven{display:flex;align-items:center;gap:10px;width:100%;padding:6px;border-radius:12px;text-align:left;margin-top:4px}
+.dven:hover{background:rgba(255,255,255,.05)}.dven.on{background:rgba(195,178,255,.14);box-shadow:var(--ron)}
+.dven img{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none}.dven>span{flex:1;min-width:0}
+.dven b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dven small{display:block;font-size:11.5px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dven>svg.i{color:var(--good);flex:none;margin-right:4px}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mh .av{width:34px;height:34px;border-radius:10px;object-fit:cover;flex:none}
+/* wide screens: the page makes room for the panel instead of hiding under it */
+@media (min-width:1280px){html.docked .shell{padding-right:calc(var(--dockw) + 14px)}}
+/* phones and tablets: the panel is a full screen of its own, above the tab bar */
+@media (max-width:1023px){
+  .dock{top:0;right:0;bottom:0;left:0;width:auto;border-radius:0;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);transform:translate3d(0,24px,0);opacity:0;transition:transform .4s var(--ease),opacity .3s,visibility 0s linear .4s}
+  .dock.on{transform:none;opacity:1;transition:transform .4s var(--ease),opacity .3s}
+  .dk-grip{display:none}
+  html.docked body{overflow:hidden}
+  .dk-empty{padding-top:18px}
+}
+/* the page lays out by the room it actually has (narrower when the agent panel is open), not by the window */
+.view{container:view/inline-size}
+@container view (max-width:920px){
+  .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span3{grid-column:1/-1}
+  .g2.wide1>.span2{grid-column:1/-1}
+}
+@container view (max-width:600px){
+  .g2,.g3,.g4{grid-template-columns:minmax(0,1fr)}
+  .g4.keep2,.g3.keep2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .span2,.span3{grid-column:auto}
+}
+@container view (min-width:601px) and (max-width:920px){.g4:has(>.stat:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.dk-tip span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.dk-tip span+span::before{content:"·";margin-right:3px;opacity:.6}
+.dk-tip kbd{margin-right:2px}
+@media (max-width:1023px){.dk-kb{display:none!important}}
