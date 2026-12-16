@@ -72,6 +72,9 @@ Example of the right shape:
 - Titles: 2 balanced lines, never an orphan word or a lone arrow on its own line. Use `text-wrap: balance`, and a `<br>`
   with a space before it (`word <br>word`) for long titles; on phones the `<br>` is hidden and the line re-balances.
   Measure: no h1/h2 over 2 lines on desktop (long press headlines at most 3).
+- Body copy and descriptions: no lone words or short leftover lines. Break at sentences (a second short sentence
+  drops whole to the next line, e.g. "Join the world's most ambitious brands.<br>It starts with you.") and use
+  `text-wrap: balance`. Check it on phones (390) every time.
 - Centre blocks "like always": eyebrows, headings, short copy, chips and buttons centred. A narrow column
   (`.pg-narrow`, articles) is centred on the page, not stuck left.
 - Proof/logo blocks: heading and copy centred, stats, then the logos LAST (finishing the block), smaller, with air.
