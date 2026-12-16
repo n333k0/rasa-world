@@ -36,5 +36,7 @@ The same page lives inside the app: sign in as RASA HQ, then go to **Who Studio 
 
 - **Spotlight tour** after the welcome: dims the screen and lights up one real element at a time with a short card. Back and Next, arrow keys, and Esc or "End tour" to stop at any point. It can be restarted from the account menu. Each account type gets its own tour.
 - **Voice like Claude:** tap the mic once and live wave lines appear while your words fill in; it keeps listening through pauses. ✓ sends, ✕ cancels. A question asked by voice is answered out loud.
-- **Keyboard:** ⌘K to ask, 1–9 to jump to the sidebar items (from Founder OS).
+- **Search and Ask are separate:** ⌘K opens a search palette (pages, events, venues, talent, accounts; arrows, Enter, 1–9), like Remoto AIOS. Ask is the crew: on a page with a composer you type or talk right there; elsewhere ⌘J opens the Ask panel, centred.
+- **Notifications:** approvals, messages, offers, holds, deliverables and activity, with unread state and "Mark all read".
+- **Keyboard:** 1–9 jump to the sidebar items (from Founder OS).
 - **Speed:** the animated glow now runs on the GPU (no repaints while idle), modules load in parallel, and the sign-in plays the RASA film behind a solid card.

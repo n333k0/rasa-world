@@ -548,3 +548,41 @@ html.signedout .grain{display:none}
 .spot-prog{height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.spot-prog i{display:block;height:100%;width:var(--w);background:var(--holo);transition:width .45s var(--ease)}
 @media (prefers-reduced-motion:reduce){.spot-hole,.spot-card{transition:none;animation:none}}
 .dac em.tag,.mi em.tag{display:inline-block;width:auto;margin:0 0 0 8px;padding:2px 7px;font:600 9px/1.3 var(--mono);letter-spacing:.12em;white-space:nowrap;overflow:visible}
+
+/* Ask sheet: centred on the screen (from any page without its own composer) */
+@media (min-width:1024px){.sheet{top:50%;transform:translate(-50%,calc(-50% + 16px)) scale(.98)}.sheet.on{transform:translate(-50%,-50%)}}
+/* the composer on a page is a real input; the conversation grows under it */
+.comp.inline textarea{min-height:52px;max-height:200px;overflow-y:auto}
+.ithread{display:none}
+.ithread.on{display:block;margin-top:10px;padding:4px 6px}
+.ithread .msg .bub{background:rgba(16,20,36,.72)}.ithread .msg.mine .bub{background:rgba(195,178,255,.18)}
+/* one line, then “…”; the full text shows on hover */
+.ws>span{min-width:0;flex:1}.ws b,.ws small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mi{min-width:0}.dac em,.li small,.li b,.tool small,.tool b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tool>span:last-child{min-width:0}
+/* search palette */
+.pal{position:fixed;inset:0;z-index:97;display:none}.pal.on{display:block}
+.pal-bg{position:absolute;inset:0;background:rgba(5,6,12,.6)}
+.pal-card{position:absolute;left:50%;top:14vh;transform:translateX(-50%);width:min(580px,calc(100vw - 24px));border-radius:24px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(16,18,30,.97);box-shadow:var(--r),0 30px 80px -20px rgba(0,0,0,.8);animation:tin .3s var(--spring) both}
+.pal-in{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.pal-in input{flex:1;min-width:0;border:0;outline:0;background:none;font:400 17px/1.3 var(--display);color:#fff}
+.pal-in input::placeholder{color:var(--c3)}
+kbd{font:500 10px/1 var(--mono);padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.08);color:var(--c3)}
+.pal-list{max-height:min(60vh,440px);overflow-y:auto;padding:6px}
+.ph{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;border-radius:14px;text-align:left;color:var(--c2)}
+.ph span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.ph small{flex:none;max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 10px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c3)}
+.ph.on{background:rgba(195,178,255,.14);color:#fff}
+@media (max-width:520px){.pal-card{top:10px}.ph kbd{display:none}}
+/* notifications */
+.npanel{position:fixed;z-index:91;padding:8px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(16,18,30,.97);box-shadow:var(--r),0 30px 60px -24px rgba(0,0,0,.8);display:none}
+.npanel.on{display:block;animation:tin .3s var(--spring) both}
+.nlist{display:grid;gap:4px;max-height:min(70vh,460px);overflow-y:auto}
+.ni2{display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;text-decoration:none;min-width:0}
+.ni2:hover{background:rgba(255,255,255,.05)}
+.ni2 .rb{width:32px;height:32px}.ni2 .tx{flex:1;min-width:0}
+.ni2 b{display:block;font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni2 small{display:block;font-size:12px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ni2 time{flex:none;font:500 10px/1 var(--mono);color:var(--c3)}
+.ni2.new{background:rgba(195,178,255,.08)}.ni2.new b::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:#ff6b8a;vertical-align:2px}
+.mtop .ib{width:38px;height:38px;flex:none}

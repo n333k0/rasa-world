@@ -1,16 +1,16 @@
 // The creator's toolkit: who Studio serves and why, the tools each kind of account gets
 // (brain dump, budget builder, ROI, production map, sponsor portal, venue spaces, availability),
 // keyboard jumps, and the spotlight tour that walks a new person round the real screen.
-import { S, save, ev, nextId, log } from './store.js?v=9';
-import { reg, ROUTES } from './routes.js?v=9';
-import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=9';
-import { VENUES, TALENT } from './data.js?v=9';
-import { CALENDAR, WIDGETS } from './world.js?v=9';
-import { SCENES } from './scenes.js?v=9';
-import { parseBrief } from './agent.js?v=9';
-import { A, act, refresh } from './bus.js?v=9';
-import { card, stat } from './parts.js?v=9';
-import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=9';
+import { S, save, ev, nextId, log } from './store.js?v=10';
+import { reg, ROUTES } from './routes.js?v=10';
+import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=10';
+import { VENUES, TALENT } from './data.js?v=10';
+import { CALENDAR, WIDGETS } from './world.js?v=10';
+import { SCENES } from './scenes.js?v=10';
+import { parseBrief } from './agent.js?v=10';
+import { A, act, refresh, hooks } from './bus.js?v=10';
+import { card, stat } from './parts.js?v=10';
+import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=10';
 
 const K = () => (S.kit = S.kit || { budget: { guests: 300, city: 'Los Angeles', type: 'launch', nights: 1, level: 'signature' }, roi: { spend: 40000, guests: 2000, optin: 0.45, conv: 0.04, value: 180, reach: 900000 }, dump: '', prod: {}, avail: {} });
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -320,3 +320,89 @@ act('spot-end', () => endSpot(false));
 act('spot-noop', () => {});
 // the welcome (choices) runs first; when it closes, the spotlight walks round the real screen once
 { const orig = A['tour-skip']; act('tour-skip', (el, e) => { const fresh = !(S.spotDone || {})[S.session.user]; orig(el, e); if (fresh && el.tagName !== 'A') setTimeout(startSpot, 500); }); }
+
+/* ================================================================== Search: a palette that jumps anywhere (like Remoto AIOS). Ask is the crew; search is places. */
+import { myApprovals, mine } from './accounts.js?v=10';
+const box = (id, cls) => { let n = $('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.className = cls; document.body.appendChild(n); } return n; };
+function commands() {
+  const k = kind(), off = (S.cfg.off || {})[k] || [], out = [];
+  (NAV[k] || []).forEach(([g, it]) => it.filter(x => !off.includes(x[0])).forEach(([id, l, i]) => out.push({ l, hint: g || 'Go to', href: '#/' + id, i })));
+  if (ROUTES[k]?.create) out.push({ l: 'Create an event', hint: 'Action', href: '#/create', i: 'plus' });
+  scoped().forEach(e => out.push({ l: e.name, hint: 'Event · ' + day(e.date), href: '#/event/' + e.id + (k === 'organizer' ? '' : '/overview'), i: 'cal' }));
+  if (ROUTES[k]?.venues) VENUES.forEach(v => out.push({ l: v.name, hint: 'Venue · ' + v.city, href: '#/venues/' + encodeURIComponent(v.city), i: 'pin' }));
+  if (ROUTES[k]?.talent) TALENT.forEach(t => out.push({ l: t.name, hint: 'Talent · ' + t.role, href: '#/talent', i: 'star' }));
+  if (isHQ()) Object.entries(ACCOUNTS).filter(([id]) => id !== 'hq').forEach(([id, a]) => out.push({ l: a.name, hint: 'Preview · ' + KINDS[a.kind].label, act: 'preview', id, i: 'eye' }));
+  out.push({ l: 'Settings', hint: 'Account', href: '#/settings', i: 'gear' }, { l: 'Take the tour', hint: 'Help', act: 'spot', i: 'eye' });
+  return out;
+}
+let pal = null;
+function drawPal() {
+  const q = pal.q.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  const hits = commands().filter(c => words.every(w => (c.l + ' ' + c.hint).toLowerCase().includes(w))).slice(0, 9);
+  if (q) hits.push({ l: `Ask the crew: “${pal.q.trim()}”`, hint: '⌘J', ask: true, i: 'spark' });
+  pal.hits = hits; pal.i = Math.min(pal.i, Math.max(0, hits.length - 1));
+  $('#palList').innerHTML = hits.length ? hits.map((c, i) => `<button type="button" class="ph ${i === pal.i ? 'on' : ''}" data-act="pal-go" data-i="${i}">${ic(c.i)}<span>${esc(c.l)}</span><small>${esc(c.hint)}</small>${i < 9 && !c.ask ? `<kbd>${i + 1}</kbd>` : ''}</button>`).join('') : '<p class="muted" style="margin:18px;text-align:center">No matches</p>';
+}
+function openPal() {
+  if (!S.session) return; const n = box('pal', 'pal');
+  pal = { q: '', i: 0, hits: [] };
+  n.innerHTML = `<div class="pal-bg" data-act="pal-close"></div><div class="pal-card" role="dialog" aria-label="Search"><label class="pal-in">${ic('search')}<input id="palIn" placeholder="Jump anywhere: pages, events, venues, talent…" autocomplete="off" spellcheck="false"><kbd>esc</kbd></label><div id="palList" class="pal-list"></div></div>`;
+  n.classList.add('on'); drawPal();
+  const inp = $('#palIn'); inp.focus();
+  inp.addEventListener('input', () => { pal.q = inp.value; pal.i = 0; drawPal(); });
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); pal.i = Math.min(pal.i + 1, pal.hits.length - 1); drawPal(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); pal.i = Math.max(pal.i - 1, 0); drawPal(); }
+    else if (e.key === 'Enter') { e.preventDefault(); goPal(pal.i); }
+    else if (e.key === 'Escape') closePal();
+    else if (/^[1-9]$/.test(e.key) && (e.metaKey || e.ctrlKey || !inp.value)) { e.preventDefault(); goPal(+e.key - 1); }
+  });
+}
+function closePal() { const n = $('#pal'); if (n) { n.classList.remove('on'); n.innerHTML = ''; } pal = null; }
+function goPal(i) {
+  const c = pal?.hits[i]; if (!c) return; const q = pal.q.trim(); closePal();
+  if (c.ask) A.cmd({ dataset: { q } });
+  else if (c.act) A[c.act]({ dataset: { id: c.id }, closest: () => null, tagName: 'BUTTON' });
+  else location.hash = c.href;
+}
+act('search', () => pal ? closePal() : openPal());
+act('pal-go', el => goPal(+el.dataset.i));
+act('pal-close', closePal);
+document.addEventListener('mousemove', e => { const b = e.target.closest?.('.ph'); if (!b || !pal || +b.dataset.i === pal.i) return; pal.i = +b.dataset.i; $$('.ph').forEach((x, i) => x.classList.toggle('on', i === pal.i)); });
+
+/* ================================================================== Notifications: what changed for you, with unread state */
+function notes() {
+  const k = kind(), out = [];
+  myApprovals().filter(a => a.state === 'waiting' && (isHQ() ? a.for === 'hq' : true)).forEach(a => out.push({ id: 'ap-' + a.id, i: 'check', t: 'Needs your approval', s: a.title + (ev(a.ev) ? ' · ' + ev(a.ev).name : ''), href: isHQ() ? '#/inbox' : '#/approvals' }));
+  mine(S.threads || []).filter(t => t.unread).forEach(t => out.push({ id: 'th-' + t.id + '-' + t.msgs.length, i: 'msg', t: t.who + ' wrote', s: t.last, href: '#/messages' }));
+  if (k === 'supplier') S.offers.filter(o => o.acct === acctId() && o.state === 'sent').forEach(o => out.push({ id: 'of-' + o.id, i: 'inbox', t: 'New offer', s: o.what + ' · ' + money(o.fee), href: '#/offers' }));
+  if (k === 'venue') S.holds.filter(h => h.venue === acct().venue && h.state === 'requested').forEach(h => out.push({ id: 'ho-' + h.id, i: 'cal', t: 'Hold requested', s: h.what + ' · ' + h.date, href: '#/dates' }));
+  if (k === 'sponsor') SP.placements.flatMap(p => p.owe).forEach((o, i) => out.push({ id: 'ow-' + i, i: 'file', t: 'Deliverable due', s: o, href: '#/placements' }));
+  if (k === 'organizer') out.push({ id: 'tb-solstice', i: 'ticket', t: 'From Tabulah', s: '46 tickets sold today for Solstice', href: '#/sales' });
+  const evIds = new Set(scoped().map(e => e.id));
+  (S.feed || []).filter(f => evIds.has(f.ev) && f.who !== viewer()?.name).slice(0, 5).forEach((f, i) => out.push({ id: 'fd-' + f.ev + '-' + f.text.slice(0, 24), i: 'live', t: f.who + ' · ' + f.org, s: f.text, href: '#/event/' + f.ev + (k === 'organizer' ? '' : '/overview'), when: f.t }));
+  return out;
+}
+const seen = () => { S.seen = S.seen || {}; return S.seen[S.session.user] = S.seen[S.session.user] || []; };
+function bell() { if (!S.session) return; const n = notes().filter(x => !seen().includes(x.id)).length; $$('[data-act=notes] .dot').forEach(d => d.style.display = n ? '' : 'none'); $$('[data-act=notes]').forEach(b => b.setAttribute('aria-label', n ? `Notifications, ${n} unread` : 'Notifications')); }
+function openNotes(anchor) {
+  const n = box('npanel', 'npanel'), list = notes(), s = seen();
+  const r = anchor.getBoundingClientRect(), w = Math.min(380, innerWidth - 24);
+  n.style.width = w + 'px'; n.style.top = Math.round(r.bottom + 8) + 'px'; n.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.right - w))) + 'px';
+  n.innerHTML = `<div class="row" style="padding:6px 8px 10px"><b style="font:500 16px/1 var(--display)">Notifications</b><span class="fl"></span>${list.some(x => !s.includes(x.id)) ? `<button class="chip" type="button" data-act="notes-read">Mark all read</button>` : ''}</div>
+    <div class="nlist">${list.length ? list.map(x => `<a class="ni2 ${s.includes(x.id) ? '' : 'new'}" href="${x.href}" data-act="note-go" data-id="${esc(x.id)}"><span class="rb">${ic(x.i)}</span><span class="tx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.when ? `<time>${esc(x.when)}</time>` : ''}</a>`).join('') : '<p class="muted" style="margin:16px 8px">You’re all caught up.</p>'}</div>`;
+  n.classList.add('on');
+}
+const closeNotes = () => $('#npanel')?.classList.remove('on');
+act('notes', el => $('#npanel.on') ? closeNotes() : openNotes(el));
+act('notes-read', () => { const s = seen(); notes().forEach(x => s.includes(x.id) || s.push(x.id)); save(); bell(); openNotes(visible('[data-act=notes]')); });
+act('note-go', el => { const s = seen(); if (!s.includes(el.dataset.id)) s.push(el.dataset.id); save(); closeNotes(); bell(); location.hash = el.getAttribute('href'); });
+document.addEventListener('click', e => { if (!e.target.closest('#npanel,[data-act=notes]')) closeNotes(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeNotes(); closePal(); } });
+{ const t = hooks.tour; hooks.tour = () => { t && t(); bell(); }; }
+
+/* ================================================================== Text that doesn't fit ends in “…”; hovering shows all of it */
+document.addEventListener('mouseover', e => {
+  const el = e.target.closest?.('b, small, span, em, h3, p, a, button'); if (!el || el.title) return;
+  if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow === 'ellipsis') el.title = el.textContent.trim();
+});

@@ -18,24 +18,24 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/hanken-grotesk-latin.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/instrument-sans-latin.woff2">
 <link rel="stylesheet" href="../final/assets/fonts-web/fonts.css">
-<link rel="stylesheet" href="studio.css?r=9">
-<link rel="modulepreload" href="js/app.js?v=9">
-<link rel="modulepreload" href="js/store.js?v=9">
-<link rel="modulepreload" href="js/data.js?v=9">
-<link rel="modulepreload" href="js/world.js?v=9">
-<link rel="modulepreload" href="js/routes.js?v=9">
-<link rel="modulepreload" href="js/scenes.js?v=9">
-<link rel="modulepreload" href="js/parts.js?v=9">
-<link rel="modulepreload" href="js/bus.js?v=9">
-<link rel="modulepreload" href="js/ui.js?v=9">
-<link rel="modulepreload" href="js/accounts.js?v=9">
-<link rel="modulepreload" href="js/agent.js?v=9">
-<link rel="modulepreload" href="js/assist.js?v=9">
-<link rel="modulepreload" href="js/connectors.js?v=9">
-<link rel="modulepreload" href="js/portals.js?v=9">
-<link rel="modulepreload" href="js/hq.js?v=9">
-<link rel="modulepreload" href="js/custom.js?v=9">
-<link rel="modulepreload" href="js/kit.js?v=9">
+<link rel="stylesheet" href="studio.css?r=10">
+<link rel="modulepreload" href="js/app.js?v=10">
+<link rel="modulepreload" href="js/store.js?v=10">
+<link rel="modulepreload" href="js/data.js?v=10">
+<link rel="modulepreload" href="js/world.js?v=10">
+<link rel="modulepreload" href="js/routes.js?v=10">
+<link rel="modulepreload" href="js/scenes.js?v=10">
+<link rel="modulepreload" href="js/parts.js?v=10">
+<link rel="modulepreload" href="js/bus.js?v=10">
+<link rel="modulepreload" href="js/ui.js?v=10">
+<link rel="modulepreload" href="js/accounts.js?v=10">
+<link rel="modulepreload" href="js/agent.js?v=10">
+<link rel="modulepreload" href="js/assist.js?v=10">
+<link rel="modulepreload" href="js/connectors.js?v=10">
+<link rel="modulepreload" href="js/portals.js?v=10">
+<link rel="modulepreload" href="js/hq.js?v=10">
+<link rel="modulepreload" href="js/custom.js?v=10">
+<link rel="modulepreload" href="js/kit.js?v=10">
 <style>html.boot .shell,html.boot .tabbar{opacity:0}.shell,.tabbar{transition:opacity .45s ease}</style>
 <script>document.documentElement.classList.add('boot')</script>
 </head>
@@ -90,14 +90,14 @@
     <a class="brand" href="#/home" aria-label="RASA Studio home"><i class="rl" aria-label="RASA"></i><span>Studio</span><span class="ver">Preview</span></a>
     <button class="ws" id="ws" type="button" data-act="me"><img class="av" id="wsAv" alt=""><span><b id="wsName">RASA Atelier</b><small id="wsSub">Producer workspace</small></span><svg class="i car"><use href="#i-down"/></svg></button>
     <nav class="nav" id="nav" aria-label="Scenes"></nav>
-    <button class="ask" type="button" data-act="cmd"><span class="beam on"></span><i class="rl" aria-label="RASA"></i><span>Ask Studio…</span><kbd>⌘K</kbd></button>
+    <button class="ask" type="button" data-act="cmd"><span class="beam on"></span><i class="rl" aria-label="RASA"></i><span>Ask Studio…</span><kbd>⌘J</kbd></button>
   </div></aside>
 
   <main class="main">
     <div class="top">
       <div class="crumb" id="crumb"></div>
       <span class="tsp"></span>
-      <button class="search" type="button" data-act="cmd"><svg class="i"><use href="#i-search"/></svg>Search or ask anything<kbd>⌘K</kbd></button>
+      <button class="search" type="button" data-act="search"><svg class="i"><use href="#i-search"/></svg>Search Studio<kbd>⌘K</kbd></button>
       <button class="pvbtn" type="button" data-act="pv" hidden></button>
       <button class="ib" type="button" data-act="notes" aria-label="Notifications"><svg class="i"><use href="#i-bell"/></svg><i class="dot"></i></button>
       <button class="mebtn" type="button" data-act="me" aria-label="Your account"></button>
@@ -106,6 +106,8 @@
       <a class="brand" href="#/home" aria-label="RASA Studio home"><i class="rl" aria-label="RASA"></i><span>Studio</span></a>
       <span class="tsp" style="flex:1"></span>
       <button class="pvbtn" type="button" data-act="pv" hidden></button>
+      <button class="ib" type="button" data-act="search" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
+      <button class="ib" type="button" data-act="notes" aria-label="Notifications"><svg class="i"><use href="#i-bell"/></svg><i class="dot"></i></button>
       <button class="mebtn" type="button" data-act="me" aria-label="Your account"></button>
     </div>
     <div id="pv"></div>
@@ -125,13 +127,13 @@
   <div style="padding:0 16px 16px">
     <form class="comp" id="cmdForm" autocomplete="off"><span class="beam on"></span>
       <textarea id="cmdIn" rows="2" placeholder="Plan a launch for 300 VIPs in LA this April…" enterkeyhint="send"></textarea>
-      <div class="vbar" aria-live="polite"><span class="vwave" aria-hidden="true"><i style="--d:0ms;--h:0.35"></i><i style="--d:137ms;--h:0.88"></i><i style="--d:274ms;--h:0.81"></i><i style="--d:411ms;--h:0.74"></i><i style="--d:548ms;--h:0.67"></i><i style="--d:685ms;--h:0.60"></i><i style="--d:822ms;--h:0.53"></i><i style="--d:59ms;--h:0.46"></i><i style="--d:196ms;--h:0.39"></i><i style="--d:333ms;--h:0.92"></i><i style="--d:470ms;--h:0.85"></i><i style="--d:607ms;--h:0.78"></i><i style="--d:744ms;--h:0.71"></i><i style="--d:881ms;--h:0.64"></i><i style="--d:118ms;--h:0.57"></i><i style="--d:255ms;--h:0.50"></i><i style="--d:392ms;--h:0.43"></i><i style="--d:529ms;--h:0.36"></i><i style="--d:666ms;--h:0.89"></i><i style="--d:803ms;--h:0.82"></i><i style="--d:40ms;--h:0.75"></i><i style="--d:177ms;--h:0.68"></i><i style="--d:314ms;--h:0.61"></i><i style="--d:451ms;--h:0.54"></i><i style="--d:588ms;--h:0.47"></i><i style="--d:725ms;--h:0.40"></i><i style="--d:862ms;--h:0.93"></i><i style="--d:99ms;--h:0.86"></i></span><small id="vhint">Listening… speak, then tap ✓</small><button class="rb" type="button" id="vx" aria-label="Cancel voice"><svg class="i"><use href="#i-x"/></svg></button><button class="rb send" type="button" id="vok" aria-label="Send what you said"><svg class="i"><use href="#i-check"/></svg></button></div>
-      <div class="crow"><span class="lk"><i class="rl"></i>Studio <em>×</em> Crew</span><span style="flex:1"></span><button class="rb" type="button" id="micBtn" aria-label="Speak"><svg class="i"><use href="#i-mic"/></svg></button><button class="rb send" type="submit" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button></div>
+      <div class="vbar" aria-live="polite"><span class="vwave" aria-hidden="true"><i style="--d:0ms;--h:0.35"></i><i style="--d:137ms;--h:0.88"></i><i style="--d:274ms;--h:0.81"></i><i style="--d:411ms;--h:0.74"></i><i style="--d:548ms;--h:0.67"></i><i style="--d:685ms;--h:0.60"></i><i style="--d:822ms;--h:0.53"></i><i style="--d:59ms;--h:0.46"></i><i style="--d:196ms;--h:0.39"></i><i style="--d:333ms;--h:0.92"></i><i style="--d:470ms;--h:0.85"></i><i style="--d:607ms;--h:0.78"></i><i style="--d:744ms;--h:0.71"></i><i style="--d:881ms;--h:0.64"></i><i style="--d:118ms;--h:0.57"></i><i style="--d:255ms;--h:0.50"></i><i style="--d:392ms;--h:0.43"></i><i style="--d:529ms;--h:0.36"></i><i style="--d:666ms;--h:0.89"></i><i style="--d:803ms;--h:0.82"></i><i style="--d:40ms;--h:0.75"></i><i style="--d:177ms;--h:0.68"></i><i style="--d:314ms;--h:0.61"></i><i style="--d:451ms;--h:0.54"></i><i style="--d:588ms;--h:0.47"></i><i style="--d:725ms;--h:0.40"></i><i style="--d:862ms;--h:0.93"></i><i style="--d:99ms;--h:0.86"></i></span><small>Listening… speak, then tap ✓</small><button class="rb" type="button" id="vx" data-vx aria-label="Cancel voice"><svg class="i"><use href="#i-x"/></svg></button><button class="rb send" type="button" id="vok" data-vok aria-label="Send what you said"><svg class="i"><use href="#i-check"/></svg></button></div>
+      <div class="crow"><span class="lk"><i class="rl"></i>Studio <em>×</em> Crew</span><span style="flex:1"></span><button class="rb" type="button" id="micBtn" data-mic aria-label="Speak"><svg class="i"><use href="#i-mic"/></svg></button><button class="rb send" type="submit" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button></div>
     </form>
   </div>
 </section>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script type="module" src="js/app.js?v=9"></script>
+<script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>
