@@ -1,13 +1,13 @@
 // RASA Studio shell: sign-in, the account's navigation, scenes, the Ask sheet and every shared action.
-import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=7';
-import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=7';
-import { conduct, parseBrief } from './agent.js?v=7';
-import { connect, disconnect } from './connectors.js?v=7';
-import { VENUES, AGENTS } from './data.js?v=7';
-import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=7';
-import { $, $$, esc, ic, toast, avatar } from './ui.js?v=7';
-import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=7';
-import { feed } from './parts.js?v=7';
+import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=8';
+import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=8';
+import { conduct, parseBrief } from './agent.js?v=8';
+import { connect, disconnect } from './connectors.js?v=8';
+import { VENUES, AGENTS } from './data.js?v=8';
+import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=8';
+import { $, $$, esc, ic, toast, avatar } from './ui.js?v=8';
+import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=8';
+import { feed } from './parts.js?v=8';
 
 const routes = () => ROUTES[kind()] || {};
 const offList = () => (S.cfg.off || {})[kind()] || [];
@@ -61,7 +61,9 @@ function setBg(src) {
 function gate() {
   const groups = {};
   DEMO.forEach(uid => { const u = USERS[uid], a = ACCOUNTS[u.acct]; (groups[a.kind] = groups[a.kind] || []).push([uid, u, a]); });
-  return `<div class="gate"><div class="gcard rv"><span class="beam on"></span>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return `<video class="gvid" ${still ? '' : 'autoplay'} muted loop playsinline preload="auto" aria-hidden="true" poster="../final/assets/img/final/hero-atelier-poster.webp" src="../final/assets/img/final/hero-atelier-bg.mp4"></video><div class="gshade"></div>
+  <div class="gate"><div class="gcard rv">
     <div class="gbrand"><i class="rl"></i><span>Studio</span></div>
     <h1>Sign in to <span class="acc">RASA Studio.</span></h1>
     <p class="muted">One sign-in for everyone who makes a RASA event happen.<br>What you see depends on who you are.</p>
@@ -150,11 +152,12 @@ function openCmd(q, voice) {
   sheet.classList.add('on'); scrim.classList.add('on');
   if (threadFor !== acctId()) { thread.innerHTML = ''; threadFor = acctId(); }
   if (!thread.children.length) say(isHQ() ? `I'm the crew's conductor. Tell me what you need in one sentence. I'll show the plan before anything runs, and I'll stop before anything costs money or reaches a guest.` : kind() === 'guest' ? `Hi ${esc(viewer().name.split(' ')[0])}. Ask me about your tickets, the night, or your membership.<br>I only answer from what the organizers have confirmed.` : `Ask about anything on ${esc(acct().name)}'s events.<br>I only see what your account can see, and I never approve for you.`, (STARTERS[kind()] || []).map(s => [s, 'ask']));
-  if (q) { inp.value = q; send(); } else setTimeout(() => inp.focus(), 60);
+  if (q) { inp.value = q; spokeLast = false; send(); } else if (!voice) setTimeout(() => inp.focus(), 60);
   if (voice) listen();
 }
-function closeCmd() { sheet.classList.remove('on'); scrim.classList.remove('on'); }
+function closeCmd() { if (vo) vo.stop(false); if (self.speechSynthesis) speechSynthesis.cancel(); sheet.classList.remove('on'); scrim.classList.remove('on'); }
 function say(html, actions, who = 'crew') {
+  if (who !== 'me') speak(html);
   const m = document.createElement('div'); m.className = 'msg rv ' + (who === 'me' ? 'mine' : '');
   m.innerHTML = (who === 'me' ? '' : `<span class="who"><i class="rl"></i></span>`) + `<div class="bub">${html}${actions && actions.length ? `<div class="out">${actions.map(([l, h]) => h === 'ask' ? `<button class="chip" type="button" data-act="ask" data-q="${esc(l)}">${ic('spark')}${esc(l)}</button>` : `<a class="btn sm" href="${h}" data-act="closego">${esc(l)}${ic('arrow')}</a>`).join('')}</div>` : ''}</div>`;
   thread.appendChild(m); thread.scrollTop = thread.scrollHeight;
@@ -176,23 +179,51 @@ async function send() {
   try { await conduct(q, { say, plan }); } catch (e) { say('Something went wrong: ' + esc(e.message)); }
   busy = false; render(true);
 }
-$('#cmdForm').addEventListener('submit', e => { e.preventDefault(); send(); });
-inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+$('#cmdForm').addEventListener('submit', e => { e.preventDefault(); spokeLast = false; send(); });
+inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); spokeLast = false; send(); } });
+/* ---------- voice: tap once to talk (the wave shows it's listening), tap ✓ to send, ✕ to cancel. Like Claude's dictation.
+   Keeps listening through pauses until you tap; answers to a spoken question are read back. */
+const form = $('#cmdForm'), vhint = $('#vhint');
+let vo = null, spokeLast = false;
 function listen() {
-  const SR = self.SpeechRecognition || self.webkitSpeechRecognition, mic = $('#micBtn');
-  if (!SR) { toast('Voice input isn’t available in this browser. Type instead.'); return; }
-  const r = new SR(); r.lang = 'en-US'; r.interimResults = true; mic.classList.add('rec');
-  r.onresult = e => { inp.value = [...e.results].map(x => x[0].transcript).join(''); };
-  r.onend = () => { mic.classList.remove('rec'); if (inp.value.trim()) send(); };
-  r.onerror = () => mic.classList.remove('rec');
-  r.start();
+  if (vo) { vo.stop(true); return; }
+  const SR = self.SpeechRecognition || self.webkitSpeechRecognition;
+  if (!SR) { toast('Voice needs Chrome, Edge or Safari. You can still type, or use your keyboard’s dictation.'); return; }
+  if (self.speechSynthesis) speechSynthesis.cancel();
+  const r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = true;
+  let base = inp.value ? inp.value.trim() + ' ' : '', live = true, quiet;
+  form.classList.add('voice'); $('#micBtn').classList.add('rec'); vhint.textContent = 'Listening… speak, then tap ✓';
+  const talk = () => { form.classList.add('talk'); clearTimeout(quiet); quiet = setTimeout(() => form.classList.remove('talk'), 700); };
+  r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; inp.value = (base + t).trimStart(); vhint.textContent = 'Tap ✓ to send'; talk(); };
+  r.onspeechstart = talk;
+  r.onend = () => { if (!live) return; base = inp.value ? inp.value.trim() + ' ' : ''; try { r.start(); } catch (e) {} };
+  r.onerror = e => {
+    if (e.error === 'no-speech' || e.error === 'aborted') return;
+    stop(false); toast(e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Allow the microphone for this site, then tap the mic again.' : 'Voice stopped. Tap the mic to try again.');
+  };
+  function stop(go) {
+    if (!live) return; live = false; vo = null; clearTimeout(quiet);
+    try { r.stop(); } catch (e) {}
+    form.classList.remove('voice', 'talk'); $('#micBtn').classList.remove('rec');
+    if (go && inp.value.trim()) { spokeLast = true; send(); } else if (!go) inp.value = '';
+  }
+  vo = { stop };
+  try { r.start(); } catch (e) { stop(false); }
+}
+$('#vok').addEventListener('click', () => vo && vo.stop(true));
+$('#vx').addEventListener('click', () => vo && vo.stop(false));
+// read the crew's answer aloud when the question was spoken
+function speak(html) {
+  if (!spokeLast || !self.speechSynthesis) return;
+  const d = document.createElement('div'); d.innerHTML = html; const t = d.textContent.replace(/\s+/g, ' ').trim().slice(0, 420); if (!t) return;
+  const u = new SpeechSynthesisUtterance(t); u.lang = navigator.language || 'en-US'; u.rate = 1.04; speechSynthesis.speak(u);
 }
 $('#micBtn').addEventListener('click', listen);
 addEventListener('keydown', e => { if (!S.session) return; if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); sheet.classList.contains('on') ? closeCmd() : openCmd(); } if (e.key === 'Escape') { closeCmd(); closeMenu(); } });
 
 /* ---------- actions */
 const inThread = (el, st) => { const ac = el.closest('#thread') && el.closest('.ac'); if (ac) ac.innerHTML = `<span class="chip ${st === 'declined' ? '' : 'good'}"><i></i>${st === 'held' ? 'Held' : st === 'declined' ? 'Declined' : st === 'changes' ? 'Changes asked' : 'Approved'}</span>`; };
-import { trail } from './accounts.js?v=7';
+import { trail } from './accounts.js?v=8';
 // actions that only read or move around stay available in preview; everything else is blocked there
 const SAFE = new Set(['tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
 Object.assign(A, {
@@ -254,7 +285,7 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- boot: show once fonts and the first picture are ready, so nothing jumps */
-import('./portals.js?v=7').then(() => import('./hq.js?v=7')).then(() => import('./custom.js?v=7')).finally(() => {
+import('./portals.js?v=8').then(() => import('./hq.js?v=8')).then(() => import('./custom.js?v=8')).finally(() => {
   render(false);
   const first = new Image(); first.src = 'img/bg-home.webp';
   let shown = false; const show = () => { if (shown) return; shown = true; document.documentElement.classList.remove('boot'); };

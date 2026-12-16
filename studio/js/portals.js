@@ -1,14 +1,14 @@
 // Every portal outside RASA: brands and sponsors, agencies (white-label), organizers on Tabulah,
 // venues, talent and vendors, and guests. Each screen reads only through the account's scope.
-import { S, save, log, ev, nextId } from './store.js?v=7';
-import { reg, ROUTES } from './routes.js?v=7';
-import { ACCOUNTS, USERS, ROLES, me, viewer, acct, acctId, kind, actsFor, scoped, mine, myApprovals, trail, nameOf, canWrite } from './accounts.js?v=7';
-import { CALENDAR } from './world.js?v=7';
-import { VENUES, SEGMENTS } from './data.js?v=7';
-import { evCard, stateChip, composer, today, greet, stageName, stCls } from './scenes.js?v=7';
-import { act, form, refresh, wait } from './bus.js?v=7';
-import { card, stat, invChip, thread, feed, feedCard, flowCard, setupPanel, canSetup } from './parts.js?v=7';
-import { esc, ic, money, num, pct, day, daysTo, head, chip, bar, ring, toast, sents, spark, bars, avatar } from './ui.js?v=7';
+import { S, save, log, ev, nextId } from './store.js?v=8';
+import { reg, ROUTES } from './routes.js?v=8';
+import { ACCOUNTS, USERS, ROLES, me, viewer, acct, acctId, kind, actsFor, scoped, mine, myApprovals, trail, nameOf, canWrite } from './accounts.js?v=8';
+import { CALENDAR } from './world.js?v=8';
+import { VENUES, SEGMENTS } from './data.js?v=8';
+import { evCard, stateChip, composer, today, greet, stageName, stCls } from './scenes.js?v=8';
+import { act, form, refresh, wait } from './bus.js?v=8';
+import { card, stat, invChip, thread, feed, feedCard, flowCard, setupPanel, canSetup } from './parts.js?v=8';
+import { esc, ic, money, num, pct, day, daysTo, head, chip, bar, ring, toast, sents, spark, bars, avatar } from './ui.js?v=8';
 
 const C = ['brand', 'agency'];
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -252,7 +252,7 @@ reg(V, 'home', {
     <div class="grid g4 keep2 rv" data-w="stats" style="--i:3;margin-top:22px">${stat(hs.filter(h => h.state === 'confirmed').length, 'Confirmed dates')}${stat(req.length, 'Holds to answer')}${stat(money(186400), 'Revenue share, 2026')}${stat('5,000', 'Guests a night at Pier Play')}</div>
     <div class="grid g3" style="margin-top:14px">${card('Hold requests', req.map(holdRow).join('') || empty('No open requests.'), 'span2" data-w="holds', 4, `<a class="chip" href="#/dates">Calendar</a>`)}${card('Documents', S.holds && venueDocs().slice(0, 3).map(([t, w, s]) => `<div class="li"><div class="tx"><b style="white-space:normal">${esc(t)}</b><small>${esc(w)}</small></div>${chip(s, s === 'Approved' || s === 'On file' ? 'good' : 'warn')}</div>`).join(''), '" data-w="docs', 5, `<a class="chip" href="#/docs">All</a>`)}</div>`; },
 });
-import { VENUE_DOCS } from './world.js?v=7';
+import { VENUE_DOCS } from './world.js?v=8';
 const venueDocs = () => VENUE_DOCS;
 const holdRow = h => `<div class="li ap"><span class="rb" style="width:38px;height:38px">${ic('cal')}</span><div class="tx"><b>${esc(h.date)} · ${esc(h.opt)}</b><small style="white-space:normal">${esc(h.what)}${h.expires ? ' · answer by ' + esc(h.expires) : ''}</small></div><span class="ac">${h.state === 'requested' ? `<button class="btn sm" data-act="hold-no" data-id="${h.id}">Release</button><button class="btn sm go" data-act="hold-ok" data-id="${h.id}">${ic('check')}Confirm hold</button>` : h.state === 'proposal' ? `<button class="btn sm" data-act="hold-ok" data-id="${h.id}">Interested</button>` : chip(h.state === 'confirmed' ? 'Confirmed' : h.state === 'held' ? 'Held' : 'Released', h.state === 'released' ? '' : 'good')}</span></div>`;
 act('hold-ok', el => { const h = S.holds.find(x => x.id === el.dataset.id); h.state = h.state === 'proposal' ? 'requested' : 'held'; const a = S.approvals.find(x => x.for === 'pier' && x.state === 'waiting' && h.ev && x.ev === h.ev); if (a) a.state = 'approved'; trail(`Confirmed the ${h.opt.toLowerCase()} hold for ${h.date}`); if (h.ev) feed(h.ev, `Confirmed the venue hold for ${h.date}`); log('producer', `Santa Monica Pier confirmed the hold for ${h.date}`, h.ev); save(); toast('Hold confirmed. It becomes a booking when the contract is signed and the deposit lands.'); refresh(); });

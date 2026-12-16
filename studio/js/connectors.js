@@ -1,8 +1,8 @@
 // Connectors: one adapter per outside service, all with the same shape.
 // Each has a mock twin so the prototype runs on sample data; a real build sets an endpoint per connector
 // on the Studio API (keys never live in the browser).
-import { S, save, log, emit } from './store.js?v=7';
-import { CONNECTORS, SEGMENTS } from './data.js?v=7';
+import { S, save, log, emit } from './store.js?v=8';
+import { CONNECTORS, SEGMENTS } from './data.js?v=8';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 

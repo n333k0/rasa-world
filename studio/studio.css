@@ -488,3 +488,24 @@ button.chip{cursor:pointer}
   .types{grid-template-columns:1fr 1fr;gap:8px}.ty{flex-direction:column;align-items:flex-start;padding:8px}.ty img{width:100%;height:auto;aspect-ratio:16/9}
   .fs{font-size:10.5px}.fs span{text-wrap:balance}
 }
+
+/* voice: tap to talk. The wave only moves with transforms, so it stays smooth on phones. */
+.vbar{display:none;align-items:center;gap:10px;margin-top:10px}
+.comp.voice .vbar{display:flex}.comp.voice .crow{display:none}
+.comp.voice textarea{min-height:52px;color:#fff}
+.comp.voice textarea:placeholder-shown::placeholder{color:transparent}
+.vwave{flex:1;min-width:0;height:34px;display:flex;align-items:center;gap:3px;overflow:hidden}
+.vwave i{flex:1;max-width:5px;min-width:2px;height:100%;border-radius:3px;background:linear-gradient(180deg,#c3b2ff,#8fd3ff);transform:scaleY(.12);transform-origin:center;animation:vw 1.1s ease-in-out var(--d) infinite;will-change:transform}
+.comp.talk .vwave i{animation-duration:.42s}
+@keyframes vw{0%,100%{transform:scaleY(.12)}50%{transform:scaleY(var(--h))}}
+.comp:not(.talk) .vwave i{opacity:.55}
+.vbar small{flex:none;font-size:12.5px;color:var(--c3);white-space:nowrap}
+@media (max-width:520px){.vbar small{display:none}}
+@media (prefers-reduced-motion:reduce){.vwave i{animation:none;transform:scaleY(.4)}}
+
+/* sign-in: the RASA hero film behind the card. The card is a solid tint, not a live blur, so the film never makes it re-blur each frame. */
+.gvid{position:fixed;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.gshade{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(80% 70% at 50% 45%,rgba(11,9,18,.35),rgba(11,9,18,.78)),linear-gradient(180deg,rgba(11,9,18,.25),rgba(11,9,18,.7))}
+#gatebox .gate{position:relative;z-index:1}
+#gatebox .gcard{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(14,16,28,.78)}
+html.signedout .grain{display:none}
