@@ -85,8 +85,8 @@ img{display:block}
 .kicker{color:var(--c3);margin:0 0 16px}.kicker b{color:var(--c2);font-weight:400}
 h1.q{font:200 clamp(32px,3.3vw,52px)/1.06 var(--display);letter-spacing:-.035em;margin:0 0 16px}
 h1.q .ln{display:block;white-space:nowrap}
-h1.q .ln+.ln .w{background:linear-gradient(100deg,#b49cff 0%,#8fd3ff 30%,#c9f7e4 52%,#ffd6a8 74%,#ff9fd8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-h1.q .ln+.ln .w.spk{color:transparent!important;filter:drop-shadow(0 0 10px rgba(195,178,255,.6))}
+h1.q .ln+.ln .w.k{background:linear-gradient(100deg,#b49cff 0%,#8fd3ff 30%,#c9f7e4 52%,#ffd6a8 74%,#ff9fd8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1.q .ln+.ln .w.k.spk{color:transparent!important;filter:drop-shadow(0 0 10px rgba(195,178,255,.6))}
 .w{display:inline-block;opacity:0;transform:translateY(.42em);filter:blur(6px);transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s,color .35s,text-shadow .35s}
 .on .w,.gate.in .w{opacity:1;transform:none;filter:none}
 .w.spk{color:var(--cream)!important;text-shadow:0 0 22px rgba(195,178,255,.6)}
@@ -119,6 +119,9 @@ h1.q .ln+.ln .w.spk{color:transparent!important;filter:drop-shadow(0 0 10px rgba
 .on .flip{opacity:1;translate:0 0}.flip:active{scale:.97}
 .flip .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .9s var(--spring)}
 .flip[aria-pressed=true] .in{transform:rotateY(180deg)}
+.flip .beam{z-index:5;--bs:1.1;transition:opacity .5s var(--ease)}
+.flip[aria-pressed=true] .beam{opacity:1;transition-delay:.35s}
+.flip[aria-pressed=true]{box-shadow:0 0 0 1px rgba(255,255,255,.2),0 0 30px -6px rgba(143,211,255,.55),0 0 50px -14px rgba(195,178,255,.6)}
 .flip .fc{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;padding:12px 16px;display:flex;flex-direction:column;justify-content:flex-end}
 .flip .fr{transform:rotateY(0) translateZ(1px);background:rgba(24,22,32,.42);box-shadow:var(--rim);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur)}
 .flip:hover .fr{background:rgba(40,36,54,.55)}
@@ -192,7 +195,7 @@ h1.q .ln+.ln .w.spk{color:transparent!important;filter:drop-shadow(0 0 10px rgba
 .ah .mono{font:500 10px/1 var(--mono);letter-spacing:.18em;text-transform:uppercase}
 .ah p{margin:0}
 /* sidebar */
-.ah-sb{position:relative;flex:none;width:236px;display:flex;flex-direction:column;padding:18px 12px 12px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(var(--tn),.44);backdrop-filter:var(--ab);-webkit-backdrop-filter:var(--ab);box-shadow:var(--r)}
+.ah-sb{position:relative;z-index:2;flex:none;width:236px;display:flex;flex-direction:column;padding:18px 12px 12px;border-radius:26px;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015)),rgba(var(--tn),.44);backdrop-filter:var(--ab);-webkit-backdrop-filter:var(--ab);box-shadow:var(--r)}
 .ah-sbh{display:flex;align-items:center;gap:10px;margin:2px 6px 16px!important;font:500 19px/1 var(--display);letter-spacing:-.01em}
 .ah-sbh .mk{width:26px;height:26px}
 .ah-sbh .pin{width:14px;height:14px;margin-left:auto;fill:rgba(255,255,255,.85);stroke:none}
@@ -231,7 +234,7 @@ h1.q .ln+.ln .w.spk{color:transparent!important;filter:drop-shadow(0 0 10px rgba
 .ah-br .pal{margin-left:auto;display:flex;gap:4px}
 .ah-br .pal i{width:11px;height:24px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 /* main */
-.ah-main{position:relative;flex:1;min-width:0;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 40%),rgba(var(--tn),.34);backdrop-filter:var(--ab);-webkit-backdrop-filter:var(--ab);box-shadow:var(--r);overflow:hidden}
+.ah-main{position:relative;z-index:1;flex:1;min-width:0;border-radius:30px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 40%),rgba(var(--tn),.34);backdrop-filter:var(--ab);-webkit-backdrop-filter:var(--ab);box-shadow:var(--r);overflow:hidden}
 .ah-top{position:absolute;left:40px;right:26px;top:24px;display:flex;justify-content:flex-end}
 .ah-coord{position:absolute;right:0;top:0;color:rgba(245,243,238,.72)}
 .ah-tools{display:flex;align-items:center;gap:8px;margin-top:22px}
@@ -620,7 +623,7 @@ const STEPS = [
     vo:'name', say:()=>"Let's build your event brief. First, what's your name?",
     html:()=>`<label class="fld fade" style="transition-delay:.5s"><span class="mono">Full name</span><div class="inp glow"><input id="fName" autocomplete="name" placeholder="Full name" enterkeyhint="next"></div></label>`,
     ok:()=>S.name.trim().length>1 },
-  { id:'company', bg:{img:IMG+'final/carousel/pier-play-8104.webp'}, scene:'Pier Play', todo:'your company', next:'services',
+  { id:'company', hl:2, bg:{img:IMG+'final/carousel/pier-play-8104.webp'}, scene:'Pier Play', todo:'your company', next:'services',
     t:()=>[`Nice to meet you, ${first()||'friend'}.`,"Who are we creating for?"], sub:"Your company or brand. Add the website if you'd like.",
     vo:'company', say:()=>"Nice to meet you. Which company or brand are we creating for?",
     html:()=>`<div class="row fade" style="transition-delay:.5s">
@@ -632,10 +635,10 @@ const STEPS = [
     vo:'services', say:()=>"Which of our services do you want to explore? Pick everything that fits.",
     html:()=>`<div class="chips" id="cSvc">${SERVICES.map(([k,l],i)=>`<button class="chip glow" style="transition-delay:${.42+i*.04}s" aria-pressed="false" data-v="${k}"><span>${esc(l)}</span><span class="bx">${CK}</span></button>`).join('')}</div>`,
     ok:()=>S.services.length>0 },
-  { id:'needs', bg:{img:IMG+'rw/fwd-thrill-city-stage.webp'}, scene:'Thrill City', todo:'your event', next:'your email',
+  { id:'needs', hl:2, bg:{img:IMG+'rw/fwd-thrill-city-stage.webp'}, scene:'Thrill City', todo:'your event', next:'your email',
     t:()=>["Tell us about","your event needs."], sub:"What will you build with us? Pick any, then tell us more.",
     vo:'needs', say:()=>"Now, tell us about your event. What are you planning, and what do you want it to achieve?",
-    html:()=>`<div class="flips" id="cBuild">${BUILD.map(([k,l,src],i)=>`<div class="flip" role="button" tabindex="0" style="transition-delay:${.42+i*.05}s" aria-pressed="false" aria-label="${l}" data-v="${k}"><span class="in"><span class="fc fr"><b>${l}</b></span><span class="fc bf"><img src="${IMG+src}" alt=""><b>${l}</b><span class="ck">${CK}</span></span></span></div>`).join('')}</div>
+    html:()=>`<div class="flips" id="cBuild">${BUILD.map(([k,l,src],i)=>`<div class="flip" role="button" tabindex="0" style="transition-delay:${.42+i*.05}s" aria-pressed="false" aria-label="${l}" data-v="${k}"><span class="in"><span class="fc fr"><b>${l}</b></span><span class="fc bf"><img src="${IMG+src}" alt=""><b>${l}</b><span class="ck">${CK}</span></span></span><span class="beam"></span></div>`).join('')}</div>
       <div class="fade" style="transition-delay:.8s;margin-top:14px"><div class="inp glow lit" id="needsBox"><textarea id="fNeeds" placeholder="Dates, city, audience, budget range, the outcome you want…"></textarea></div><p class="note">The more you share, the sharper our first response.</p></div>`,
     ok:()=>S.needs.trim().length>0 || S.build.length>0 },
   { id:'email', bg:{img:IMG+'final/carousel/img-0459.webp'}, scene:'RASA Afters', todo:'your email', next:'send it',
@@ -768,12 +771,12 @@ function moveApp(){ appw.classList.add('mv'); clearTimeout(moveApp.t); moveApp.t
 
 /* steps */
 const stepsEl = $('#steps'); let cur = 0, busy = false;
-const words = (str, d0) => str.split(/\s+/).map((w,i)=>`<span class="w" style="transition-delay:${(d0+i*.055).toFixed(3)}s">${esc(w)}</span>`).join(' ');
+const words = (str, d0, hl=0) => { const ws = str.split(/\s+/); return ws.map((w,i)=>`<span class="w${hl && i >= ws.length-hl ? ' k' : ''}" style="transition-delay:${(d0+i*.055).toFixed(3)}s">${esc(w)}</span>`).join(' '); };
 function render(i){
   const s = STEPS[i], [a,b] = s.t(), na = a.split(/\s+/).length;
   const el = document.createElement('section'); el.className = 'step';
   el.innerHTML = `<p class="kicker mono">Start your event · <b>${i+1} of ${STEPS.length}</b></p>
-    <h1 class="q"><span class="ln">${words(a,.05)}</span><span class="ln">${words(b,.05+na*.055)}</span></h1>
+    <h1 class="q"><span class="ln">${words(a,.05)}</span><span class="ln">${words(b,.05+na*.055,s.hl||1)}</span></h1>
     <p class="sub">${words(s.sub,.35)}</p>${s.html()}`;
   stepsEl.appendChild(el); restore(el); wire(el); fit(el); return el;
 }
@@ -781,7 +784,7 @@ function render(i){
 function fit(el){ const h = el.querySelector('h1.q'); if (!h) return; h.style.fontSize = ''; const lines = [...h.querySelectorAll('.ln')];
   const base = parseFloat(getComputedStyle(h).fontSize), W = h.clientWidth;
   const k = Math.min(1, ...lines.map(l => W / Math.max(1, l.scrollWidth))); if (k < 1) h.style.fontSize = Math.max(20, Math.floor(base*k*.97))+'px';
-  const l2 = lines[1]; if (l2){ const ws = [...l2.querySelectorAll('.w')], lw = l2.scrollWidth || W; ws.forEach(w => { w.style.backgroundSize = lw+'px 100%'; w.style.backgroundPosition = (-w.offsetLeft + l2.offsetLeft)+'px 0'; }); } }
+  const l2 = lines[1]; if (l2){ const ws = [...l2.querySelectorAll('.w.k')]; if (ws.length){ const x0 = ws[0].offsetLeft, lw = Math.max(1, ws[ws.length-1].offsetLeft + ws[ws.length-1].offsetWidth - x0); ws.forEach(w => { w.style.backgroundSize = lw+'px 100%'; w.style.backgroundPosition = (-(w.offsetLeft - x0))+'px 0'; }); } } }
 async function go(i, dir=1){
   if (busy) return; busy = true;
   const old = stepsEl.querySelector('.step.on');
@@ -809,7 +812,11 @@ function wire(el){
     const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.classList.toggle('lit', on);
     S[key] = on ? [...S[key], b.dataset.v] : S[key].filter(x=>x!==b.dataset.v); sfx(snd || (on?'select':'deselect')); check(); }));
   multi('#cSvc','services'); multi('#cBuild','build','flip');
-  el.querySelectorAll('input').forEach(inp => inp.addEventListener('keydown', e => { if (e.key==='Enter'){ e.preventDefault(); const all=[...el.querySelectorAll('input')], k=all.indexOf(inp); if (STEPS[cur].ok()) next(); else if (all[k+1]) all[k+1].focus(); else nudge(); } }));
+  const fields = [...el.querySelectorAll('input,textarea')];
+  fields.forEach((inp,k) => { inp.setAttribute('enterkeyhint', k < fields.length-1 && !STEPS[cur].ok() ? 'next' : 'go');
+    inp.addEventListener('input', () => inp.setAttribute('enterkeyhint', k < fields.length-1 && !STEPS[cur].ok() ? 'next' : 'go'));
+    inp.addEventListener('keydown', e => { if ((e.key==='Enter' || e.keyCode===13) && !(inp.tagName==='TEXTAREA' && e.shiftKey)){ e.preventDefault();
+      if (STEPS[cur].ok()) next(); else if (fields[k+1]) fields[k+1].focus(); else nudge(); } }); });
 }
 function nudge(){ sfx('deselect'); const f = stepsEl.querySelector('.step.on .inp'); f && f.setAttribute('aria-invalid','true'); }
 function next(){ if (!STEPS[cur].ok()) return nudge(); if (cur < STEPS.length-1) go(cur+1,1); else finish(); }
