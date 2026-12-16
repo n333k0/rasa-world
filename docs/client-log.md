@@ -118,3 +118,7 @@ Every client request: what they asked, what we did, and whether it reached them.
   - App "RASA Studio" (logo + Studio) a todo lo ancho: debajo de "Build your event brief" al inicio, al lado de las preguntas en desktop y debajo en celular; cada etapa enciende su parte.
   - Final: la tarjeta del brief cae encima del Studio y se da vuelta sola.
   - Voz (ElevenLabs, voz "Diana"), música original (ElevenLabs Music) y foto de la anfitriona generadas; pendientes de copiar a voice/, sfx/music.mp3 y host.webp (no se pudieron descargar desde la sesión).
+- 62. Dueño (2026-12-15), onboarding /onboarding/ versión final (link oculto):
+  - Voz real de ElevenLabs ("Diana") en los 5 pasos y el cierre, música original de ElevenLabs de fondo (baja cuando habla), foto nueva de la anfitriona. La voz suena en iPhone también con el modo silencio.
+  - El Studio entra completo en el celular (se ajusta al ancho), la barra de abajo entra en pantalla, la tarjeta final se ajusta a la altura de la pantalla y se da vuelta sola.
+  - Revisado en 1440×900, 1280×720, 390×844 y 375×667, con sonido y sin sonido, sin errores.
