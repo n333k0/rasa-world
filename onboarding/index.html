@@ -93,8 +93,8 @@ h1.q{font:300 clamp(32px,3.3vw,52px)/1.06 var(--display);letter-spacing:-.035em;
 h1.q .ln{display:block;white-space:nowrap}
 h1.q .ln+.ln .w.k{padding:.08em .05em .22em;margin:-.08em -.05em -.22em;background:linear-gradient(100deg,#b49cff 0%,#8fd3ff 30%,#c9f7e4 52%,#ffd6a8 74%,#ff9fd8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 h1.q .ln+.ln .w.k.spk{color:transparent!important;filter:drop-shadow(0 0 10px rgba(195,178,255,.6))}
-.w{display:inline-block;opacity:0;transform:translateY(.42em);filter:blur(6px);transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s,color .35s,text-shadow .35s}
-.on .w,.gate.in .w{opacity:1;transform:none;filter:none}
+.w{display:inline-block;opacity:0;transform:translate3d(0,.42em,0);transition:opacity .7s var(--ease),transform .9s var(--ease),color .35s,text-shadow .35s}
+.on .w,.gate.in .w{opacity:1;transform:none}
 .w.spk{color:var(--cream)!important;text-shadow:0 0 22px rgba(195,178,255,.6)}
 .sub{color:var(--c2);font-size:16px;margin:0 0 24px;max-width:46ch;text-wrap:balance}
 .sub .snt{display:inline-block}
@@ -455,13 +455,19 @@ h1.q .ln+.ln .w.k.spk{color:transparent!important;filter:drop-shadow(0 0 10px rg
   .stage{position:relative;pointer-events:auto}
   .left{position:relative;left:auto;width:auto;padding:100px var(--gut) 18px}
   .appslot,.appslot2{position:relative;overflow:hidden;margin-left:12px;width:calc(100vw - 12px);transition:height .5s var(--ease)}
-  .appslot::after,.appslot2::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;z-index:10;pointer-events:none;background:linear-gradient(180deg,rgba(11,9,18,0),rgba(11,9,18,.6) 60%,rgba(11,9,18,.92))}
-  .appslot{margin-bottom:116px}
+  .appslot{margin-top:auto}
+  .stage{min-height:100svh}
+  .gate .appslot2{margin-top:auto!important}
+  .gate .quiet{margin-bottom:34px}
+  .appslot.rise,.appslot2.rise{animation:rise .8s var(--ease) both}
+  @keyframes rise{from{opacity:.0;transform:translate3d(0,28px,0)}}
+  .ah{--ab:blur(14px) saturate(140%)}
+  .ah.nudge{animation:none}
   .appslot .appw,.appslot2 .appw{position:absolute;left:0;top:0}
   .gate .appslot2{margin-top:34px;width:calc(100vw - 12px);align-self:flex-start;margin-left:0}
   .pslotM{display:none;justify-content:center;padding:96px 0 8px}
   .atmail .pslotM{display:flex}
-  .atmail .appslot{height:0!important;margin-bottom:116px}
+  .atmail .appslot{height:116px!important;visibility:hidden}
   .atmail .left{padding-top:10px}
   .pslot{display:none}
   .fin .appslot{visibility:hidden}
@@ -767,7 +773,7 @@ function layout(){
     if (appw.parentNode !== slot) slot.appendChild(appw);
     appw.style.left = appw.style.top = '';
     const s = Math.max(.34, Math.min(.52, vw / 930)); appw.style.setProperty('--s', s.toFixed(4)); appw.style.setProperty('--h', '760px');
-    slot.style.height = Math.round(760 * s * .86) + 'px';
+    slot.style.height = Math.round((760 - 26) * s) + 'px';
   } else {
     if (appw.parentNode !== document.body) document.body.insertBefore(appw, $('#pslot')); appw.style.removeProperty('--h');
     let s, l, t;
@@ -920,6 +926,7 @@ function stage(s){
   document.body.classList.toggle('atmail', mail); layout();
   if (mail && !was){ const p = $('#pass'); p.classList.remove('drop2','sweep'); void p.offsetWidth; p.classList.add('drop2','sweep'); setTimeout(frost, 1600); }
   ah.classList.remove('nudge'); void ah.offsetWidth; ah.classList.add('nudge');
+  if (mobile() && !mail){ const sl = $('#slotStep'); sl.classList.remove('rise'); void sl.offsetWidth; sl.classList.add('rise'); }
 }
 
 /* finish: the brief card lands on top of the studio and turns over by itself */
