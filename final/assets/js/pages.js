@@ -23,8 +23,13 @@
   // sections fade up as they arrive
   const rv = $$('[data-rv]');
   if ('IntersectionObserver' in window && !reduced) {
-    const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ob.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -8% 0px' });
+    const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ob.unobserve(e.target); } }), { threshold: 0, rootMargin: '0px 0px -10% 0px' });
     rv.forEach(s => ob.observe(s));
+    // safety (12-16): a block taller than the screen must never stay hidden; anything already passed shows too
+    let queued = false;
+    const sweep = () => { queued = false; let left = 0; rv.forEach(s => { if (s.classList.contains('in')) return; if (s.getBoundingClientRect().top < innerHeight * .95) { s.classList.add('in'); ob.unobserve(s); } else left++; }); if (!left) removeEventListener('scroll', onScroll); };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(sweep); } };
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('load', sweep); sweep();
   } else rv.forEach(s => s.classList.add('in'));
 
   // contact: the partnership question only shows for partnerships

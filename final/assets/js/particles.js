@@ -512,7 +512,10 @@ function size() {
   cam.left = 0; cam.right = W; cam.top = 0; cam.bottom = -H; cam.updateProjectionMatrix();
   U.uView.value.set(W, H); U.uPt.value = phone ? 1.25 : 1;
 }
-size(); addEventListener('resize', size);
+size();
+// phones (12-16): the address bar sliding in and out changes the height on every scroll; only rebuild on a real change
+let lastSz = [innerWidth, innerHeight];
+addEventListener('resize', () => { const [w, h] = lastSz; if (phone && Math.abs(innerWidth - w) < 2 && Math.abs(innerHeight - h) < 140) return; lastSz = [innerWidth, innerHeight]; size(); });
 
 let cur = Object.assign({}, DUST, { f: 0 }), prev = Object.assign({}, DUST, { f: 0 }), from = 7, to = 7, k = 1, hudOn = 0, last = performance.now(), time = 0;
 const shown = { x: cur.x, y: cur.y, size: cur.size, f: 0 };

@@ -437,7 +437,7 @@
     });
   };
   const placeSoon = () => requestAnimationFrame(placeEnd);
-  addEventListener('load', () => { placeSoon(); setTimeout(placeEnd, 1400); }); addEventListener('resize', placeSoon);
+  addEventListener('load', () => { placeSoon(); setTimeout(placeEnd, 1400); }); let lastW = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 2) return; lastW = innerWidth; placeSoon(); });   // phones: the address bar changes the height only; never move things mid-scroll
   if (document.fonts) document.fonts.ready.then(placeSoon);
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', () => { go(); placeSoon(); }) : (go(), placeSoon());
 })();
