@@ -100,3 +100,8 @@ Every client request: what they asked, what we did, and whether it reached them.
   - Home: grano de película sutil sobre el video (sin costo de velocidad).
   - Velocidad: three.js recortado y minificado (1,27 MB a 476 KB); todas las imágenes y videos que venían de rasaworld.com ahora están en el sitio (no se rompen cuando el dominio apunte acá); los dos videos pesados re-codificados (68 MB a 7 MB, 35 MB a 11 MB).
   - Texto: palabras que suben con un leve giro, eyebrows que cierran su espaciado, intros que entran suave (como Nights of Wonder).
+- 59. Dueño (2026-12-15), concepto nuevo, aparte del sitio: onboarding guiado con voz para "Work with us" en /onboarding/ (inspirado en el early access de askstudio.ai, con la marca RASA).
+  - Cinco pasos (nombre, marca, servicios, el evento, contacto) con voz que lee cada pregunta y resalta las palabras al hablar; micrófono para responder hablando (Chrome y Safari).
+  - Vista previa en vivo a la derecha (panel tipo Atelier/Tabulah) que se arma con cada respuesta; fondos con fotos de RASA que cambian por paso; tarjetas de tipo de evento que giran y muestran la foto.
+  - Sonidos sintetizados (sin archivos de audio) y ambiente suave; al final, pase de invitación holográfico que se inclina con el puntero y gira para mostrar el brief.
+  - Modo demo: todavía no envía el brief a team@rasa.world (SEND = false en el archivo).
