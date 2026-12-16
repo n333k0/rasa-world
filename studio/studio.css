@@ -59,7 +59,7 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 @media (hover:hover){.ni:hover{background:rgba(255,255,255,.05)}}
 .ni.on{color:#fff;background:var(--on);box-shadow:var(--ron)}
 .ni.live::after{content:"";position:absolute;left:30px;top:10px;width:6px;height:6px;border-radius:50%;background:#ff6b8a;box-shadow:0 0 0 3px rgba(255,107,138,.2);animation:pulse 1.8s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,107,138,0)}}
+@keyframes pulse{50%{opacity:.4}}
 .ask{position:relative;display:flex;align-items:center;gap:9px;width:100%;height:42px;margin:8px 0 2px;padding:0 6px 0 12px;border-radius:999px;font-size:13.5px;color:rgba(245,243,238,.86);background:rgba(5,7,11,.42);box-shadow:var(--r);text-align:left}
 .ask .rl{width:20px;height:12px}
 .ask kbd{margin-left:auto;font:500 10px/1 var(--mono);color:var(--c3);padding:5px 7px;border-radius:8px;background:var(--g);box-shadow:var(--r)}
@@ -109,11 +109,10 @@ svg.i{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;border-radius:999px;font:500 13.5px/1 var(--body);white-space:nowrap;background:rgba(255,255,255,.08);box-shadow:var(--r);color:#fff;text-decoration:none;transition:transform .25s var(--spring),background .3s}
 .btn:active{transform:scale(.96)}
 @media (hover:hover){.btn:hover{background:rgba(255,255,255,.13)}}
-.btn.pri{background:var(--holo);background-size:200% 100%;color:var(--ink);box-shadow:none;animation:hol 9s linear infinite}
+.btn.pri{background:var(--holo);background-size:200% 100%;background-position:30% 0;color:var(--ink);box-shadow:none}
 .btn.sm{height:32px;padding:0 12px;font-size:12.5px}
 .btn.go{background:#f5f3ee;color:var(--ink);box-shadow:none}
 .btn svg.i{width:15px;height:15px}
-@keyframes hol{to{background-position:-200% 0}}
 .chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;font:500 12px/1 var(--body);white-space:nowrap;color:var(--c2);background:var(--g);box-shadow:var(--r)}
 .chip i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
 .chip.good{color:var(--good)}.chip.warn{color:var(--warn)}.chip.bad{color:var(--bad)}.chip.acc2{color:var(--acc)}.chip.sky{color:var(--sky)}
@@ -198,19 +197,21 @@ button.li{width:100%;text-align:left}
 .ri small{display:block;font-size:12px;color:var(--c3);margin-top:2px}
 
 /* AI: the beam that runs round whatever an agent is working on */
-@property --ba{syntax:'<angle>';inherits:true;initial-value:0deg}
-@keyframes ba{to{--ba:360deg}}
-.beam{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .6s var(--ease)}
-.beam.on,.working>.beam{opacity:1;animation:ba 2.6s linear infinite}
-.beam::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;opacity:.9;
-  background:conic-gradient(from var(--ba),transparent 0 54%,rgba(255,255,255,.12) 57%,rgba(255,255,255,.45) 61%,rgba(255,255,255,.9) 66%,rgba(255,255,255,.45) 71%,rgba(255,255,255,.12) 75%,transparent 78%),
-   radial-gradient(90px 44px at 32% 0,#8fd3ff,transparent),radial-gradient(70px 36px at 10% 0,#b49cff,transparent),radial-gradient(40px 80px at 0 66%,#c9f7e4,transparent),
-   radial-gradient(200px 36px at 74% 100%,#8fd3ff,transparent),radial-gradient(90px 28px at 52% 100%,#b49cff,transparent),radial-gradient(80px 36px at 94% 0,#ff9fd8,transparent),radial-gradient(52px 50px at 100% 28%,#c9f7e4,transparent);
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-.beam::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:.8;
-  background:radial-gradient(64px 36px at 32% -6%,rgba(143,211,255,.45),transparent),radial-gradient(170px 30px at 74% 100%,rgba(143,211,255,.45),transparent),radial-gradient(68px 30px at 94% 0,rgba(255,159,216,.4),transparent),radial-gradient(48px 44px at 100% 28%,rgba(201,247,228,.4),transparent);
-  -webkit-mask:conic-gradient(from var(--ba),transparent 0 30%,rgba(0,0,0,.35) 44%,#000 52% 80%,rgba(0,0,0,.35) 86%,transparent 95%);mask:conic-gradient(from var(--ba),transparent 0 30%,rgba(0,0,0,.35) 44%,#000 52% 80%,rgba(0,0,0,.35) 86%,transparent 95%)}
-@media (prefers-reduced-motion:reduce){.beam.on,.working>.beam{animation:none}}
+/* Built so the GPU only rotates a ready-made layer: the ring is a static mask, the light inside it spins with a transform.
+   (The old version re-coloured the whole box every frame and froze the sign-in on laptops.) */
+.beam{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;opacity:0;transition:opacity .6s var(--ease);overflow:hidden;container-type:size;padding:1.5px;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.beam.on,.working>.beam{opacity:1}
+.beam::before{content:"";position:absolute;inset:0;opacity:.9;
+  background:radial-gradient(90px 44px at 32% 0,#8fd3ff,transparent),radial-gradient(70px 36px at 10% 0,#b49cff,transparent),radial-gradient(40px 80px at 0 66%,#c9f7e4,transparent),
+   radial-gradient(200px 36px at 74% 100%,#8fd3ff,transparent),radial-gradient(90px 28px at 52% 100%,#b49cff,transparent),radial-gradient(80px 36px at 94% 0,#ff9fd8,transparent),radial-gradient(52px 50px at 100% 28%,#c9f7e4,transparent)}
+.beam::after{content:"";position:absolute;left:50%;top:50%;width:300%;aspect-ratio:1;transform:translate(-50%,-50%);will-change:transform;
+  background:conic-gradient(transparent 0 54%,rgba(255,255,255,.12) 57%,rgba(255,255,255,.45) 61%,rgba(255,255,255,.9) 66%,rgba(255,255,255,.45) 71%,rgba(255,255,255,.12) 75%,transparent 78%);
+  animation:ba 2.6s linear infinite paused}
+@supports (width:hypot(1px,1px)){.beam::after{width:hypot(100cqw,100cqh)}}
+.beam.on::after,.working>.beam::after{animation-play-state:running}
+@keyframes ba{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.beam::after{animation:none}}
 
 /* composer */
 .comp{position:relative;padding:18px 14px 14px 18px;border-radius:24px;background:rgba(5,7,11,.5);box-shadow:var(--r)}
@@ -337,7 +338,7 @@ select.inp{appearance:none;-webkit-appearance:none}
   .tabbar a,.tabbar button{flex:1;display:grid;place-items:center;align-content:center;gap:4px;border-radius:26px;font-size:10.5px;color:var(--c2);text-decoration:none}
   .tabbar svg.i{width:20px;height:20px}
   .tabbar .on{background:var(--on);color:#fff;box-shadow:var(--ron)}
-  .tabbar .tc{flex:none;width:58px;height:52px;align-self:center;margin:0 2px;border-radius:26px;position:relative;display:grid;place-items:center;color:var(--ink);background:var(--holo);background-size:220% 100%;animation:hol 9s linear infinite;box-shadow:0 10px 26px -10px rgba(180,156,255,.8)}
+  .tabbar .tc{flex:none;width:58px;height:52px;align-self:center;margin:0 2px;border-radius:26px;position:relative;display:grid;place-items:center;color:var(--ink);background:var(--holo);background-size:220% 100%;background-position:30% 0;box-shadow:0 10px 26px -10px rgba(180,156,255,.8)}
   .tabbar .tc svg.i{width:22px;height:22px}
   .tabbar .tc::after{content:"";position:absolute;inset:-5px;border-radius:31px;box-shadow:0 0 0 1px rgba(255,255,255,.14);pointer-events:none}
   .sheet{top:auto;bottom:0;left:0;width:100%;max-height:88vh;border-radius:28px 28px 0 0;transform:translateY(30px);padding-bottom:env(safe-area-inset-bottom)}
