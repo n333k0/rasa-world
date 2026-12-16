@@ -282,8 +282,8 @@ h1.q .l2{color:var(--c3)}
 .gate.in .w{opacity:1;transform:none;filter:none}
 
 /* ---------- done / pass ---------- */
-.done{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:90px var(--gut) 40px;pointer-events:none;opacity:0;transition:opacity 1s var(--ease)}
-.fin .done{opacity:1;pointer-events:auto}
+.done{position:fixed;inset:0;z-index:20;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:40px;padding:90px var(--gut) 40px;pointer-events:none;opacity:0;visibility:hidden;transition:opacity 1s var(--ease),visibility 1s}
+.fin .done{opacity:1;pointer-events:auto;visibility:visible}
 .fin .left,.fin .right,.fin .dock .nav{opacity:0;pointer-events:none;transition:opacity .6s}
 .fin .right{transform:translateX(80px);transition:opacity .6s,transform 1s var(--ease)}
 .done .kicker{color:var(--acc)}
