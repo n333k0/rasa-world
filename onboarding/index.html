@@ -75,7 +75,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 /* ---------- stage ---------- */
 .stage{position:fixed;inset:0;z-index:10;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(24px,4vw,64px);padding:0 0 0 var(--gut);align-items:center}
-.left{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;padding:100px 0 128px;max-width:600px}
+.left{position:relative;height:100%;display:flex;flex-direction:column;justify-content:center;padding:100px 0 128px;max-width:640px}
 .later .count{display:none}
 .count{display:inline-flex;align-items:center;gap:12px;align-self:flex-start;height:50px;padding:0 20px 0 18px;border-radius:99px;margin-bottom:22px;transition:opacity .6s,transform .6s var(--ease)}
 .count .dot{width:7px;height:7px;border-radius:50%;background:var(--cream);box-shadow:0 0 12px var(--acc)}
@@ -89,8 +89,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .step.out{opacity:0;transform:translateY(-22px);filter:blur(10px);transition-duration:.45s}
 .kicker{color:var(--c3);margin:0 0 18px}
 .kicker b{color:var(--c2);font-weight:400}
-h1.q{font:200 clamp(38px,4.3vw,66px)/1.02 var(--display);letter-spacing:-.035em;margin:0 0 20px;text-wrap:balance}
-h1.q .l2{display:block;color:var(--c3)}
+h1.q{font:200 clamp(32px,3.5vw,54px)/1.06 var(--display);letter-spacing:-.035em;margin:0 0 20px;text-wrap:balance}
+h1.q .l1,h1.q .l2{display:block}
+h1.q .l2{color:var(--c3)}
 .w{display:inline-block;opacity:0;transform:translateY(.42em);filter:blur(6px);transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s,color .35s}
 .on .w{opacity:1;transform:none;filter:none}
 .w.spk{color:var(--cream)!important;text-shadow:0 0 22px rgba(195,178,255,.55)}
@@ -552,9 +553,9 @@ const STEPS = [
         <label class="fld"><span class="mono">When <i>Optional</i></span><div class="inp beam"><input id="fWhen" placeholder="Spring 2027"></div></label></div>`,
     ok:()=>!!S.type && !!S.guests },
   { id:'contact', bg:{img:IMG+'final/carousel/img-0459.webp'},
-    t:()=>[`Last thing, ${S.first||'friend'}.`,"Where do we send your invitation?"],
+    t:()=>[`Last thing, ${S.first||'friend'}.`,"Where should we send it?"],
     sub:()=>"A real reply from our producers, not a template.",
-    say:()=>`Last thing, ${S.first||'friend'}. Where do we send your invitation?`,
+    say:()=>`Last thing, ${S.first||'friend'}. Where should we send your invitation?`,
     html:()=>`<div class="row fade" style="transition-delay:.5s">
       <label class="fld"><span class="mono">Email</span><div class="inp beam"><input id="fEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@brand.com"></div></label>
       <label class="fld"><span class="mono">Phone <i>Optional</i></span><div class="inp beam"><input id="fPhone" type="tel" autocomplete="tel" placeholder="+1"></div></label></div>
@@ -770,7 +771,7 @@ function render(i){
   const el = document.createElement('section'); el.className='step'; el.dataset.id = s.id;
   const na = a.split(/\s+/).length;
   el.innerHTML = `<p class="kicker mono">Start your event · <b>${i+1} of ${STEPS.length}</b></p>
-    <h1 class="q">${words(a,'',.05)} <span class="l2">${words(b,'',.05+na*.055)}</span></h1>
+    <h1 class="q"><span class="l1">${words(a,'',.05)}</span> <span class="l2">${words(b,'',.05+na*.055)}</span></h1>
     <p class="sub">${words(s.sub(),'',.35)}</p>${s.html()}`;
   stepsEl.appendChild(el); wire(el, s); return el;
 }
