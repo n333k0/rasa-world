@@ -122,3 +122,4 @@ Every client request: what they asked, what we did, and whether it reached them.
   - Voz real de ElevenLabs ("Diana") en los 5 pasos y el cierre, música original de ElevenLabs de fondo (baja cuando habla), foto nueva de la anfitriona. La voz suena en iPhone también con el modo silencio.
   - El Studio entra completo en el celular (se ajusta al ancho), la barra de abajo entra en pantalla, la tarjeta final se ajusta a la altura de la pantalla y se da vuelta sola.
   - Revisado en 1440×900, 1280×720, 390×844 y 375×667, con sonido y sin sonido, sin errores.
+- 63. Dueño (2026-12-15), onboarding: segunda línea de cada pregunta en el degradé RASA; barra de navegación en celular como la del sitio (pastilla de vidrio con borde fino); Studio de inicio más ancho; Studio en celular simplificado (sin textos apretados ni superpuestos, y sin que iPhone agrande la letra).

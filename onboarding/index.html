@@ -23,6 +23,7 @@
   --gut:57.6px;color-scheme:dark}
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--cream);overflow:hidden}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
 ::selection{background:rgba(195,178,255,.35)}
@@ -78,7 +79,8 @@ img{display:block}
 .kicker{color:var(--c3);margin:0 0 16px}.kicker b{color:var(--c2);font-weight:400}
 h1.q{font:200 clamp(32px,3.3vw,52px)/1.06 var(--display);letter-spacing:-.035em;margin:0 0 16px}
 h1.q .ln{display:block;white-space:nowrap}
-h1.q .ln+.ln{color:var(--c3)}
+h1.q .ln+.ln .w{background:linear-gradient(100deg,#b49cff 0%,#8fd3ff 30%,#c9f7e4 52%,#ffd6a8 74%,#ff9fd8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1.q .ln+.ln .w.spk{color:transparent!important;filter:drop-shadow(0 0 10px rgba(195,178,255,.6))}
 .w{display:inline-block;opacity:0;transform:translateY(.42em);filter:blur(6px);transition:opacity .7s var(--ease),transform .9s var(--ease),filter .7s,color .35s,text-shadow .35s}
 .on .w,.gate.in .w{opacity:1;transform:none;filter:none}
 .w.spk{color:var(--cream)!important;text-shadow:0 0 22px rgba(195,178,255,.6)}
@@ -315,16 +317,22 @@ h1.q .ln+.ln{color:var(--c3)}
   :root{--gut:20px}
   html,body{overflow:auto;height:auto;min-height:100%}
   .hd{padding:12px 8px 0}
-  .nbar{height:58px;padding:8px 8px 8px 22px;border-radius:29px;background:rgba(12,12,16,.5);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+  .nbar{height:58px;padding:8px 8px 8px 22px;border-radius:29px;background:linear-gradient(90deg,rgba(12,12,16,.72),rgba(18,20,24,.6) 55%,rgba(12,12,16,.72));border:1px solid rgba(255,255,255,.13);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+  .snd,.burger{width:42px;height:42px;background:rgba(236,225,253,.14)}
   .logo{width:40px;height:24px}
   .hb{margin-left:auto;display:flex;gap:8px}.wwu{display:none}.burger{display:grid}
   .stage{position:relative;pointer-events:auto}
   .left{position:relative;left:auto;width:auto;padding:100px var(--gut) 18px}
-  .appslot{padding:0 var(--gut) 120px;overflow:hidden}
-  .appslot .appw,.gate .appslot2 .appw{position:relative;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:700px;zoom:var(--z,.5)}
-  .appslot .app,.appslot2 .app{grid-template-columns:168px minmax(0,1fr);height:560px}
-  .appslot .hello,.appslot2 .hello{font-size:34px}
+  .appslot{padding:0 12px 120px;overflow:hidden}
+  .appslot .appw,.gate .appslot2 .appw{position:relative;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:640px;zoom:var(--z,.5)}
+  .appslot .app,.appslot2 .app{grid-template-columns:176px minmax(0,1fr);height:560px}
+  .appslot .hello,.appslot2 .hello{font-size:36px}
   .appslot .cards,.appslot2 .cards{grid-template-columns:1fr 1fr}
+  .appslot .scene,.appslot2 .scene,.appslot .side .top em,.appslot2 .side .top em,.appslot .setup .nx,.appslot2 .setup .nx,.appslot .recent span:nth-child(n+3),.appslot2 .recent span:nth-child(n+3),.appslot .insp .ph:nth-child(n+3),.appslot2 .insp .ph:nth-child(n+3){display:none}
+  .appslot .setup .br,.appslot2 .setup .br{flex:1}
+  .appslot .dy:nth-child(n+7),.appslot2 .dy:nth-child(n+7){display:none}
+  .appslot .mtop .mono,.appslot2 .mtop .mono{white-space:nowrap}
+  .appslot .tm em,.appslot2 .tm em{display:none}
   .appslot .appw.rise{animation:rise 1s var(--ease) both}
   .appslot .app{transform:none;opacity:1}
   .sub{font-size:15.5px;margin-bottom:20px}
@@ -339,7 +347,9 @@ h1.q .ln+.ln{color:var(--c3)}
   .host .pb{width:20px;height:20px}
   .gate{padding-top:104px;position:absolute;min-height:100svh}
   .gate .appslot2{margin-top:36px;width:100%;overflow:hidden;text-align:left}
-  .gate .appslot2{padding:0 var(--gut)}
+  .gate .appslot2{padding:0}
+  .gate{padding-left:12px;padding-right:12px}
+  .gate h2,.gate p.l{padding:0 8px}
   .done{position:fixed;overflow:auto;justify-content:flex-start;padding:96px 18px 110px}
   .fin .appw{display:none}
   .pass{width:min(300px,78vw)}
@@ -598,7 +608,7 @@ STEPS.forEach(s=>{ const i=new Image(); i.src=s.bg.img; }); BUILD.forEach(t=>{ c
 
 /* the studio app sits under the intro, beside the questions, then behind the brief card */
 const appw = $('#appw');
-function fitApp(){ if (!mobile()) { appw.style.removeProperty('--z'); return; } const slot = appw.parentNode; const w = (slot && slot.clientWidth) ? slot.clientWidth - 2*parseFloat(getComputedStyle(slot).paddingLeft||0) : innerWidth-40; appw.style.setProperty('--z', Math.min(1, w/700).toFixed(4)); }
+function fitApp(){ if (!mobile()) { appw.style.removeProperty('--z'); return; } const slot = appw.parentNode; const w = (slot && slot.clientWidth) ? slot.clientWidth - 2*parseFloat(getComputedStyle(slot).paddingLeft||0) : innerWidth-40; appw.style.setProperty('--z', Math.min(1, w/640).toFixed(4)); }
 function place(){ const where = document.body.classList.contains('atgate') ? '#slotGate' : '#slotStep';
   if (mobile()){ const slot = $(where); if (appw.parentNode !== slot) slot.appendChild(appw); if (document.body.classList.contains('fin')) document.body.appendChild(appw); }
   else if (appw.parentNode !== document.body) document.body.insertBefore(appw, $('#done')); fitApp(); }
@@ -618,7 +628,8 @@ function render(i){
 // every question stays on two lines
 function fit(el){ const h = el.querySelector('h1.q'); if (!h) return; h.style.fontSize = ''; const lines = [...h.querySelectorAll('.ln')];
   const base = parseFloat(getComputedStyle(h).fontSize), W = h.clientWidth;
-  const k = Math.min(1, ...lines.map(l => W / Math.max(1, l.scrollWidth))); if (k < 1) h.style.fontSize = Math.max(20, Math.floor(base*k*.97))+'px'; }
+  const k = Math.min(1, ...lines.map(l => W / Math.max(1, l.scrollWidth))); if (k < 1) h.style.fontSize = Math.max(20, Math.floor(base*k*.97))+'px';
+  const l2 = lines[1]; if (l2){ const ws = [...l2.querySelectorAll('.w')], lw = l2.scrollWidth || W; ws.forEach(w => { w.style.backgroundSize = lw+'px 100%'; w.style.backgroundPosition = (-w.offsetLeft + l2.offsetLeft)+'px 0'; }); } }
 async function go(i, dir=1){
   if (busy) return; busy = true;
   const old = stepsEl.querySelector('.step.on');
