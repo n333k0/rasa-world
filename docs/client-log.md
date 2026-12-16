@@ -105,3 +105,9 @@ Every client request: what they asked, what we did, and whether it reached them.
   - Vista previa en vivo a la derecha (panel tipo Atelier/Tabulah) que se arma con cada respuesta; fondos con fotos de RASA que cambian por paso; tarjetas de tipo de evento que giran y muestran la foto.
   - Sonidos sintetizados (sin archivos de audio) y ambiente suave; al final, pase de invitación holográfico que se inclina con el puntero y gira para mostrar el brief.
   - Modo demo: todavía no envía el brief a team@rasa.world (SEND = false en el archivo).
+- 60. Dueño (2026-12-15), onboarding /onboarding/ rehecho sobre el formulario real de "Start your event brief":
+  - Mismos campos y opciones del sitio: nombre completo, empresa/marca, web, los 10 servicios exactos, "What will you build with us?" (tarjetas que giran con foto) y "Tell us about your event needs"; el email al final. Textos del sitio ("Build your event brief", "It's your turn", "Your brief is in. We'll reply with an invitation to meet.").
+  - Preguntas siempre en dos líneas (también en celular). Barra de abajo única: cara de la anfitriona (toca para volver a escuchar), atrás, etapas y Continue.
+  - App Atelier a la derecha que se arma con cada respuesta (saludo con el nombre, espacio de la marca, equipo por servicio, inspiración, calendario con la llamada de intro) y resalta la parte de cada etapa.
+  - Barra superior como la del sitio, con "Work with us" con el brillo animado. Sonidos nuevos grabados (sfx/) y ambiente.
+  - Voz: preparada para las grabaciones de ElevenLabs en voice/ (pendientes); mientras tanto usa la voz del dispositivo.
