@@ -373,7 +373,7 @@ select.inp{appearance:none;-webkit-appearance:none}
 
 /* ---------- accounts: sign-in, account menu, preview-as */
 [hidden]{display:none!important}
-html.out .shell,html.out .tabbar,html.out .toasts~.sheet{display:none}
+html.signedout .shell,html.signedout .tabbar{display:none}
 .gate{min-height:100svh;display:grid;place-items:center;padding:28px 16px}
 .gcard{position:relative;width:min(560px,100%);padding:30px 28px 26px;border-radius:32px;background:var(--panel);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--r),0 40px 80px -40px rgba(0,0,0,.8)}
 .gcard>:not(.beam){position:relative;z-index:4}

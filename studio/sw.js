@@ -1,6 +1,6 @@
 // Offline shell: Studio's own files are cached so Live mode keeps working without signal.
-const V = 'studio-r3';
-const CORE = ['./', 'index.html', 'studio.css?r=3', 'js/app.js?v=3', 'js/store.js?v=3', 'js/scenes.js?v=3', 'js/agent.js?v=3', 'js/assist.js?v=3', 'js/accounts.js?v=3', 'js/world.js?v=3', 'js/routes.js?v=3', 'js/bus.js?v=3', 'js/parts.js?v=3', 'js/hq.js?v=3', 'js/portals.js?v=3', 'js/connectors.js?v=3', 'js/ui.js?v=3', 'js/data.js?v=3', 'img/bg-home.webp', 'img/bg-live.webp'];
+const V = 'studio-r4';
+const CORE = ['./', 'index.html', 'studio.css?r=4', 'js/app.js?v=4', 'js/store.js?v=4', 'js/scenes.js?v=4', 'js/agent.js?v=4', 'js/assist.js?v=4', 'js/accounts.js?v=4', 'js/world.js?v=4', 'js/routes.js?v=4', 'js/bus.js?v=4', 'js/parts.js?v=4', 'js/hq.js?v=4', 'js/portals.js?v=4', 'js/connectors.js?v=4', 'js/ui.js?v=4', 'js/data.js?v=4', 'img/bg-home.webp', 'img/bg-live.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
