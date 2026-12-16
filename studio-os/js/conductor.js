@@ -1,8 +1,8 @@
 // The Conductor: one bar for everything. Ask answers from your data with sources, Build arranges windows,
 // Do writes a plan with an action class on every step; read and write steps run, send and spend steps wait in Needs you.
-import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render } from './core.js?v=2';
-import { CH, AGENTS } from './data.js?v=2';
-import { KINDS, propose, brainAnswer } from './kinds.js?v=2';
+import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render } from './core.js?v=4';
+import { CH, AGENTS } from './data.js?v=4';
+import { KINDS, propose, brainAnswer } from './kinds.js?v=4';
 
 export const C = { mode: 'ask', plan: null, busy: false };
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -12,9 +12,23 @@ const KIND_WORDS = { social: ['social', 'posts', 'calendar'], inbox: ['inbox', '
 function say(html, who = 'crew', agent) { S.chat.push({ who, html, agent }); if (S.chat.length > 60) S.chat.splice(0, S.chat.length - 60); }
 const by = a => a ? `<span class="by">${esc(AGENTS.find(x => x.id === a)?.name || a)}</span>` : '';
 
-export function ask(q) {
-  q = String(q || '').trim(); if (!q) return; const t = ' ' + q.toLowerCase() + ' ', e = cur();
-  say(esc(q), 'me'); C.plan = null;
+const fsize = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+export const fchips = fs => fs.length ? `<div class="fchips">${fs.map(f => `<span class="att">${ic('file')}<b>${esc(f.name)}</b><small>${fsize(f.size)}</small></span>`).join('')}</div>` : '';
+const RUN = /^\s*(yes|yeah|yep|run( it| the plan)?|go( ahead)?|do it|ok(ay)?|sure|approve( it)?|sounds good)\b/i;
+
+export function ask(q, files = []) {
+  q = String(q || '').trim(); if (!q && !files.length) return; const t = ' ' + q.toLowerCase() + ' ', e = cur();
+  // “yes, run it”: runs the plan that's on the table
+  if (C.plan && q && !files.length && RUN.test(q)) { const id = C.plan.id; say(esc(q), 'me'); runPlan(id); say('Done: the plan ran. Anything that posts, sends or spends is waiting in <b>Needs you</b>.<div class="ca"><button class="btn sm" data-act="tray">Open Needs you</button></div>'); return done(); }
+  say(esc(q) + fchips(files), 'me'); C.plan = null;
+  // files: filed in the Brain, so the crew can answer from them
+  if (files.length) {
+    S.uploads = S.uploads || [];
+    files.forEach(f => S.uploads.unshift({ id: nid('u'), title: f.name, kind: 'Added by you · ' + fsize(f.size), ev: e?.id, text: f.text || `${f.name}: added ${new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}.`, up: true }));
+    S.uploads.splice(30); receipt('You', 'write', `Added ${files.length === 1 ? files[0].name : files.length + ' files'} to the Brain`, e?.id);
+    const readable = files.filter(f => f.text).length;
+    if (!q) { say(`Filed ${files.length === 1 ? `<b>${esc(files[0].name)}</b>` : `<b>${files.length} files</b>`} in the Brain for ${esc(e?.name || 'this event')}.${readable ? ' I can answer from it now: ask me anything in it.' : ' The crew uses it as a reference; text files can be searched right away.'}<div class="ca"><button class="btn sm" data-open="brain">Open the Brain</button></div>`); return done(); }
+  }
   // the guide: where to start, what's next
   if (/(guide|how does (this|it) work|where do i start|what'?s next|next step|walk me through|show me how|^ help $| help me )/.test(t)) {
     window.__os.openWin('guide');
@@ -90,7 +104,10 @@ function plan(agent, intro, steps, run) {
   say(`${by(agent)}${esc(intro)}<div class="plan" data-plan="${C.plan.id}"><ol>${steps.map(([c, l, d]) => `<li>${cls(c)}<span><b>${esc(l)}</b><small>${esc(d)}</small></span></li>`).join('')}</ol><div class="row"><span class="muted sm fl">${steps.some(s => s[0] === 'send' || s[0] === 'spend') ? 'Send and spend steps wait for your approval.' : 'Runs right away.'}</span><button class="btn sm pri" data-act="plan-run" data-id="${C.plan.id}">${ic('play')}Run plan</button></div></div>`, 'crew', agent);
   void cost; return done();
 }
-act('plan-run', el => { if (!C.plan || C.plan.id !== el.dataset.id) { toast('That plan already ran.'); return; }
-  const open = C.plan.run() || []; C.plan = null; el.closest('.plan')?.classList.add('ran');
-  const last = S.chat[S.chat.length - 1]; if (last) last.html = last.html.replace('class="plan"', 'class="plan ran"').replace(/<button class="btn sm pri" data-act="plan-run"[^]*?<\/button>/, '<span class="chip good"><i></i>Ran</span>');
-  save(); open.forEach(k => window.__os.openWin(k, true)); render(); toast('Plan ran. Anything that sends or spends is waiting in Needs you.'); });
+export function runPlan(id, el) {
+  if (!C.plan || C.plan.id !== id) { toast('That plan already ran.'); return false; }
+  const open = C.plan.run() || []; C.plan = null; el?.closest?.('.plan')?.classList.add('ran');
+  const m = [...S.chat].reverse().find(x => x.html.includes(`data-plan="${id}"`)); if (m) m.html = m.html.replace('class="plan"', 'class="plan ran"').replace(/<button class="btn sm pri" data-act="plan-run"[^]*?<\/button>/, '<span class="chip good"><i></i>Ran</span>');
+  save(); open.forEach(k => window.__os.openWin(k, true)); render(); toast('Plan ran. Anything that sends or spends is waiting in Needs you.'); return true;
+}
+act('plan-run', el => runPlan(el.dataset.id, el));

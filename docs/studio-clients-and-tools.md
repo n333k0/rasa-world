@@ -101,3 +101,12 @@ keeps its own state (`localStorage` key `rasa-os-v1`), so the two never mix.
 - Tooltips (`studio/js/tips.js`, also in Studio OS): `data-tip`, `title` or an icon button's `aria-label`.
 - Studio OS: a Demo guide window, "Play RASA's delivery" on briefs, "Play v2" after changes, and the Conductor
   answers "what's next" and "deliver the draft".
+
+## Voice, conversation, files and the animated tour (Studio 14, Studio OS 4)
+
+- **Conversation mode (both apps).** The wave button in any composer (Studio 1) or in the Conductor bar (Studio OS) opens a full-screen voice call with the crew. It listens, notices when you stop talking, answers out loud and listens again. Tap the circle to interrupt or to finish speaking, mute the mic, type instead, or say "stop" to end. In Studio OS, "run it" runs the plan on the table; in Studio 1, "create it" sends the drafted event. Code: `studio/js/talk.js` (shared), spoken by `studio/js/speak.js`.
+- **Dictation.** Studio 1: the mic in each composer, as before. Studio OS: the mic in the Conductor bar. Tap it again to send, Esc cancels, and the answer is read out loud. The browser's speech-to-text is used where it works. Elsewhere (Brave, Firefox), Whisper runs on the device after a one-time download.
+- **The voice.** With an ElevenLabs key saved in Connections (kept only in that browser), replies use the natural voice. Otherwise they use the best voice the device has.
+- **Files.** Studio 1: + in any composer (as before). Studio OS: + in the Conductor, drag and drop, paste, or "Add files" in the Brain. Files are filed in the Brain for the current event. Text files (.txt, .md, .csv, .json) can be asked about right away, with the source cited.
+- **The tour (Studio OS).** It opens on a first visit; to replay it, use Tour in the top bar or the rail, or Play in the Guide. ▶ Play runs it on its own and Next/Back step through it. An animated cursor moves to each button and clicks it. Every view is covered: Space, Grid, Focus and Chat. So are layouts, the Conductor writing and running a plan, RASA's delivery, Needs you, Apps, Agents, the Brain answering the curfew question, Activity and Settings. `?tour=0` in the URL skips the first-visit offer.
+

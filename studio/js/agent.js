@@ -1,11 +1,11 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
-import { isHQ } from './accounts.js?v=13';
-import { assist, JOURNEY, journey } from './assist.js?v=13';
-import { S, save, log, ev, nextId, emit } from './store.js?v=13';
-import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=13';
-import { adapters } from './connectors.js?v=13';
-import { money, num, pct, day, esc } from './ui.js?v=13';
+import { isHQ } from './accounts.js?v=14';
+import { assist, JOURNEY, journey } from './assist.js?v=14';
+import { S, save, log, ev, nextId, emit } from './store.js?v=14';
+import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=14';
+import { adapters } from './connectors.js?v=14';
+import { money, num, pct, day, esc } from './ui.js?v=14';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const has = (t, ...w) => w.some(x => t.includes(x));

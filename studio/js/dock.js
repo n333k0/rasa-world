@@ -1,14 +1,15 @@
 // The agent panel: always one tap away on the right (⌘J), it squeezes the page instead of covering it on wide screens
 // and goes full screen on phones. It keeps chats as sessions per person and account, starts a new one whenever you
 // ask from a page, takes files and photos, and listens like Claude: tap the mic once, see your voice as a wave, tap ✓.
-import { S, save } from './store.js?v=13';
-import { conduct } from './agent.js?v=13';
-import { crew, createDraft, draftCard } from './crew.js?v=13';
-import { AGENTS } from './data.js?v=13';
-import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=13';
-import { $, $$, esc, ic, toast, compBody } from './ui.js?v=13';
-import { A, refresh } from './bus.js?v=13';
-import { say as voiceSay, hush } from './voice.js?v=13';
+import { S, save } from './store.js?v=14';
+import { conduct } from './agent.js?v=14';
+import { crew, createDraft, draftCard } from './crew.js?v=14';
+import { AGENTS } from './data.js?v=14';
+import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=14';
+import { $, $$, esc, ic, toast, compBody } from './ui.js?v=14';
+import { A, refresh } from './bus.js?v=14';
+import { say as voiceSay, hush } from './speak.js?v=14';
+import { openTalk, talking, plain } from './talk.js?v=14';
 
 const dock = $('#dock'), thread = $('#thread'), dform = $('#cmdForm'), hist = $('#dkHist'), scrim = $('#scrim');
 dform.innerHTML = compBody('Ask, or tell the crew what to make…', '<span class="ctx" id="dkCtx"></span>');
@@ -52,7 +53,7 @@ function empty() {
     : k === 'guest' ? 'Ask about your tickets, the night or your membership. I only answer from what the organizers confirmed.'
       : ['brand', 'agency', 'organizer'].includes(k) ? `Describe an event and I’ll draft it with the crew: venues, budget and a name. Or ask about anything on ${esc(acct().name)}.`
         : `Ask about anything on ${esc(acct().name)}. I only see what your account can see, and I never approve for you.`;
-  return `<div class="dk-empty"><i class="rl"></i><h3>Hi ${who}. What should we <span class="acc">make happen?</span></h3><p>${line}</p><div class="dk-sugs">${(STARTERS[k] || []).map(s => `<button class="chip" type="button" data-act="ask" data-q="${esc(s)}">${ic('spark')}${esc(s)}</button>`).join('')}</div><p class="dk-tip"><span>${ic('plus')}Files and photos</span><span>${ic('mic')}Tap once to talk</span><span class="dk-kb"><kbd>⌘J</kbd>Open or close</span></p></div>`;
+  return `<div class="dk-empty"><i class="rl"></i><h3>Hi ${who}. What should we <span class="acc">make happen?</span></h3><p>${line}</p><div class="dk-sugs">${(STARTERS[k] || []).map(s => `<button class="chip" type="button" data-act="ask" data-q="${esc(s)}">${ic('spark')}${esc(s)}</button>`).join('')}</div><p class="dk-tip"><span>${ic('plus')}Files and photos</span><span>${ic('mic')}Dictate</span><button type="button" class="dk-talk" data-act="talk">${ic('wave')}Talk it through, hands-free</button><span class="dk-kb"><kbd>⌘J</kbd>Open or close</span></p></div>`;
 }
 const ago = t => { const m = Math.round((Date.now() - t) / 6e4); return m < 1 ? 'Just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
 function openHist() {
@@ -177,6 +178,18 @@ document.addEventListener('paste', e => { const ta = e.target.closest?.('form.co
    recognition writes the words live, ✓ sends and ✕ cancels. Where the browser's own speech service is missing or blocked
    (Brave, Firefox, Safari without Siri), the words are worked out on this device instead: same wave, same ✓. */
 let vo = null, spokeLast = false;
+/* ---------- a voice conversation: like a call with the crew. Each answer is spoken, then it listens again */
+async function talkAsk(q) {
+  if (busy) { for (let i = 0; i < 40 && busy; i++) await new Promise(r => setTimeout(r, 250)); }
+  const n = thread.children.length;
+  await send(q, []);
+  const said = [...thread.children].slice(n).filter(m => m.classList.contains('msg') && !m.classList.contains('mine') && !m.classList.contains('typing'))
+    .map(m => { const b = m.querySelector('.bub'), dn = b?.querySelector('.dname'); return dn ? `The draft is on screen: ${dn.textContent}.` : b ? plain(b.innerHTML) : m.querySelector('.plan') ? 'I made a plan; it’s in the chat.' : ''; }).filter(Boolean);
+  return said.join(' ').slice(0, 600) || 'Done. It’s in the chat.';
+}
+function startTalk() { if (!S.session) return; if (!cur) sync(); openDock(true); openTalk({ title: isHQ() ? 'Talking with the Conductor' : 'Talking with your Studio crew', ask: talkAsk, greet: 'Hi. Tell me what you need, like “create a launch for 300 guests in LA”, or ask what needs you.' }); }
+A['talk'] = startTalk;
+document.addEventListener('click', e => { const t = e.target.closest('.comp [data-talk]'); if (!t) return; e.preventDefault(); if (vo) vo.stop(false); startTalk(); });
 document.addEventListener('click', e => {
   const b = e.target.closest('.comp [data-mic], .comp [data-vok], .comp [data-vx]'); if (!b) return; e.preventDefault();
   const f = b.closest('.comp');
@@ -240,7 +253,7 @@ async function listen(f) {
     if (self.MediaRecorder) try { rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(); } catch (e) { rec = null; } // last resort: a voice note
     const hint = () => say_(gotWords ? 'Tap ✓ to send' : 'Listening… say it your way, then tap ✓');
     hint();
-    try { stt = await import('./stt.js?v=13'); } catch (e) { stt = null; return; }
+    try { stt = await import('./stt.js?v=14'); } catch (e) { stt = null; return; }
     stt.load(p => { if (live && !gotWords) p < 1 ? say_(`Listening… getting voice ready, one time only (${Math.round(p * 100)}%)`) : hint(); }).catch(() => {});
     // words while you talk: every couple of seconds, read back what was said so far
     tick = setInterval(async () => {
@@ -296,7 +309,7 @@ async function listen(f) {
 }
 // read the crew's answer aloud when the question was spoken
 function speak(html) {
-  if (!spokeLast) return;
+  if (!spokeLast || talking()) return;
   const d = document.createElement('div'); d.innerHTML = html; $$('.by, .out, .dcard', d).forEach(n => n.remove());
   const t = d.textContent.replace(/\s+/g, ' ').trim(); if (t) voiceSay(t, toast);
 }

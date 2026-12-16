@@ -2,12 +2,12 @@
 // Venues: the RASA network (photos, dates on file, a hold in one tap) and, beyond it, rooms RASA scouts for you.
 // Talent: the artists, hosts, chefs and creators RASA has booked before. You pick; RASA's producer sends the offer,
 // handles the rider, the contract and the payout. Nothing here is a public marketplace.
-import { S, save, ev, nextId, log } from './store.js?v=13';
-import { ROUTES } from './routes.js?v=13';
-import { kind, acctId, acct, scoped, isHQ, canWrite, nameOf } from './accounts.js?v=13';
-import { VENUES, TALENT } from './data.js?v=13';
-import { esc, ic, money, num, head, chip, ring, toast, avatar } from './ui.js?v=13';
-import { act, refresh } from './bus.js?v=13';
+import { S, save, ev, nextId, log } from './store.js?v=14';
+import { ROUTES } from './routes.js?v=14';
+import { kind, acctId, acct, scoped, isHQ, canWrite, nameOf } from './accounts.js?v=14';
+import { VENUES, TALENT } from './data.js?v=14';
+import { esc, ic, money, num, head, chip, ring, toast, avatar } from './ui.js?v=14';
+import { act, refresh } from './bus.js?v=14';
 
 const F = () => (S.find = S.find || { city: 'All', size: 'any', type: 'any', cat: 'all', ev: null, scout: [], asked: [], q: '', tq: '' });
 

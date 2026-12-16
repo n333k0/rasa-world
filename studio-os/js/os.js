@@ -1,10 +1,13 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
-import './tips.js?v=2';
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender } from './core.js?v=2';
-import { WORKSPACES, im } from './data.js?v=2';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=2';
-import { C, ask } from './conductor.js?v=2';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender } from './core.js?v=4';
+import { WORKSPACES, im } from './data.js?v=4';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=4';
+import { C, ask } from './conductor.js?v=4';
+import './tips.js?v=4';
+import { startTour, offerTour as offer } from './tour.js?v=4';
+import { hear, openTalk, plain } from '../../studio/js/talk.js?v=14';
+import { say as speak, hush } from '../../studio/js/speak.js?v=14';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');
@@ -44,7 +47,7 @@ function openWin(k, quiet) {
   else if (S.view === 'space' && !quiet) { const z = S.cam.z; S.cam.x = Math.min(24, -(w.x * z) + 40); S.cam.y = Math.min(24, -(w.y * z) + 24); }
   save(); render(); setTimeout(() => document.querySelector(`[data-w="${w.id}"]`)?.classList.add('flash'), 30);
 }
-window.__os = { openWin, layout, LAYOUTS, showAnswer };
+window.__os = { openWin, layout, LAYOUTS, showAnswer, setView: v => setView(v), tray: on => openTray(on) };
 
 /* ================================================================== render */
 const keepFocus = () => { const a = document.activeElement; return a?.dataset?.d ? { d: a.dataset.d, w: a.closest('[data-w]')?.dataset.w, s: a.selectionStart, e: a.selectionEnd } : null; };
@@ -62,7 +65,7 @@ setRender(render);
 function frame(w) {
   const K = KINDS[w.k], e = cur();
   return `<header class="wh"><span class="wi">${ic(K.i)}</span><b>${esc(K.t)}</b>${K.sub && e ? `<small>${esc(e.name)}</small>` : ''}<span class="fl"></span>
-  <button data-wa="share" title="Share">${ic('globe')}</button><button data-wa="focus" title="${S.view === 'focus' ? 'Back' : 'Focus'}">${ic(S.view === 'focus' ? 'grid' : 'up')}</button><button data-wa="close" title="Close">${ic('x')}</button></header>`;
+  <button data-wa="share" aria-label="Share" data-tip="Share this window: view, comment or edit">${ic('globe')}</button><button data-wa="focus" aria-label="${S.view === 'focus' ? 'Back' : 'Focus'}" data-tip="${S.view === 'focus' ? 'Back to all windows' : 'Open it big, in Focus'}">${ic(S.view === 'focus' ? 'grid' : 'eye')}</button><button data-wa="close" aria-label="Close" data-tip="Close the window">${ic('x')}</button></header>`;
 }
 function wins() {
   const list = S.view === 'focus' ? S.wins.filter(w => w.id === (S.focus || S.wins[0]?.id)) : S.view === 'chat' ? [] : S.wins;
@@ -90,7 +93,8 @@ function topbar() {
   $('#pro').classList.toggle('on', S.pro); $('#pro').innerHTML = S.pro ? 'Pro' : 'Simple';
   document.querySelectorAll('.ncount').forEach(b => { b.textContent = n || ''; b.hidden = !n; });
 }
-function railR() { document.querySelectorAll('#rail [data-open]').forEach(b => b.classList.toggle('on', S.wins.some(w => w.k === b.dataset.open) && S.view !== 'chat')); }
+// the rail: Work and Chat light up for the view you're in; a window that's open gets a small dot, not a pressed look
+function railR() { document.querySelectorAll('#rail [data-open]').forEach(b => b.classList.toggle('open', S.wins.some(w => w.k === b.dataset.open))); const wk = $('#rail .rv-work'); wk && wk.classList.toggle('on', ['space', 'grid', 'focus', 'list'].includes(S.view)); }
 
 /* ================================================================== tray: Needs you */
 function tray() {
@@ -114,7 +118,47 @@ function showAnswer() {
   $('#ans').hidden = !last;
 }
 act('ans-x', () => { $('#ans').hidden = true; });
-$('#cform').addEventListener('submit', e => { e.preventDefault(); const t = $('#cin').value.trim(); if (!t) return; $('#cin').value = ''; grow(); ask(t); });
+// files: + or drop them on the bar. Text files are read so the Brain can answer from them
+let atts = [], spoke = false, dict = null;
+const fsz = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
+const drawAtts = () => { $('#catts').hidden = !atts.length; $('#catts').innerHTML = atts.map((f, i) => `<span class="att">${ic('file')}<b>${esc(f.name)}</b><small>${fsz(f.size)}</small><button type="button" data-attx="${i}" aria-label="Remove ${esc(f.name)}">${ic('x')}</button></span>`).join(''); };
+async function addFiles(list) {
+  const add = await Promise.all([...list].slice(0, 8).map(async f => ({ name: f.name || 'File', size: f.size, text: /^text\/|json|csv|markdown/.test(f.type) || /\.(txt|md|csv|json)$/i.test(f.name) ? (await f.text().catch(() => '')).replace(/\r/g, '').replace(/([^.!?:\s])\s*\n+/g, '$1. ').replace(/\s+/g, ' ').slice(0, 12000) : '' })));
+  atts = atts.concat(add).slice(0, 8); drawAtts(); $('#cin').focus();
+}
+act('c-att', () => $('#cfile').click());
+$('#cfile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+$('#catts').addEventListener('click', e => { const x = e.target.closest('[data-attx]'); if (x) { atts.splice(+x.dataset.attx, 1); drawAtts(); } });
+const cond = $('#cond');
+cond.addEventListener('dragover', e => { if (e.dataTransfer?.types?.includes('Files')) { e.preventDefault(); $('#cform').classList.add('drop'); } });
+cond.addEventListener('dragleave', e => { if (!cond.contains(e.relatedTarget)) $('#cform').classList.remove('drop'); });
+cond.addEventListener('drop', e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); $('#cform').classList.remove('drop'); addFiles(e.dataTransfer.files); });
+$('#cin').addEventListener('paste', e => { const fl = [...(e.clipboardData?.files || [])]; if (fl.length) { e.preventDefault(); addFiles(fl); } });
+function submit() {
+  const t = $('#cin').value.trim(); if (!t && !atts.length) return;
+  const fs = atts; atts = []; drawAtts(); $('#cin').value = ''; grow(); ask(t, fs);
+  if (spoke) { spoke = false; const m = [...S.chat].reverse().find(x => x.who !== 'me'); if (m) speak(replyText(m), toast); }
+}
+$('#cform').addEventListener('submit', e => { e.preventDefault(); if (dict) return dictStop(true); submit(); });
+// what the Conductor said, as words to read out loud
+const replyText = m => { const t = plain(m.html); return m.html.includes('class="plan"') ? `${t} Say “run it”, or tap Run plan.` : t; };
+
+// voice: the mic dictates (tap again to send, and the answer is read out loud); the wave button is a conversation
+function dictStop(go) { const d = dict; dict = null; d.ctl.stop(go).then(t => { $('#cform').classList.remove('rec'); $('[data-act=c-mic]').classList.remove('rec'); $('#cin').placeholder = d.ph; if (!go) { $('#cin').value = d.orig; grow(); return; } $('#cin').value = (d.base + (t || '')).trim(); grow(); if ($('#cin').value || atts.length) { spoke = true; submit(); } }); }
+act('c-mic', () => {
+  if (dict) return dictStop(true);
+  hush(); const box = $('#cin'), mic = $('[data-act=c-mic]'), orig = box.value, base = orig ? orig.trim() + ' ' : '';
+  $('#cform').classList.add('rec'); mic.classList.add('rec');
+  dict = { orig, base, ph: box.placeholder, ctl: null };
+  box.placeholder = 'Listening… tap the mic again to send';
+  dict.ctl = hear({ onWords: t => { box.value = (base + t).trimStart(); grow(); }, onLevel: v => mic.style.setProperty('--lv', v.toFixed(3)), onNote: m => { if (m) box.placeholder = m; },
+    onFail: m => { toast(m); if (dict) dictStop(false); } });
+});
+act('c-talk', () => {
+  if (dict) dictStop(false);
+  openTalk({ title: 'Talking with the Conductor', greet: 'Hi. Ask about your events, or tell the crew what to do. For example: make a teaser video for the launch.',
+    ask: async q => { ask(q); const m = [...S.chat].reverse().find(x => x.who !== 'me'); return m ? replyText(m) : 'Done.'; } });
+});
 const grow = () => { const t = $('#cin'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; };
 $('#cin').addEventListener('input', grow);
 $('#cin').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#cform').requestSubmit(); } });
@@ -146,6 +190,7 @@ document.addEventListener('submit', e => { const f = e.target.closest('[data-for
 addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#cin').focus(); }
   if (e.key === '/' && !e.target.closest('input,textarea,select')) { e.preventDefault(); $('#cin').focus(); }
+  if (e.key === 'Escape' && dict) { dictStop(false); return; }
   if (e.key === 'Escape') { openTray(false); closeMenus(); $('#ans').hidden = true; }
 });
 function setView(v) { S.view = phone() && (v === 'space' || v === 'grid') ? 'list' : v; if (v === 'focus' && !S.focus) S.focus = S.wins[0]?.id; save(); render(); if (v === 'chat') setTimeout(() => $('#cin').focus(), 50); }
@@ -165,6 +210,7 @@ act('pro', () => { S.pro = !S.pro; save(); render(); toast(S.pro ? 'Pro: action 
 act('share-all', () => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast('Board link copied · can view. Shared links are a preview in this demo.'); });
 act('reset', () => { if (confirm('Reset the demo? Your changes in this browser are cleared.')) reset(); });
 act('zoom-in', () => zoomBy(1.15)); act('zoom-out', () => zoomBy(1 / 1.15));
+act('tour', () => startTour()); act('tour-play', () => startTour(true));
 act('fit', () => fit()); act('tidy', () => { arrange(S.wins); S.cam = { x: 24, y: 24, z: S.cam.z }; save(); render(); toast('Tidied.'); });
 
 /* ================================================================== canvas: pan, zoom, drag, resize */
@@ -204,3 +250,4 @@ if (!phone() && S.view === 'list') S.view = 'space';
 if (!S.wins) layout(S.layout || 'today'); else render();
 if (!S.ev) S.ev = cur()?.id;
 document.documentElement.classList.remove('boot');
+offer();

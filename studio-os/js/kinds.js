@@ -1,7 +1,7 @@
 // Window kinds. Each renders its body from state; buttons carry data-act and are handled below.
 // Rule kept everywhere: Studio briefs, publishes and tracks. The creative itself is made by RASA's team.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render } from './core.js?v=2';
-import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES } from './data.js?v=2';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render } from './core.js?v=4';
+import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES } from './data.js?v=4';
 
 export const D = { cap: '', asset: null, chans: ['ig'], when: 'Tomorrow 9:00 am', btype: 'Reel or video', bwhat: '', q: '', ans: null, reply: {}, chg: {}, inboxF: 'all', actF: 'all', appQ: '', adsAll: false };
 const opt = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l || v)}</option>`;
@@ -44,7 +44,7 @@ function today() {
   const week = mine(S.posts).filter(p => p.state === 'scheduled').length;
   const done = mine(S.receipts).filter(r => r.t.startsWith('Today')).slice(0, 4);
   return `<p class="mono muted">Wednesday, Dec 16 · ${esc(WORKSPACES.find(w => w.id === S.ws).name)}</p>
-  <button class="note gl" data-open="guide">${ic('play')}<span><b>New here?</b> The demo guide walks the whole marketing loop, step by step.</span>${ic('right')}</button>
+  <button class="note gl" data-act="tour-play">${ic('play')}<span><b>New here?</b> Take the tour: it shows every view and window. The Guide walks the marketing loop.</span>${ic('right')}</button>
   <div class="sts">${stat(n, 'need you')}${stat(week, 'posts scheduled')}${stat(money(S.gate.month), 'ad spend this month', `<div class="mini">${bar(S.gate.month / S.gate.cap, S.gate.month / S.gate.cap * 100 >= S.gate.alert ? 'warn' : '')}</div>`)}</div>
   <h4>Coming up</h4>${list.map(e => `<button class="li" data-ev="${e.id}"><img class="th" src="${im(e.img)}" alt=""><span class="tx"><b>${esc(e.name)}</b><small>${e.stage === 'live' ? 'Live now' : daysTo(e.date) + ' days'} · ${esc(e.next || '')}</small></span>${ic('right')}</button>`).join('') || empty('No events in this workspace yet.')}
   <h4>Done today</h4>${done.map(r => `<div class="rc">${cls(r.cls)}<span>${esc(r.what)}</span><small>${esc(r.who)} · ${esc(r.t.replace('Today ', ''))}</small></div>`).join('') || empty('Nothing yet today.')}
@@ -65,9 +65,9 @@ const GSTEPS = [
   ['Show day and wrap', 'Switch the layout at the top, or ask the Conductor: “Set up the show day board”.', null],
 ];
 function guide() {
-  return `<p class="muted sm">The whole marketing loop for one event, in order. Hover any button to see what it does; the Conductor at the bottom can do most of it from one sentence.</p>
+  return `<div class="row wrap" style="margin-bottom:10px"><button class="btn sm go" data-act="tour-play">${ic('play')}Play the tour</button><button class="btn sm" data-act="tour">Step through it</button></div><p class="muted sm">The whole marketing loop for one event, in order. Hover any button to see what it does; the Conductor at the bottom can do most of it from one sentence.</p>
   <div class="gds">${GSTEPS.map(([t, d, k], i) => `<div class="gd"><i>${i + 1}</i><div class="tx"><b>${t}</b><p>${d}</p>${k ? open(k, 'Open ' + KINDS[k].t) : i === 9 ? `<div class="row wrap"><button class="btn sm" data-q="Set up the show day board">Show day</button><button class="btn sm" data-q="Set up the wrap board">Wrap</button></div>` : ''}</div></div>`).join('')}</div>
-  <h4>Or just say it</h4><div class="row wrap">${['Make a teaser video for the launch', 'Post the carousel tomorrow', 'Raise the best ad by $3K', 'Reply to the comments', 'What needs me?', 'What time is the curfew?'].map(q => `<button class="chip q" data-q="${q}">${ic('spark')}${q}</button>`).join('')}</div>`;
+  <h4>Or just say it</h4><p class="muted sm">Type in the bar below, tap the mic to dictate, or tap the wave to talk it through hands-free, like a call.</p><div class="row wrap"><button class="btn sm" data-act="c-talk">${ic('wave')}Start a voice conversation</button></div><div class="row wrap" style="margin-top:8px">${['Make a teaser video for the launch', 'Post the carousel tomorrow', 'Raise the best ad by $3K', 'Reply to the comments', 'What needs me?', 'What time is the curfew?'].map(q => `<button class="chip q" data-q="${q}">${ic('spark')}${q}</button>`).join('')}</div>`;
 }
 
 /* ================================================================== Event */
@@ -276,20 +276,21 @@ export const onChange = { 'ag-level': el => { S.agents[el.dataset.id] = el.value
 /* ================================================================== Brain: answers with sources */
 const STOP = new Set('what when where which who how the and for are was our you your does did with this that from have has time tell about can there their them any need show'.split(' '));
 const SYN = { curfew: ['sound ends', 'ends'], noise: ['sound'], loud: ['sound'], deposit: ['deposit', 'balance'], pay: ['deposit', 'balance', 'fee'], paid: ['deposit', 'balance'], load: ['load-in'], setup: ['load-in'], rain: ['weather', 'tent'], weather: ['weather', 'tent'], guests: ['guests'], capacity: ['guests'], press: ['press'], goal: ['goal'], colors: ['colour', 'color'], font: ['type'], logo: ['logo'] };
+export const allDocs = () => [...(S.uploads || []), ...DOCS];
 export function brainAnswer(q) {
   const raw = q.toLowerCase().match(/[a-z0-9$-]{3,}/g) || [], e = cur();
   const words = raw.filter(w => !STOP.has(w)); const terms = [...new Set(words.flatMap(w => [w, ...(SYN[w] || [])]))];
   const hit = t => terms.reduce((n, w) => n + (t.includes(w) ? (w.includes(' ') ? 4 : 2) : 0), 0);
-  const scored = DOCS.map(d => { const ss = d.text.split(/(?<=\.)\s+/).map(x => ({ x, s: hit(x.toLowerCase()) })).sort((a, b) => b.s - a.s); return { d, best: ss[0], s: ss[0].s + hit(d.title.toLowerCase()) + (d.ev === e?.id ? 1 : 0) }; })
+  const scored = allDocs().map(d => { const ss = d.text.split(/(?<=\.)\s+/).map(x => ({ x, s: hit(x.toLowerCase()) })).sort((a, b) => b.s - a.s); return { d, best: ss[0], s: ss[0].s + hit(d.title.toLowerCase()) + (d.ev === e?.id ? 1 : 0) }; })
     .filter(x => x.best.s > 0).sort((a, b) => b.s - a.s);
   if (!scored.length) return { text: 'I don’t find that in the documents yet. Add the doc, or ask the producer.', cites: [] };
   const top = scored.filter((x, i) => i === 0 || (i === 1 && x.s >= scored[0].s * 0.75)).slice(0, 2);
   return { text: top.map((x, i) => x.best.x + ` [${i + 1}]`).join(' '), cites: top.map(x => x.d) };
 }
 function brain() {
-  return `<form class="row" data-form="brain"><label class="inp srch fl">${ic('search')}<input data-d="q" placeholder="Ask the documents: curfew, rider, deposit…" value="${esc(D.q)}" autocomplete="off"></label><button class="btn sm" type="submit">Ask</button></form>
+  return `<form class="row" data-form="brain"><label class="inp srch fl">${ic('search')}<input data-d="q" placeholder="Ask the documents: curfew, rider, deposit…" value="${esc(D.q)}" autocomplete="off"></label><button class="btn sm" type="submit">Ask</button><button class="btn sm" type="button" data-act="c-att" data-tip="Add contracts, riders, briefs">${ic('plus')}Add files</button></form>
   ${D.ans ? `<div class="ans"><p>${esc(D.ans.text)}</p>${D.ans.cites.map((d, i) => `<span class="cite">[${i + 1}] ${esc(d.title)}</span>`).join('')}</div>` : ''}
-  <h4>Documents</h4>${DOCS.map(d => `<div class="li"><span class="ico">${ic('file')}</span><span class="tx"><b>${esc(d.title)}</b><small>${esc(d.kind)}${d.ev ? ' · ' + esc(ev(d.ev)?.name || '') : ''}</small></span></div>`).join('')}`;
+  <h4>Documents</h4>${allDocs().map(d => `<div class="li"><span class="ico">${ic('file')}</span><span class="tx"><b>${esc(d.title)}</b><small>${esc(d.kind)}${d.ev ? ' · ' + esc(ev(d.ev)?.name || '') : ''}</small></span></div>`).join('')}`;
 }
 act('brain', () => { if (!D.q.trim()) return; D.ans = brainAnswer(D.q); render(); });
 

@@ -12,12 +12,12 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/hanken-grotesk-latin.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/instrument-sans-latin.woff2">
 <link rel="stylesheet" href="../final/assets/fonts-web/fonts.css">
-<link rel="stylesheet" href="os.css?r=2">
-<link rel="modulepreload" href="js/os.js?v=2">
-<link rel="modulepreload" href="js/core.js?v=2">
-<link rel="modulepreload" href="js/data.js?v=2">
-<link rel="modulepreload" href="js/kinds.js?v=2">
-<link rel="modulepreload" href="js/conductor.js?v=2">
+<link rel="stylesheet" href="os.css?r=4">
+<link rel="modulepreload" href="js/os.js?v=4">
+<link rel="modulepreload" href="js/core.js?v=4">
+<link rel="modulepreload" href="js/data.js?v=4">
+<link rel="modulepreload" href="js/kinds.js?v=4">
+<link rel="modulepreload" href="js/conductor.js?v=4">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -26,6 +26,7 @@
   <symbol id="i-cal" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="2.2"/><path d="M2.5 7h11M5.5 2v3M10.5 2v3"/></symbol>
   <symbol id="i-spark" viewBox="0 0 16 16"><path d="M7.5 2.5l1.3 3.2 3.2 1.3-3.2 1.3-1.3 3.2-1.3-3.2L3 7l3.2-1.3z"/><path d="M12.5 10.5v3M11 12h3"/></symbol>
   <symbol id="i-pin" viewBox="0 0 16 16"><path d="M8 14s-4.5-3.8-4.5-7.2a4.5 4.5 0 0 1 9 0C12.5 10.2 8 14 8 14z"/><circle cx="8" cy="6.8" r="1.6"/></symbol>
+  <symbol id="i-wave" viewBox="0 0 16 16"><path d="M2.5 7v2M5 5v6M8 3v10M11 5.5v5M13.5 7v2"/></symbol>
   <symbol id="i-mic" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 8a4.2 4.2 0 0 0 8.4 0M8 12.2V14"/></symbol>
   <symbol id="i-users" viewBox="0 0 16 16"><circle cx="6" cy="5.5" r="2.3"/><path d="M2 13c.6-2.4 2.2-3.6 4-3.6s3.4 1.2 4 3.6"/><circle cx="11.3" cy="6.3" r="1.7"/><path d="M11.6 9.6c1.4.2 2.3 1.2 2.6 3"/></symbol>
   <symbol id="i-hand" viewBox="0 0 16 16"><path d="M2.5 8.5 5 6l2.5 1 2-2 4 3.5M2.5 8.5 6 12l1-1 1.2 1.2 1-1 1.1 1.1 2.2-2.3-3-3"/></symbol>
@@ -65,50 +66,57 @@
   <symbol id="i-undo" viewBox="0 0 16 16"><path d="M5 4 2.5 6.5 5 9"/><path d="M2.5 6.5h7a3.5 3.5 0 0 1 0 7H6"/></symbol>
 </svg>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="holoS" x1="0" x2="1"><stop offset="0" stop-color="#b49cff"/><stop offset=".35" stop-color="#8fd3ff"/><stop offset=".6" stop-color="#c9f7e4"/><stop offset="1" stop-color="#ffd6a8"/></linearGradient></defs></svg>
-<div class="bg"><img src="../studio/img/bg-home.webp" alt=""></div><div class="grain"></div>
+<div class="bg"></div><div class="grain"></div>
 
-<aside id="rail" aria-label="Studio OS">
-  <a class="logo" href="./" title="RASA Studio OS"><i class="rl" aria-label="RASA"></i><small>OS</small></a>
-  <button data-view="space" title="Work: your canvas" class="rv-work"><svg class="i"><use href="#i-grid"/></svg><span>Work</span></button>
-  <button data-act="tray" title="Needs you"><svg class="i"><use href="#i-bell"/></svg><span>Needs you</span><em class="ncount" hidden></em></button>
-  <button data-view="chat" title="Chat"><svg class="i"><use href="#i-spark"/></svg><span>Chat</span></button>
+<aside id="rail" aria-label="RASA Studio">
+  <a class="logo" href="./" data-tip="RASA Studio"><i class="rl" aria-label="RASA"></i></a>
+  <button data-view="space" data-tip="Your windows: Space, Grid or Focus" class="rv-work"><svg class="i"><use href="#i-grid"/></svg><span>Work</span></button>
+  <button data-act="tray" data-tip="Posts, sends and spend waiting for your OK"><svg class="i"><use href="#i-bell"/></svg><span>Needs you</span><em class="ncount" hidden></em></button>
+  <button data-view="chat" data-tip="The whole conversation with the Conductor"><svg class="i"><use href="#i-spark"/></svg><span>Chat</span></button>
   <i class="sep"></i>
-  <button data-open="guide" title="The whole demo, step by step"><svg class="i"><use href="#i-play"/></svg><span>Guide</span></button>
-  <button data-open="apps" title="Apps"><svg class="i"><use href="#i-plug"/></svg><span>Apps</span></button>
-  <button data-open="agents" title="Agents"><svg class="i"><use href="#i-crew"/></svg><span>Agents</span></button>
-  <button data-open="brain" title="Brain"><svg class="i"><use href="#i-file"/></svg><span>Brain</span></button>
-  <button data-open="activity" title="Activity"><svg class="i"><use href="#i-shield"/></svg><span>Activity</span></button>
+  <button data-act="tour" class="tourb" data-tip="A guided tour of every view and window. Press Play to watch it run"><svg class="i"><use href="#i-play"/></svg><span>Tour</span></button>
+  <button data-open="guide" data-tip="The marketing loop, step by step"><svg class="i"><use href="#i-check"/></svg><span>Guide</span></button>
+  <i class="sep"></i>
+  <button data-open="apps" data-tip="Connected apps: socials, ads, selling, creative tools, team"><svg class="i"><use href="#i-plug"/></svg><span>Apps</span></button>
+  <button data-open="agents" data-tip="The AI crew and how much each may do on its own"><svg class="i"><use href="#i-crew"/></svg><span>Agents</span></button>
+  <button data-open="brain" data-tip="Answers from your documents, with the source"><svg class="i"><use href="#i-file"/></svg><span>Brain</span></button>
+  <button data-open="activity" data-tip="A receipt for every action"><svg class="i"><use href="#i-shield"/></svg><span>Activity</span></button>
   <span class="fl"></span>
-  <button data-open="settings" title="Settings"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></button>
+  <button data-open="settings" data-tip="Spend limits and Simple or Pro"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></button>
 </aside>
 
 <header id="top">
-  <div class="wsw"><button id="wsb" data-act="ws-menu" aria-label="Switch workspace"></button></div>
-  <label class="evp"><svg class="i"><use href="#i-cal"/></svg><select id="evsel" aria-label="Event"></select></label>
+  <div class="wsw"><button id="wsb" data-act="ws-menu" aria-label="Switch workspace" data-tip="Switch between RASA World and a client"></button></div>
+  <label class="evp" data-tip="Every window follows this event"><svg class="i"><use href="#i-cal"/></svg><select id="evsel" aria-label="Event"></select></label>
   <span class="fl"></span>
-  <nav id="views" class="seg" aria-label="View"><button data-view="space">Space</button><button data-view="grid">Grid</button><button data-view="focus">Focus</button><button data-view="chat">Chat</button></nav>
-  <select id="laysel" class="lay" aria-label="Layout"></select>
+  <nav id="views" class="seg" aria-label="View"><button data-view="space" data-tip="Windows on a canvas: drag, resize, zoom">Space</button><button data-view="grid" data-tip="Every window in tidy columns">Grid</button><button data-view="focus" data-tip="One window at a time, with tabs">Focus</button><button data-view="chat" data-tip="The conversation with the Conductor">Chat</button></nav>
+  <select id="laysel" class="lay" aria-label="Layout" data-tip="Ready-made boards for each phase of an event"></select>
   <span class="fl"></span>
-  <span class="demo" title="Everything here is sample data">Demo</span>
-  <button id="pro" data-act="pro" class="pill" title="Simple or Pro"></button>
-  <button class="ib" data-act="add-menu" title="Open a window"><svg class="i"><use href="#i-plus"/></svg></button>
-  <button class="ib" data-act="share-all" title="Share this board"><svg class="i"><use href="#i-globe"/></svg></button>
-  <button class="ib bell" data-act="tray" title="Needs you"><svg class="i"><use href="#i-bell"/></svg><em class="ncount" hidden></em></button>
+  <button class="pill tourp" data-act="tour-play" data-tip="Watch a guided tour of everything"><svg class="i"><use href="#i-play"/></svg>Tour</button>
+  <span class="demo" data-tip="Everything here is sample data">Demo</span>
+  <button id="pro" data-act="pro" class="pill" data-tip="Simple shows the essentials. Pro shows the class, payload and cost of every action"></button>
+  <button class="ib" data-act="add-menu" aria-label="Open a window" data-tip="Open a window"><svg class="i"><use href="#i-plus"/></svg></button>
+  <button class="ib" data-act="share-all" aria-label="Share this board" data-tip="Share this board"><svg class="i"><use href="#i-globe"/></svg></button>
+  <button class="ib bell" data-act="tray" aria-label="Needs you" data-tip="Needs you"><svg class="i"><use href="#i-bell"/></svg><em class="ncount" hidden></em></button>
 </header>
 
 <main id="space">
   <div id="strip"></div>
   <div id="plane"></div>
   <section id="chatv"><div id="log"></div><aside id="wside"><small class="mono muted">Open windows</small><div id="wlist"></div></aside></section>
-  <div id="zoom"><button data-act="zoom-out" title="Zoom out">−</button><span id="zoomv">100%</span><button data-act="zoom-in" title="Zoom in">+</button><button data-act="fit">Fit</button><button data-act="tidy">Tidy</button></div>
+  <div id="zoom"><button data-act="zoom-out" title="Zoom out">−</button><span id="zoomv">100%</span><button data-act="zoom-in" title="Zoom in">+</button><button data-act="fit" data-tip="Bring every window into view">Fit</button><button data-act="tidy" data-tip="Line the windows up again">Tidy</button></div>
 </main>
 
 <div id="cond">
   <div id="ans" hidden></div>
+  <div id="catts" hidden></div>
   <form id="cform" autocomplete="off">
-    <div id="modes" class="seg sm"><button type="button" data-mode="ask">Ask</button><button type="button" data-mode="build">Build</button><button type="button" data-mode="do">Do</button></div>
+    <button class="cbt" type="button" data-act="c-att" aria-label="Add files" data-tip="Add files: contracts, riders, briefs. They go to the Brain"><svg class="i"><use href="#i-plus"/></svg></button><input type="file" id="cfile" multiple hidden>
+    <div id="modes" class="seg sm"><button type="button" data-mode="ask" data-tip="Ask about your events, sales or documents">Ask</button><button type="button" data-mode="build" data-tip="Set up a board of windows">Build</button><button type="button" data-mode="do" data-tip="Tell the crew to do something. Posts and spend wait for you">Do</button></div>
     <textarea id="cin" rows="1" aria-label="Talk to the Conductor"></textarea>
     <kbd>⌘K</kbd>
+    <button class="cbt" type="button" data-act="c-mic" aria-label="Dictate" data-tip="Dictate: speak, then tap again to send. The answer is read out loud"><svg class="i"><use href="#i-mic"/></svg></button>
+    <button class="cbt tk" type="button" data-act="c-talk" aria-label="Voice conversation" data-tip="Voice conversation: talk it through hands-free, like a call"><svg class="i"><use href="#i-wave"/></svg></button>
     <button class="send" type="submit" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button>
   </form>
 </div>
@@ -118,6 +126,6 @@
 
 <nav id="tabs" aria-label="Phone"><button data-view="chat"><svg class="i"><use href="#i-spark"/></svg><span>Chat</span></button><button data-view="list"><svg class="i"><use href="#i-grid"/></svg><span>Windows</span></button><button data-act="tray"><svg class="i"><use href="#i-bell"/></svg><span>Needs you</span><em class="ncount" hidden></em></button><button data-open="apps"><svg class="i"><use href="#i-plug"/></svg><span>Apps</span></button></nav>
 <div id="toasts" aria-live="polite"></div>
-<script type="module" src="js/os.js?v=2"></script>
+<script type="module" src="js/os.js?v=4"></script>
 </body>
 </html>
