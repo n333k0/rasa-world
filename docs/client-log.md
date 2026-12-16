@@ -111,3 +111,10 @@ Every client request: what they asked, what we did, and whether it reached them.
   - App Atelier a la derecha que se arma con cada respuesta (saludo con el nombre, espacio de la marca, equipo por servicio, inspiración, calendario con la llamada de intro) y resalta la parte de cada etapa.
   - Barra superior como la del sitio, con "Work with us" con el brillo animado. Sonidos nuevos grabados (sfx/) y ambiente.
   - Voz: preparada para las grabaciones de ElevenLabs en voice/ (pendientes); mientras tanto usa la voz del dispositivo.
+- 61. Dueño (2026-12-15), onboarding /onboarding/ (link oculto, no enlazado desde el sitio):
+  - Barra de navegación igual a la de nuestro sitio (logo del mismo tamaño, /01–/06, "Work with us" holográfico con brillo que gira). Botones redondos como el menú.
+  - Brillo del reference en colores RASA: campos redondeados que brillan al escribir, "Tell us about your event needs" siempre encendido, Continue que se enciende al poder avanzar.
+  - Barra flotante abajo: 90% barra (atrás, etapas, Continue) y 10% la cara de la anfitriona (toca para volver a escuchar).
+  - App "RASA Studio" (logo + Studio) a todo lo ancho: debajo de "Build your event brief" al inicio, al lado de las preguntas en desktop y debajo en celular; cada etapa enciende su parte.
+  - Final: la tarjeta del brief cae encima del Studio y se da vuelta sola.
+  - Voz (ElevenLabs, voz "Diana"), música original (ElevenLabs Music) y foto de la anfitriona generadas; pendientes de copiar a voice/, sfx/music.mp3 y host.webp (no se pudieron descargar desde la sesión).
