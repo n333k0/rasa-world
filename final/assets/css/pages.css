@@ -393,3 +393,21 @@ a.pg-icard:hover .tilt.tilt-in img { transform: scale(1.04); }
 @media (prefers-reduced-motion: reduce) { .rise, .rise-k { opacity: 1; transform: none; transition: none; } }
 /* stats that are words (a venue, a market, a date) at a size that fits their column; numbers stay big */
 .pg-stat.pg-stat-w b { font-size: clamp(1.35rem, 1.9vw, 2rem); letter-spacing: -.02em; line-height: 1.1; overflow-wrap: anywhere; }
+/* case galleries (12-16): the grid follows the number of photos so no row is left half empty
+   (Pier Play and ten other cases have 3 photos and sat small on the left of a 4-column grid) */
+.pg-gal { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pg-gal:has(> :nth-child(4):last-child), .pg-gal:has(> :nth-child(8):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pg-gal:has(> :nth-child(10):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.pg-gal:has(> :nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.pg-gal:has(> :nth-child(5):last-child) > * { grid-column: span 2; }
+.pg-gal:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: span 3; }
+.pg-gal figure { max-height: 60vh; aspect-ratio: auto; height: clamp(200px, 26vw, 420px); }
+.pg-gal:has(> :nth-child(3):last-child) figure { height: clamp(220px, 30vw, 460px); }
+@media (max-width: 700px) {
+  .pg-gal, .pg-gal:has(> :nth-child(4):last-child), .pg-gal:has(> :nth-child(8):last-child),
+  .pg-gal:has(> :nth-child(10):last-child), .pg-gal:has(> :nth-child(5):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pg-gal > *, .pg-gal:has(> :nth-child(5):last-child) > *, .pg-gal:has(> :nth-child(5):last-child) > :nth-child(n+4) { grid-column: auto; }
+  .pg-gal:has(> :last-child:nth-child(odd)) > :first-child { grid-column: 1 / -1; }
+  .pg-gal figure, .pg-gal:has(> :nth-child(3):last-child) figure { height: 34vw; }
+  .pg-gal:has(> :last-child:nth-child(odd)) > :first-child { height: 56vw; }
+}
