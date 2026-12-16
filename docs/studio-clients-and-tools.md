@@ -66,3 +66,20 @@ Site, ads and content for each event, as a flow: brief → RASA's creative team 
 
 - Speaking to Studio works in every browser: where the browser has no speech service (Brave, Firefox, Safari without Siri), Whisper runs on the device after a one-time download.
 - Spoken replies use ElevenLabs when a key is saved in Connections (kept only in that browser), otherwise the most natural voice the device has.
+
+## Studio OS (separate version, FounderOS layout)
+
+Live at https://n333k0.github.io/rasa-world/studio-os/ (folder `studio-os/`). Same visual design as Studio 1, a different
+shape: windows on a canvas instead of pages. It reuses Studio 1's events, venues and talent (`studio/js/data.js`) and
+keeps its own state (`localStorage` key `rasa-os-v1`), so the two never mix.
+
+- Shell (`js/os.js`): Space (pan, zoom, drag, resize, snap, Tidy, Fit), Grid, Focus (tab strip) and Chat views; phase
+  layouts (Today, Plan, Produce, Marketing, Show day, Wrap) and saved layouts; workspaces filter events by client.
+- Conductor (`js/conductor.js`): Ask, Build, Do. Each plan lists its steps with an action class (read, write, send,
+  spend). Read and write run; send and spend go to Needs you with the exact payload, cost and expiry, and run once.
+- Windows (`js/kinds.js`): Today, Event, Needs you, Creative desk, Deliveries, Social, Social inbox, Ads, On Tabulah,
+  Budget, Run of show, Venues, Talent, Apps, Agents, Brain, Activity, Settings.
+- Apps hub: social, ads, selling, RASA's creative tools, team and messages, money and data, each with its permissions.
+- Boundaries: creative is briefed to RASA's team and approved in Deliveries, never generated self-serve. Tickets,
+  guests and guest messages stay in Tabulah and are handed to Ophelia.
+- Guardrails: receipts are append-only; spend gate (ask above, monthly cap, alert %, hard stop) in Settings.
