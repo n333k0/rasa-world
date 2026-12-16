@@ -1,10 +1,10 @@
 // Every scene of Studio. Each returns its HTML; mount() wires anything live and returns a cleanup.
-import { S, save, log, ev, emit, nextId, clock } from './store.js?v=8';
-import { flowCard, feedCard, setupPanel } from './parts.js?v=8';
-import { scoped, isHQ } from './accounts.js?v=8';
-import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=8';
-import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=8';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title } from './ui.js?v=8';
+import { S, save, log, ev, emit, nextId, clock } from './store.js?v=9';
+import { flowCard, feedCard, setupPanel } from './parts.js?v=9';
+import { scoped, isHQ } from './accounts.js?v=9';
+import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=9';
+import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=9';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title } from './ui.js?v=9';
 
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const stageName = id => (STAGES.find(s => s[0] === id) || [0, id])[1];

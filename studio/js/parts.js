@@ -1,8 +1,8 @@
 // Pieces shared by RASA HQ and every portal.
-import { S, save } from './store.js?v=8';
-import { USERS, me, trail } from './accounts.js?v=8';
-import { form, refresh } from './bus.js?v=8';
-import { esc, ic, chip } from './ui.js?v=8';
+import { S, save } from './store.js?v=9';
+import { USERS, me, trail } from './accounts.js?v=9';
+import { form, refresh } from './bus.js?v=9';
+import { esc, ic, chip } from './ui.js?v=9';
 
 export const card = (t, body, cls = '', i = 2, extra = '') => `<section class="card rv ${cls}" style="--i:${i}"><div class="ch"><h3>${t}</h3><span class="fl"></span>${extra}</div>${body}</section>`;
 export const stat = (v, l, d = '', up = false) => `<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div>${d ? `<div class="d ${up ? 'up' : ''}">${d}</div>` : ''}</div>`;
@@ -16,11 +16,11 @@ export const thread = (t, backHref) => { const mine = w => w === me()?.name || B
 form('reply', (d, f) => { const t = S.threads.find(x => x.id === f.dataset.id), n = me()?.name || 'You'; t.msgs.push([n, d.m, 'Just now']); t.last = d.m; t.who = n; t.when = 'Just now'; t.unread = 0; trail(`Wrote in ${t.title}`); save(); refresh(); });
 
 /* ---------- shared across portals: the activity feed, the brief-to-deposit flow, and event setup */
-import { ev, clock, nextId } from './store.js?v=8';
-import { isHQ, acctId, nameOf, canWrite } from './accounts.js?v=8';
-import { MODULES, COVERS } from './world.js?v=8';
-import { act } from './bus.js?v=8';
-import { toast } from './ui.js?v=8';
+import { ev, clock, nextId } from './store.js?v=9';
+import { isHQ, acctId, nameOf, canWrite } from './accounts.js?v=9';
+import { MODULES, COVERS } from './world.js?v=9';
+import { act } from './bus.js?v=9';
+import { toast } from './ui.js?v=9';
 
 export const feed = (evId, text) => { S.feed.unshift({ ev: evId, t: clock(), who: me()?.name || 'RASA', org: nameOf(acctId()), text }); S.feed = S.feed.slice(0, 150); save(); };
 export const feedCard = (e, i = 6) => { const f = S.feed.filter(x => x.ev === e.id).slice(0, 6); return f.length ? `<div style="margin-top:14px">${card('Activity', f.map(x => `<div class="li"><div class="tx"><b style="white-space:normal">${esc(x.text)}</b><small>${esc(x.who)} · ${esc(x.org)} · ${esc(x.t)}</small></div></div>`).join(''), '', i, chip('Everyone on this event sees this', 'sky'))}</div>` : ''; };

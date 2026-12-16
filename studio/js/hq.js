@@ -1,13 +1,13 @@
 // RASA HQ: the admin side. Everything here is only ever seen by RASA's own team.
-import { S, save, log, ev, nextId } from './store.js?v=8';
-import { reg, ROUTES } from './routes.js?v=8';
-import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=8';
-import { DEAL_STAGES, CALENDAR } from './world.js?v=8';
-import { VENDORS, AGENTS } from './data.js?v=8';
-import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=8';
-import { act, refresh } from './bus.js?v=8';
-import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=8';
-import { card, stat, invChip, thread, flowCard } from './parts.js?v=8';
+import { S, save, log, ev, nextId } from './store.js?v=9';
+import { reg, ROUTES } from './routes.js?v=9';
+import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=9';
+import { DEAL_STAGES, CALENDAR } from './world.js?v=9';
+import { VENDORS, AGENTS } from './data.js?v=9';
+import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=9';
+import { act, refresh } from './bus.js?v=9';
+import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=9';
+import { card, stat, invChip, thread, flowCard } from './parts.js?v=9';
 
 const H = 'hq';
 const acctRow = id => { const a = ACCOUNTS[id]; return `<a class="li" href="#/clients/${id}"><img class="th" src="${a.img}" alt="" loading="lazy"><div class="tx"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></div>${ic('right')}</a>`; };
@@ -128,7 +128,7 @@ reg(H, 'network', {
   bg: 'img/bg-venues.webp', crumb: () => 'Network',
   render() {
     const pay = S.offers.filter(o => o.state === 'accepted' || o.state === 'sent').reduce((a, o) => a + o.fee * o.deposit, 0);
-    return `${head('The RASA network · sample', '600 venues, and the people', 'who make the night.', 'Venues, talent and vendors with their documents, holds and payouts. Each partner has its own portal.')}
+    return `${head('The RASA network · sample', '600 venues,', 'and the people behind them.', 'Venues, talent and vendors with their documents, holds and payouts. Each partner has its own portal.')}
     <div class="grid g3">
       <a class="card rv" style="--i:1;text-decoration:none;display:block" href="#/venues"><img src="img/v-pier.webp" alt="" loading="lazy" style="border-radius:16px;aspect-ratio:16/9;object-fit:cover;width:100%"><h3 style="margin:14px 0 4px">Venues</h3><p class="muted" style="margin:0">${S.holds.filter(h => h.state === 'requested').length} holds waiting on venues</p></a>
       <a class="card rv" style="--i:2;text-decoration:none;display:block" href="#/talent"><img src="img/t-dj1.webp" alt="" loading="lazy" style="border-radius:16px;aspect-ratio:16/9;object-fit:cover;width:100%"><h3 style="margin:14px 0 4px">Talent</h3><p class="muted" style="margin:0">${S.offers.filter(o => o.state === 'sent').length} offers out · ${S.offers.filter(o => o.state === 'hold').length} soft hold</p></a>

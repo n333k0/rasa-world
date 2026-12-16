@@ -509,3 +509,42 @@ button.chip{cursor:pointer}
 #gatebox .gate{position:relative;z-index:1}
 #gatebox .gcard{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(14,16,28,.78)}
 html.signedout .grain{display:none}
+
+/* account-type tags on sign-in, Preview as and the platform page */
+.tag{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:999px;font:600 9px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;font-style:normal;vertical-align:1px}
+.tag.disc{background:rgba(255,159,176,.18);color:#ffb3c1}.tag.new{background:rgba(158,240,196,.16);color:var(--good)}.tag.ref{background:rgba(255,214,168,.16);color:var(--peach)}
+.dac:has(.tag.disc){opacity:.62}
+.card.discarded{opacity:.7}
+.pvbar.disc{background:rgba(255,159,176,.12)}.pvbar.disc svg.i{color:#ffb3c1}
+.pvbar.tabnote{background:rgba(143,211,255,.1);margin:0 0 14px}.pvbar.tabnote svg.i{color:var(--sky)}
+/* small tool tiles */
+.tool{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:rgba(255,255,255,.035);box-shadow:var(--r);text-decoration:none;min-width:0}
+.tool b{display:block;font-weight:500;font-size:14px}.tool small{display:block;font-size:12px;color:var(--c3)}
+.fld select.inp{appearance:auto;-webkit-appearance:auto}
+/* production map */
+.pmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.pstep{position:relative;display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:14px;border-radius:18px;background:rgba(255,255,255,.035);box-shadow:var(--r)}
+.pstep>i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;font:600 12px/1 var(--mono);font-style:normal;background:rgba(255,255,255,.1)}
+.pstep.done>i{background:var(--good);color:var(--ink)}.pstep.now{box-shadow:var(--ron)}.pstep.now>i{background:var(--holo);color:var(--ink)}
+.pstep.risk{background:rgba(255,159,176,.08)}.pstep small{font-size:12px;color:var(--c3)}.pstep small em{color:#ffb3c1;font-style:normal}
+.pstep b{font-weight:500;font-size:14px;line-height:1.25}
+/* tables and the availability calendar */
+.tbl{display:grid;gap:4px;overflow-x:auto}.tbl .tr{display:grid;grid-template-columns:1.4fr .7fr .7fr .7fr 1.6fr;gap:10px;min-width:560px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);font-size:14px}
+.tbl .th{background:none;font:500 10px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--c3)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cd{display:grid;gap:2px;padding:8px 6px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:var(--r);text-align:center}
+.cd small{font:500 9px/1 var(--mono);color:var(--c3)}.cd b{font:400 18px/1 var(--display)}.cd em{font-style:normal;font-size:10.5px;color:var(--c3)}
+.cd.bl{background:rgba(255,214,168,.14)}.cd.bl em{color:var(--peach)}.cd.bk{background:rgba(195,178,255,.16);cursor:default}.cd.bk em{color:var(--acc)}
+@media (max-width:520px){.cd em{display:none}.cd{padding:8px 2px}}
+/* spotlight tour: a dimmed screen with one lit element and a card beside it */
+#spot{position:fixed;inset:0;z-index:96;pointer-events:none}
+#spot:empty{display:none}
+.spot-bg{position:absolute;inset:0;pointer-events:auto}
+.spot-hole{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(5,6,12,.7),0 0 0 2px rgba(195,178,255,.9),0 0 24px 4px rgba(143,211,255,.35);transition:left .45s var(--ease),top .45s var(--ease),width .45s var(--ease),height .45s var(--ease);pointer-events:none}
+.spot-hole.none{left:50%!important;top:50%!important;width:0!important;height:0!important}
+.spot-card{position:fixed;pointer-events:auto;padding:18px 18px 16px;border-radius:24px;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02)),rgba(18,20,34,.97);box-shadow:var(--r),0 30px 60px -20px rgba(0,0,0,.8);transition:left .45s var(--ease),top .45s var(--ease);animation:tin .45s var(--spring) both}
+.spot-card h3{margin:12px 0 6px;font:500 20px/1.15 var(--display);letter-spacing:-.01em;text-wrap:balance}
+.spot-card p{margin:0;color:var(--c2);font-size:14.5px;text-wrap:balance}
+.spot-prog{height:3px;border-radius:3px;background:rgba(255,255,255,.1);overflow:hidden}.spot-prog i{display:block;height:100%;width:var(--w);background:var(--holo);transition:width .45s var(--ease)}
+@media (prefers-reduced-motion:reduce){.spot-hole,.spot-card{transition:none;animation:none}}
+.dac em.tag,.mi em.tag{display:inline-block;width:auto;margin:0 0 0 8px;padding:2px 7px;font:600 9px/1.3 var(--mono);letter-spacing:.12em;white-space:nowrap;overflow:visible}

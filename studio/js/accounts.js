@@ -6,14 +6,16 @@ export const KINDS = {
   hq: { label: 'RASA HQ', who: 'RASA team', note: 'Admin: every client, event, deal and setting' },
   brand: { label: 'Brand', who: 'Brand clients and sponsors', note: 'Your events, approvals, guests and results' },
   agency: { label: 'Agency', who: 'Agencies and in-house teams', note: 'White-label: your clients, under your brand' },
-  organizer: { label: 'Organizer', who: 'Organizers on Tabulah', note: 'Run your own events on Tabulah' },
+  organizer: { label: 'Event creator', who: 'Independent event creators', note: 'Produce your own events; tickets and guests run on Tabulah', reframed: 'Was “Organizer on Tabulah”, which repeated Tabulah. Now Studio is where they produce; Tabulah stays where they sell.' },
+  sponsor: { label: 'Sponsor', who: 'Sponsors on RASA events', note: 'Placements, deliverables, leads and renewals', added: true },
   venue: { label: 'Venue', who: 'Venue partners', note: 'Dates, holds, programmes and revenue share' },
   supplier: { label: 'Talent and vendors', who: 'Talent and vendors', note: 'Offers, call sheets, documents and payments' },
-  guest: { label: 'Guest', who: 'Guests', note: 'Tickets, membership and your data' },
+  guest: { label: 'Guest', who: 'Guests', note: 'Tickets, membership and your data', discarded: 'Guests don’t create events. Tickets and membership belong in Tabulah and RASA Pass, not in a production tool. Kept so the UI can still be seen.' },
 };
 
 export const ACCOUNTS = {
   hq: { kind: 'hq', name: 'RASA World', sub: 'RASA HQ', img: 'img/m-purple.webp' },
+  lumen: { kind: 'brand', name: 'Lumen Audio', sub: 'Startup brand · Manifest', img: 'img/f-launch.webp', models: ['Manifest'], lead: 'u2', since: '2026', tier: 'Founder', founder: true },
   aston: { kind: 'brand', name: 'Aston Martin', sub: 'Brand client · Elevate, Activate', img: 'img/ev-aston.webp', models: ['Elevate', 'Activate'], lead: 'u2', since: '2025', tier: 'Enterprise', health: 82 },
   rivian: { kind: 'brand', name: 'Rivian', sub: 'Brand client · Elevate, Activate', img: 'img/ev-rivian.webp', models: ['Elevate', 'Activate'], lead: 'u2', since: '2024', tier: 'Enterprise', health: 91 },
   delta: { kind: 'brand', name: 'Delta', sub: 'Brand client · Elevate', img: 'img/ev-delta.webp', models: ['Elevate'], lead: 'u3', since: '2025', tier: 'Enterprise', health: 64 },
@@ -21,7 +23,8 @@ export const ACCOUNTS = {
     label: { name: 'Halo Live', color: '#ffd6a8', domain: 'live.haloandco.com', showRasa: false } },
   northwind: { kind: 'brand', name: 'Northwind Bank', sub: 'Client of Halo & Co.', img: 'img/m-carousel.webp', via: 'halo', models: ['White-label'] },
   nomad: { kind: 'brand', name: 'Nomad Tequila', sub: 'Client of Halo & Co.', img: 'img/v-finca.webp', via: 'halo', models: ['Activate'] },
-  afterglow: { kind: 'organizer', name: 'Afterglow Society', sub: 'Organizer on Tabulah', img: 'img/m-lasers.webp', since: '2026', tier: 'Tabulah Pro', plan: 'Pro' },
+  afterglow: { kind: 'organizer', name: 'Afterglow Society', sub: 'Event creator · sells on Tabulah', img: 'img/m-lasers.webp', since: '2026', tier: 'Tabulah Pro', plan: 'Pro' },
+  solace: { kind: 'sponsor', name: 'Solace Sparkling', sub: 'Sponsor · Activate', img: 'img/m-veuve.webp', events: ['e2', 'e6'], since: '2026', tier: 'Activate' },
   pier: { kind: 'venue', name: 'Santa Monica Pier', sub: 'Venue partner', img: 'img/v-pier.webp', venue: 'v1', since: '2023', share: 0.12 },
   sora: { kind: 'supplier', name: 'Sora Vale', sub: 'Talent · Headline DJ', img: 'img/t-dj1.webp', talent: 't1' },
   novaav: { kind: 'supplier', name: 'Nova AV', sub: 'Vendor · Sound, light, LED', img: 'img/m-lasers.webp', vendor: 'Nova AV' },
@@ -44,8 +47,10 @@ export const USERS = {
   u12: { name: 'Dev Patel', title: 'Account manager', acct: 'novaav', role: 'admin' },
   u13: { name: 'Zoe Park', title: 'Gold member since 2024', acct: 'zoe', role: 'self' },
   u14: { name: 'Priya Shah', title: 'Client events', acct: 'northwind', role: 'viewer' },
+  u15: { name: 'Mara Chen', title: 'Founder', acct: 'lumen', role: 'admin' },
+  u16: { name: 'Noa Brandt', title: 'Partnerships manager', acct: 'solace', role: 'approver' },
 };
-export const DEMO = ['u1', 'u5', 'u6', 'u8', 'u9', 'u10', 'u11', 'u12', 'u13'];
+export const DEMO = ['u1', 'u5', 'u6', 'u15', 'u8', 'u9', 'u16', 'u10', 'u11', 'u12', 'u13'];
 
 // Roles inside an account. Approver can approve spend and scope; editor can comment and upload; viewer only reads.
 export const ROLES = {
@@ -57,24 +62,29 @@ export const ROLES = {
 export const NAV = {
   hq: [[null, [['home', 'Today', 'home'], ['inbox', 'Inbox', 'inbox'], ['pipeline', 'Pipeline', 'cash']]],
     ['Clients and events', [['clients', 'Clients', 'users'], ['events', 'Events', 'cal'], ['calendar', '2027 calendar', 'ticket']]],
-    ['Make', [['creative', 'Creative', 'spark'], ['network', 'Network', 'globe']]],
+    ['Make', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['production', 'Production map', 'grid'], ['creative', 'Creative', 'spark'], ['network', 'Network', 'globe']]],
     ['Guests', [['audience', 'Audience', 'users'], ['partners', 'Sponsors', 'hand'], ['drops', 'Drops', 'bell']]],
     ['Run', [['live', 'Live', 'live'], ['insights', 'Insights', 'chart'], ['finance', 'Finance', 'cash']]],
-    ['System', [['crew', 'AI crew', 'crew'], ['access', 'Team and access', 'lock'], ['connections', 'Connections', 'plug'], ['settings', 'Settings', 'gear']]]],
+    ['System', [['platform', 'Who Studio serves', 'users'], ['crew', 'AI crew', 'crew'], ['access', 'Team and access', 'lock'], ['connections', 'Connections', 'plug'], ['settings', 'Settings', 'gear']]]],
   brand: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check']]],
-    ['Your events', [['review', 'Creative review', 'eye'], ['guests', 'Guests', 'users'], ['sponsorships', 'Sponsorships', 'hand'], ['reports', 'Reports', 'chart']]],
+    ['Plan', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star']]],
+    ['Your events', [['review', 'Creative review', 'eye'], ['guests', 'Guests', 'users'], ['sponsorships', 'Sponsorships', 'hand'], ['reports', 'Reports', 'chart'], ['roi', 'ROI calculator', 'chart']]],
     ['Account', [['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   agency: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check']]],
-    ['Your clients', [['clients', 'Clients', 'users'], ['review', 'Creative review', 'eye'], ['guests', 'Guests', 'users'], ['reports', 'Reports', 'chart']]],
+    ['Plan', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star']]],
+    ['Your clients', [['clients', 'Clients', 'users'], ['review', 'Creative review', 'eye'], ['guests', 'Guests', 'users'], ['reports', 'Reports', 'chart'], ['roi', 'ROI calculator', 'chart']]],
     ['Account', [['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['whitelabel', 'White-label', 'wand'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
-  organizer: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['sales', 'Sales', 'ticket']]],
-    ['Guests', [['audience', 'Audience', 'users'], ['campaigns', 'Campaigns', 'msg'], ['loyalty', 'Loyalty', 'star'], ['drops', 'Drops', 'bell']]],
-    ['Run', [['live', 'Door', 'scan'], ['reports', 'Reports', 'chart']]],
-    ['Account', [['upgrade', 'RASA services', 'spark'], ['billing', 'Plan and payouts', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
+  organizer: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['create', 'Create an event', 'plus']]],
+    ['Produce', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['production', 'Production map', 'grid'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star']]],
+    ['Synced from Tabulah', [['sales', 'Sales', 'ticket'], ['audience', 'Audience', 'users'], ['campaigns', 'Campaigns', 'msg'], ['loyalty', 'Loyalty', 'star'], ['drops', 'Drops', 'bell'], ['live', 'Door', 'scan']]],
+    ['Account', [['reports', 'Reports', 'chart'], ['upgrade', 'RASA services', 'spark'], ['billing', 'Plan and payouts', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
+  sponsor: [[null, [['home', 'Home', 'home'], ['placements', 'Placements', 'grid'], ['leads', 'Leads', 'users']]],
+    ['Grow', [['inventory', '2027 inventory', 'ticket'], ['roi', 'ROI calculator', 'chart'], ['proof', 'Proof of placement', 'camera']]],
+    ['Account', [['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   venue: [[null, [['home', 'Home', 'home'], ['dates', 'Dates and holds', 'cal'], ['programmes', 'Programmes', 'ticket']]],
-    ['Partner', [['revenue', 'Revenue share', 'cash'], ['docs', 'Permits and docs', 'file'], ['reports', 'Reports', 'chart'], ['messages', 'Messages', 'msg'], ['settings', 'Settings', 'gear']]]],
+    ['Partner', [['spaces', 'Spaces and capacity', 'grid'], ['revenue', 'Revenue share', 'cash'], ['docs', 'Permits and docs', 'file'], ['reports', 'Reports', 'chart'], ['messages', 'Messages', 'msg'], ['settings', 'Settings', 'gear']]]],
   supplier: [[null, [['home', 'Home', 'home'], ['offers', 'Offers', 'inbox'], ['schedule', 'Call sheets', 'clock']]],
-    ['Account', [['docs', 'Contracts and riders', 'file'], ['payments', 'Payments', 'cash'], ['messages', 'Messages', 'msg'], ['settings', 'Settings', 'gear']]]],
+    ['Account', [['availability', 'Availability', 'cal'], ['docs', 'Contracts and riders', 'file'], ['payments', 'Payments', 'cash'], ['messages', 'Messages', 'msg'], ['settings', 'Settings', 'gear']]]],
   guest: [[null, [['home', 'Tickets', 'ticket'], ['discover', 'Discover', 'globe'], ['membership', 'Membership', 'star'], ['profile', 'You and your data', 'shield']]]],
 };
 // Phone tab bar per kind: four destinations around the Ask button.
@@ -82,14 +92,15 @@ export const TABS = {
   hq: [['home', 'Today', 'home'], ['events', 'Events', 'cal'], ['inbox', 'Inbox', 'inbox'], ['more', 'More', 'grid']],
   brand: [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check'], ['more', 'More', 'grid']],
   agency: [['home', 'Home', 'home'], ['clients', 'Clients', 'users'], ['approvals', 'Approvals', 'check'], ['more', 'More', 'grid']],
-  organizer: [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['live', 'Door', 'scan'], ['more', 'More', 'grid']],
+  organizer: [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['create', 'Create', 'plus'], ['more', 'More', 'grid']],
+  sponsor: [['home', 'Home', 'home'], ['placements', 'Placements', 'grid'], ['leads', 'Leads', 'users'], ['more', 'More', 'grid']],
   venue: [['home', 'Home', 'home'], ['dates', 'Dates', 'cal'], ['programmes', 'Shows', 'ticket'], ['more', 'More', 'grid']],
   supplier: [['home', 'Home', 'home'], ['offers', 'Offers', 'inbox'], ['schedule', 'Call sheets', 'clock'], ['more', 'More', 'grid']],
   guest: [['home', 'Tickets', 'ticket'], ['discover', 'Discover', 'globe'], ['membership', 'Membership', 'star'], ['profile', 'You', 'shield']],
 };
 
 /* ---------- session: who is signed in and which account the screen speaks for */
-import { S, save } from './store.js?v=8';
+import { S, save } from './store.js?v=9';
 export const me = () => USERS[S.session?.user] || null;
 export const acctId = () => S.session?.preview || me()?.acct || null;
 export const acct = () => ACCOUNTS[acctId()] || null;
@@ -111,6 +122,7 @@ export function sees(e, id = acctId()) {
   if (a.kind === 'agency') return e.agency === id || a.clients.some(c => e.client === c || (e.sponsors || []).includes(c));
   if (a.kind === 'venue') return e.venue === a.venue;
   if (a.kind === 'supplier') return (a.talent && (e.talent || []).includes(a.talent)) || (e.vendors || []).includes(id);
+  if (a.kind === 'sponsor') return (a.events || []).includes(e.id);
   if (a.kind === 'guest') return (S.guest.tickets || []).some(t => t.ev === e.id);
   return false;
 }
@@ -124,7 +136,7 @@ export function signIn(user) { S.session = { user, preview: null }; save(); }
 export function signOut() { S.session = null; save(); }
 export function preview(id) { if (!S.session) return; S.session.preview = id && id !== 'hq' ? id : null; save(); }
 // the audit trail line for anything a person does
-import { audit } from './store.js?v=8';
+import { audit } from './store.js?v=9';
 export const trail = text => audit(me()?.name || 'Someone', nameOf(acctId()), text);
 // whose eyes the screen is for: in a preview, the client's own lead person, never the RASA admin
 export const viewer = () => previewing() ? (Object.values(USERS).find(u => u.acct === acctId()) || me()) : me();

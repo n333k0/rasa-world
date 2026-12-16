@@ -1,12 +1,12 @@
 // Making Studio your own: personal settings, admin-only platform configuration, the event creator,
 // Drops, and the first-run tour. People configure the app here; the AI never does.
-import { S, save, log, ev, nextId } from './store.js?v=8';
-import { reg } from './routes.js?v=8';
-import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=8';
-import { MODULES, WIDGETS } from './world.js?v=8';
-import { act, form, refresh, hooks } from './bus.js?v=8';
-import { card, stat, feed } from './parts.js?v=8';
-import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=8';
+import { S, save, log, ev, nextId } from './store.js?v=9';
+import { reg } from './routes.js?v=9';
+import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=9';
+import { MODULES, WIDGETS } from './world.js?v=9';
+import { act, form, refresh, hooks } from './bus.js?v=9';
+import { card, stat, feed } from './parts.js?v=9';
+import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=9';
 
 const tg = (label, on, actName, attrs, small = '') => `<label class="row tg"><span><b>${label}</b>${small ? `<small>${small}</small>` : ''}</span><button type="button" class="sw ${on ? 'on' : ''}" data-act="${actName}" ${attrs} aria-label="${label}"></button></label>`;
 const ACCENTS = [['', 'Lavender', '#c3b2ff'], ['#8fd3ff', 'Sky', '#8fd3ff'], ['#c9f7e4', 'Mint', '#c9f7e4'], ['#ffd6a8', 'Peach', '#ffd6a8'], ['#ff9fd8', 'Pink', '#ff9fd8']];
@@ -123,7 +123,7 @@ act('drop-tool', el => { const c = S.dropCfg[acctId()]; c[el.dataset.id] = !c[el
 let step = 0;
 function tourSteps() {
   const k = kind(), p = prefs(), W = WIDGETS[k] || [], first = (viewer().name || '').split(' ')[0];
-  const s = [`<h2>Welcome, <span class="acc">${esc(first)}.</span></h2><p>${sents(`This is ${acct().name} on ${k === 'organizer' ? 'Tabulah' : k === 'guest' ? 'RASA Pass' : 'RASA Studio'}. ${KINDS[k].note}. A few quick choices and it’s yours.`)}</p>`];
+  const s = [`<h2>Welcome, <span class="acc">${esc(first)}.</span></h2><p>${sents(`This is ${acct().name} on ${k === 'guest' ? 'RASA Pass' : 'RASA Studio'}. ${KINDS[k].note}. A few quick choices and it’s yours.`)}</p>`];
   if (W.length) s.push(`<h2>What should your <span class="acc">home show?</span></h2><p>Switch off anything you don’t need. You can change this any time in Settings.</p><div class="tlist">${W.map(([id, l]) => tg(l, !p.hide.includes(id), 'tour-w', `data-id="${id}"`)).join('')}</div>`);
   if (k !== 'guest') s.push(`<h2>How should we <span class="acc">reach you?</span></h2><p>Approvals can be answered straight from the email.</p><div class="tlist">${NOTIFS.map(([id, l]) => tg(l, p.notif[id], 'tour-n', `data-id="${id}"`)).join('')}</div>`);
   s.push(`<h2>Ask, <span class="acc">don’t dig.</span></h2><p>${sents(`The glowing button answers from your data and can add to it. It can’t change the app itself. ${k === 'hq' ? 'You do that in Settings, where platform configuration is admin only.' : 'You do that in Settings.'}`)}</p>`);

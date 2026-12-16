@@ -60,6 +60,11 @@ export const VENUES = [
   { id: 'v7', name: 'Cove Beach', city: 'Dubai', cap: 1500, type: 'Beach club', img: 'img/v-cove.webp', fit: 72, free: ['Nov 14'] },
   { id: 'v8', name: 'Nightingale', city: 'Miami', cap: 400, type: 'Club', img: 'img/v-nightingale.webp', fit: 86, free: ['Mar 14', 'Mar 21'] },
   { id: 'v9', name: 'H. Lorenzo', city: 'Los Angeles', cap: 250, type: 'Fashion house', img: 'img/v-hlorenzo.webp', fit: 83, free: ['Apr 10'] },
+  { id: 'v10', name: 'Bob Hope Patriotic Hall', city: 'Los Angeles', cap: 3000, type: 'Historic hall, three floors', img: 'img/v-bobhope.webp', fit: 87, free: ['Mar 6', 'May 22'] },
+  { id: 'v11', name: 'Eiffel Tower view terrace', city: 'Paris', cap: 900, type: 'Landmark (MONUMENTS)', img: '../final/assets/img/final/cases/monuments/02-venue-eiffel-3.webp', fit: 91, free: ['Sep 18', 'Sep 19'] },
+  { id: 'v12', name: 'Private island', city: 'Ibiza', cap: 350, type: 'Island buyout', img: '../final/assets/img/final/cases/ibiza/01-ibiza-private-island.webp', fit: 84, free: ['Jun 27', 'Jul 18'] },
+  { id: 'v13', name: 'Seaspice', city: 'Miami', cap: 500, type: 'Waterfront restaurant buyout', img: '../final/assets/img/final/venues/seaspice.webp', fit: 85, free: ['Dec 4', 'Mar 13'] },
+  { id: 'v14', name: 'Transamerica Skybar', city: 'San Francisco', cap: 180, type: 'Sky bar, dinners and salons', img: '../final/assets/img/final/cases/transamerica/03-skybar-pyramid-bar.webp', fit: 82, free: ['Feb 12', 'Apr 9'] },
 ];
 
 export const TALENT = [

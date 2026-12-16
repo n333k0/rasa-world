@@ -1,13 +1,13 @@
 // RASA Studio shell: sign-in, the account's navigation, scenes, the Ask sheet and every shared action.
-import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=8';
-import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=8';
-import { conduct, parseBrief } from './agent.js?v=8';
-import { connect, disconnect } from './connectors.js?v=8';
-import { VENUES, AGENTS } from './data.js?v=8';
-import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=8';
-import { $, $$, esc, ic, toast, avatar } from './ui.js?v=8';
-import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=8';
-import { feed } from './parts.js?v=8';
+import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=9';
+import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=9';
+import { conduct, parseBrief } from './agent.js?v=9';
+import { connect, disconnect } from './connectors.js?v=9';
+import { VENUES, AGENTS } from './data.js?v=9';
+import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=9';
+import { $, $$, esc, ic, toast, avatar } from './ui.js?v=9';
+import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=9';
+import { feed } from './parts.js?v=9';
 
 const routes = () => ROUTES[kind()] || {};
 const offList = () => (S.cfg.off || {})[kind()] || [];
@@ -19,7 +19,6 @@ function brandMark() {
   const wl = k === 'agency' ? a.label : a?.via ? ACCOUNTS[a.via]?.label : null;
   document.documentElement.style.setProperty('--wl', wl ? wl.color : '');
   if (wl) return `<span class="wl"><i style="background:${wl.color}"></i>${esc(wl.name)}</span>`;
-  if (k === 'organizer') return `<span class="tb">Tabulah</span><span class="ver">by RASA</span>`;
   if (k === 'guest') return `<i class="rl" aria-label="RASA"></i><span>Pass</span>`;
   return `<i class="rl" aria-label="RASA"></i><span>Studio</span>${k === 'hq' ? '<span class="ver">HQ</span>' : ''}`;
 }
@@ -70,7 +69,7 @@ function gate() {
     <form class="gform" data-form="signin"><input class="inp" name="email" type="email" placeholder="you@company.com" autocomplete="email" required><button class="btn pri" type="submit">Email me a link${ic('arrow')}</button></form>
     <div class="sso"><button class="btn" type="button" data-act="sso">${ic('lock')}Continue with SSO</button></div>
     <p class="mono muted" style="margin:26px 0 10px">Preview accounts</p>
-    <div class="demo">${Object.entries(groups).map(([k, list]) => list.map(([uid, u, a]) => `<button type="button" class="dac" data-act="signin" data-id="${uid}"><img src="${a.img}" alt="" loading="lazy"><span><small>${esc(KINDS[k].label)}</small><b>${esc(a.name)}</b><em>${esc(u.name)} · ${esc(KINDS[k].note)}</em></span>${ic('right')}</button>`).join('')).join('')}</div>
+    <div class="demo">${Object.entries(groups).map(([k, list]) => list.map(([uid, u, a]) => `<button type="button" class="dac" data-act="signin" data-id="${uid}"><img src="${a.img}" alt="" loading="lazy"><span><small>${esc(KINDS[k].label)}${KINDS[k].discarded ? '<em class="tag disc">Discarded</em>' : KINDS[k].added || a.founder ? '<em class="tag new">New</em>' : KINDS[k].reframed ? '<em class="tag ref">Reframed</em>' : ''}</small><b>${esc(a.name)}</b><em>${esc(u.name)} · ${esc(KINDS[k].note)}</em></span>${ic('right')}</button>`).join('')).join('')}</div>
   </div></div>`;
 }
 
@@ -98,7 +97,7 @@ function render(keepScroll) {
     const view = $('#view'); view.innerHTML = sc.render(p);
     const c = typeof sc.crumb === 'function' ? sc.crumb(p) : '';
     $('#crumb').innerHTML = `<span class="mono">${esc(acct().name)}</span>${ic('right')}<b>${esc(c)}</b>`;
-    document.title = (c ? c + ' · ' : '') + (kind() === 'organizer' ? 'Tabulah' : 'RASA Studio');
+    document.title = (c ? c + ' · ' : '') + 'RASA Studio';
     setBg(sc.bg || (name === 'event' ? (ev(p[0])?.hero || ev(p[0])?.img) : null) || 'img/bg-home.webp');
     if (sc.mount) { const r = sc.mount(view, p); if (typeof r === 'function') cleanup = r; }
     if (name === 'home' && hooks.home) hooks.home(view);
@@ -125,6 +124,7 @@ function meMenu(el) {
   const u = me(), real = USERS[S.session.user], a = ACCOUNTS[real.acct];
   popover(`<div class="mh">${avatar(u.name, u.img)}<div><b>${esc(real.name)}</b><small>${esc(real.title)} · ${esc(a.name)}</small></div></div>
     <a class="mi" href="#/${kind() === 'guest' ? 'profile' : 'settings'}" data-act="menu-close">${ic('gear')}Settings</a>
+    <button class="mi" type="button" data-act="spot">${ic('eye')}Take the tour</button>
     <button class="mi" type="button" data-act="switch">${ic('users')}Switch account</button>
     <button class="mi" type="button" data-act="reset">${ic('undo')}Reset sample data</button>
     <button class="mi" type="button" data-act="signout">${ic('arrow')}Sign out</button>`, el);
@@ -132,7 +132,7 @@ function meMenu(el) {
 function pvMenu(el) {
   const by = {}; Object.entries(ACCOUNTS).forEach(([id, a]) => { if (id !== 'hq') (by[a.kind] = by[a.kind] || []).push([id, a]); });
   popover(`<p class="mono muted" style="margin:4px 8px 8px">Preview a portal, read-only</p>${previewing() ? `<button class="mi" type="button" data-act="exit-preview">${ic('undo')}Back to RASA HQ</button>` : ''}
-    ${Object.entries(by).map(([k, list]) => `<p class="ng" style="margin:10px 8px 4px">${esc(KINDS[k].who)}</p>` + list.map(([id, a]) => `<button class="mi ${acctId() === id ? 'on' : ''}" type="button" data-act="preview" data-id="${id}"><img src="${a.img}" alt="">${esc(a.name)}</button>`).join('')).join('')}`, el);
+    ${Object.entries(by).map(([k, list]) => `<p class="ng" style="margin:10px 8px 4px">${esc(KINDS[k].who)}</p>` + list.map(([id, a]) => `<button class="mi ${acctId() === id ? 'on' : ''}" type="button" data-act="preview" data-id="${id}"><img src="${a.img}" alt="">${esc(a.name)}${KINDS[k].discarded ? '<em class="tag disc">Discarded</em>' : ''}</button>`).join('')).join('')}`, el);
 }
 document.addEventListener('click', e => { if (!e.target.closest('#menu,[data-act=me],[data-act=pv]')) closeMenu(); });
 
@@ -146,6 +146,7 @@ const STARTERS = {
   organizer: ['How are Solstice sales?', 'Invite my returning guests to the rooftop series', 'What would RASA production add?'],
   venue: ['Which holds need an answer?', 'What is programmed in June?', 'How much did we earn this year?'],
   supplier: ['Which offers are open?', 'When is my next load-in?', 'When do I get paid?'],
+  sponsor: ['How many leads did Pier Play bring?', 'What do I still owe for Thrill City?', 'What can I book for 2027?'],
   guest: ['When are doors tonight?', 'What can I do with my points?', 'Who else is going to Pier Play?'],
 };
 function openCmd(q, voice) {
@@ -223,9 +224,9 @@ addEventListener('keydown', e => { if (!S.session) return; if ((e.metaKey || e.c
 
 /* ---------- actions */
 const inThread = (el, st) => { const ac = el.closest('#thread') && el.closest('.ac'); if (ac) ac.innerHTML = `<span class="chip ${st === 'declined' ? '' : 'good'}"><i></i>${st === 'held' ? 'Held' : st === 'declined' ? 'Declined' : st === 'changes' ? 'Changes asked' : 'Approved'}</span>`; };
-import { trail } from './accounts.js?v=8';
+import { trail } from './accounts.js?v=9';
 // actions that only read or move around stay available in preview; everything else is blocked there
-const SAFE = new Set(['tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
+const SAFE = new Set(['spot-noop', 'kb-dump', 'kb-export',  'spot', 'spot-next', 'spot-back', 'spot-end', 'kb-mic', 'tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
 Object.assign(A, {
   cmd: el => openCmd(el.dataset.q, el.dataset.voice),
   ask: el => { inp.value = el.dataset.q; send(); },
@@ -285,7 +286,7 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- boot: show once fonts and the first picture are ready, so nothing jumps */
-import('./portals.js?v=8').then(() => import('./hq.js?v=8')).then(() => import('./custom.js?v=8')).finally(() => {
+import('./portals.js?v=9').then(() => import('./hq.js?v=9')).then(() => import('./custom.js?v=9')).then(() => import('./kit.js?v=9')).finally(() => {
   render(false);
   const first = new Image(); first.src = 'img/bg-home.webp';
   let shown = false; const show = () => { if (shown) return; shown = true; document.documentElement.classList.remove('boot'); };

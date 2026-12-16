@@ -1,10 +1,10 @@
 // Ask, outside RASA HQ: the same Ask bar, but it only reads what this account can see,
 // answers from confirmed data, and never approves, pays or sends on anyone's behalf.
-import { S, save, ev, nextId, log } from './store.js?v=8';
-import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=8';
-import { parseBrief } from './agent.js?v=8';
-import { esc, money, num, pct, day, daysTo } from './ui.js?v=8';
-import { wait } from './bus.js?v=8';
+import { S, save, ev, nextId, log } from './store.js?v=9';
+import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=9';
+import { parseBrief } from './agent.js?v=9';
+import { esc, money, num, pct, day, daysTo } from './ui.js?v=9';
+import { wait } from './bus.js?v=9';
 
 const has = (t, ...w) => w.some(x => t.includes(x));
 const list = items => `<div class="stack" style="margin-top:8px">${items.join('')}</div>`;
@@ -18,6 +18,7 @@ export async function assist(text, ui) {
   if (k === 'venue') return venue(t, ui);
   if (k === 'supplier') return supplier(t, ui);
   if (k === 'organizer') return organizer(text, t, ui);
+  if (k === 'sponsor') return sponsor(t, ui);
   return client(text, t, ui);
 }
 
@@ -85,6 +86,14 @@ function supplier(t, ui) {
   if (has(t, 'load', 'call', 'when', 'time', 'arrive')) return ui.say(acctId() === 'sora' ? 'Feb 26 at Santa Monica Pier: arrive at 5:00 pm by the artist entrance on Ocean Ave, line check at 6:45, your set at 8:20 for 60 minutes.' : 'Feb 26 at Santa Monica Pier: load-in from 10 am at the south deck gate, closes at 4 pm. Strike by 2 am.', [['Open the call sheet', '#/schedule']]);
   if (has(t, 'paid', 'pay', 'money', 'deposit')) return ui.say('Deposits are paid within 2 business days of signing. The balance follows 2 business days after the show.', [['Open payments', '#/payments']]);
   return ui.say('Ask about offers, call times, documents or payments.');
+}
+
+function sponsor(t, ui) {
+  if (has(t, 'lead')) return ui.say('Pier Play 2026 brought 1,842 opted-in leads to Solace: 61% aged 21–34, 38% in LA. Thrill City added 1,120. Both lists export to your CRM.', [['Open leads', '#/leads']]);
+  if (has(t, 'owe', 'deliver', 'left', 'still')) return ui.say('For Thrill City you still owe the final logo files for the LED wall (due Jan 10) and the bar staff brief. Everything else is delivered.', [['Open placements', '#/placements']]);
+  if (has(t, '2027', 'book', 'inventory', 'renew')) return ui.say('For 2027: Pier Play has 2 brand villages and 4 activation zones left, MONUMENTS Paris is opening presenting-partner talks, and Thrill City renewals open in February with first refusal for you.', [['See 2027 inventory', '#/inventory']]);
+  if (has(t, 'roi', 'worth', 'return')) return ui.say('Pier Play cost you $40K and returned an estimated $118K: leads, on-site sales and earned media.', [['Open the ROI calculator', '#/roi']]);
+  return ui.say('Ask about your placements, leads, deliverables, proof of placement or 2027 inventory.');
 }
 
 function guest(t, ui) {
