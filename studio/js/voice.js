@@ -55,8 +55,8 @@ export async function say(text, onNote) {
 }
 
 /* ------------------------------------------------------------------ the Voice card in Connections */
-import { act, form, refresh } from './bus.js?v=12';
-import { toast } from './ui.js?v=12';
+import { act, form, refresh } from './bus.js?v=13';
+import { toast } from './ui.js?v=13';
 const q = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const voiceForm = () => { const c = vcfg();
   return `<form class="vform" data-form="voice" style="margin-top:12px"><input class="inp" name="key" type="password" autocomplete="off" spellcheck="false" placeholder="${c.key ? 'Key saved in this browser · paste a new one to replace it' : 'Paste your ElevenLabs API key'}">

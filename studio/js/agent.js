@@ -1,11 +1,11 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
-import { isHQ } from './accounts.js?v=12';
-import { assist } from './assist.js?v=12';
-import { S, save, log, ev, nextId, emit } from './store.js?v=12';
-import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=12';
-import { adapters } from './connectors.js?v=12';
-import { money, num, pct, day, esc } from './ui.js?v=12';
+import { isHQ } from './accounts.js?v=13';
+import { assist, JOURNEY, journey } from './assist.js?v=13';
+import { S, save, log, ev, nextId, emit } from './store.js?v=13';
+import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=13';
+import { adapters } from './connectors.js?v=13';
+import { money, num, pct, day, esc } from './ui.js?v=13';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -61,6 +61,7 @@ export async function conduct(text, ui) {
   }
   if (!isHQ()) return assist(text, ui);
   const t = ' ' + text.toLowerCase() + ' ';
+  if (JOURNEY.test(t) && journey(t, S.events, ui)) return;
   const intent = INTENTS.find(i => i.test(t));
   // a configured cloud model gets the first word; the local crew still does the work it can verify
   if (adapters.model.configured()) {

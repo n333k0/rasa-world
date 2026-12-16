@@ -4,12 +4,12 @@
 // The creative itself is made by RASA's team, not generated here: Studio takes the brief, then publishes, runs and tracks.
 // So Studio reads the few Tabulah numbers a producer plans around, links out for the rest, and hands work over:
 // an event made here is published to Tabulah as a listing, and an event started in Tabulah arrives here to be produced.
-import { S, save, ev, nextId, log } from './store.js?v=12';
-import { ROUTES, reg } from './routes.js?v=12';
-import { kind, acctId, scoped, trail, canWrite } from './accounts.js?v=12';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, toast } from './ui.js?v=12';
-import { card, stat, setupPanel } from './parts.js?v=12';
-import { act, refresh, wait, hooks } from './bus.js?v=12';
+import { S, save, ev, nextId, log } from './store.js?v=13';
+import { ROUTES, reg } from './routes.js?v=13';
+import { kind, acctId, scoped, trail, canWrite } from './accounts.js?v=13';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, toast } from './ui.js?v=13';
+import { card, stat, setupPanel } from './parts.js?v=13';
+import { act, refresh, wait, hooks } from './bus.js?v=13';
 
 export const TAB = 'https://n333k0.github.io/rasa-world/final/pages/tabulah.html';
 const out = (label, cls = 'btn sm') => `<a class="${cls}" href="${TAB}" target="_blank" rel="noopener">${label}</a>`;
@@ -68,7 +68,7 @@ const contentPreview = e => `<div class="pm-posts">${POSTS(e).map(([w, t, c]) =>
 function actions(e, k, s) {
   const d = `data-id="${e.id}" data-k="${k}"`, w = canWrite(), hq = kind() === 'hq';
   if (!s) return `<button class="btn pri" data-act="pm-brief" ${d}>${ic('spark')}${hq ? 'Brief the creative team' : 'Brief your RASA team'}</button>`;
-  if (s === 'brief') return `<span class="muted pm-wait">${hq ? 'With your creative team' : 'RASA’s creative team is on it'} · draft in 2 working days</span>${hq && w ? `<button class="btn sm go" data-act="pm-deliver" ${d}>Deliver the draft</button>` : ''}`;
+  if (s === 'brief') return `<span class="muted pm-wait">${hq ? 'With your creative team' : 'RASA’s creative team is on it'} · draft in 2 working days</span>${hq && w ? `<button class="btn sm go" data-act="pm-deliver" ${d}>Deliver the draft</button>` : `<button class="btn sm playb" data-act="pm-deliver" ${d} data-tip="Demo only. In the live product RASA’s creative team delivers the draft. Play it to review it now.">${ic('play')}Play RASA’s delivery</button>`}`;
   if (s === 'review') return `<span class="muted pm-wait">Draft delivered${k === 'ads' ? `, with ${money(spend(e))} of spend` : ''}</span>${w ? `<button class="btn sm" data-act="pm-brief" ${d}>Ask for changes</button><button class="btn sm go" data-act="pm-approve" ${d}>Approve</button>` : ''}`;
   if (s === 'approved') return k === 'site' ? `<button class="btn sm go" data-act="pm-live" ${d}>Publish the site</button>` : k === 'ads' ? (S.conn.ads === 'on' ? `<button class="btn sm go" data-act="pm-live" ${d}>Launch on Meta</button>` : `<a class="btn sm" href="#/connections">Connect Meta Ads</a><button class="btn sm go" data-act="pm-export" ${d}>Export the ad pack</button>`) : `<button class="btn sm go" data-act="pm-hand" ${d}>${promo(e.id).handed ? 'Handed to Tabulah' : 'Hand email copy to Tabulah'}</button>`;
   return k === 'site' ? `<span class="muted pm-wait">rasa.events/${esc(e.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''))}</span>` : `<span class="muted pm-wait">Running</span>`;

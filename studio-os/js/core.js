@@ -1,5 +1,5 @@
 // State, helpers and the action registry. State lives in this browser only (localStorage), separate from Studio 1.
-import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS } from './data.js?v=1';
+import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS } from './data.js?v=2';
 
 const KEY = 'rasa-os-v1';
 const clone = x => JSON.parse(JSON.stringify(x));

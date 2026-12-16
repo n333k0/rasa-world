@@ -4,7 +4,7 @@ const jobs = new Map();
 
 function boot() {
   if (w) return;
-  w = new Worker(new URL('./stt-worker.js?v=12', import.meta.url), { type: 'module' });
+  w = new Worker(new URL('./stt-worker.js?v=13', import.meta.url), { type: 'module' });
   state = 'loading';
   w.onmessage = e => {
     const m = e.data;

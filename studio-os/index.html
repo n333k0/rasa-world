@@ -12,12 +12,12 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/hanken-grotesk-latin.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/instrument-sans-latin.woff2">
 <link rel="stylesheet" href="../final/assets/fonts-web/fonts.css">
-<link rel="stylesheet" href="os.css?r=1">
-<link rel="modulepreload" href="js/os.js?v=1">
-<link rel="modulepreload" href="js/core.js?v=1">
-<link rel="modulepreload" href="js/data.js?v=1">
-<link rel="modulepreload" href="js/kinds.js?v=1">
-<link rel="modulepreload" href="js/conductor.js?v=1">
+<link rel="stylesheet" href="os.css?r=2">
+<link rel="modulepreload" href="js/os.js?v=2">
+<link rel="modulepreload" href="js/core.js?v=2">
+<link rel="modulepreload" href="js/data.js?v=2">
+<link rel="modulepreload" href="js/kinds.js?v=2">
+<link rel="modulepreload" href="js/conductor.js?v=2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -73,6 +73,7 @@
   <button data-act="tray" title="Needs you"><svg class="i"><use href="#i-bell"/></svg><span>Needs you</span><em class="ncount" hidden></em></button>
   <button data-view="chat" title="Chat"><svg class="i"><use href="#i-spark"/></svg><span>Chat</span></button>
   <i class="sep"></i>
+  <button data-open="guide" title="The whole demo, step by step"><svg class="i"><use href="#i-play"/></svg><span>Guide</span></button>
   <button data-open="apps" title="Apps"><svg class="i"><use href="#i-plug"/></svg><span>Apps</span></button>
   <button data-open="agents" title="Agents"><svg class="i"><use href="#i-crew"/></svg><span>Agents</span></button>
   <button data-open="brain" title="Brain"><svg class="i"><use href="#i-file"/></svg><span>Brain</span></button>
@@ -117,6 +118,6 @@
 
 <nav id="tabs" aria-label="Phone"><button data-view="chat"><svg class="i"><use href="#i-spark"/></svg><span>Chat</span></button><button data-view="list"><svg class="i"><use href="#i-grid"/></svg><span>Windows</span></button><button data-act="tray"><svg class="i"><use href="#i-bell"/></svg><span>Needs you</span><em class="ncount" hidden></em></button><button data-open="apps"><svg class="i"><use href="#i-plug"/></svg><span>Apps</span></button></nav>
 <div id="toasts" aria-live="polite"></div>
-<script type="module" src="js/os.js?v=1"></script>
+<script type="module" src="js/os.js?v=2"></script>
 </body>
 </html>

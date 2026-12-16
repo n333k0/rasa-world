@@ -1,8 +1,8 @@
 // The Conductor: one bar for everything. Ask answers from your data with sources, Build arranges windows,
 // Do writes a plan with an action class on every step; read and write steps run, send and spend steps wait in Needs you.
-import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, render } from './core.js?v=1';
-import { CH, AGENTS } from './data.js?v=1';
-import { KINDS, propose, brainAnswer } from './kinds.js?v=1';
+import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render } from './core.js?v=2';
+import { CH, AGENTS } from './data.js?v=2';
+import { KINDS, propose, brainAnswer } from './kinds.js?v=2';
 
 export const C = { mode: 'ask', plan: null, busy: false };
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -15,11 +15,27 @@ const by = a => a ? `<span class="by">${esc(AGENTS.find(x => x.id === a)?.name |
 export function ask(q) {
   q = String(q || '').trim(); if (!q) return; const t = ' ' + q.toLowerCase() + ' ', e = cur();
   say(esc(q), 'me'); C.plan = null;
+  // the guide: where to start, what's next
+  if (/(guide|how does (this|it) work|where do i start|what'?s next|next step|walk me through|show me how|^ help $| help me )/.test(t)) {
+    window.__os.openWin('guide');
+    const b = S.briefs.find(x => x.ev === e?.id && x.state !== 'delivered'), rv = S.deliveries.find(d => d.ev === e?.id && d.state === 'review');
+    const nx = b ? ['Get the draft back', `The ${esc(b.type.toLowerCase())} brief is with RASA’s team.`, 'Deliver the draft (demo)'] : rv ? ['Approve the draft', `${esc(rv.title)} is waiting in Deliveries.`, null] : ['Brief RASA’s creative team', 'Say what you need, for example a teaser video.', 'Make a teaser video for the launch'];
+    say(`I opened the <b>Demo guide</b>: the whole loop in ten steps.<br>Next on ${esc(e?.name || 'this event')}: <b>${nx[0]}</b>. ${nx[1]}${nx[2] ? `<div class="ca"><button class="btn sm" data-q="${esc(nx[2])}">${esc(nx[2])}</button></div>` : `<div class="ca"><button class="btn sm" data-open="deliveries">Open Deliveries</button></div>`}`);
+    return done();
+  }
+  // demo: play RASA's side for the latest brief
+  if (has(t, 'deliver', 'draft back', 'play rasa', 'rasa’s delivery', "rasa's delivery")) {
+    const b = S.briefs.find(x => x.ev === e?.id && x.state !== 'delivered');
+    if (!b) { say('No brief is waiting on RASA’s team for this event. Brief one first, for example: “Make a teaser video for the launch”.'); return done(); }
+    A['b-deliver']({ dataset: { id: b.id } });
+    say(`${by('promoter')}Demo: RASA’s team delivered the ${esc(b.type.toLowerCase())}. In the live product they do this; you get a notification. It’s in <b>Deliveries</b> to approve or send back.<div class="ca"><button class="btn sm" data-open="deliveries">Open Deliveries</button></div>`);
+    return done();
+  }
   // making creative: never generated here, always briefed to RASA's team
   if (has(t, 'make', 'create', 'design', 'generate', 'edit', 'shoot', 'film', 'cut ') && has(t, 'video', 'reel', 'poster', 'key art', 'creative', 'graphic', 'photo', 'website', ' site', 'content', 'thumbnail', 'story', 'stories', 'carousel', 'aftermovie', 'teaser')) {
     const type = has(t, 'site', 'website') ? 'Event site' : has(t, 'poster', 'key art', 'graphic') ? 'Key art' : has(t, 'story', 'stories') ? 'Story set' : has(t, 'carousel') ? 'Carousel' : has(t, 'photo', 'shoot') ? 'Photo and video crew' : 'Reel or video';
     return plan('promoter', `RASA’s creative team makes that. I’ll write the brief and send it to them; you approve what comes back.`, [
-      ['write', 'Write the brief', `${type} for ${e.name}: “${q}”`], ['write', 'Send it to RASA’s creative team', 'First draft in 3 working days'], ['read', 'Track it in Deliveries', 'You approve or ask for changes there'],
+      ['write', 'Write the brief', `${type} for ${e.name}: “${q}”`], ['write', 'Send it to RASA’s creative team', 'First draft in 3 working days'], ['read', 'Track it in Deliveries', 'You approve or ask for changes there. In the demo, say “deliver the draft” to play RASA’s side'],
     ], () => { S.briefs.unshift({ id: nid('b'), ev: e.id, type, what: q, state: 'with' }); receipt('Promoter', 'write', `Briefed RASA’s creative team: ${type} for ${e.name}`, e.id); return ['creative', 'deliveries']; });
   }
   // guests, tickets and guest messaging belong to Tabulah

@@ -83,3 +83,21 @@ keeps its own state (`localStorage` key `rasa-os-v1`), so the two never mix.
 - Boundaries: creative is briefed to RASA's team and approved in Deliveries, never generated self-serve. Tickets,
   guests and guest messages stay in Tabulah and are handed to Ophelia.
 - Guardrails: receipts are append-only; spend gate (ask above, monthly cap, alert %, hard stop) in Settings.
+
+## The event journey and the demo guide (version 13)
+
+- One card on every event (`flowCard` in `studio/js/parts.js`) runs the whole story: Brief sent, Plan and budget,
+  Contract, Deposit, Creative, Guest list, Event day, Results (`FLOWS.ev`, nine actions). Each step says what is
+  happening now, told to whoever waits and whoever acts. The side whose turn it is gets the button; the other side
+  gets a demo-only "Play RASA's side" / "Play the client's side" so the story can be shown from one account.
+- `advance()` keeps the rest of Studio in step: the plan PDF goes to Files, the deposit makes an invoice, the first
+  creative appears in Creative review (approving it there moves the journey on), the approved guest list lists the
+  event on Tabulah, the doors open, the results land.
+- The client's steps also show in Home, Approvals and the event's Waiting on you (`flowWaits`, `flowRow`).
+- Chat: "what's next", "approve the plan", "sign the contract", "pay the deposit" answer with the step and its
+  button (`journey` in `assist.js`, used by the crew and RASA's agent). Buttons carry the step they were made for,
+  so an old button can't advance twice. The agent never presses them for you.
+- Demo guide (`studio/js/guide.js`, route `#/guide`, client and RASA versions) ticks itself off from the real state.
+- Tooltips (`studio/js/tips.js`, also in Studio OS): `data-tip`, `title` or an icon button's `aria-label`.
+- Studio OS: a Demo guide window, "Play RASA's delivery" on briefs, "Play v2" after changes, and the Conductor
+  answers "what's next" and "deliver the draft".

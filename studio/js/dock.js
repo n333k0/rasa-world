@@ -1,14 +1,14 @@
 // The agent panel: always one tap away on the right (⌘J), it squeezes the page instead of covering it on wide screens
 // and goes full screen on phones. It keeps chats as sessions per person and account, starts a new one whenever you
 // ask from a page, takes files and photos, and listens like Claude: tap the mic once, see your voice as a wave, tap ✓.
-import { S, save } from './store.js?v=12';
-import { conduct } from './agent.js?v=12';
-import { crew, createDraft, draftCard } from './crew.js?v=12';
-import { AGENTS } from './data.js?v=12';
-import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=12';
-import { $, $$, esc, ic, toast, compBody } from './ui.js?v=12';
-import { A, refresh } from './bus.js?v=12';
-import { say as voiceSay, hush } from './voice.js?v=12';
+import { S, save } from './store.js?v=13';
+import { conduct } from './agent.js?v=13';
+import { crew, createDraft, draftCard } from './crew.js?v=13';
+import { AGENTS } from './data.js?v=13';
+import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=13';
+import { $, $$, esc, ic, toast, compBody } from './ui.js?v=13';
+import { A, refresh } from './bus.js?v=13';
+import { say as voiceSay, hush } from './voice.js?v=13';
 
 const dock = $('#dock'), thread = $('#thread'), dform = $('#cmdForm'), hist = $('#dkHist'), scrim = $('#scrim');
 dform.innerHTML = compBody('Ask, or tell the crew what to make…', '<span class="ctx" id="dkCtx"></span>');
@@ -240,7 +240,7 @@ async function listen(f) {
     if (self.MediaRecorder) try { rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(); } catch (e) { rec = null; } // last resort: a voice note
     const hint = () => say_(gotWords ? 'Tap ✓ to send' : 'Listening… say it your way, then tap ✓');
     hint();
-    try { stt = await import('./stt.js?v=12'); } catch (e) { stt = null; return; }
+    try { stt = await import('./stt.js?v=13'); } catch (e) { stt = null; return; }
     stt.load(p => { if (live && !gotWords) p < 1 ? say_(`Listening… getting voice ready, one time only (${Math.round(p * 100)}%)`) : hint(); }).catch(() => {});
     // words while you talk: every couple of seconds, read back what was said so far
     tick = setInterval(async () => {

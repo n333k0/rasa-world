@@ -1,9 +1,10 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
+import './tips.js?v=2';
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender } from './core.js?v=1';
-import { WORKSPACES, im } from './data.js?v=1';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=1';
-import { C, ask } from './conductor.js?v=1';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender } from './core.js?v=2';
+import { WORKSPACES, im } from './data.js?v=2';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=2';
+import { C, ask } from './conductor.js?v=2';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');
@@ -136,7 +137,8 @@ document.addEventListener('click', e => {
 document.addEventListener('input', e => { const d = e.target.dataset?.d; if (!d) return; const [a, b] = d.split('.'); if (b) D[a][b] = e.target.value; else D[a] = e.target.value; if (d === 'appQ') render(); });
 document.addEventListener('change', e => { const t = e.target;
   if (t.dataset.actChange && onChange[t.dataset.actChange]) return onChange[t.dataset.actChange](t);
-  if (t.dataset.d) { D[t.dataset.d] = t.value; render(); return; }
+  // text is already kept on input; redrawing on blur would swallow the click that caused it
+  if (t.dataset.d) { if (t.tagName === 'SELECT') { const [a, b] = t.dataset.d.split('.'); if (b) D[a][b] = t.value; else D[a] = t.value; render(); } return; }
   if (t.id === 'evsel') { S.ev = t.value; save(); render(); }
   if (t.id === 'laysel') { if (t.value === '__save') { const n = prompt('Name this layout', 'My board'); if (n) { S.saved[n] = JSON.parse(JSON.stringify(S.wins)); S.layout = n; save(); toast(`Saved “${n}”. It’s in the Layout menu.`); } render(); } else layout(t.value); }
 });

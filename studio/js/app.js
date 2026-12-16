@@ -1,14 +1,15 @@
 // RASA Studio shell: sign-in, the account's navigation, scenes, menus and every shared action. The agent panel lives in dock.js.
-import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=12';
-import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=12';
-import { parseBrief } from './agent.js?v=12';
-import { sync as dockSync, dockSave } from './dock.js?v=12';
-import { connect, disconnect } from './connectors.js?v=12';
-import { VENUES, AGENTS } from './data.js?v=12';
-import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=12';
-import { $, $$, esc, ic, toast, avatar } from './ui.js?v=12';
-import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=12';
-import { feed } from './parts.js?v=12';
+import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=13';
+import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=13';
+import { parseBrief } from './agent.js?v=13';
+import { sync as dockSync, dockSave } from './dock.js?v=13';
+import { connect, disconnect } from './connectors.js?v=13';
+import { VENUES, AGENTS } from './data.js?v=13';
+import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=13';
+import { $, $$, esc, ic, toast, avatar } from './ui.js?v=13';
+import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=13';
+import { feed } from './parts.js?v=13';
+import './tips.js?v=13';
 
 const routes = () => ROUTES[kind()] || {};
 const offList = () => (S.cfg.off || {})[kind()] || [];
@@ -28,13 +29,15 @@ function badge(id) {
     approvals: routes().approvals?.count?.() || 0, messages: routes().messages?.count?.() || 0, offers: routes().offers?.count?.() || 0, dates: routes().dates?.count?.() || 0 }[id];
   return n ? `<em class="hot">${n}</em>` : '';
 }
+// what each place is for, shown on hover in the sidebar
+const NTIP = { home: 'What needs you and what’s next', inbox: 'Briefs from clients, the site and Brain dump', pipeline: 'Deals from lead to won', clients: 'Every client and their events', events: 'All events, by stage', approvals: 'Decisions waiting on you, and the record', calendar: 'RASA’s own events in 2027', dump: 'Talk an idea through; it becomes a brief', budget: 'Price an event line by line', production: 'Every event’s production, step by step', creative: 'Assets made by RASA’s creative team', promote: 'Site, ads and content: briefed to RASA, approved by you', network: 'Venues, talent and suppliers', partners: 'Sponsors and their placements', tabulah: 'Listings, tickets and guests live in Tabulah', live: 'The night, live: arrivals and run of show', insights: 'What worked, across events', finance: 'Invoices, deposits and margins', venues: 'Search venues and score them against your event', talent: 'Search talent and score it against your event', review: 'Comment on and approve creative', guests: 'Invitations and RSVPs, from Tabulah', sponsorships: 'Placements you bought at RASA events', reports: 'Results against the outcome you agreed', roi: 'What an event could return', files: 'Contracts, decks and assets', messages: 'Your RASA team', billing: 'Invoices and payments', team: 'Who can see and approve', settings: 'Your home, shortcuts and preferences', guide: 'The whole demo, step by step', crew: 'The AI crew and what each agent may do', access: 'Roles and permissions', connections: 'Apps Studio connects to', platform: 'Every kind of account Studio serves', whitelabel: 'Your brand on Studio' };
 function shell(cur) {
   const k = kind(), u = me(), a = acct();
   document.documentElement.dataset.kind = k || 'out';
   $$('.brand').forEach(b => b.innerHTML = brandMark());
   const isOn = id => cur === id || (cur === 'event' && id === 'events');
   const off = offList(); document.documentElement.style.setProperty('--acc', prefs().accent || '#c3b2ff');
-  $('#nav').innerHTML = (NAV[k] || []).map(([g, it]) => [g, it.filter(x => !off.includes(x[0]))]).filter(([, it]) => it.length).map(([g, it]) => (g ? `<p class="ng">${g}</p>` : '') + it.map(([id, nm, icn]) => `<a class="ni ${isOn(id) ? 'on' : ''} ${id === 'live' && k === 'hq' ? 'live' : ''}" href="#/${id}">${ic(icn)}<span>${nm}</span>${badge(id)}</a>`).join('')).join('');
+  $('#nav').innerHTML = (NAV[k] || []).map(([g, it]) => [g, it.filter(x => !off.includes(x[0]))]).filter(([, it]) => it.length).map(([g, it]) => (g ? `<p class="ng">${g}</p>` : '') + it.map(([id, nm, icn]) => `<a class="ni ${isOn(id) ? 'on' : ''} ${id === 'live' && k === 'hq' ? 'live' : ''}" href="#/${id}"${NTIP[id] ? ` data-tip="${NTIP[id]}"` : ''}>${ic(icn)}<span>${nm}</span>${badge(id)}</a>`).join('')).join('');
   $('#wsAv').src = a.img; $('#wsName').textContent = a.name; $('#wsSub').textContent = previewing() ? 'Preview, read-only' : a.sub;
   const tab = ([id, nm, icn]) => `<a href="#/${id}" class="${isOn(id) ? 'on' : ''}">${ic(icn)}<span>${nm}</span>${badge(id) ? '<i class="dot"></i>' : ''}</a>`;
   const t = TABS[k] || TABS.brand;
@@ -153,6 +156,7 @@ function meMenu(el) {
   popover(`<div class="mh">${avatar(u.name, u.img)}<div><b>${esc(real.name)}</b><small>${esc(real.title)} · ${esc(a.name)}</small></div></div>
     <a class="mi" href="#/${kind() === 'guest' ? 'profile' : 'settings'}" data-act="menu-close">${ic('users')}Your profile and preferences</a>
     <button class="mi" type="button" data-act="me-notes">${ic('bell')}Notifications</button>
+    ${['brand', 'agency', 'hq'].includes(kind()) ? `<a class="mi" href="#/guide" data-act="menu-close">${ic('play')}Demo guide</a>` : ''}
     <button class="mi" type="button" data-act="spot">${ic('eye')}Take the tour</button>
     <button class="mi" type="button" data-act="shortcuts">${ic('grid')}Keyboard shortcuts</button>
     <button class="mi" type="button" data-act="reset">${ic('undo')}Reset sample data</button>
@@ -182,7 +186,7 @@ addEventListener('keydown', e => {
 
 /* ---------- actions */
 const inThread = (el, st) => { const ac = el.closest('#thread') && el.closest('.ac'); if (ac) { ac.innerHTML = `<span class="chip ${st === 'declined' ? '' : 'good'}"><i></i>${st === 'held' ? 'Held' : st === 'declined' ? 'Declined' : st === 'changes' ? 'Changes asked' : 'Approved'}</span>`; dockSave(); } };
-import { trail } from './accounts.js?v=12';
+import { trail } from './accounts.js?v=13';
 // actions that only read or move around stay available in preview; everything else is blocked there
 const SAFE = new Set(['ws', 'me-notes', 'dk-new', 'dk-hist', 'dk-load', 'dk-del', 'dk-close', 'ag-edit', 'ag-venue', 'shortcuts', 'search', 'notes', 'note-go', 'notes-read', 'pal-go', 'spot-noop', 'kb-dump', 'kb-export',  'spot', 'spot-next', 'spot-back', 'spot-end', 'kb-mic', 'tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
 Object.assign(A, {
@@ -241,7 +245,7 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- boot: show once fonts and the first picture are ready, so nothing jumps */
-import('./portals.js?v=12').then(() => import('./hq.js?v=12')).then(() => import('./custom.js?v=12')).then(() => import('./kit.js?v=12')).then(() => import('./tabulah.js?v=12')).then(() => import('./find.js?v=12')).finally(() => {
+import('./portals.js?v=13').then(() => import('./hq.js?v=13')).then(() => import('./custom.js?v=13')).then(() => import('./kit.js?v=13')).then(() => import('./tabulah.js?v=13')).then(() => import('./find.js?v=13')).then(() => import('./guide.js?v=13')).finally(() => {
   render(false);
   const first = new Image(); first.src = 'img/bg-home.webp';
   let shown = false; const show = () => { if (shown) return; shown = true; document.documentElement.classList.remove('boot'); };

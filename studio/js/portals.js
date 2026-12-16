@@ -1,18 +1,20 @@
 // Every portal outside RASA: brands and sponsors, agencies (white-label), organizers on Tabulah,
 // venues, talent and vendors, and guests. Each screen reads only through the account's scope.
-import { S, save, log, ev, nextId } from './store.js?v=12';
-import { reg, ROUTES } from './routes.js?v=12';
-import { ACCOUNTS, USERS, ROLES, me, viewer, acct, acctId, kind, actsFor, scoped, mine, myApprovals, trail, nameOf, canWrite } from './accounts.js?v=12';
-import { CALENDAR } from './world.js?v=12';
-import { VENUES, SEGMENTS } from './data.js?v=12';
-import { evCard, stateChip, composer, today, greet, stageName, stCls } from './scenes.js?v=12';
-import { act, form, refresh, wait, hooks } from './bus.js?v=12';
-import { card, stat, invChip, thread, feed, feedCard, flowCard, setupPanel, canSetup } from './parts.js?v=12';
-import { esc, ic, money, num, pct, day, daysTo, head, chip, bar, ring, toast, sents, spark, bars, avatar } from './ui.js?v=12';
+import { S, save, log, ev, nextId } from './store.js?v=13';
+import { reg, ROUTES } from './routes.js?v=13';
+import { ACCOUNTS, USERS, ROLES, me, viewer, acct, acctId, kind, actsFor, scoped, mine, myApprovals, trail, nameOf, canWrite } from './accounts.js?v=13';
+import { CALENDAR } from './world.js?v=13';
+import { VENUES, SEGMENTS } from './data.js?v=13';
+import { evCard, stateChip, composer, today, greet, stageName, stCls } from './scenes.js?v=13';
+import { act, form, refresh, wait, hooks } from './bus.js?v=13';
+import { card, stat, invChip, thread, feed, feedCard, flowCard, flowWaits, flowRow, advance, FLOWS, setupPanel, canSetup } from './parts.js?v=13';
+import { esc, ic, money, num, pct, day, daysTo, head, chip, bar, ring, toast, sents, spark, bars, avatar } from './ui.js?v=13';
 
 const C = ['brand', 'agency'];
 const first = () => (viewer()?.name || '').split(' ')[0];
 const waiting = () => myApprovals().filter(a => a.state === 'waiting');
+const waitAll = () => [...flowWaits(scoped()).map(e => ({ flowEv: e })), ...waiting()];
+const decideAny = x => x.flowEv ? flowRow(x.flowEv) : decide(x);
 const decide = a => `<div class="li ap"><img class="th" src="${ev(a.ev)?.img || 'img/m-purple.webp'}" alt="" loading="lazy"><div class="tx"><b>${esc(a.title)}</b><small>${esc(ev(a.ev)?.name || '')} · ${esc(a.detail)}</small></div><span class="ac">${a.state === 'waiting' ? `<button class="btn sm" data-act="changes" data-id="${a.id}">Ask for changes</button><button class="btn sm go" data-act="approve" data-id="${a.id}">${ic('check')}Approve</button>` : a.state === 'changes' ? chip('Changes asked', 'warn') : stateChip(a.state)}</span></div>`;
 const evRow = e => `<a class="li" href="#/event/${e.id}/overview"><img class="th" src="${e.img}" alt="" loading="lazy"><div class="tx"><b>${esc(e.name)}</b><small>${day(e.date, true)} · ${esc(e.city)} · ${esc(e.next)}</small></div>${chip(stageName(e.stage), e.stage === 'live' ? 'bad' : e.stage === 'done' ? 'good' : 'acc2')}</a>`;
 const empty = t => `<p class="muted" style="margin:0">${t}</p>`;
@@ -26,14 +28,14 @@ const stageIdx = { brief: 0, plan: 1, approve: 2, produce: 3, invite: 4, live: 5
 reg(C, 'home', {
   bg: 'img/bg-home.webp', crumb: () => 'Home',
   render() {
-    const evs = scoped(), w = waiting(), next = evs.filter(e => e.stage !== 'done').sort((a, b) => a.date.localeCompare(b.date))[0];
+    const evs = scoped(), w = waitAll(), next = evs.filter(e => e.stage !== 'done').sort((a, b) => a.date.localeCompare(b.date))[0];
     const spons = evs.filter(e => sponsorOf(e).length), isAg = kind() === 'agency';
     const t = myThreads()[0];
     return `${head(today(), greet() + ',', first() + '.', `${w.length ? w.length + (w.length === 1 ? ' decision needs' : ' decisions need') + ' you.' : 'Nothing needs you right now.'} ${next ? `${next.name} is in ${Math.max(0, daysTo(next.date))} days.` : ''}`)}
     ${composer(isAg ? 'Ask about any of your clients’ events…' : 'Ask about your events, guests or results…', isAg ? ['What needs approval across my clients?', 'Prepare the Northwind update', 'Start a new brief for a client'] : ['What needs my approval?', 'How are RSVPs going?', 'Start a new brief'])}
     <div class="grid g4 keep2 rv" data-w="stats" style="--i:3;margin-top:22px">${stat(evs.length, isAg ? 'Client events' : 'Your events')}${stat(w.length, 'Waiting on you')}${stat(num(evs.reduce((a, e) => a + (e.stage === 'done' ? e.guests : 0), 0)), 'Guests reached')}${stat(money(mine(S.invoices).filter(x => x.state !== 'paid' && x.state !== 'draft').reduce((a, x) => a + x.amt, 0)), 'Open invoices')}</div>
     <div class="grid g3" style="margin-top:14px">
-      ${card('Needs you', w.length ? w.slice(0, 4).map(decide).join('') : empty('You’re all caught up. Your RASA team will flag the next decision here.'), 'span2" data-w="needs', 4, `<a class="chip" href="#/approvals">All approvals</a>`)}
+      ${card('Needs you', w.length ? w.slice(0, 4).map(decideAny).join('') : empty('You’re all caught up. Your RASA team will flag the next decision here.'), 'span2" data-w="needs', 4, `<a class="chip" href="#/approvals">All approvals</a>`)}
       ${next ? `<a class="card rv" data-w="next" style="--i:5;text-decoration:none;display:block" href="#/event/${next.id}/overview"><div class="ch"><span class="st ${stCls(next)}"><i></i>${stageName(next.stage)}</span><span class="fl"></span>${ic('right')}</div><h3>${esc(next.name)}</h3><p class="muted" style="margin:6px 0 14px">${day(next.date, true)} · ${esc(next.city)}</p><div class="row">${ring(stageIdx[next.stage] / 6, Math.max(0, daysTo(next.date)), 'days')}<div class="fl"><div class="mono muted">Next</div><p style="margin:6px 0 0">${esc(next.next)}</p></div></div></a>` : ''}
     </div>
     <div class="grid g3" style="margin-top:14px">
@@ -69,8 +71,8 @@ reg(C, 'event', {
     if (tab === 'overview') body = `<div class="grid g3">
       <section class="card span2 rv" style="--i:2"><div class="ch"><span class="mono muted">The outcome we agreed</span></div><div class="row" style="gap:18px;flex-wrap:wrap">${ring(o.target ? Math.min(1, o.now / o.target) : 0, o.unit === '%' ? pct(o.now) : num(o.now), 'so far')}<div class="fl" style="min-width:200px"><h3 style="font:300 30px/1.1 var(--display);letter-spacing:-.03em">${esc(o.label)}</h3><p class="muted" style="margin:8px 0 0">Target ${o.unit === '%' ? pct(o.target) : o.unit === '$' ? money(o.target) : num(o.target)}. Counted in Tabulah and shown here live.</p></div></div></section>
       ${card('Your RASA team', [['Jordan Reyes', 'Executive producer'], ['Sam Okafor', 'Partnerships lead']].map(([n, r]) => `<div class="li">${avatar(n)}<div class="tx"><b>${n}</b><small>${r}</small></div><a class="btn sm" href="#/messages">${ic('msg')}</a></div>`).join(''), '', 3)}
-      ${card('Timeline', `<div class="ros">${MILESTONES.map((m, i) => `<div class="ri ${i === si ? 'now' : i < si ? 'past' : ''}"><span class="t mono">${i < si ? 'Done' : i === si ? 'Now' : 'Next'}</span><div><b>${m}</b></div></div>`).join('')}</div>`, 'span2', 4)}
-      ${card('Waiting on you', myApprovals().filter(a => a.ev === e.id && a.state === 'waiting').map(decide).join('') || empty('Nothing on this event.'), '', 5)}</div>`;
+      ${card('Timeline', `<div class="ros">${FLOWS.ev.steps.map((m, i) => { const ti = e.flow != null ? FLOWS.ev.cur[e.flow] : { brief: 0, plan: 1, approve: 2, produce: 4, invite: 6, live: 6, done: 8 }[e.stage] ?? 0; return `<div class="ri ${i === ti ? 'now' : i < ti ? 'past' : ''}"><span class="t mono">${i < ti ? 'Done' : i === ti ? 'Now' : 'Next'}</span><div><b>${m}</b></div></div>`; }).join('')}</div>`, 'span2', 4)}
+      ${card('Waiting on you', flowWaits([e]).map(flowRow).join('') + myApprovals().filter(a => a.ev === e.id && a.state === 'waiting').map(decide).join('') || empty(e.flow != null && e.flow < 9 ? 'Nothing right now. The next step is with RASA: see the top of this page.' : 'Nothing on this event.'), '', 5)}</div>`;
     else if (tab === 'approvals') body = card('Decisions on this event', myApprovals().filter(a => a.ev === e.id).map(decide).join('') || empty('Nothing has needed a decision yet.'), '', 2, chip('Proposed, approved and booked always look different', 'sky'));
     else if (tab === 'creative') body = `<div class="grid g3">${S.assets.filter(a => a.ev === e.id).map(assetCard).join('') || card('Creative', empty('Nothing to review yet.'))}</div>`;
     else if (tab === 'guests') body = guestPanel(e);
@@ -91,7 +93,7 @@ const assetCard = (a, i = 0) => `<article class="card pad0 rv" style="--i:${i + 
   <div class="vers">${Array.from({ length: a.v }, (_, k) => `<span class="${k + 1 === a.v ? 'on' : ''}">v${k + 1}</span>`).join('')}</div>
   ${a.comments.map(([w, t, v]) => `<div class="cm"><b>${esc(w)}</b><small>${esc(v)}</small><p>${esc(t)}</p></div>`).join('')}
   ${a.state !== 'approved' ? `<form class="row" data-form="comment" data-id="${a.id}" style="margin-top:10px"><input class="inp fl" name="c" placeholder="Add a comment" autocomplete="off"><button class="btn sm" type="submit">${ic('msg')}</button></form><div class="row" style="margin-top:10px;justify-content:flex-end"><button class="btn sm" data-act="asset-changes" data-id="${a.id}">Ask for changes</button><button class="btn sm go" data-act="asset-ok" data-id="${a.id}">${ic('check')}Approve v${a.v}</button></div>` : ''}</div></article>`;
-act('asset-ok', el => { const a = S.assets.find(x => x.id === el.dataset.id); a.state = 'approved'; a.comments.push([me().name, `Approved v${a.v}.`, 'v' + a.v]); trail(`Approved ${a.name} v${a.v}`); feed(a.ev, `Approved ${a.name} v${a.v}`); log('creative', `${nameOf(acctId())} approved ${a.name} v${a.v}`, a.ev); save(); toast('Approved. The approval and every comment are kept on the record.'); refresh(); });
+act('asset-ok', el => { const a = S.assets.find(x => x.id === el.dataset.id); a.state = 'approved'; { const e = ev(a.ev); if (e && e.flow === 5 && !S.assets.some(x => x.ev === e.id && x.state === 'waiting')) setTimeout(() => { advance(e); refresh(); }, 0); } a.comments.push([me().name, `Approved v${a.v}.`, 'v' + a.v]); trail(`Approved ${a.name} v${a.v}`); feed(a.ev, `Approved ${a.name} v${a.v}`); log('creative', `${nameOf(acctId())} approved ${a.name} v${a.v}`, a.ev); save(); toast('Approved. The approval and every comment are kept on the record.'); refresh(); });
 act('asset-changes', el => { const a = S.assets.find(x => x.id === el.dataset.id); a.state = 'changes'; trail(`Asked for changes on ${a.name}`); save(); toast('Sent to your RASA team with your comments.'); refresh(); });
 form('comment', (d, f) => { if (!d.c) return; const a = S.assets.find(x => x.id === f.dataset.id); a.comments.push([me().name, d.c, 'v' + a.v]); trail(`Commented on ${a.name}`); save(); refresh(); });
 
@@ -112,11 +114,11 @@ const reportPanel = e => { if (e.stage !== 'done' && e.stage !== 'live') return 
 act('share-link', () => toast('Private link copied. Anyone with it can view this report, nothing else.'));
 
 reg(C, 'approvals', {
-  bg: 'img/bg-briefs.webp', crumb: () => 'Approvals', count: () => waiting().length,
+  bg: 'img/bg-briefs.webp', crumb: () => 'Approvals', count: () => waitAll().length,
   render() {
-    const all = myApprovals(), w = all.filter(a => a.state === 'waiting'), done = all.filter(a => a.state !== 'waiting');
+    const all = myApprovals(), w = waitAll(), done = all.filter(a => a.state !== 'waiting');
     return `${head('Decisions', 'Approve in one tap,', 'or ask for changes.', 'Scope, creative, guest lists and spend. Your team gets the same requests by email and can answer from there.')}
-    <div class="grid g3">${card('Waiting on you', w.map(decide).join('') || empty('All caught up.'), 'span2', 1)}${card('How approvals work', [['Nothing is booked without you', 'Holds, offers and spend wait for an approver'], ['Email works too', 'Approve from the email with a one-time code'], ['Every decision is on the record', 'Who, when, and which version']].map(([t, d]) => `<div class="li"><span class="rb" style="width:30px;height:30px">${ic('shield')}</span><div class="tx"><b style="white-space:normal">${t}</b><small style="white-space:normal">${d}</small></div></div>`).join(''), '', 2)}</div>
+    <div class="grid g3">${card('Waiting on you', w.map(decideAny).join('') || empty('All caught up.'), 'span2', 1)}${card('How approvals work', [['Nothing is booked without you', 'Holds, offers and spend wait for an approver'], ['Email works too', 'Approve from the email with a one-time code'], ['Every decision is on the record', 'Who, when, and which version']].map(([t, d]) => `<div class="li"><span class="rb" style="width:30px;height:30px">${ic('shield')}</span><div class="tx"><b style="white-space:normal">${t}</b><small style="white-space:normal">${d}</small></div></div>`).join(''), '', 2)}</div>
     ${done.length ? `<div style="margin-top:14px">${card('Answered', done.map(decide).join(''), '', 3)}</div>` : ''}`;
   },
 });
@@ -252,7 +254,7 @@ reg(V, 'home', {
     <div class="grid g4 keep2 rv" data-w="stats" style="--i:3;margin-top:22px">${stat(hs.filter(h => h.state === 'confirmed').length, 'Confirmed dates')}${stat(req.length, 'Holds to answer')}${stat(money(186400), 'Revenue share, 2026')}${stat('5,000', 'Guests a night at Pier Play')}</div>
     <div class="grid g3" style="margin-top:14px">${card('Hold requests', req.map(holdRow).join('') || empty('No open requests.'), 'span2" data-w="holds', 4, `<a class="chip" href="#/dates">Calendar</a>`)}${card('Documents', S.holds && venueDocs().slice(0, 3).map(([t, w, s]) => `<div class="li"><div class="tx"><b style="white-space:normal">${esc(t)}</b><small>${esc(w)}</small></div>${chip(s, s === 'Approved' || s === 'On file' ? 'good' : 'warn')}</div>`).join(''), '" data-w="docs', 5, `<a class="chip" href="#/docs">All</a>`)}</div>`; },
 });
-import { VENUE_DOCS } from './world.js?v=12';
+import { VENUE_DOCS } from './world.js?v=13';
 const venueDocs = () => VENUE_DOCS;
 const holdRow = h => `<div class="li ap"><span class="rb" style="width:38px;height:38px">${ic('cal')}</span><div class="tx"><b>${esc(h.date)} · ${esc(h.opt)}</b><small style="white-space:normal">${esc(h.what)}${h.expires ? ' · answer by ' + esc(h.expires) : ''}</small></div><span class="ac">${h.state === 'requested' ? `<button class="btn sm" data-act="hold-no" data-id="${h.id}">Release</button><button class="btn sm go" data-act="hold-ok" data-id="${h.id}">${ic('check')}Confirm hold</button>` : h.state === 'proposal' ? `<button class="btn sm" data-act="hold-ok" data-id="${h.id}">Interested</button>` : chip(h.state === 'confirmed' ? 'Confirmed' : h.state === 'held' ? 'Held' : 'Released', h.state === 'released' ? '' : 'good')}</span></div>`;
 act('hold-ok', el => { const h = S.holds.find(x => x.id === el.dataset.id); h.state = h.state === 'proposal' ? 'requested' : 'held'; const a = S.approvals.find(x => x.for === 'pier' && x.state === 'waiting' && h.ev && x.ev === h.ev); if (a) a.state = 'approved'; trail(`Confirmed the ${h.opt.toLowerCase()} hold for ${h.date}`); if (h.ev) feed(h.ev, `Confirmed the venue hold for ${h.date}`); log('producer', `Santa Monica Pier confirmed the hold for ${h.date}`, h.ev); save(); toast('Hold confirmed. It becomes a booking when the contract is signed and the deposit lands.'); refresh(); });

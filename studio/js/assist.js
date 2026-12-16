@@ -1,10 +1,11 @@
 // Ask, outside RASA HQ: the same Ask bar, but it only reads what this account can see,
 // answers from confirmed data, and never approves, pays or sends on anyone's behalf.
-import { S, save, ev, nextId, log } from './store.js?v=12';
-import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=12';
-import { parseBrief } from './agent.js?v=12';
-import { esc, money, num, pct, day, daysTo } from './ui.js?v=12';
-import { wait } from './bus.js?v=12';
+import { S, save, ev, nextId, log } from './store.js?v=13';
+import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=13';
+import { parseBrief } from './agent.js?v=13';
+import { esc, money, num, pct, day, daysTo } from './ui.js?v=13';
+import { wait } from './bus.js?v=13';
+import { FLOWS, flowBtn, flowSay } from './parts.js?v=13';
 
 const has = (t, ...w) => w.some(x => t.includes(x));
 const list = items => `<div class="stack" style="margin-top:8px">${items.join('')}</div>`;
@@ -22,8 +23,22 @@ export async function assist(text, ui) {
   return client(text, t, ui);
 }
 
+// the journey of an event, from the chat: where it stands, what's next, and the button for it (never pressed for you)
+const STEPW = [['plan and budget', 0], ['send the plan', 0], ['approve the plan', 1], ['the plan', 1], ['sign', 2], ['contract', 2], ['deposit', 3], ['pay', 3], ['share the', 4], ['first creative', 4], ['approve the creative', 5], ['creative', 5], ['guest list', 6], ['open the doors', 7], ['doors', 7], ['results', 8]];
+const journeyEv = (t, evs) => { const named = evs.find(e => e.name.toLowerCase().split(/[\s:]+/).some(w => w.length > 3 && t.includes(' ' + w))); if (named && named.flow == null) return null; const fl = evs.filter(e => e.flow != null); return fl.find(e => e.name.toLowerCase().split(/[\s:]+/).some(w => w.length > 3 && t.includes(' ' + w))) || fl.find(e => e.flow < 9) || fl[0]; };
+export const JOURNEY = /(what'?s next|whats next|next step|where are we|move (it|this) (forward|on)|go ahead|advance|keep going|how do i (move|go|continue)|what now|approve the plan|sign the contract|pay the deposit|approve the creative|approve the guest list|send the plan|share the (first )?creative|open the doors|send the results)/;
+export function journey(t, evs, ui) {
+  const e = journeyEv(t, evs); if (!e) return false;
+  const asked = /(approve|sign|pay|send|share|open|move|next step|go ahead|advance|continue)/.test(t) ? STEPW.find(([w]) => t.includes(w)) : null;
+  const open = [['Open the event', `#/event/${e.id}/overview`]];
+  if (asked && asked[1] !== e.flow) { const a = FLOWS.ev.acts[asked[1]]; ui.say(`${asked[1] < e.flow ? `“${esc(a[1])}” is already done on ${esc(e.name)}.` : `Not yet: ${esc(e.name)} has to get there first.`}<br>${flowSay(e)}<div class="row" style="margin-top:10px">${flowBtn(e)}</div>`, open); return true; }
+  ui.say(`${flowSay(e)}${e.flow < 9 ? `<div class="row" style="margin-top:10px">${flowBtn(e)}</div>` : ''}${e.flow < 9 && FLOWS.ev.acts[e.flow][0] === 'client' ? '<br><small class="muted">I never approve, sign or pay for you: the button is yours.</small>' : ''}`, e.flow >= 9 ? [['See the results', `#/event/${e.id}/report`]] : open);
+  return true;
+}
+
 async function client(text, t, ui) {
   const evs = scoped();
+  if ((JOURNEY.test(t) || /(status|guest list|continue)/.test(t)) && journey(t, evs, ui)) return;
   if (has(t, 'approv', 'decision', 'sign off', 'waiting')) {
     const w = myApprovals().filter(a => a.state === 'waiting');
     if (!w.length) return ui.say('Nothing is waiting on you. I’ll flag the next decision on Home.');

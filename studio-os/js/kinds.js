@@ -1,7 +1,7 @@
 // Window kinds. Each renders its body from state; buttons carry data-act and are handled below.
 // Rule kept everywhere: Studio briefs, publishes and tracks. The creative itself is made by RASA's team.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render } from './core.js?v=1';
-import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES } from './data.js?v=1';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render } from './core.js?v=2';
+import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES } from './data.js?v=2';
 
 export const D = { cap: '', asset: null, chans: ['ig'], when: 'Tomorrow 9:00 am', btype: 'Reel or video', bwhat: '', q: '', ans: null, reply: {}, chg: {}, inboxF: 'all', actF: 'all', appQ: '', adsAll: false };
 const opt = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l || v)}</option>`;
@@ -34,6 +34,7 @@ export const KINDS = {
   brain: { t: 'Brain', i: 'file', w: 480, h: 560, body: brain },
   activity: { t: 'Activity', i: 'shield', w: 480, h: 560, body: activity },
   settings: { t: 'Settings', i: 'gear', w: 460, h: 600, body: settings },
+  guide: { t: 'Demo guide', i: 'play', w: 480, h: 620, body: guide },
 };
 
 /* ================================================================== Today */
@@ -43,10 +44,30 @@ function today() {
   const week = mine(S.posts).filter(p => p.state === 'scheduled').length;
   const done = mine(S.receipts).filter(r => r.t.startsWith('Today')).slice(0, 4);
   return `<p class="mono muted">Wednesday, Dec 16 · ${esc(WORKSPACES.find(w => w.id === S.ws).name)}</p>
+  <button class="note gl" data-open="guide">${ic('play')}<span><b>New here?</b> The demo guide walks the whole marketing loop, step by step.</span>${ic('right')}</button>
   <div class="sts">${stat(n, 'need you')}${stat(week, 'posts scheduled')}${stat(money(S.gate.month), 'ad spend this month', `<div class="mini">${bar(S.gate.month / S.gate.cap, S.gate.month / S.gate.cap * 100 >= S.gate.alert ? 'warn' : '')}</div>`)}</div>
   <h4>Coming up</h4>${list.map(e => `<button class="li" data-ev="${e.id}"><img class="th" src="${im(e.img)}" alt=""><span class="tx"><b>${esc(e.name)}</b><small>${e.stage === 'live' ? 'Live now' : daysTo(e.date) + ' days'} · ${esc(e.next || '')}</small></span>${ic('right')}</button>`).join('') || empty('No events in this workspace yet.')}
   <h4>Done today</h4>${done.map(r => `<div class="rc">${cls(r.cls)}<span>${esc(r.what)}</span><small>${esc(r.who)} · ${esc(r.t.replace('Today ', ''))}</small></div>`).join('') || empty('Nothing yet today.')}
   <h4>Quick actions</h4><div class="qa">${[['social', 'Post an approved asset', 'camera'], ['creative', 'Brief RASA’s creative team', 'wand'], ['deliveries', 'Review deliveries', 'eye'], ['ads', 'Check ad pacing', 'chart']].map(([k, l, i]) => `<button class="qb" data-open="${k}">${ic(i)}<span>${esc(l)}</span></button>`).join('')}</div>`;
+}
+
+/* ================================================================== Demo guide: the whole loop, in order */
+const GSTEPS = [
+  ['Pick the client and the event', 'The workspace and event pickers at the top. Every window follows them.', null],
+  ['Brief RASA’s creative team', 'Creative desk: say what you need and what it’s for. RASA’s designers and editors make it.', 'creative'],
+  ['Get the draft back', 'In the demo, press “Play RASA’s delivery” on the brief. In the live product the team delivers it.', 'creative'],
+  ['Approve it, or ask for changes', 'Deliveries: approve in one tap, or send a line back for the next version.', 'deliveries'],
+  ['Post it', 'Social: pick the approved asset, the channels, a caption and a time. Pressing Schedule is your approval; it goes on the calendar with a receipt.', 'social'],
+  ['Approve what the crew proposes', 'When the Conductor or an agent wants to post, send or spend, it waits in Needs you (the bell) with exactly what will happen. It runs once and leaves a receipt.', 'needs'],
+  ['Run the ads', 'Ads: pause what doesn’t work, raise what does. Any spend waits for you, under the monthly cap in Settings.', 'ads'],
+  ['Answer comments and DMs', 'Social inbox: Studio drafts the replies; they send only after you approve.', 'inbox'],
+  ['Tickets and guests', 'On Tabulah: sales and RSVPs read live. Guest messages are Ophelia’s, in Tabulah.', 'sales'],
+  ['Show day and wrap', 'Switch the layout at the top, or ask the Conductor: “Set up the show day board”.', null],
+];
+function guide() {
+  return `<p class="muted sm">The whole marketing loop for one event, in order. Hover any button to see what it does; the Conductor at the bottom can do most of it from one sentence.</p>
+  <div class="gds">${GSTEPS.map(([t, d, k], i) => `<div class="gd"><i>${i + 1}</i><div class="tx"><b>${t}</b><p>${d}</p>${k ? open(k, 'Open ' + KINDS[k].t) : i === 9 ? `<div class="row wrap"><button class="btn sm" data-q="Set up the show day board">Show day</button><button class="btn sm" data-q="Set up the wrap board">Wrap</button></div>` : ''}</div></div>`).join('')}</div>
+  <h4>Or just say it</h4><div class="row wrap">${['Make a teaser video for the launch', 'Post the carousel tomorrow', 'Raise the best ad by $3K', 'Reply to the comments', 'What needs me?', 'What time is the curfew?'].map(q => `<button class="chip q" data-q="${q}">${ic('spark')}${q}</button>`).join('')}</div>`;
 }
 
 /* ================================================================== Event */
@@ -105,7 +126,7 @@ function creative() {
   <form class="bf" data-form="brief"><label><small>What do you need?</small><select class="inp" data-d="btype">${BTYPES.map(t => opt(t, t, t === D.btype)).join('')}</select></label>
   <label><small>What it’s for</small><textarea class="inp" rows="3" data-d="bwhat" placeholder="e.g. A 15-second teaser for the test-drive lane, for TikTok and Reels">${esc(D.bwhat)}</textarea></label>
   <div class="row"><span class="muted sm fl">For ${esc(e?.name || 'this event')} · first draft in 3 working days</span><button class="btn sm pri" type="submit">${ic('arrow')}Send to RASA</button></div></form>
-  <h4>Open briefs</h4>${bs.map(b => `<div class="li"><span class="tx"><b>${esc(b.type)}</b><small>${esc(b.what)}</small></span>${chip(b.state === 'with' ? 'With RASA · draft in 3 days' : 'Sent', 'warn')}</div>`).join('') || empty('No open briefs for this event.')}
+  <h4>Open briefs</h4>${bs.filter(b => b.state !== 'delivered').map(b => `<div class="li br"><span class="tx"><b>${esc(b.type)}</b><small>${esc(b.what)}</small></span>${chip('With RASA · draft in 3 days', 'warn')}<button class="btn sm playb" data-act="b-deliver" data-id="${b.id}" title="Demo only. In the live product RASA’s team delivers the draft. Play it to review it now.">${ic('play')}Play RASA’s delivery</button></div>`).join('') || empty('No open briefs for this event.')}
   <div class="row wrap" style="margin-top:12px">${chip(inRev + ' in review', inRev ? 'sky' : '')}${open('deliveries', 'Review deliveries')}</div>`;
 }
 act('brief', () => { const e = cur(); if (!D.bwhat.trim()) { toast('Say in a line what it’s for, so the team can start.'); return; }
@@ -120,8 +141,14 @@ function deliveries() {
   <div class="dg">${list.map(d => `<article class="dv"><div class="dimg"><img src="${d.img}" alt="" loading="lazy">${chip(d.state === 'approved' ? 'Approved' : d.state === 'changes' ? 'Changes asked' : 'Ready for review', d.state === 'approved' ? 'good' : d.state === 'changes' ? 'warn' : 'sky')}</div>
   <b>${esc(d.title)}</b><small>${esc(d.kind)} · v${d.v} · ${esc(d.by)}</small>
   ${d.state === 'review' ? (D.chg[d.id] != null ? `<div class="row"><input class="inp sm" data-d="chg.${d.id}" placeholder="What should change?" value="${esc(D.chg[d.id])}"><button class="btn sm" data-act="d-chg" data-id="${d.id}">Send</button></div>` : `<div class="row acts"><button class="btn sm" data-act="d-ask" data-id="${d.id}">Ask for changes</button><button class="btn sm go" data-act="d-ok" data-id="${d.id}">${ic('check')}Approve</button></div>`)
-    : d.state === 'approved' ? `<button class="btn sm" data-act="d-use" data-id="${d.id}">${ic('camera')}Use in a post</button>` : `<small class="muted">v${d.v + 1} due ${esc(d.due)}</small>`}</article>`).join('') || empty(`Nothing delivered yet for ${e?.name || 'this event'}. Brief the team in the Creative desk.`)}</div>`;
+    : d.state === 'approved' ? `<button class="btn sm" data-act="d-use" data-id="${d.id}">${ic('camera')}Use in a post</button>` : `<div class="row acts"><small class="muted fl">v${d.v + 1} due ${esc(d.due)}</small><button class="btn sm playb" data-act="d-v2" data-id="${d.id}" title="Demo only: RASA’s team sends the next version">${ic('play')}Play v${d.v + 1}</button></div>`}</article>`).join('') || empty(`Nothing delivered yet for ${e?.name || 'this event'}. Brief the team in the Creative desk.`)}</div>`;
 }
+// demo: play RASA's side, so a brief comes back as a draft to review
+const KIND_OF = { 'Event site': 'Site', 'Key art': 'Key art', 'Reel or video': 'Reel · 0:15', 'Story set': 'Story set · 6', 'Carousel': 'Carousel · 5', 'Press kit': 'Press kit', 'Sponsor deck': 'Deck', 'Photo and video crew': 'Crew booking' };
+act('b-deliver', el => { const b = S.briefs.find(x => x.id === el.dataset.id); if (!b) return; const e = ev(b.ev); b.state = 'delivered';
+  S.deliveries.unshift({ id: nid('d'), ev: b.ev, title: b.type, kind: KIND_OF[b.type] || b.type, img: im(e?.hero || e?.img), by: 'RASA creative team', v: 1, state: 'review', due: 'This week' });
+  receipt('RASA creative team', 'write', `Delivered ${b.type} v1 for ${e?.name}`, b.ev); save(); toast('Delivered. It’s in Deliveries for you to approve or send back.'); window.__os?.openWin('deliveries'); render(); });
+act('d-v2', el => { const d = S.deliveries.find(x => x.id === el.dataset.id); if (!d) return; d.v++; d.state = 'review'; receipt('RASA creative team', 'write', `Delivered ${d.title} v${d.v}`, d.ev); save(); toast(`v${d.v} delivered for review.`); render(); });
 act('d-ok', el => { const d = S.deliveries.find(x => x.id === el.dataset.id); d.state = 'approved'; receipt('You', 'write', `Approved ${d.title} v${d.v}`, d.ev); save(); toast('Approved. It’s ready for posts and ads.'); render(); });
 act('d-ask', el => { D.chg[el.dataset.id] = ''; render(); });
 act('d-chg', el => { const d = S.deliveries.find(x => x.id === el.dataset.id), t = (D.chg[d.id] || '').trim(); if (!t) return; d.state = 'changes'; delete D.chg[d.id]; receipt('You', 'write', `Asked for changes on ${d.title}: “${t}”`, d.ev); save(); toast(`Sent to ${d.by.split(',')[0]}. The next version lands here.`); render(); });
@@ -192,7 +219,7 @@ function sales() {
   ${sold == null || !price ? `<p class="muted">${price ? 'Not on sale yet.' : 'Invitation only: no ticket sales. Guests and RSVPs live in Tabulah.'}</p>` : `<div class="sts">${stat(num(sold), 'tickets sold')}${stat(money(rev), 'ticket revenue')}${stat(money(rev - (e.spent || 0)), 'profit so far')}</div>
   <svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pace}" fill="none" stroke="url(#holoS)" stroke-width="2"/></svg><small class="muted">Sales pace, last 9 weeks</small>`}
   ${e.stage === 'live' ? `<div class="line"><span>Checked in tonight</span><b>${num(e.outcome.now)} of ${num(e.outcome.target)}</b></div>${bar(e.outcome.now / e.outcome.target)}` : ''}
-  <div class="row wrap" style="margin-top:14px"><a class="btn sm" href="../final/pages/tabulah.html" target="_blank" rel="noopener">${ic('arrow')}Open in Tabulah</a><button class="btn sm" data-act="ask" data-q="Who should we invite to ${esc(e.name)}?">${ic('ticket')}Ask Ophelia</button></div> ${sample()}`;
+  <div class="row wrap" style="margin-top:14px"><a class="btn sm" href="../final/pages/tabulah.html" target="_blank" rel="noopener">${ic('arrow')}Open in Tabulah</a><button class="btn sm" data-q="Who should we invite to ${esc(e.name)}?">${ic('ticket')}Ask Ophelia</button></div> ${sample()}`;
 }
 
 /* ================================================================== Budget */
