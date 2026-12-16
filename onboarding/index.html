@@ -153,6 +153,11 @@ h1.q .ln+.ln{color:var(--c3)}
 .appw{position:fixed;z-index:9;left:calc(var(--gut) + min(560px,38vw) + 64px);top:50%;width:1020px;transform:translateY(-52%);transition:left 1.2s var(--ease),top 1.2s var(--ease),transform 1.2s var(--ease),opacity 1s var(--ease),filter 1s;pointer-events:none}
 .app{display:grid;grid-template-columns:200px minmax(0,1fr);gap:12px;height:600px;font-size:12.5px;opacity:0;transform:translateX(90px) perspective(1800px) rotateY(-10deg) scale(.95);transform-origin:0 50%;transition:transform 1.6s var(--ease),opacity 1.2s var(--ease)}
 .ready .app{opacity:1;transform:none}
+.ready .main,.atgate .main{animation:float 7s ease-in-out 1.6s infinite}.ready .side,.atgate .side{animation:float 7s ease-in-out 2.1s infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+@keyframes rise{from{opacity:0;transform:translateY(40px) scale(.96)}}
+@keyframes pulse{50%{box-shadow:var(--rim),0 0 0 1px rgba(195,178,255,.7),0 0 50px -4px rgba(195,178,255,.7)}}
+.hl.glow{animation:pulse 2.4s ease-in-out infinite}
 .atgate .appw{left:50%;top:max(500px,60vh);transform:translateX(-50%) scale(.86);transform-origin:50% 0}
 .atgate .app{opacity:1;transform:none}
 .fin .appw{left:50%;top:50%;transform:translate(-50%,-50%) scale(.92);filter:saturate(.85) brightness(.5) blur(1.5px)}
@@ -246,7 +251,8 @@ h1.q .ln+.ln{color:var(--c3)}
 .gate.gone{opacity:0;visibility:hidden;pointer-events:none}
 .gate .mono{color:var(--c3)}
 .gate h2{font:200 clamp(48px,6.4vw,100px)/.96 var(--display);letter-spacing:-.045em;margin:14px 0 18px}
-.gate h2 .w{background:var(--holo);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hol 10s linear infinite}
+.gate h2 .w{color:var(--cream)}
+.gate h2 .w.g{background:var(--holo);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:hol 10s linear infinite}
 .gate p.l{color:var(--c2);max-width:46ch;margin:0 0 28px;font-size:16.5px}
 .gofc{display:flex;align-items:center;gap:14px}
 .go{position:relative;display:inline-flex;align-items:center;gap:14px;height:66px;padding:0 9px 0 9px;border-radius:999px;font-size:17px;color:var(--cream);background:rgba(14,12,20,.62);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);box-shadow:var(--rim),0 20px 50px -14px rgba(0,0,0,.7);transition:transform .5s var(--spring)}
@@ -301,7 +307,8 @@ h1.q .ln+.ln{color:var(--c3)}
 .pass .pk .qr .mono{color:var(--c3);font-size:9px}
 .pass .pk .bc{display:flex;gap:2px;height:28px}.pass .pk .bc i{background:var(--cream);opacity:.85}
 .tapf{color:var(--c3)}
-.spark{position:fixed;z-index:25;pointer-events:none;inset:0}
+.spark{position:fixed;z-index:25;pointer-events:none;left:0;top:0;width:100vw;height:100vh;display:none;background:transparent}
+.spark.on{display:block}
 
 @media (max-width:1100px){.dnav{display:none}}
 @media (max-width:900px){
@@ -314,7 +321,8 @@ h1.q .ln+.ln{color:var(--c3)}
   .stage{position:relative;pointer-events:auto}
   .left{position:relative;left:auto;width:auto;padding:100px var(--gut) 18px}
   .appslot{padding:0 0 130px var(--gut);overflow:hidden}
-  .appslot .appw{position:relative;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:860px;zoom:.62}
+  .appslot .appw{position:relative;left:auto!important;top:auto!important;bottom:auto!important;transform:none!important;width:860px;zoom:.56}
+  .appslot .appw.rise{animation:rise 1s var(--ease) both}
   .appslot .app{transform:none;opacity:1}
   .sub{font-size:15.5px;margin-bottom:20px}
   .row{grid-template-columns:1fr}
@@ -352,7 +360,7 @@ h1.q .ln+.ln{color:var(--c3)}
 
 <section class="gate" id="gate">
   <p class="mono w" style="transition-delay:.05s">Start your event</p>
-  <h2><span class="w" style="transition-delay:.15s">Build&nbsp;your</span> <span class="w" style="transition-delay:.3s">event&nbsp;brief</span></h2>
+  <h2><span class="w" style="transition-delay:.15s">Build&nbsp;your</span> <span class="w g" style="transition-delay:.3s">event&nbsp;brief</span></h2>
   <p class="l w" style="transition-delay:.5s">From a single activation to a full production, you get our creative playbook, production expertise, and technology, all in one place.</p>
   <div class="w" style="transition-delay:.7s;display:flex;flex-direction:column;align-items:center">
     <button class="go glow lit" id="begin"><img src="host.webp" alt=""><span>It's your turn</span><i><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></i></button>
@@ -608,6 +616,7 @@ async function go(i, dir=1){
   const el = render(i); await wait(old ? 260 : 60); el.classList.add('on'); busy = false;
   $('#back').disabled = i===0; $('#nextT').textContent = i===STEPS.length-1 ? 'Submit inquiry' : 'Continue';
   stage(s); check();
+  if (mobile()){ appw.classList.remove('rise'); void appw.offsetWidth; appw.classList.add('rise'); }
   setTimeout(()=>speak(s, [...el.querySelectorAll('h1.q .w')]), old ? 520 : 350);
   if (!mobile()){ const f = el.querySelector('input,textarea'); if (f) setTimeout(()=>f.focus({preventScroll:true}), 900); }
   else window.scrollTo({top:0, behavior: reduced?'auto':'smooth'});
@@ -714,7 +723,7 @@ pass.addEventListener('pointerleave', ()=>{ pass.style.setProperty('--ry','0deg'
 $('#dCopy').addEventListener('click', async ()=>{ const t = Object.entries(brief()).filter(x=>x[1]).map(([k,v])=>k+': '+v).join('\n'); try{ await navigator.clipboard.writeText(t); $('#dCopy span').textContent='Copied'; sfx('select'); setTimeout(()=>$('#dCopy span').textContent='Copy my brief',1800); }catch(e){} });
 function burst(){
   if (reduced) return; const c = $('#spark'), g = c.getContext('2d'), dpr = Math.min(2, devicePixelRatio||1); c.width = innerWidth*dpr; c.height = innerHeight*dpr; g.setTransform(dpr,0,0,dpr,0,0);
-  const r = pass.getBoundingClientRect(), ox = r.left+r.width/2, oy = r.top+r.height*.45, cols = ['#b49cff','#8fd3ff','#c9f7e4','#ffd6a8','#ff9fd8','#f3f2f7'];
+  c.classList.add('on'); setTimeout(()=>c.classList.remove('on'), 4200); const r = pass.getBoundingClientRect(), ox = r.left+r.width/2, oy = r.top+r.height*.45, cols = ['#b49cff','#8fd3ff','#c9f7e4','#ffd6a8','#ff9fd8','#f3f2f7'];
   const P = Array.from({length:160},()=>{ const a=Math.random()*Math.PI*2, v=3+Math.random()*9; return {x:ox,y:oy,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,s:1+Math.random()*2.6,c:cols[Math.random()*6|0],l:1,r:Math.random()*6}; });
   (function st(){ g.clearRect(0,0,innerWidth,innerHeight); let al=0; P.forEach(p=>{ if (p.l<=0) return; al++; p.vx*=.975; p.vy=p.vy*.975+.12; p.x+=p.vx; p.y+=p.vy; p.l-=.009; p.r+=.1; g.globalAlpha=Math.max(0,p.l); g.fillStyle=p.c; g.save(); g.translate(p.x,p.y); g.rotate(p.r); g.fillRect(-p.s,-p.s*.4,p.s*2,p.s*.8); g.restore(); }); if (al) requestAnimationFrame(st); else g.clearRect(0,0,innerWidth,innerHeight); })();
 }
