@@ -3,7 +3,7 @@
    the venues strip, the brand logos on two lines and a smaller RASA mark in the "Atelier by RASA" lockup. */
 
 /* ---------------------------------------------------------------- layers: glare (0), particles (1), page (2) */
-.pt { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 1; }
+.pt { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; pointer-events: none; z-index: 1; }
 html[data-glass="front"] .pt { z-index: 6; }               /* over the portals while they open (page2.js sets it) */
 .room, .glass, .burst, .vswitch, .moon-tags { display: none !important; }
 
