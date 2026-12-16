@@ -8,7 +8,8 @@
 //  - Each section says which shape it wants and where (DIRECTOR below); points glide there, a few at a time.
 //  - In the hero, the HUD: the three names on the world, with lines to their points; they light the world when hovered.
 // Drawn on its own fixed canvas (.pt) in screen pixels. Reads window.RW (hero progress, the hero circle, the portal).
-import * as THREE from '../vendor/three/three.module.js';
+// owner (12-15, speed): only the parts of three.js this file uses, minified (1.27 MB -> 476 KB); source: vendor-src/three.module.js (r169), rebuilt with esbuild
+import * as THREE from '../vendor/three/three.min.js';
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -368,7 +369,8 @@ if (V2) {
         // owner (12-10): on phones too the spheres sit just above the heading (as on desktop), the funnel running down behind it
         { const sz = Math.min(W * .4, (head.height + 50) / .86); return { s: 11, x: cx, y: head.top - 26 + .56 * sz, size: sz, f: .6, spin: 0, exact: 1 }; } }
       if (!hub) return { s: 7, x: W / 2, y: H / 2, size: 1, f: .6 };
-      return { s: 5, x: hub.left + hub.width / 2, y: hub.top + hub.height / 2, size: Math.max(50, hub.width * .62), f: .7, spin: 0, ring: 1, exact: 1 }; },
+      // owner (12-15): no thick white ring around the hub; a small, quieter world sits behind "Tabulah" instead
+      return { s: 0, x: hub.left + hub.width / 2, y: hub.top + hub.height / 2, size: Math.max(44, hub.width * .5), f: .38, spin: .35, exact: 1 }; },
     // "Demand more from life." sits on top; below it the points spell out RASA, one thing after another
     '.v2-end': () => el => {
       if (EARTH) { const h = rectOf($('.end-t', el)) || el.getBoundingClientRect();   // /final/: the wave runs behind the line
@@ -503,55 +505,74 @@ const flare = $('.flare');
 const ptr = { x: -1e4, y: -1e4, nx: 0, ny: 0 }, lp = { x: 0, y: 0 };
 addEventListener('pointermove', e => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.nx = e.clientX / innerWidth - .5; ptr.ny = e.clientY / innerHeight - .5; }, { passive: true });
 document.addEventListener('pointerleave', () => { ptr.x = ptr.y = -1e4; });
-let dpr = 1;
+let dpr = 1, cvW = 0, cvH = 0;
+// 12-16 (owner: "the particles land in different spots or get deformed"): the canvas is drawn at exactly its own CSS box.
+// It used to draw at innerHeight inside a 100vh box: on phones 100vh is the tall viewport while innerHeight follows the
+// address bar, so every shape was stretched and shifted down. The box is the tall viewport (100lvh), so it never changes
+// while the bars slide, and nothing has to be rebuilt mid-scroll.
 function size() {
-  const W = innerWidth, H = innerHeight; dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = Math.round(cv.clientWidth) || innerWidth, H = Math.round(cv.clientHeight) || innerHeight, d = Math.min(devicePixelRatio || 1, 2);
+  if (W === cvW && H === cvH && d === dpr) return;
+  cvW = W; cvH = H; dpr = d;
   R.setPixelRatio(dpr); R.setSize(W, H, false);
   cam.left = 0; cam.right = W; cam.top = 0; cam.bottom = -H; cam.updateProjectionMatrix();
   U.uView.value.set(W, H); U.uPt.value = phone ? 1.25 : 1;
 }
-size(); addEventListener('resize', size);
+size();
+if ('ResizeObserver' in window) new ResizeObserver(size).observe(cv);
+addEventListener('resize', size);
 
-let cur = Object.assign({}, DUST, { f: 0 }), prev = Object.assign({}, DUST, { f: 0 }), from = 7, to = 7, k = 1, hudOn = 0, last = performance.now(), time = 0;
-const shown = { x: cur.x, y: cur.y, size: cur.size, f: 0 };
+let from = 7, to = 7, k = 1, hudOn = 0, last = performance.now(), time = 0;
+const prev = Object.assign({}, DUST, { f: 0 });
 const fpEl = document.querySelector('.footprint'); let fpOn = false;
-const sh = Object.assign({}, shown);
+const sh = Object.assign({}, DUST, { f: 0 });
+// 12-16: each shape stays glued to the section that asked for it, also while it is leaving (prevC) or still landing (curC)
+let curC = null, prevC = null, hudLast = -1;
+const SIDE = c => c && c.s === '.v2-end' && !EARTH;   // that director keeps a clock of its own: ask it once a frame only
+function aim(c) { const r = c ? c.fn(c.el) : Object.assign({}, DUST); if (r.s === 7) { r.x = innerWidth / 2; r.y = innerHeight / 2; } return r; }
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   if (document.hidden) return;
   time += reduced ? 0 : dt;
   lp.x = lerp(lp.x, ptr.nx, 1 - Math.exp(-dt * 3)); lp.y = lerp(lp.y, ptr.ny, 1 - Math.exp(-dt * 3));
-  const c = chapter(), t = c ? c.fn(c.el) : DUST;
-  if (t.s === 7) { t.x = innerWidth / 2; t.y = innerHeight / 2; }
-  // a new shape: the points glide from the last one
+  const c = chapter(), t = aim(c);
+  // a new shape. 12-16: the points never jump. A morph that has barely started turns towards the new shape; one in
+  // flight lands first (quickly), then the next one starts from where the points really are.
+  let busy = false;
   if (t.s !== to) {
-    // past halfway: the old shape becomes the start; earlier, the points simply turn towards the new one
-    if (k > .5) { from = to; Object.assign(prev, sh); k = 0; }
-    to = t.s; sh.x = t.x; sh.y = t.y; sh.size = t.size;
-  }
-  k = Math.min(1, k + dt / (reduced ? .01 : 1.7));
+    if (k >= 1 || reduced) { from = to; Object.assign(prev, sh); prevC = curC; k = 0; to = t.s; curC = c; Object.assign(sh, { x: t.x, y: t.y, size: t.size }); }
+    else if (k < .1) { to = t.s; curC = c; Object.assign(sh, { x: t.x, y: t.y, size: t.size }); }
+    else busy = true;
+  } else curC = c;
+  // the shape being formed follows its own section, even while the next one waits
+  let tt = t;
+  if (busy) { const r = curC && !SIDE(curC) ? aim(curC) : null; tt = r && r.s === to ? r : Object.assign({}, sh, { exact: 1 }); }
+  // the shape being left follows its section too, instead of hanging where it was when the scroll moved on
+  if (k < 1 && prevC && !SIDE(prevC)) { const r = aim(prevC); if (r.s === from) { prev.x = r.x; prev.y = r.y; prev.size = r.size; } }
+  k = Math.min(1, k + dt / (reduced ? .01 : busy ? .4 : 1.7));
   // the target keeps up with the scroll; the size eases
   // v2 (owner: "it lags a bit when you scroll"): once formed, the shape sits exactly on its section; it only eases mid-morph
-  const e = V2 && (k >= 1 || t.exact) ? 1 : 1 - Math.exp(-dt * (t.exact ? 30 : V2 ? 16 : 9));
-  sh.x = lerp(sh.x, t.x, e); sh.y = lerp(sh.y, t.y, e); sh.size = lerp(sh.size, t.size, t.exact ? 1 : e); sh.f = lerp(sh.f, t.f, 1 - Math.exp(-dt * 4));
+  const e = V2 && (k >= 1 || tt.exact) ? 1 : 1 - Math.exp(-dt * (tt.exact ? 30 : V2 ? 16 : 9));
+  sh.x = lerp(sh.x, tt.x, e); sh.y = lerp(sh.y, tt.y, e); sh.size = lerp(sh.size, tt.size, tt.exact ? 1 : e); sh.f = lerp(sh.f, tt.f, 1 - Math.exp(-dt * 4));
   // only the bodies turn (world, cube, galaxy); the mark, the map, the ring, the sea and the dust stay square to the screen
-  for (const s of [0, 2, 3]) spinAcc[s] += dt * (reduced ? 0 : (s === to ? (t.spin ?? .2) : .2)) * (s === 0 ? .6 : 1);
+  for (const s of [0, 2, 3]) spinAcc[s] += dt * (reduced ? 0 : (s === to ? (tt.spin ?? .2) : .2)) * (s === 0 ? .6 : 1);
   if (V2) { moons(time); spinAcc[8] = Math.sin(time * .13) * .25; U.uHiId.value = to === 8 && hudHot >= 0 ? hudHot + 1 : 0; }
   // the world in the hero rocks gently instead of turning, so the three names stay on its face
-  if (to === 0 && t.hud) spinAcc[0] = Math.sin(time * .22) * .32;
+  if (to === 0 && tt.hud) spinAcc[0] = Math.sin(time * .22) * .32;
   U.uFrom.value = from; U.uTo.value = to; U.uK.value = k;
   U.uRA.value.setFromMatrix4(rotOf(from, lp)); const rB = rotOf(to, lp).clone(); U.uRB.value.setFromMatrix4(rB);
   U.uCA.value.set(prev.x, prev.y, 0); U.uSA.value = prev.size; U.uFA.value = prev.f;
   U.uCB.value.set(sh.x, sh.y, 0); U.uSB.value = sh.size; U.uFB.value = sh.f;
   U.uTime.value = time; U.uDpr.value = dpr; U.uPtr.value.set(ptr.x, ptr.y); U.uScroll.value = scrollY;
-  // HUD: on while the world rests in the hero
-  hudOn = lerp(hudOn, t.hud && k > .6 ? 1 : 0, 1 - Math.exp(-dt * 5));
-  hudFrame(hudOn, sh, rB);
+  // HUD: on while the world rests in the hero (no style writes once it has gone)
+  hudOn = lerp(hudOn, tt.hud && k > .6 ? 1 : 0, 1 - Math.exp(-dt * 5)); if (hudOn < .002) hudOn = 0;
+  if (hudOn || hudLast) { hudFrame(hudOn, sh, rB); hudLast = hudOn; }
   // owner (2026-12-10): the map's pins, lines and names only show once the points have landed as the map, and go as they leave
   if (fpEl) { const on = to === 4 && k > .7 && !!c && c.s === '.footprint'; if (on !== fpOn) { fpOn = on; fpEl.classList.toggle('fp-on', on); } }
   if (hudHot >= 0 && to === 0) { U.uHi.value.set(...hudLL[hudHot], 1); } else U.uHi.value.w = lerp(U.uHi.value.w, 0, .2);
-  if (flare) { flare.style.setProperty('--mx', (lp.x * 14).toFixed(2) + 'vw'); flare.style.setProperty('--my', (lp.y * 12).toFixed(2) + 'vh'); }
+  if (flare) { const mx = (lp.x * 14).toFixed(2), my = (lp.y * 12).toFixed(2); if (mx !== flare._mx || my !== flare._my) { flare._mx = mx; flare._my = my; flare.style.setProperty('--mx', mx + 'vw'); flare.style.setProperty('--my', my + 'vh'); } }
+  RW.pt = { from, to, k, x: sh.x, y: sh.y, size: sh.size };
   R.clear(); R.render(scene, cam);
 }
 requestAnimationFrame(frame);

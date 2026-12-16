@@ -417,5 +417,27 @@
     if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent') BG = bg;
     document.querySelectorAll('canvas[data-pfx]').forEach(mount);
   };
-  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', go) : go();
+  // owner (12-15): the closing world is the same size on every page and always the same distance under the last words
+  // or buttons. Every band is the same height (CSS), so the world's radius matches; here its top is set a fixed gap below
+  // whatever comes last before it (the band's own buttons, or the previous section's last line).
+  const placeEnd = () => {
+    document.querySelectorAll('.pfx-band').forEach(b => {
+      const cv = b.querySelector('canvas'); if (!cv) return;
+      const band = b.parentElement, host = band.classList.contains('pg-foot-world') ? band.previousElementSibling : band;
+      if (!host) return;
+      let bottom = -Infinity;
+      host.querySelectorAll('p, h1, h2, h3, h4, a, button, img, video, li, figure, blockquote').forEach(e => {
+        if (b.contains(e)) return; const r = e.getBoundingClientRect(); if (r.height && r.width) bottom = Math.max(bottom, r.bottom); });
+      if (bottom === -Infinity) return;
+      const cur = parseFloat(b.style.marginTop) || parseFloat(getComputedStyle(b).marginTop) || 0;
+      const r = cv.getBoundingClientRect(), H = r.height, W = r.width, ph = innerWidth < 720;
+      const rd = Math.min(W * (ph ? .5 : .39), H * .68), gap = Math.max(44, Math.min(84, innerHeight * .075));
+      const topNoMargin = r.top - cur;
+      b.style.marginTop = Math.round(bottom + gap - (topNoMargin + H - rd)) + 'px';
+    });
+  };
+  const placeSoon = () => requestAnimationFrame(placeEnd);
+  addEventListener('load', () => { placeSoon(); setTimeout(placeEnd, 1400); }); let lastW = innerWidth; addEventListener('resize', () => { if (Math.abs(innerWidth - lastW) < 2) return; lastW = innerWidth; placeSoon(); });   // phones: the address bar changes the height only; never move things mid-scroll
+  if (document.fonts) document.fonts.ready.then(placeSoon);
+  document.readyState === 'loading' ? addEventListener('DOMContentLoaded', () => { go(); placeSoon(); }) : (go(), placeSoon());
 })();

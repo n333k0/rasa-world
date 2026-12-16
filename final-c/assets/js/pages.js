@@ -23,8 +23,13 @@
   // sections fade up as they arrive
   const rv = $$('[data-rv]');
   if ('IntersectionObserver' in window && !reduced) {
-    const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ob.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -8% 0px' });
+    const ob = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ob.unobserve(e.target); } }), { threshold: 0, rootMargin: '0px 0px -10% 0px' });
     rv.forEach(s => ob.observe(s));
+    // safety (12-16): a block taller than the screen must never stay hidden; anything already passed shows too
+    let queued = false;
+    const sweep = () => { queued = false; let left = 0; rv.forEach(s => { if (s.classList.contains('in')) return; if (s.getBoundingClientRect().top < innerHeight * .95) { s.classList.add('in'); ob.unobserve(s); } else left++; }); if (!left) removeEventListener('scroll', onScroll); };
+    const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(sweep); } };
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('load', sweep); sweep();
   } else rv.forEach(s => s.classList.add('in'));
 
   // contact: the partnership question only shows for partnerships
@@ -88,6 +93,16 @@
       const ho = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { show(e.target); ho.unobserve(e.target); } }), { threshold: .2 });
       heads.forEach(h => ho.observe(h));
     } else heads.forEach(show);
+  }
+
+  // owner (12-15, "subtle animations in the text, like Nights of Wonder"): eyebrows draw their letters in, the intro
+  // copy drifts up after its headline. Transform, opacity and letter-spacing only, once each.
+  if (!reduced && 'IntersectionObserver' in window) {
+    const soft = $$('.pg .eyebrow, .pg .pg-k, .pg-hero .pg-lede, .pg-hero .pg-prose, .pg-band .pg-prose, .pg-sec > .wrap > .pg-lede');
+    soft.forEach(el => { el.classList.add('rise'); if (el.matches('.eyebrow, .pg-k')) el.classList.add('rise-k');
+      const hero = el.closest('.pg-hero, .pg-band'); if (hero && el.matches('.pg-lede, .pg-prose')) el.style.setProperty('--rd', '260ms'); });
+    const so = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); so.unobserve(e.target); } }), { threshold: .15 });
+    soft.forEach(el => so.observe(el));
   }
 
   // images: they arrive tilted back in 3D and settle; under a mouse they lean toward it

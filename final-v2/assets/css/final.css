@@ -3,7 +3,7 @@
    the venues strip, the brand logos on two lines and a smaller RASA mark in the "Atelier by RASA" lockup. */
 
 /* ---------------------------------------------------------------- layers: glare (0), particles (1), page (2) */
-.pt { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; pointer-events: none; z-index: 1; }
+.pt { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; pointer-events: none; z-index: 1; }
 html[data-glass="front"] .pt { z-index: 6; }               /* over the portals while they open (page2.js sets it) */
 .room, .glass, .burst, .vswitch, .moon-tags { display: none !important; }
 
@@ -325,7 +325,8 @@ html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
 /* ---- 2026-12-09, owner: no glow anywhere; the particles carry a little more light instead */
 .fv2 .flare { display: none !important; }
 /* Tabulah's hub: no black block, just lines on the dark ground */
-.fv2 .hub-core { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .34); }
+.fv2 .hub-core { background: transparent; box-shadow: none; } /* owner (12-15): no thin outline circle; the little world is the core */
+.fv2 .hub-core span { text-shadow: 0 0 18px rgba(9, 9, 11, .9), 0 0 4px rgba(9, 9, 11, .9); }
 .fv2 .hub-nodes li { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
 /* the bigger picture: the photos sit closer to the heading */
 .fv2 .gal-stage { top: 55%; }
@@ -757,3 +758,52 @@ p, .pg-cd, .pg-lede { text-wrap: pretty; }
 .pg-press .pg-pword span { font: 600 clamp(1.1rem, 1.6vw, 1.5rem)/1 var(--body); letter-spacing: -.01em; color: var(--cream); opacity: .92; }
 .pi-slide[hidden] { display: none; }
 .pi .pi-k { display: block; text-align: center; }
+
+.fv2 .hub-lines circle { stroke: none; }
+/* owner (12-15): no element taller than the viewport; mockups fit the screen with their captions */
+.tf-ph img, .tf-ph video { width: auto; max-height: min(58vh, 540px); }
+.pg-grid.c2 .pg-icard .pg-ph { min-height: min(clamp(260px, 32vw, 520px), 46vh); }
+.pg-icard .pg-ph { max-height: 60vh; }
+/* viewport fit: the four experience cards go two across on laptop widths so no card is taller than the screen */
+@media (min-width: 700px) and (max-width: 1399px) { .pg-exp { --cols: 2 !important; } .pg-exp .pg-icard .pg-ph { aspect-ratio: 16 / 9 !important; } }
+
+/* owner (12-15): logos sized by visual weight (--k from content.js), not by height; the two lines further apart,
+   like the home, on every page */
+.final { --logo-h: clamp(17px, 1.6vw, 27px); }
+.final .logos-set img, .final .pg-mq .logos-set img, .final [data-logos-wall] img { height: calc(var(--logo-h) * var(--k, 1)) !important; width: auto !important; max-width: none !important; object-fit: contain; }
+.final .logos-2 .logos-row + .logos-row, .final .pg-mq .logos-row + .logos-row { margin-top: clamp(24px, 3.6vh, 40px) !important; }
+.final .logos-set { gap: clamp(44px, 4.6vw, 84px) !important; padding-right: clamp(44px, 4.6vw, 84px) !important; }
+.final .logos-row { padding: 4px 0; }
+@media (max-width: 720px) { .final { --logo-h: 15px; } .final .logos-set { gap: 34px !important; padding-right: 34px !important; } .final .logos-2 .logos-row + .logos-row, .final .pg-mq .logos-row + .logos-row { margin-top: 20px !important; } }
+@media (max-height: 760px) and (min-width: 721px) { .final { --logo-h: 16px; } }
+/* the scroll cue's line grows with the extra room */
+.final .scroll-cue i { height: clamp(56px, 8vh, 84px); }
+
+/* Press (owner, 12-15: "slicker", logos the same visual size): four across, a slimmer logo band, each logo sized by
+   its visual weight (--k set per logo), smaller headlines */
+.pg-press { --plh: clamp(20px, 1.75vw, 28px); }
+.pg-grid.pg-press { --cols: 4 !important; }
+@media (max-width: 1180px) { .pg-grid.pg-press { --cols: 3 !important; } }
+@media (max-width: 900px) { .pg-grid.pg-press { --cols: 2 !important; } }
+@media (max-width: 560px) { .pg-grid.pg-press { --cols: 1 !important; } }
+.pg-press .pg-ph { aspect-ratio: 16 / 7; }
+.pg-press .pg-ph img { height: calc(var(--plh) * var(--k, 1)); max-height: none; max-width: 76%; width: auto; }
+.pg-press .pg-pword span { font-size: calc(var(--plh) * var(--k, 1) * 1.08); white-space: nowrap; }
+.pg-press .pg-cb { padding: clamp(16px, 1.4vw, 22px); }
+.pg-press .pg-ct { font-size: clamp(1rem, 1.12vw, 1.16rem); line-height: 1.3; }
+.pg-press .pg-card { transition: transform .5s var(--ease), border-color .4s; }
+.pg-press .pg-card:hover { transform: translateY(-4px); }
+.pg-press .pg-card:hover .pg-ph img, .pg-press .pg-card:hover .pg-pword span { opacity: 1; }
+
+/* owner (12-15): a subtle film grain over the hero video; one 160px tile, animated with transform only (no repaint) */
+.film { overflow: hidden; }
+.film-grain { position: absolute; inset: -60px; z-index: 1; pointer-events: none; background: url("../img/final/grain.webp") repeat; background-size: 160px; opacity: .085; animation: grain 1s steps(6) infinite; will-change: transform; }
+@keyframes grain { 0% { transform: translate(0, 0); } 17% { transform: translate(-37px, 22px); } 33% { transform: translate(28px, -41px); } 50% { transform: translate(-19px, -12px); } 67% { transform: translate(44px, 31px); } 83% { transform: translate(-48px, 9px); } 100% { transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) { .film-grain { animation: none; } }
+/* phones (12-16): the Tabulah mockup rows pushed the page to 520px wide (images kept their natural width);
+   each mockup now fits its column as well as the screen height */
+.tf-ph { min-width: 0; }
+.tf-ph img, .tf-ph video { max-width: 100%; }
+/* nothing may ever widen the page sideways on a phone (iOS lets the page pan if anything pokes out) */
+html, body { overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }

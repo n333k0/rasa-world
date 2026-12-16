@@ -66,7 +66,7 @@
   const pl = $$('.pillars-v3 .pl-card');
   if (pl.length) {
     const grid = pl[0].parentElement;
-    if ('IntersectionObserver' in window && !reduced) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { grid.classList.add('in'); ob.disconnect(); } }), { threshold: .2 }).observe(grid);
+    if ('IntersectionObserver' in window && !reduced) new IntersectionObserver((es, ob) => es.forEach(e => { if (e.isIntersecting) { grid.classList.add('in'); ob.disconnect(); } }), { threshold: 0, rootMargin: '0px 0px -12% 0px' }).observe(grid);
     else grid.classList.add('in');
     if (!reduced && matchMedia('(hover: hover)').matches) pl.forEach(c => {
       c.addEventListener('pointermove', e => {

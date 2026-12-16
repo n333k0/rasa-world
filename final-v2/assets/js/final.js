@@ -40,7 +40,7 @@ if (slate && sp.length && !reduced && matchMedia('(hover: hover) and (pointer: f
   requestAnimationFrame(step);
 }
 if ('IntersectionObserver' in window) {
-  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: .15 });
+  const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('in', e.isIntersecting)), { threshold: 0, rootMargin: '0px 0px -12% 0px' });
   $$('.slate, .venues, .fp-points').forEach(el => io.observe(el));
 } else $$('.slate, .venues, .fp-points').forEach(el => el.classList.add('in'));
 
