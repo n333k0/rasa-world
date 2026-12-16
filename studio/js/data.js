@@ -34,7 +34,7 @@ export const EVENTS = [
     outcome: { label: 'Client meetings booked', target: 240, now: 0, unit: '' }, health: 'good', next: 'Concept approval · Dec 21' },
   { id: 'o1', org: 'afterglow', model: 'Tabulah', name: 'Afterglow: Solstice', brand: 'afterglow', stage: 'invite', date: '2026-12-21', city: 'Los Angeles', venue: null, format: 'Ticketed event', guests: 450, budget: 0, spent: 0, img: 'img/m-purple.webp', hero: 'img/m-purple.webp',
     outcome: { label: 'Tickets sold', target: 450, now: 388, unit: '' }, sold: 388, returning: 0.44, health: 'good', next: 'Final release · Dec 18' },
-  { id: 'o2', org: 'afterglow', model: 'Tabulah', name: 'Afterglow Rooftop Series', brand: 'afterglow', stage: 'plan', date: '2027-02-13', city: 'Los Angeles', venue: null, format: 'Series', guests: 300, budget: 0, spent: 0, img: 'img/m-lasers.webp', hero: 'img/m-lasers.webp',
+  { id: 'o2', src: 'tabulah', org: 'afterglow', model: 'Tabulah', name: 'Afterglow Rooftop Series', brand: 'afterglow', stage: 'plan', date: '2027-02-13', city: 'Los Angeles', venue: null, format: 'Series', guests: 300, budget: 0, spent: 0, img: 'img/m-lasers.webp', hero: 'img/m-lasers.webp',
     outcome: { label: 'Tickets sold', target: 900, now: 0, unit: '' }, health: 'good', next: 'Announce · Jan 6' },
 ];
 
@@ -69,7 +69,7 @@ export const VENUES = [
 
 export const TALENT = [
   { id: 't1', name: 'Sora Vale', role: 'Headline DJ', fee: 35000, img: 'img/t-dj1.webp', match: 93, tags: ['House', 'LA'] },
-  { id: 't2', name: 'Lumen Collective', role: 'Aerial troupe', fee: 22000, img: 'img/t-perf1.webp', match: 88, tags: ['Immersive', 'Touring'] },
+  { id: 't2', name: 'Halo Aerial Collective', role: 'Aerial troupe', fee: 22000, img: 'img/t-perf1.webp', match: 88, tags: ['Immersive', 'Touring'] },
   { id: 't3', name: 'Kai Monroe', role: 'Open-format DJ', fee: 12000, img: 'img/t-dj2.webp', match: 85, tags: ['Fashion', 'LA'] },
   { id: 't4', name: 'Velvet Veil', role: 'Costume performers', fee: 14000, img: 'img/t-perf2.webp', match: 81, tags: ['Walkabout'] },
   { id: 't5', name: 'Nova Sound', role: 'Live band', fee: 28000, img: 'img/t-dj3.webp', match: 78, tags: ['Funk', 'Brass'] },
@@ -101,9 +101,9 @@ export const APPROVALS = [
   { id: 'a5', for: 'hq', ev: 'e1', title: 'Talent offer: Sora Vale', detail: '$35K · headline set 60 min', who: 'RASA producer', state: 'waiting', kind: 'talent' },
   { id: 'a6', for: 'rivian', ev: 'e1', title: 'Run of show v3', detail: 'Reveal moved to 8:00 pm, test drives until 10:30', who: 'Rivian', state: 'waiting', kind: 'creative' },
   { id: 'a7', for: 'northwind', ev: 'e8', title: 'Concept: After Hours Summit', detail: 'Day sessions, then the city opens up at night', who: 'Northwind Bank', state: 'waiting', kind: 'creative' },
-  { id: 'a8', for: 'aston', ev: 'e4', title: 'Guest list: 150 invitations', detail: 'Owners, press and 20 tastemakers', who: 'Aston Martin', state: 'waiting', kind: 'guests' },
+  { id: 'a8', for: 'aston', ev: 'e4', title: 'Arrival: valet and press wall', detail: '$9K · 4 valets, step and repeat, 5:30 pm call', who: 'RASA producer', state: 'waiting', kind: 'budget' },
   { id: 'a9', for: 'rivian', ev: 'e1', title: 'Catering: menu and bars', detail: '$54K · 3 courses, 2 bars, quote valid to Jan 5', who: 'RASA producer', state: 'waiting', kind: 'budget' },
-  { id: 'a10', for: 'delta', ev: 'e3', title: 'Guest list: 120 invitations', detail: 'Diamond Medallion members, press and crew', who: 'Delta', state: 'waiting', kind: 'guests' },
+  { id: 'a10', for: 'delta', ev: 'e3', title: 'Stage and lighting design v2', detail: '$22K · LED arch and 12 moving heads', who: 'RASA producer', state: 'waiting', kind: 'budget' },
   { id: 'a11', for: 'aston', ev: 'e4', title: 'Talent: string quartet at arrival', detail: '$12K · 60 minutes, then DJ', who: 'RASA producer', state: 'waiting', kind: 'talent' },
   { id: 'a12', for: 'northwind', ev: 'e8', title: 'Venue hold: Bob Hope Patriotic Hall', detail: 'Mar 18 · held until Jan 8', who: 'Halo & Co.', state: 'waiting', kind: 'venue' },
   { id: 'a13', for: 'nomad', ev: 'e2', title: 'Activation: tasting bar at Pier Play', detail: '$18K · both nights, paid per opted-in lead', who: 'Halo & Co.', state: 'waiting', kind: 'partner' },
@@ -114,7 +114,7 @@ export const APPROVALS = [
 
 export const RUN = {
   e1: [['5:00 pm', 'Crew call and sound check', 'Production'], ['6:30 pm', 'Doors and arrival drinks', 'Guest flow'], ['7:15 pm', 'Test-drive lane opens', 'Partner'], ['8:00 pm', 'Reveal: R2 on the pier', 'Show'], ['8:20 pm', 'Sora Vale headline set', 'Talent'], ['10:30 pm', 'Last test drives', 'Partner'], ['11:30 pm', 'Close', 'Production']],
-  e5: [['6:00 pm', 'Doors for VIP', 'Guest flow'], ['7:00 pm', 'General admission', 'Guest flow'], ['7:45 pm', 'Wonder walk, floor 1', 'Show'], ['8:30 pm', 'Aerial set: Lumen Collective', 'Talent'], ['9:15 pm', 'Sky lounge opens', 'Hospitality'], ['10:30 pm', 'Finale and light show', 'Show'], ['11:30 pm', 'Close', 'Production']],
+  e5: [['6:00 pm', 'Doors for VIP', 'Guest flow'], ['7:00 pm', 'General admission', 'Guest flow'], ['7:45 pm', 'Wonder walk, floor 1', 'Show'], ['8:30 pm', 'Aerial set: Halo Aerial Collective', 'Talent'], ['9:15 pm', 'Sky lounge opens', 'Hospitality'], ['10:30 pm', 'Finale and light show', 'Show'], ['11:30 pm', 'Close', 'Production']],
 };
 
 export const AGENTS = [
@@ -123,29 +123,31 @@ export const AGENTS = [
   { id: 'creative', name: 'Creative director', role: 'Concepts, moodboards, copy', icon: 'spark', level: 'draft' },
   { id: 'producer', name: 'Producer', role: 'Run of show, vendors, holds, budget', icon: 'box', level: 'act' },
   { id: 'talent', name: 'Talent and network', role: 'Talent shortlists, tastemaker invites', icon: 'mic', level: 'suggest' },
-  { id: 'audience', name: 'Audience (Tabulah)', role: 'Segments, campaigns, loyalty', icon: 'users', level: 'draft' },
+  { id: 'promoter', name: 'Promoter', role: 'Briefs the creative team, then publishes and tracks the site, ads and content', icon: 'wand', level: 'draft' },
+  { id: 'audience', name: 'Ophelia (Tabulah)', role: 'Tabulah’s own assistant: segments, forecasts, guest messages. Studio hands off to her', icon: 'users', level: 'suggest' },
   { id: 'partners', name: 'Partnerships', role: 'Sponsor activations and outcomes', icon: 'hand', level: 'suggest' },
   { id: 'analyst', name: 'Analyst', role: 'Reports, ROI, returning guests', icon: 'chart', level: 'act' },
 ];
 
 export const CONNECTORS = [
-  { id: 'tabulah', name: 'Tabulah', what: 'Tickets, guests, CRM, check-in', group: 'RASA', state: 'demo', tools: ['list_segments', 'create_campaign', 'get_sales', 'check_in'] },
+  { id: 'tabulah', name: 'Tabulah', what: 'Tickets, guests, CRM, check-in. Studio reads and hands off', group: 'RASA', state: 'demo', tools: ['get_sales', 'get_checkins', 'create_listing', 'hand_off_creative'] },
   { id: 'calendar', name: 'Google Calendar', what: 'Holds, calls and milestones', group: 'Work', state: 'off', tools: ['create_event', 'find_time'] },
   { id: 'mail', name: 'Gmail / Outlook', what: 'Briefs, replies, vendor threads', group: 'Work', state: 'off', tools: ['draft', 'send_after_approval'] },
   { id: 'crm', name: 'HubSpot / Salesforce', what: 'Pipeline and accounts', group: 'Work', state: 'off', tools: ['upsert_deal', 'log_activity'] },
   { id: 'pay', name: 'Stripe', what: 'Deposits, invoices, payouts', group: 'Money', state: 'off', tools: ['create_invoice', 'refund'] },
   { id: 'sign', name: 'DocuSign', what: 'Contracts and riders', group: 'Money', state: 'off', tools: ['send_envelope', 'status'] },
-  { id: 'ads', name: 'Meta Ads', what: 'Paid reach for ticketed events', group: 'Growth', state: 'off', tools: ['create_audience', 'launch_campaign'] },
+  { id: 'ads', name: 'Meta Ads', what: 'Runs the ads Promote makes', group: 'Growth', state: 'off', tools: ['create_audience', 'launch_campaign'] },
   { id: 'slack', name: 'Slack', what: 'Crew channel and alerts', group: 'Work', state: 'off', tools: ['post', 'alert'] },
   { id: 'drive', name: 'Google Drive', what: 'Decks, riders, floor plans', group: 'Work', state: 'off', tools: ['search', 'upload'] },
   { id: 'model', name: 'AI model', what: 'Cloud planning model via your proxy', group: 'AI', state: 'off', tools: ['plan', 'write'], config: true },
+  { id: 'voice', name: 'Studio voice', what: 'Natural spoken replies with ElevenLabs', group: 'AI', state: 'off', tools: ['speak'], config: 'voice' },
   { id: 'local', name: 'On-device AI', what: 'Private drafts in the browser where supported', group: 'AI', state: 'auto', tools: ['summarize', 'rewrite'] },
   { id: 'mcp', name: 'Studio MCP server', what: 'Lets a client’s own assistant act on their events', group: 'AI', state: 'spec', tools: ['get_event', 'list_approvals', 'request_change', 'get_report'] },
 ];
 
 export const LOG = [
   { t: '9:42 am', who: 'producer', text: 'Held Santa Monica Pier for Feb 26 (expires Dec 22)', ev: 'e1' },
-  { t: '9:10 am', who: 'audience', text: 'Drafted wave 2 pre-sale for 8,420 Pier Play alumni', ev: 'e2' },
+  { t: '9:10 am', who: 'promoter', text: 'Briefed the Pier Play ad set to the creative team: 3 formats', ev: 'e2' },
   { t: '8:55 am', who: 'analyst', text: 'Nights of Wonder: 742 of 1,200 checked in last night', ev: 'e5' },
   { t: '8:31 am', who: 'creative', text: 'Three directions ready for Delta One Lounge Night', ev: 'e3' },
   { t: 'Yesterday', who: 'partners', text: 'Test-drive tier sent to Rivian for confirmation', ev: 'e2' },

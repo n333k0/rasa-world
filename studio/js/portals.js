@@ -1,14 +1,14 @@
 // Every portal outside RASA: brands and sponsors, agencies (white-label), organizers on Tabulah,
 // venues, talent and vendors, and guests. Each screen reads only through the account's scope.
-import { S, save, log, ev, nextId } from './store.js?v=11';
-import { reg, ROUTES } from './routes.js?v=11';
-import { ACCOUNTS, USERS, ROLES, me, viewer, acct, acctId, kind, actsFor, scoped, mine, myApprovals, trail, nameOf, canWrite } from './accounts.js?v=11';
-import { CALENDAR } from './world.js?v=11';
-import { VENUES, SEGMENTS } from './data.js?v=11';
-import { evCard, stateChip, composer, today, greet, stageName, stCls } from './scenes.js?v=11';
-import { act, form, refresh, wait } from './bus.js?v=11';
-import { card, stat, invChip, thread, feed, feedCard, flowCard, setupPanel, canSetup } from './parts.js?v=11';
-import { esc, ic, money, num, pct, day, daysTo, head, chip, bar, ring, toast, sents, spark, bars, avatar } from './ui.js?v=11';
+import { S, save, log, ev, nextId } from './store.js?v=12';
+import { reg, ROUTES } from './routes.js?v=12';
+import { ACCOUNTS, USERS, ROLES, me, viewer, acct, acctId, kind, actsFor, scoped, mine, myApprovals, trail, nameOf, canWrite } from './accounts.js?v=12';
+import { CALENDAR } from './world.js?v=12';
+import { VENUES, SEGMENTS } from './data.js?v=12';
+import { evCard, stateChip, composer, today, greet, stageName, stCls } from './scenes.js?v=12';
+import { act, form, refresh, wait, hooks } from './bus.js?v=12';
+import { card, stat, invChip, thread, feed, feedCard, flowCard, setupPanel, canSetup } from './parts.js?v=12';
+import { esc, ic, money, num, pct, day, daysTo, head, chip, bar, ring, toast, sents, spark, bars, avatar } from './ui.js?v=12';
 
 const C = ['brand', 'agency'];
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -218,13 +218,13 @@ reg(O, 'home', {
   bg: 'img/bg-audience.webp', crumb: () => 'Home',
   render() { const evs = scoped(), s = evs[0];
     return `${head(today(), greet() + ',', first() + '.', `${s.name} is ${Math.max(0, daysTo(s.date))} days away. ${num(s.sold)} of ${num(s.guests)} tickets sold.`)}
-    ${composer('Ask about sales, guests or your next drop…', ['How are Solstice sales?', 'Invite my returning guests to the rooftop series', 'What would RASA production add?'])}
+    ${composer('Ask about production, budget, venues or promotion…', ['Brief the site and ads for Solstice', 'What would the rooftop series cost to produce?', 'What would RASA production add?'])}
     <div class="grid g4 keep2 rv" data-w="stats" style="--i:3;margin-top:22px">${stat(num(s.sold), 'Tickets sold', '+46 today', true)}${stat(money(s.sold * 48), 'Gross sales')}${stat(pct(s.returning), 'Returning guests')}${stat(num(212), 'On the waitlist')}</div>
     <div class="grid g3" style="margin-top:14px">${card('Sales this week', bars([['Thu', 22], ['Fri', 41], ['Sat', 58], ['Sun', 33], ['Mon', 29], ['Tue', 46], ['Wed', 51]], { w: 520, h: 120 }), 'span2" data-w="sales', 4)}
-    ${card('Next drop', `<h3 style="font:300 24px/1.1 var(--display)">Final release, Dec 18</h3><p class="muted" style="margin:8px 0 14px">${sents('62 tickets left. The 212 people on the waitlist get it first, then everyone who tapped Notify me.')}</p><button class="btn pri" data-act="cmd" data-q="Draft the final release drop for Solstice">${ic('spark')}Draft the drop</button>`, '" data-w="drop', 5)}</div>
+    ${hooks.promoCard ? hooks.promoCard(s, 5) : ''}</div>
     <div class="grid g3" style="margin-top:14px"><section class="span2 rv" data-w="events" style="--i:6"><div class="grid g2">${evs.map(evCard).join('')}</div></section>${card('Grow with RASA', `<p class="muted" style="margin:0 0 12px">${sents('Bring in RASA for production, a landmark venue or sponsors from its network. You keep your audience and your brand.')}</p><a class="btn" href="#/upgrade">${ic('spark')}See what RASA adds</a>`, '" data-w="grow', 7)}</div>`; },
 });
-reg(O, 'events', { bg: 'img/bg-events.webp', crumb: () => 'Events', render() { return head('Your events · on Tabulah', 'Your nights,', 'your guests.', 'Ticketing, guest lists and the door. Your data stays yours, RASA never markets to it.', `<a class="btn pri" href="#/create">${ic('plus')}New event</a>`) + `<div class="grid g3">${scoped().map(evCard).join('')}</div>`; } });
+reg(O, 'events', { bg: 'img/bg-events.webp', crumb: () => 'Events', render() { return head('Your events', 'Your nights,', 'produced here.', 'Made in Studio, sold on Tabulah. Your guest data stays yours, RASA never markets to it.', `<a class="btn pri" href="#/create">${ic('plus')}New event</a>`) + `<div class="grid g3">${scoped().map(evCard).join('')}</div>`; } });
 reg(O, 'event', { bg: null, crumb: p => ev(p[0])?.name || 'Event',
   render(p) { const e = ev(p[0]), tiers = [['Early bird', 35, 120, 120], ['General', 48, 260, 228], ['VIP table (4)', 320, 15, 10], ['Final release', 58, 55, 30]];
     return `<section class="hero rv"><img src="${e.hero || e.img}" alt=""><div class="in"><span class="st"><i></i>On sale</span><h2>${esc(e.name)}</h2><div class="meta">${chip(day(e.date, true))}${chip(e.city)}${chip(num(e.guests) + ' capacity')}</div></div></section>
@@ -236,10 +236,10 @@ reg(O, 'campaigns', { bg: 'img/bg-audience.webp', crumb: () => 'Campaigns', rend
 reg(O, 'loyalty', { bg: 'img/bg-audience.webp', crumb: () => 'Loyalty', render() { return head('Loyalty', 'Regulars get', 'the good stuff.', 'Status for coming back, not points to count. Early access, a friend free once a year, a moment at the show.') + `<div class="grid g3">${[['Friend', 'First event', 'Notify me first'], ['Regular', '3 events', 'Presale, skip the line'], ['Family', '6 events', 'A friend free once a year, a backstage moment']].map(([t, r, p], i) => card(t, `<p class="mono muted" style="margin:0 0 8px">${r}</p><p style="margin:0">${p}</p>`, '', i + 1)).join('')}</div>`; } });
 reg(O, 'live', { bg: 'img/bg-live.webp', crumb: () => 'Door', render() { return head('Door · Solstice', 'Fast door,', 'known guests.', 'Scan tickets, see who is coming back, and keep the line moving. Works offline and syncs when the signal returns.', `<button class="btn pri" data-act="org-scan">${ic('scan')}Scan a ticket</button>`) + `<div class="grid g3">${card('Tonight', `<div class="row">${ring((S.orgIn || 0) / 450, num(S.orgIn || 0), 'in')}<div class="fl"><p class="muted" style="margin:0">Doors open Dec 21 at 9 pm. This is a rehearsal: scans are not saved.</p></div></div>`, '', 1)}${card('Staff', [['Door A', '2 scanners'], ['Guest list', '1 host'], ['VIP', '1 host']].map(([a, b]) => `<div class="li"><div class="tx"><b>${a}</b><small>${b}</small></div></div>`).join(''), '', 2)}</div>`; } });
 act('org-scan', () => { S.orgIn = (S.orgIn || 0) + 1; toast('Ticket valid. Returning guest, 3rd event.'); refresh(); });
-reg(O, 'reports', { bg: 'img/bg-insights.webp', crumb: () => 'Reports', render() { return head('Reports', 'What 2026', 'built.', 'Nine events, one growing community.') + `<div class="grid g4 keep2">${stat('3,940', 'Tickets sold in 2026')}${stat('44%', 'Came back')}${stat('$189K', 'Gross sales')}${stat('1,210', 'Guests on your list')}</div>`; } });
+reg(O, 'reports', { bg: 'img/bg-insights.webp', crumb: () => 'Reports', render() { return head('Reports', 'What 2026', 'built.', 'Nine events, one growing community. Sales and guests come from Tabulah; costs come from Studio.') + `<div class="grid g4 keep2">${stat('3,940', 'Tickets sold in 2026')}${stat('44%', 'Came back')}${stat('$189K', 'Gross sales')}${stat('1,210', 'Guests on your list')}</div>`; } });
 reg(O, 'upgrade', { bg: 'img/bg-venues.webp', crumb: () => 'RASA services', render() { return head('Grow with RASA', 'Bigger rooms,', 'same community.', 'Tabulah runs your tickets. RASA can produce the night, open a landmark venue, or bring sponsors who pay for outcomes.') + `<div class="grid g3">${[['Production', 'Sound, light, staffing and safety, run by the team behind Thrill City.', 'box'], ['Landmark venues', 'Santa Monica Pier, Six Flags, museums and rooftops, held for you.', 'pin'], ['Sponsors', 'Brands from RASA’s network, paid per confirmed outcome. You keep a share.', 'hand']].map(([t, d, i], k) => card(`<span class="row">${ic(i)}${t}</span>`, `<p class="muted" style="margin:0 0 14px">${sents(d)}</p><button class="btn" data-act="org-ask" data-t="${t}">Talk to RASA</button>`, '', k + 1)).join('')}</div>`; } });
 act('org-ask', el => { S.deals.unshift({ id: nextId('d'), name: `Afterglow Society: ${el.dataset.t}`, acct: 'afterglow', model: 'Elevate', stage: 'lead', value: 0, prob: .25, owner: 'u3', next: 'Intro call', due: 'This week' }); trail(`Asked RASA about ${el.dataset.t}`); save(); toast('RASA will reply within a day. Your guest data is not shared with them.'); });
-reg(O, 'billing', { bg: 'img/bg-insights.webp', crumb: () => 'Plan and payouts', render() { return head('Plan and payouts', 'Simple pricing,', 'weekly payouts.', 'Tabulah Pro: a flat monthly fee and a small fee per ticket, shown to guests in the all-in price.') + `<div class="grid g3">${card('Your plan', `<div class="stat"><div class="v">Pro</div><div class="l">$299 a month · 3% per ticket</div></div>`, '', 1)}${card('Payouts', `<div class="li"><div class="tx"><b>Bank account</b><small>Verified with Stripe</small></div>${chip('Weekly', 'good')}</div>`, 'span2', 2)}</div>`; } });
+reg(O, 'billing', { bg: 'img/bg-insights.webp', crumb: () => 'Plan and payouts', render() { return head('Plan and payouts', 'Simple pricing,', 'weekly payouts.', 'Studio is included in Tabulah Pro. Ticket fees and payouts are handled in Tabulah.') + `<div class="grid g3">${card('Your plan', `<div class="stat"><div class="v">Pro</div><div class="l">Tabulah Pro · Studio included</div></div>`, '', 1)}${card('Payouts', `<div class="li"><div class="tx"><b>Payouts</b><small>Weekly, managed in Tabulah</small></div><a class="btn sm" href="#/tabulah">On Tabulah</a></div>`, 'span2', 2)}</div>`; } });
 
 /* =================================================================== Venues */
 const V = 'venue';
@@ -252,7 +252,7 @@ reg(V, 'home', {
     <div class="grid g4 keep2 rv" data-w="stats" style="--i:3;margin-top:22px">${stat(hs.filter(h => h.state === 'confirmed').length, 'Confirmed dates')}${stat(req.length, 'Holds to answer')}${stat(money(186400), 'Revenue share, 2026')}${stat('5,000', 'Guests a night at Pier Play')}</div>
     <div class="grid g3" style="margin-top:14px">${card('Hold requests', req.map(holdRow).join('') || empty('No open requests.'), 'span2" data-w="holds', 4, `<a class="chip" href="#/dates">Calendar</a>`)}${card('Documents', S.holds && venueDocs().slice(0, 3).map(([t, w, s]) => `<div class="li"><div class="tx"><b style="white-space:normal">${esc(t)}</b><small>${esc(w)}</small></div>${chip(s, s === 'Approved' || s === 'On file' ? 'good' : 'warn')}</div>`).join(''), '" data-w="docs', 5, `<a class="chip" href="#/docs">All</a>`)}</div>`; },
 });
-import { VENUE_DOCS } from './world.js?v=11';
+import { VENUE_DOCS } from './world.js?v=12';
 const venueDocs = () => VENUE_DOCS;
 const holdRow = h => `<div class="li ap"><span class="rb" style="width:38px;height:38px">${ic('cal')}</span><div class="tx"><b>${esc(h.date)} · ${esc(h.opt)}</b><small style="white-space:normal">${esc(h.what)}${h.expires ? ' · answer by ' + esc(h.expires) : ''}</small></div><span class="ac">${h.state === 'requested' ? `<button class="btn sm" data-act="hold-no" data-id="${h.id}">Release</button><button class="btn sm go" data-act="hold-ok" data-id="${h.id}">${ic('check')}Confirm hold</button>` : h.state === 'proposal' ? `<button class="btn sm" data-act="hold-ok" data-id="${h.id}">Interested</button>` : chip(h.state === 'confirmed' ? 'Confirmed' : h.state === 'held' ? 'Held' : 'Released', h.state === 'released' ? '' : 'good')}</span></div>`;
 act('hold-ok', el => { const h = S.holds.find(x => x.id === el.dataset.id); h.state = h.state === 'proposal' ? 'requested' : 'held'; const a = S.approvals.find(x => x.for === 'pier' && x.state === 'waiting' && h.ev && x.ev === h.ev); if (a) a.state = 'approved'; trail(`Confirmed the ${h.opt.toLowerCase()} hold for ${h.date}`); if (h.ev) feed(h.ev, `Confirmed the venue hold for ${h.date}`); log('producer', `Santa Monica Pier confirmed the hold for ${h.date}`, h.ev); save(); toast('Hold confirmed. It becomes a booking when the contract is signed and the deposit lands.'); refresh(); });

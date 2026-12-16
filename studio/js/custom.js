@@ -1,12 +1,12 @@
 // Making Studio your own: personal settings, admin-only platform configuration, the event creator,
 // Drops, and the first-run tour. People configure the app here; the AI never does.
-import { S, save, log, ev, nextId } from './store.js?v=11';
-import { reg } from './routes.js?v=11';
-import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=11';
-import { MODULES, WIDGETS } from './world.js?v=11';
-import { act, form, refresh, hooks } from './bus.js?v=11';
-import { card, stat, feed } from './parts.js?v=11';
-import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=11';
+import { S, save, log, ev, nextId } from './store.js?v=12';
+import { reg } from './routes.js?v=12';
+import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=12';
+import { MODULES, WIDGETS } from './world.js?v=12';
+import { act, form, refresh, hooks } from './bus.js?v=12';
+import { card, stat, feed } from './parts.js?v=12';
+import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=12';
 
 const tg = (label, on, actName, attrs, small = '') => `<label class="row tg"><span><b>${label}</b>${small ? `<small>${small}</small>` : ''}</span><button type="button" class="sw ${on ? 'on' : ''}" data-act="${actName}" ${attrs} aria-label="${label}"></button></label>`;
 const ACCENTS = [['', 'Lavender', '#c3b2ff'], ['#8fd3ff', 'Sky', '#8fd3ff'], ['#c9f7e4', 'Mint', '#c9f7e4'], ['#ffd6a8', 'Peach', '#ffd6a8'], ['#ff9fd8', 'Pink', '#ff9fd8']];
@@ -66,7 +66,7 @@ reg(['hq', 'brand', 'agency', 'organizer'], 'create', {
   render() {
     const d = draft(), k = kind(), t = S.cfg.types.find(x => x.id === d.type);
     const clients = k === 'agency' ? acct().clients : k === 'hq' ? ['hq', ...Object.keys(ACCOUNTS).filter(id => ACCOUNTS[id].kind === 'brand')] : null;
-    const lede = k === 'organizer' ? 'Pick a type, switch on what you need and put it on sale. You can change everything later.' : k === 'hq' ? 'Pick a type, set the basics and switch on what it needs. The crew drafts the rest for you to check.' : 'Pick a type, shape it and send it. Your RASA team replies with a plan and a budget, and you keep customizing from there.';
+    const lede = k === 'organizer' ? 'Pick a type and switch on what it needs. When it’s ready to sell, publish it to Tabulah.' : k === 'hq' ? 'Pick a type, set the basics and switch on what it needs. The crew drafts the rest for you to check.' : 'Pick a type, shape it and send it. Your RASA team replies with a plan and a budget, and you keep customizing from there.';
     const cta = k === 'organizer' ? 'Create the event' : k === 'hq' ? 'Create the event' : 'Send to your RASA team';
     return `${head('Event creator', 'Build your event,', 'your way.', lede)}
     <p class="mono muted" style="margin:0 4px 10px">1 · What kind of event</p>
@@ -87,15 +87,15 @@ act('ev-create', () => {
   const client = k === 'agency' ? (d.client || acct().clients[0]) : k === 'hq' ? (d.client || 'hq') : me;
   const name = (d.name || '').trim() || `${k === 'hq' ? (client === 'hq' ? 'RASA' : ACCOUNTS[client].name) : k === 'agency' ? ACCOUNTS[client].name : acct().name} ${t.name}`;
   const e = { id, name, type: t.id, brand: client, stage: k === 'organizer' ? 'plan' : k === 'hq' ? 'plan' : 'brief', date: d.date || '2027-05-15', city: d.city || 'Los Angeles', venue: null, format: t.name, guests: +d.guests || t.guests, budget: +d.budget || 0, spent: 0, img: t.img, hero: t.img, mods: [...d.mods],
-    outcome: { label: d.outcome || t.outcome, target: Math.round((+d.guests || t.guests) * .6), now: 0, unit: '' }, health: 'good', next: k === 'organizer' ? 'Set ticket tiers' : k === 'hq' ? 'Draft the plan' : 'RASA replies with a plan and budget' };
-  if (k === 'organizer') Object.assign(e, { org: me, model: 'Tabulah', sold: 0 });
+    outcome: { label: d.outcome || t.outcome, target: Math.round((+d.guests || t.guests) * .6), now: 0, unit: '' }, health: 'good', next: k === 'organizer' ? 'Publish to Tabulah' : k === 'hq' ? 'Draft the plan' : 'RASA replies with a plan and budget' };
+  if (k === 'organizer') Object.assign(e, { org: me, model: 'Tabulah', sold: 0, tab: false });
   else Object.assign(e, { client, model: client === 'hq' ? 'RASA original' : k === 'agency' ? 'White-label' : 'Elevate', flow: k === 'hq' ? (client === 'hq' ? undefined : 0) : 0 }, k === 'agency' ? { agency: me } : {});
   S.events.unshift(e);
   if (k === 'brand' || k === 'agency') S.deals.unshift({ id: nextId('d'), name, acct: client, model: e.model, stage: 'lead', value: e.budget, prob: .4, owner: 'u2', next: 'Send plan and budget', due: 'Tomorrow' });
   feed(id, k === 'brand' || k === 'agency' ? `Created ${name} and sent the brief to RASA` : `Created ${name}`);
   trail(`Created the event ${name}`); log('conductor', `${nameOf(me)} created ${name}`, id);
   S.draftEv = null; save();
-  toast(k === 'brand' || k === 'agency' ? 'Sent. Your RASA team replies with a plan and a budget, usually within a day.' : 'Created. Shape it in the Customize tab.');
+  toast(k === 'brand' || k === 'agency' ? 'Sent. Your RASA team replies with a plan and a budget, usually within a day.' : k === 'organizer' ? 'Created. Publish it to Tabulah when it’s ready to sell.' : 'Created. Shape it in the Customize tab.');
   location.hash = '#/event/' + id + (k === 'organizer' ? '' : '/overview');
 });
 

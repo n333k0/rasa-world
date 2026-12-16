@@ -1,13 +1,14 @@
 // The agent panel: always one tap away on the right (⌘J), it squeezes the page instead of covering it on wide screens
 // and goes full screen on phones. It keeps chats as sessions per person and account, starts a new one whenever you
 // ask from a page, takes files and photos, and listens like Claude: tap the mic once, see your voice as a wave, tap ✓.
-import { S, save } from './store.js?v=11';
-import { conduct } from './agent.js?v=11';
-import { crew, createDraft, draftCard } from './crew.js?v=11';
-import { AGENTS } from './data.js?v=11';
-import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=11';
-import { $, $$, esc, ic, toast, compBody } from './ui.js?v=11';
-import { A, refresh } from './bus.js?v=11';
+import { S, save } from './store.js?v=12';
+import { conduct } from './agent.js?v=12';
+import { crew, createDraft, draftCard } from './crew.js?v=12';
+import { AGENTS } from './data.js?v=12';
+import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=12';
+import { $, $$, esc, ic, toast, compBody } from './ui.js?v=12';
+import { A, refresh } from './bus.js?v=12';
+import { say as voiceSay, hush } from './voice.js?v=12';
 
 const dock = $('#dock'), thread = $('#thread'), dform = $('#cmdForm'), hist = $('#dkHist'), scrim = $('#scrim');
 dform.innerHTML = compBody('Ask, or tell the crew what to make…', '<span class="ctx" id="dkCtx"></span>');
@@ -173,7 +174,8 @@ document.addEventListener('drop', e => { const f = e.target.closest?.('form.comp
 document.addEventListener('paste', e => { const ta = e.target.closest?.('form.comp textarea'); const fl = [...(e.clipboardData?.files || [])]; if (ta && fl.length) { e.preventDefault(); addFiles(ta.form, fl); } });
 
 /* ---------- voice: tap the mic once. The microphone itself drives the wave (so you see it hearing you), speech
-   recognition writes the words live, ✓ sends and ✕ cancels. Where the browser can't transcribe, it records a voice note. */
+   recognition writes the words live, ✓ sends and ✕ cancels. Where the browser's own speech service is missing or blocked
+   (Brave, Firefox, Safari without Siri), the words are worked out on this device instead: same wave, same ✓. */
 let vo = null, spokeLast = false;
 document.addEventListener('click', e => {
   const b = e.target.closest('.comp [data-mic], .comp [data-vok], .comp [data-vx]'); if (!b) return; e.preventDefault();
@@ -181,6 +183,8 @@ document.addEventListener('click', e => {
   if (b.hasAttribute('data-mic')) listen(f); else if (vo) vo.stop(b.hasAttribute('data-vok'));
 });
 async function listen(f) {
+  hush();
+  if (f._vbusy) return;
   if (vo) { const same = vo.f === f; vo.stop(same); if (same) return; }
   const SR = self.SpeechRecognition || self.webkitSpeechRecognition, md = navigator.mediaDevices;
   if (!SR && !md?.getUserMedia) { toast('This browser has no microphone access. Try Chrome, Edge or Safari, or your keyboard’s dictation.'); return; }
@@ -188,6 +192,7 @@ async function listen(f) {
   const box = $('textarea', f), mic = $('[data-mic]', f), cv = $('canvas.vwave', f), ph = box.dataset.ph || (box.dataset.ph = box.placeholder);
   const orig = box.value, say_ = m => { box.placeholder = m; };
   let base = orig ? orig.trim() + ' ' : '', live = true, stream = null, ac = null, an = null, raf = 0, r = null, rec = null, chunks = [], t0 = Date.now(), talkUntil = 0, restarts = [], gotWords = false;
+  let pcm = [], pcmN = 0, stt = null, onDevice = false, hearing = false, tick = 0;
   f.classList.add('voice'); mic?.classList.add('rec'); say_('Listening… say it your way, then tap ✓');
   // the wave: a scrolling history of how loud you are, drawn on one small canvas
   const ctx = cv.getContext('2d'), dpr = Math.min(2, devicePixelRatio || 1);
@@ -218,19 +223,33 @@ async function listen(f) {
     try {
       stream = await md.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
       if (!live) { stream.getTracks().forEach(t => t.stop()); return; }
-      const AC = self.AudioContext || self.webkitAudioContext; ac = new AC(); an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an);
+      const AC = self.AudioContext || self.webkitAudioContext; ac = new AC(); an = ac.createAnalyser(); an.fftSize = 512; const src = ac.createMediaStreamSource(stream); src.connect(an);
+      // keep what the microphone hears, so this device can turn it into words if the browser can't
+      const sp = ac.createScriptProcessor(4096, 1, 1), mute = ac.createGain(); mute.gain.value = 0; src.connect(sp); sp.connect(mute); mute.connect(ac.destination);
+      sp.onaudioprocess = e => { if (!live || pcmN > ac.sampleRate * 240) return; const d = e.inputBuffer.getChannelData(0); pcm.push(new Float32Array(d)); pcmN += d.length; };
     } catch (e) {
       if (e.name === 'NotAllowedError' || e.name === 'SecurityError') return fail('The microphone is blocked for this site. Allow it from the icon by the address bar, then tap the mic again.');
       if (e.name === 'NotFoundError' || e.name === 'OverconstrainedError') return fail('No microphone found. Check it’s connected and not in use by another app.');
     }
   }
   // 2) the words
-  const record = why => {
-    if (r) { try { r.abort(); } catch (e) {} r = null; }
-    if (!stream || !self.MediaRecorder) return fail(why + ' Use your keyboard’s dictation instead, or type.');
-    if (rec) return;
-    say_(why + ' Recording a voice note: tap ✓ to send it.');
-    try { rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(); } catch (e) { fail(why); }
+  const record = async why => {
+    if (r) { r.onend = null; try { r.abort(); } catch (e) {} r = null; }
+    if (!stream || !ac) return fail(why + ' Use your keyboard’s dictation instead, or type.');
+    if (onDevice) return; onDevice = true;
+    if (self.MediaRecorder) try { rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(); } catch (e) { rec = null; } // last resort: a voice note
+    const hint = () => say_(gotWords ? 'Tap ✓ to send' : 'Listening… say it your way, then tap ✓');
+    hint();
+    try { stt = await import('./stt.js?v=12'); } catch (e) { stt = null; return; }
+    stt.load(p => { if (live && !gotWords) p < 1 ? say_(`Listening… getting voice ready, one time only (${Math.round(p * 100)}%)`) : hint(); }).catch(() => {});
+    // words while you talk: every couple of seconds, read back what was said so far
+    tick = setInterval(async () => {
+      if (!live || hearing || !stt.ready() || pcmN < ac.sampleRate * 1.2 || pcmN > ac.sampleRate * 28) return;
+      const a = stt.to16k(pcm, ac.sampleRate); if (!a) return;
+      hearing = true;
+      try { const t = await stt.transcribe(a); if (live && t) { box.value = (base + t).trimStart(); grow(box); f.classList.add('typed'); gotWords = true; hint(); } } catch (e) {}
+      hearing = false;
+    }, 1400);
   };
   const startSR = () => {
     r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = true;
@@ -251,9 +270,9 @@ async function listen(f) {
     };
     try { r.start(); } catch (e) { record('Speech-to-text didn’t start.'); }
   };
-  if (SR) startSR(); else record('This browser can’t turn speech into text.');
+  if (SR && !navigator.brave) startSR(); else record('This browser can’t turn speech into text.');
   function stop(go) {
-    if (!live) return; live = false; vo = null; cancelAnimationFrame(raf);
+    if (!live) return; live = false; vo = null; cancelAnimationFrame(raf); clearInterval(tick);
     if (r) { r.onend = null; try { r.stop(); } catch (e) {} }
     const finish = blob => {
       if (stream) stream.getTracks().forEach(t => t.stop()); if (ac) ac.close().catch(() => {});
@@ -264,16 +283,22 @@ async function listen(f) {
       if (blob && blob.size && !gotWords) { const s = Math.round((Date.now() - t0) / 1000); f._files = (f._files || []).concat([{ name: 'Voice note', size: size(blob.size), voice: true, dur: `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` }]); drawAtts(f); }
       if (box.value.trim() || (f._files || []).length) { spokeLast = true; f === dform ? send() : fromPage(f); }
     };
-    if (rec && rec.state !== 'inactive') { rec.onstop = () => finish(new Blob(chunks, { type: rec.mimeType })); rec.stop(); } else finish();
+    const end = () => { f._vbusy = false; f.classList.remove('vbusy'); if (rec && rec.state !== 'inactive') { rec.onstop = () => finish(new Blob(chunks, { type: rec.mimeType })); rec.stop(); } else finish(); };
+    if (!(go && onDevice && stt && ac && pcmN > ac.sampleRate * .5)) return end();
+    // on this device: one last, complete read of everything that was said
+    f._vbusy = true; f.classList.add('vbusy'); say_(gotWords ? 'Finishing your words…' : 'Turning your voice into text…');
+    const a = stt.to16k(pcm, ac.sampleRate); pcm = [];
+    if (!a) return end();
+    Promise.race([stt.load().then(() => stt.transcribe(a)), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 60000))])
+      .then(t => { if (t) { box.value = (base + t).trimStart(); grow(box); gotWords = true; } }).catch(() => {}).then(end);
   }
   vo = { stop, f };
 }
 // read the crew's answer aloud when the question was spoken
 function speak(html) {
-  if (!spokeLast || !self.speechSynthesis) return;
+  if (!spokeLast) return;
   const d = document.createElement('div'); d.innerHTML = html; $$('.by, .out, .dcard', d).forEach(n => n.remove());
-  const t = d.textContent.replace(/\s+/g, ' ').trim().slice(0, 420); if (!t) return;
-  const u = new SpeechSynthesisUtterance(t); u.lang = navigator.language || 'en-US'; u.rate = 1.04; speechSynthesis.speak(u);
+  const t = d.textContent.replace(/\s+/g, ' ').trim(); if (t) voiceSay(t, toast);
 }
 
 /* ---------- resize from the left edge, like a real side panel */

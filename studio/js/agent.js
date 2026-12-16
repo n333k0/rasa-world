@@ -1,11 +1,11 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
-import { isHQ } from './accounts.js?v=11';
-import { assist } from './assist.js?v=11';
-import { S, save, log, ev, nextId, emit } from './store.js?v=11';
-import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=11';
-import { adapters } from './connectors.js?v=11';
-import { money, num, pct, day, esc } from './ui.js?v=11';
+import { isHQ } from './accounts.js?v=12';
+import { assist } from './assist.js?v=12';
+import { S, save, log, ev, nextId, emit } from './store.js?v=12';
+import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=12';
+import { adapters } from './connectors.js?v=12';
+import { money, num, pct, day, esc } from './ui.js?v=12';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -57,7 +57,7 @@ const INTENTS = [
 export async function conduct(text, ui) {
   // the AI works with data. It never changes the app itself: that is configuration, done by people in Settings.
   if (/\b(change|edit|add|remove|rename|customi[sz]e|redesign|hide|move|delete|turn off|turn on)\b.*\b(menu|page|screen|platform|app|dashboard|layout|colou?rs?|theme|button|tab|feature|settings|logo|sidebar|navigation|role|permission)s?\b/i.test(text)) {
-    return ui.say(`I work with your data: I can find things, add and update events, guests, briefs and campaigns, and draft plans and reports.<br>I can’t change the app itself. ${isHQ() ? 'You do that in Settings, and platform configuration is admin only.' : 'You choose your own home and shortcuts in Settings; the rest is set by your RASA team.'}`, [['Open Settings', '#/settings']]);
+    return ui.say(`I work with your data: I can find things, add and update events and briefs, brief sites, ads and content, and draft plans and reports.<br>I can’t change the app itself. ${isHQ() ? 'You do that in Settings, and platform configuration is admin only.' : 'You choose your own home and shortcuts in Settings; the rest is set by your RASA team.'}`, [['Open Settings', '#/settings']]);
   }
   if (!isHQ()) return assist(text, ui);
   const t = ' ' + text.toLowerCase() + ' ';
@@ -88,8 +88,8 @@ export async function conduct(text, ui) {
 }
 
 function fallback(text, ui) {
-  ui.say(`I can plan an event, chase approvals, build a guest campaign, set up a partner activation, pull a report or open Live mode. Try one of these:`,
-    [['Plan a launch for 300 VIPs in LA this April', 'ask'], ["What's waiting for approval?", 'ask'], ['How did Thrill City do?', 'ask'], ['Invite Pier Play alumni to the summer pre-sale', 'ask']]);
+  ui.say(`I can plan an event, chase approvals, brief the site, ads and content, set up a partner activation, pull a report or open Live mode. Try one of these:`,
+    [['Plan a launch for 300 VIPs in LA this April', 'ask'], ["What's waiting for approval?", 'ask'], ['How did Thrill City do?', 'ask'], ['Brief the site and ads for Pier Play', 'ask']]);
 }
 
 function planEvent(text) {
@@ -106,7 +106,7 @@ function planEvent(text) {
       { agent: 'producer', label: `Shortlist venues in ${b.city}`, detail: AG.producer.name, run: () => vs.map(v => v.name).join(' · ') },
       { agent: 'producer', label: 'Draft run of show and budget', detail: AG.producer.name, run: () => { S.run[id] = [['5:00 pm', 'Crew call', 'Production'], ['6:30 pm', 'Doors and arrival', 'Guest flow'], ['7:30 pm', 'Welcome and reveal', 'Show'], ['8:15 pm', ts[0].role + ': ' + ts[0].name, 'Talent'], ['10:30 pm', 'Close', 'Production']]; return `5 moments · budget range ${money(b.budget * .85)} to ${money(b.budget * 1.15)}`; } },
       { agent: 'talent', label: 'Match talent', detail: AG.talent.name, run: () => ts.map(x => x.name).join(' · ') },
-      { agent: 'audience', label: 'Find the guests in Tabulah', detail: AG.audience.name, run: () => `${seg.name}: ${num(seg.size)} people, ${pct(seg.ret)} come back` },
+      { agent: 'audience', label: 'Ask Ophelia who to invite', detail: 'Tabulah', run: () => `She suggests ${seg.name}: ${num(seg.size)} people, ${pct(seg.ret)} come back` },
       { agent: 'producer', label: `Hold ${vs[0]?.name || 'the venue'}`, detail: 'Needs your OK: holds can cost a fee', gate: true, run: () => { S.approvals.unshift({ id: nextId('a'), ev: id, title: 'Venue hold: ' + (vs[0]?.name || 'venue'), detail: day(b.date) + ' · not held yet', who: 'You', state: 'waiting', kind: 'venue' }); return 'Waiting for your approval'; } },
     ],
     outro: `${esc(name)} is drafted in Plan. Nothing was booked: the venue hold waits for you.`,
@@ -127,19 +127,11 @@ function approvals() {
 
 function campaign(text, t) {
   const e = findEvent(t) || ev('e2');
-  const seg = SEGMENTS.find(s => t.includes(s.name.toLowerCase().split(',')[0].split(' ')[0])) || (e.city === 'San Francisco' ? SEGMENTS[4] : SEGMENTS[0]);
-  const c = { id: nextId('c'), ev: e.id, seg: seg.id, name: `${e.name}: ${seg.name}`, size: seg.size, channel: 'Email + SMS', state: 'draft' };
   return {
     ev: e.id,
-    intro: `I'll build the campaign in Tabulah for ${esc(e.name)} and stop before it sends.`,
-    steps: [
-      { agent: 'audience', label: 'Pick the audience', detail: AG.audience.name, run: async () => { await adapters.tabulah.segments(); return `${seg.name}: ${num(seg.size)} people, only those who opted in`; } },
-      { agent: 'creative', label: 'Write the message', detail: AG.creative.name, run: () => `“You were there last time. Your early access to ${e.name} opens Friday.”` },
-      { agent: 'audience', label: 'Set timing and the offer', detail: AG.audience.name, run: () => 'Friday 10 am local · 48-hour early access · referral perk' },
-      { agent: 'audience', label: `Send to ${num(seg.size)} guests`, detail: 'Needs your OK: messages reach real people', gate: true, run: async () => { await adapters.tabulah.createCampaign(c); S.approvals.unshift({ id: nextId('a'), ev: e.id, title: 'Send campaign: ' + seg.name, detail: `${num(seg.size)} people · Email + SMS`, who: 'You', state: 'waiting', kind: 'campaign' }); return 'Drafted, waiting for your approval'; } },
-    ],
-    outro: `The draft is in Audience. It sends only when you approve it.`,
-    actions: [['Open Audience', '#/audience'], ['Open approvals', '#/home']],
+    intro: `Messages to guests are sent from Tabulah, so this one is Ophelia’s: she picks the segment and the timing there, and nothing leaves Studio.<br>What I can do here is brief what the message needs to the creative team: the copy, the key art and the page it lands on.`,
+    steps: [], outro: `Want the content for ${esc(e.name)} briefed?`,
+    actions: [[`Brief the content for ${e.name}`, 'ask'], ['Open Tabulah', '#/tabulah']],
   };
 }
 

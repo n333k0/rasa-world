@@ -1,10 +1,10 @@
 // Ask, outside RASA HQ: the same Ask bar, but it only reads what this account can see,
 // answers from confirmed data, and never approves, pays or sends on anyone's behalf.
-import { S, save, ev, nextId, log } from './store.js?v=11';
-import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=11';
-import { parseBrief } from './agent.js?v=11';
-import { esc, money, num, pct, day, daysTo } from './ui.js?v=11';
-import { wait } from './bus.js?v=11';
+import { S, save, ev, nextId, log } from './store.js?v=12';
+import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=12';
+import { parseBrief } from './agent.js?v=12';
+import { esc, money, num, pct, day, daysTo } from './ui.js?v=12';
+import { wait } from './bus.js?v=12';
 
 const has = (t, ...w) => w.some(x => t.includes(x));
 const list = items => `<div class="stack" style="margin-top:8px">${items.join('')}</div>`;
@@ -65,8 +65,8 @@ async function client(text, t, ui) {
 
 function organizer(text, t, ui) {
   const e = scoped()[0];
-  if (has(t, 'sale', 'sold', 'ticket')) return ui.say(`${esc(e.name)}: ${num(e.sold)} of ${num(e.guests)} sold, ${pct(e.returning)} returning guests, 212 on the waitlist. The final release on Dec 18 should sell out in under a day at this pace.`, [['Open sales', '#/sales']]);
-  if (has(t, 'drop', 'release', 'invite', 'campaign')) return ui.say('Drafted: “Final release for Solstice. You’re on the list, so you get it first.” It goes to the 212 people on the waitlist at 10 am, then to everyone who tapped Notify me at noon. 38 people who started checkout and stopped get a reminder too. Nothing sends until you press send.', [['Open campaigns', '#/campaigns']]);
+  if (has(t, 'sale', 'sold', 'ticket')) return ui.say(`${esc(e.name)}: ${num(e.sold)} of ${num(e.guests)} sold, ${pct(e.returning)} returning guests, 212 on the waitlist. The final release on Dec 18 should sell out in under a day at this pace.`, [['On Tabulah', '#/tabulah']]);
+  if (has(t, 'drop', 'release', 'invite', 'campaign')) return ui.say('Drops and guest messages are sent from Tabulah, so that one is Ophelia’s. Here I can brief what it needs to RASA’s creative team: the copy, the key art and the event site.', [['Brief the content for Solstice', 'ask'], ['On Tabulah', '#/tabulah']]);
   if (has(t, 'rasa', 'production', 'venue', 'sponsor')) return ui.say('RASA can produce the night, open a landmark venue, or bring sponsors paid per outcome. Your guest data stays yours either way.', [['See RASA services', '#/upgrade']]);
   if (has(t, 'create', 'new event')) return ui.say('Name it, pick a date and a capacity, and set your ticket tiers. I’ll draft the page, the all-in prices and the first drop for you to check.');
   return ui.say('Ask about sales, your next drop, your audience or what RASA could add.');

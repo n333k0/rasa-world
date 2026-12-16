@@ -1,5 +1,5 @@
 // Which scenes each kind of account has. A route that isn't listed for an account doesn't exist for it.
-import { SCENES as BASE, DIRS, planFor } from './scenes.js?v=11';
+import { SCENES as BASE, DIRS, planFor } from './scenes.js?v=12';
 
 const pick = (...names) => Object.fromEntries(names.map(n => [n, BASE[n]]));
 export const ROUTES = {

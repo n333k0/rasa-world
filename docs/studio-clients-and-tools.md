@@ -44,3 +44,25 @@ The same page lives inside the app: sign in as RASA HQ, then go to **Who Studio 
 - **More to review:** eight more approvals (catering, guest lists, talent, a venue hold, a tasting-bar activation, a sponsor deck, a final invoice, crew overtime) and six more creative reviews across the brands, so every portal has real decisions to show.
 - **Keyboard:** 1–9 jump to the sidebar items (from Founder OS).
 - **Speed:** the animated glow now runs on the GPU (no repaints while idle), modules load in parallel, and the sign-in plays the RASA film behind a solid card.
+
+## Studio and Tabulah (version 12)
+
+Studio sits on top of Tabulah and never repeats it.
+
+- **Tabulah sells the event:** the listing, tickets and tables, the branded event page and checkout, guest profiles, segments, invites, email and text campaigns, presales and waitlists, loyalty, check-in, and its assistant Ophelia.
+- **Studio makes the event:** brief, budget, venue, talent, vendors, run of show, and everything that promotes it: the event site, paid ads and social content. It also tracks costs, vendor payments and sponsor income, so it can show **profit per event** (Tabulah revenue minus Studio cost).
+- **One event, two halves:** an event made in Studio is published to Tabulah as a listing; an event started in Tabulah arrives in Studio to be produced. Guest messages and audience questions are handed to Ophelia.
+
+### Promote
+
+Site, ads and content for each event, as a flow: brief → RASA's creative team makes it → the client approves → Studio publishes and tracks. Studio does not generate the creative itself: that work stays with RASA's team.
+
+### Venues and Talent
+
+- **Venues:** search and filters (city, size, kind of room). Fit is scored against the event you pick (capacity against expected guests, same city). Network venues have dates and a one-tap hold request that goes to RASA; "Beyond the network" lists rooms RASA scouts on request.
+- **Talent:** the people RASA has booked before (DJs, live music, performers, hosts and speakers, creators and photographers, chefs and bars), scored against the event's format and budget. Clients ask RASA to book; RASA's producer sends the offer and handles the rider, contract and payout. The tastemaker network is added to the guest brief; invites go out from Tabulah.
+
+### Voice
+
+- Speaking to Studio works in every browser: where the browser has no speech service (Brave, Firefox, Safari without Siri), Whisper runs on the device after a one-time download.
+- Spoken replies use ElevenLabs when a key is saved in Connections (kept only in that browser), otherwise the most natural voice the device has.

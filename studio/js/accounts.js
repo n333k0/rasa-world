@@ -62,21 +62,21 @@ export const ROLES = {
 export const NAV = {
   hq: [[null, [['home', 'Today', 'home'], ['inbox', 'Inbox', 'inbox'], ['pipeline', 'Pipeline', 'cash']]],
     ['Clients and events', [['clients', 'Clients', 'users'], ['events', 'Events', 'cal'], ['calendar', '2027 calendar', 'ticket']]],
-    ['Make', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['production', 'Production map', 'grid'], ['creative', 'Creative', 'spark'], ['network', 'Network', 'globe']]],
-    ['Guests', [['audience', 'Audience', 'users'], ['partners', 'Sponsors', 'hand'], ['drops', 'Drops', 'bell']]],
+    ['Make', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['production', 'Production map', 'grid'], ['creative', 'Creative', 'spark'], ['promote', 'Promote', 'wand'], ['network', 'Network', 'globe']]],
+    ['Sell', [['partners', 'Sponsors', 'hand'], ['tabulah', 'On Tabulah', 'ticket']]],
     ['Run', [['live', 'Live', 'live'], ['insights', 'Insights', 'chart'], ['finance', 'Finance', 'cash']]],
     ['System', [['platform', 'Who Studio serves', 'users'], ['crew', 'AI crew', 'crew'], ['access', 'Team and access', 'lock'], ['connections', 'Connections', 'plug'], ['settings', 'Settings', 'gear']]]],
   brand: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check']]],
     ['Plan', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star']]],
-    ['Your events', [['review', 'Creative review', 'eye'], ['guests', 'Guests', 'users'], ['sponsorships', 'Sponsorships', 'hand'], ['reports', 'Reports', 'chart'], ['roi', 'ROI calculator', 'chart']]],
+    ['Your events', [['review', 'Creative review', 'eye'], ['promote', 'Promote', 'wand'], ['guests', 'Guests', 'users'], ['sponsorships', 'Sponsorships', 'hand'], ['reports', 'Reports', 'chart'], ['roi', 'ROI calculator', 'chart']]],
     ['Account', [['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   agency: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check']]],
     ['Plan', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star']]],
-    ['Your clients', [['clients', 'Clients', 'users'], ['review', 'Creative review', 'eye'], ['guests', 'Guests', 'users'], ['reports', 'Reports', 'chart'], ['roi', 'ROI calculator', 'chart']]],
+    ['Your clients', [['clients', 'Clients', 'users'], ['review', 'Creative review', 'eye'], ['promote', 'Promote', 'wand'], ['guests', 'Guests', 'users'], ['reports', 'Reports', 'chart'], ['roi', 'ROI calculator', 'chart']]],
     ['Account', [['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['whitelabel', 'White-label', 'wand'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   organizer: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['create', 'Create an event', 'plus']]],
-    ['Produce', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['production', 'Production map', 'grid'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star']]],
-    ['Synced from Tabulah', [['sales', 'Sales', 'ticket'], ['audience', 'Audience', 'users'], ['campaigns', 'Campaigns', 'msg'], ['loyalty', 'Loyalty', 'star'], ['drops', 'Drops', 'bell'], ['live', 'Door', 'scan']]],
+    ['Produce', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['production', 'Production map', 'grid'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star'], ['promote', 'Promote', 'wand']]],
+    ['Sell', [['tabulah', 'On Tabulah', 'ticket']]],
     ['Account', [['reports', 'Reports', 'chart'], ['upgrade', 'RASA services', 'spark'], ['billing', 'Plan and payouts', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   sponsor: [[null, [['home', 'Home', 'home'], ['placements', 'Placements', 'grid'], ['leads', 'Leads', 'users']]],
     ['Grow', [['inventory', '2027 inventory', 'ticket'], ['roi', 'ROI calculator', 'chart'], ['proof', 'Proof of placement', 'camera']]],
@@ -100,7 +100,7 @@ export const TABS = {
 };
 
 /* ---------- session: who is signed in and which account the screen speaks for */
-import { S, save } from './store.js?v=11';
+import { S, save } from './store.js?v=12';
 export const me = () => USERS[S.session?.user] || null;
 export const acctId = () => S.session?.preview || me()?.acct || null;
 export const acct = () => ACCOUNTS[acctId()] || null;
@@ -136,7 +136,7 @@ export function signIn(user) { S.session = { user, preview: null }; save(); }
 export function signOut() { S.session = null; save(); }
 export function preview(id) { if (!S.session) return; S.session.preview = id && id !== 'hq' ? id : null; save(); }
 // the audit trail line for anything a person does
-import { audit } from './store.js?v=11';
+import { audit } from './store.js?v=12';
 export const trail = text => audit(me()?.name || 'Someone', nameOf(acctId()), text);
 // whose eyes the screen is for: in a preview, the client's own lead person, never the RASA admin
 export const viewer = () => previewing() ? (Object.values(USERS).find(u => u.acct === acctId()) || me()) : me();

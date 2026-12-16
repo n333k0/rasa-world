@@ -137,7 +137,7 @@ export const AUDIT = [
 
 // What an event can switch on. Each event carries its own list, so no two need to look alike.
 export const MODULES = [
-  ['guests', 'Guest list and RSVPs', 'Invitations, waitlist, check-in'], ['tickets', 'Ticketing', 'Tiers, drops, all-in prices'],
+  ['guests', 'Guest list and RSVPs', 'Runs on Tabulah'], ['tickets', 'Ticketing', 'Runs on Tabulah'],
   ['creative', 'Creative review', 'Versions, comments, approvals'], ['sponsors', 'Sponsors', 'Packages, outcomes, proof pack'],
   ['talent', 'Talent', 'Offers, riders, call sheets'], ['live', 'Live mode', 'Door, run of show, incidents'],
   ['content', 'Photos and clips', 'Delivered to guests and brands after the night'], ['report', 'Results report', 'The outcome, with sources'],
@@ -159,7 +159,7 @@ export const COVERS = ['img/hx-thrillcity.webp', 'img/hx-pierplay.webp', 'img/m-
 export const WIDGETS = {
   hq: [['stats', 'Numbers at a glance'], ['brief', 'Today’s brief'], ['decisions', 'Decisions for RASA'], ['events', 'Events in motion'], ['clients', 'Waiting on clients']],
   brand: [['stats', 'Numbers at a glance'], ['needs', 'Needs you'], ['next', 'Your next event'], ['events', 'Your events'], ['side', 'Team messages and shortcuts']],
-  organizer: [['stats', 'Numbers at a glance'], ['sales', 'Sales this week'], ['drop', 'Next drop'], ['events', 'Your events'], ['grow', 'Grow with RASA']],
+  organizer: [['stats', 'Numbers at a glance'], ['sales', 'Sales this week'], ['drop', 'Promote'], ['events', 'Your events'], ['grow', 'Grow with RASA']],
   venue: [['stats', 'Numbers at a glance'], ['holds', 'Hold requests'], ['docs', 'Documents']],
   supplier: [['stats', 'Numbers at a glance'], ['offers', 'Offers'], ['call', 'Next call sheet']],
 };

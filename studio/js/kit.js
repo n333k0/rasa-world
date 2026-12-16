@@ -1,16 +1,16 @@
 // The creator's toolkit: who Studio serves and why, the tools each kind of account gets
 // (brain dump, budget builder, ROI, production map, sponsor portal, venue spaces, availability),
 // keyboard jumps, and the spotlight tour that walks a new person round the real screen.
-import { S, save, ev, nextId, log } from './store.js?v=11';
-import { reg, ROUTES } from './routes.js?v=11';
-import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=11';
-import { VENUES, TALENT } from './data.js?v=11';
-import { CALENDAR, WIDGETS } from './world.js?v=11';
-import { SCENES } from './scenes.js?v=11';
-import { parseBrief } from './agent.js?v=11';
-import { A, act, refresh, hooks } from './bus.js?v=11';
-import { card, stat } from './parts.js?v=11';
-import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=11';
+import { S, save, ev, nextId, log } from './store.js?v=12';
+import { reg, ROUTES } from './routes.js?v=12';
+import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=12';
+import { VENUES, TALENT } from './data.js?v=12';
+import { CALENDAR, WIDGETS } from './world.js?v=12';
+import { SCENES } from './scenes.js?v=12';
+import { parseBrief } from './agent.js?v=12';
+import { A, act, refresh, hooks } from './bus.js?v=12';
+import { card, stat } from './parts.js?v=12';
+import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=12';
 
 const K = () => (S.kit = S.kit || { budget: { guests: 300, city: 'Los Angeles', type: 'launch', nights: 1, level: 'signature' }, roi: { spend: 40000, guests: 2000, optin: 0.45, conv: 0.04, value: 180, reach: 900000 }, dump: '', prod: {}, avail: {} });
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -28,7 +28,7 @@ const WHY = {
   hq: ['RASA’s own team', 'Run every client, event, deal and dollar in one place, with an AI crew doing the legwork and a person approving anything that costs money or reaches a guest.', 'u1'],
   brand: ['Brands, enterprise and founders', 'Brief an event in a sentence, approve scope and creative in one tap, and get board-ready proof after the night. Founders use it to look established before they are.', 'u5'],
   agency: ['Agencies and in-house teams', 'Sell bigger productions under your own name. Your clients see your brand, RASA produces quietly behind it, and you keep the relationship.', 'u8'],
-  organizer: ['Independent event creators', 'Produce your own nights: brain dump the idea, budget it, book venues and talent, map the production. Tickets, guests and loyalty stay in Tabulah and sync in.', 'u9'],
+  organizer: ['Independent event creators', 'Produce your own nights: brain dump the idea, budget it, book venues and talent, map the production, and brief the site, ads and content to RASA. Tickets, guests and loyalty stay in Tabulah.', 'u9'],
   sponsor: ['Sponsors on RASA events', 'Activate buyers see what they bought, what they still owe, the opted-in leads they got and what to book next. Renewals happen here, not in email threads.', 'u16'],
   venue: ['Venue partners', 'Answer holds, see what’s programmed, track revenue share and keep permits in one place. Turns a venue into a recurring programme.', 'u10'],
   supplier: ['Talent and vendors', 'Offers, call sheets, riders, availability and payments. The supply side of every production, without the WhatsApp chaos.', 'u11'],
@@ -44,6 +44,8 @@ const TOOLS_WHY = {
   inventory: 'Next year’s partner packages, with first refusal for returning sponsors.', proof: 'Photos, counts and screenshots for every placement, for the internal report.',
   spaces: 'Every room, its capacity by format and its floor plan.', availability: 'Block dates once; producers only offer what you can do.',
   platform: 'Every client type and why they use Studio, for pitching it.',
+  promote: 'Brief the event site, the ads and the content in one tap. RASA’s creative team makes them; Studio publishes and tracks.',
+  tabulah: 'One page for what came back from Tabulah, and profit per event.',
 };
 reg('hq', 'platform', {
   bg: 'img/bg-crew.webp', crumb: () => 'Who Studio serves',
@@ -162,8 +164,6 @@ act('kb-own', el => { const st = K().prod[el.dataset.ev] = K().prod[el.dataset.e
 ['brand', 'agency', 'organizer'].forEach(k => { ROUTES[k].venues = SCENES.venues; ROUTES[k].talent = SCENES.talent; });
 
 /* ================================================================== Event creators: production first, Tabulah for selling */
-const tabNote = () => `<div class="pvbar rv tabnote">${ic('plug')}<span><b>Synced from Tabulah.</b> Selling, messaging and loyalty happen in Tabulah; Studio shows them here so you can plan the production around them.</span><a class="btn sm" href="https://n333k0.github.io/rasa-world/final/pages/tabulah.html" target="_blank" rel="noopener">Open Tabulah</a></div>`;
-['sales', 'audience', 'campaigns', 'loyalty', 'drops', 'live'].forEach(id => { const sc = ROUTES.organizer[id]; if (!sc) return; const r = sc.render.bind(sc); ROUTES.organizer[id] = { ...sc, render: p => tabNote() + r(p) }; });
 { const sc = ROUTES.organizer.home, r = sc.render.bind(sc);
   ROUTES.organizer.home = { ...sc, render: p => r(p).replace('<div class="grid g4 keep2 rv" data-w="stats"', `<section class="card rv" data-w="produce" style="--i:3;margin-top:22px"><div class="ch"><h3>Produce your next event</h3><span class="fl"></span>${chip('In Studio', 'acc2')}</div><div class="grid g4 keep2" style="gap:10px">${[['dump', 'mic', 'Brain dump', 'Say the idea'], ['budget', 'cash', 'Budget builder', 'Get a number'], ['venues', 'pin', 'Venues', 'Find the room'], ['production', 'grid', 'Production map', 'Who does what']].map(([h, i, t, s]) => `<a class="tool" href="#/${h}"><span class="rb">${ic(i)}</span><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div></section><p class="mono muted" style="margin:18px 4px 0">From Tabulah</p><div class="grid g4 keep2 rv" data-w="stats"`) }; }
 WIDGETS.organizer = [['produce', 'Produce your next event'], ...(WIDGETS.organizer || [])];
@@ -240,7 +240,7 @@ reg('supplier', 'availability', {
   render() { const a = K().avail, mine = a[acctId()] = a[acctId()] || ['2027-01-15', '2027-01-16', '2027-01-23'];
     const booked = acctId() === 'sora' ? ['2027-01-29'] : ['2027-01-28', '2027-01-29'];
     return `${head('Availability', 'Block a date once,', 'never double-book.', 'Producers only send offers for days you’re free. Tap a day to block or free it.')}
-    ${card('January 2027', `<div class="cal">${DAYS.map(([iso, n, w]) => { const b = booked.includes(iso), x = mine.includes(iso); return `<button type="button" class="cd ${b ? 'bk' : x ? 'bl' : ''}" data-act="kb-day" data-d="${iso}" ${b ? 'disabled' : ''}><small>${w}</small><b>${n}</b><em>${b ? 'Booked' : x ? 'Blocked' : 'Free'}</em></button>`; }).join('')}</div>`, '', 1, `${chip('Booked', 'acc2')}${chip('Blocked', 'warn')}`)}`; },
+    ${card('January 2027', `<div class="mcal">${DAYS.map(([iso, n, w]) => { const b = booked.includes(iso), x = mine.includes(iso); return `<button type="button" class="cd ${b ? 'bk' : x ? 'bl' : ''}" data-act="kb-day" data-d="${iso}" ${b ? 'disabled' : ''}><small>${w}</small><b>${n}</b><em>${b ? 'Booked' : x ? 'Blocked' : 'Free'}</em></button>`; }).join('')}</div>`, '', 1, `${chip('Booked', 'acc2')}${chip('Blocked', 'warn')}`)}`; },
 });
 act('kb-day', el => { const a = K().avail[acctId()], d = el.dataset.d, i = a.indexOf(d); i < 0 ? a.push(d) : a.splice(i, 1); save(); refresh(); });
 act('kb-sync', () => toast('In the live product this connects Google or Outlook calendars.'));
@@ -259,7 +259,7 @@ const ME = ['.top .mebtn, .mtop .mebtn', 'You', 'Your profile, notifications, sh
 const TOUR = {
   hq: [[ '#ws', 'This is RASA HQ', 'Every client, event, deal and dollar, in one workspace.'], ['.view .comp', 'Your crew, on the home page', 'Brief the AI crew in one sentence. It shows a plan before anything runs.'], ['[data-w=decisions], [data-w=stats]', 'What needs RASA', 'Decisions and numbers at a glance. Switch cards off in Settings.'], [navSel('dump'), 'Brain dump', 'Say a messy idea and get a structured brief.'], [navSel('production'), 'Production map', 'Every step, its owner and what a bottleneck costs.'], ['.top .pvbtn, .mtop .pvbtn', 'Preview as', 'See any client’s portal exactly as they do, read-only.'], [navSel('platform'), 'Who Studio serves', 'Every client type and why they use Studio. Use it to pitch.'], ASK, ME],
   brand: [['[data-w=needs]', 'Decisions, one tap each', 'Approve scope, creative and spend right here, or ask for changes.'], ['[data-w=next]', 'Your next event', 'Days to go and the next milestone.'], [navSel('dump'), 'Brain dump', 'Talk through an idea; it becomes a brief your RASA team can price.'], [navSel('budget'), 'Budget builder', 'A credible range before the first call.'], [navSel('venues'), 'Venues and talent', 'The RASA network, with fit scores and open dates.'], [navSel('roi'), 'ROI calculator', 'Answer the CFO before and after.'], ASK, ME],
-  organizer: [['[data-w=produce]', 'Produce here', 'Studio is where you make the event: idea, budget, venue, crew.'], [navSel('create'), 'Create an event', 'Pick a type, switch on what it needs, done.'], [navSel('production'), 'Production map', 'Who does what, and what’s at risk.'], [navSel('sales'), 'Sell in Tabulah', 'Tickets, guests and loyalty stay in Tabulah and sync in here.'], ASK, ME],
+  organizer: [['[data-w=produce]', 'Produce here', 'Studio is where you make the event: idea, budget, venue, crew.'], [navSel('create'), 'Create an event', 'Pick a type, switch on what it needs, done.'], [navSel('production'), 'Production map', 'Who does what, and what’s at risk.'], [navSel('promote'), 'Promote', 'Brief the event site, the ads and the content. RASA’s creative team makes them.'], [navSel('tabulah'), 'Sell on Tabulah', 'Tickets, guests and loyalty stay in Tabulah. One page shows what came back.'], ASK, ME],
   sponsor: [['[data-w=owe]', 'What you still owe', 'Logos, menus and briefs, uploaded in one tap.'], [navSel('leads'), 'Your leads', 'Guests who opted in to hear from you.'], [navSel('inventory'), 'Book 2027', 'Next year’s packages, with first refusal.'], [navSel('proof'), 'Proof of placement', 'Everything you need for the internal report.'], ASK, ME],
   venue: [['[data-w=holds]', 'Holds to answer', 'Producers ask for dates; you say yes or no.'], [navSel('programmes'), 'What’s programmed', 'Everything coming to your venue.'], [navSel('spaces'), 'Spaces and capacity', 'Keep it right and the right events find you.'], [navSel('revenue'), 'Revenue share', 'What each programme earned you.'], ASK, ME],
   supplier: [['[data-w=offers]', 'Offers', 'Accept or decline bookings with the fee and terms in view.'], [navSel('schedule'), 'Call sheets', 'Where to be, when, and who to ask.'], [navSel('availability'), 'Availability', 'Block dates once and never get double-booked.'], [navSel('payments'), 'Payments', 'Deposits and balances, with dates.'], ASK, ME],
@@ -310,7 +310,7 @@ act('spot-noop', () => {});
 { const orig = A['tour-skip']; act('tour-skip', (el, e) => { const fresh = !(S.spotDone || {})[S.session.user]; orig(el, e); if (fresh && el.tagName !== 'A') setTimeout(startSpot, 500); }); }
 
 /* ================================================================== Search: a palette that jumps anywhere (like Remoto AIOS). Ask is the crew; search is places. */
-import { myApprovals, mine } from './accounts.js?v=11';
+import { myApprovals, mine } from './accounts.js?v=12';
 const box = (id, cls) => { let n = $('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.className = cls; document.body.appendChild(n); } return n; };
 function commands() {
   const k = kind(), off = (S.cfg.off || {})[k] || [], out = [];
@@ -366,7 +366,7 @@ function notes() {
   if (k === 'supplier') S.offers.filter(o => o.acct === acctId() && o.state === 'sent').forEach(o => out.push({ id: 'of-' + o.id, i: 'inbox', t: 'New offer', s: o.what + ' · ' + money(o.fee), href: '#/offers' }));
   if (k === 'venue') S.holds.filter(h => h.venue === acct().venue && h.state === 'requested').forEach(h => out.push({ id: 'ho-' + h.id, i: 'cal', t: 'Hold requested', s: h.what + ' · ' + h.date, href: '#/dates' }));
   if (k === 'sponsor') SP.placements.flatMap(p => p.owe).forEach((o, i) => out.push({ id: 'ow-' + i, i: 'file', t: 'Deliverable due', s: o, href: '#/placements' }));
-  if (k === 'organizer') out.push({ id: 'tb-solstice', i: 'ticket', t: 'From Tabulah', s: '46 tickets sold today for Solstice', href: '#/sales' });
+  if (k === 'organizer') out.push({ id: 'tb-solstice', i: 'ticket', t: 'From Tabulah', s: '46 tickets sold today for Solstice', href: '#/tabulah' });
   const evIds = new Set(scoped().map(e => e.id));
   (S.feed || []).filter(f => evIds.has(f.ev) && f.who !== viewer()?.name).slice(0, 5).forEach((f, i) => out.push({ id: 'fd-' + f.ev + '-' + f.text.slice(0, 24), i: 'live', t: f.who + ' · ' + f.org, s: f.text, href: '#/event/' + f.ev + (k === 'organizer' ? '' : '/overview'), when: f.t }));
   return out;

@@ -2,12 +2,12 @@
 // itself: create an event from a sentence (and change it as you talk), open a page, line up an approval, price an
 // event, find venues, read the page you are on, or file what you attached. Everything that spends money, signs or
 // reaches a guest still waits for a person's tap. Returns true when it handled the message.
-import { S, save, nextId, log } from './store.js?v=11';
-import { NAV, ACCOUNTS, kind, acct, acctId, isHQ, canWrite, scoped, myApprovals, trail } from './accounts.js?v=11';
-import { VENUES, AGENTS } from './data.js?v=11';
-import { parseBrief } from './agent.js?v=11';
-import { $, $$, esc, ic, money, num, day } from './ui.js?v=11';
-import { A, wait } from './bus.js?v=11';
+import { S, save, nextId, log } from './store.js?v=12';
+import { NAV, ACCOUNTS, kind, acct, acctId, isHQ, canWrite, scoped, myApprovals, trail } from './accounts.js?v=12';
+import { VENUES, AGENTS } from './data.js?v=12';
+import { parseBrief } from './agent.js?v=12';
+import { $, $$, esc, ic, money, num, day } from './ui.js?v=12';
+import { A, wait } from './bus.js?v=12';
 
 const has = (t, ...w) => w.some(x => t.includes(x));
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
@@ -40,7 +40,7 @@ function venuesFor(city, guests) {
   return (fit.length ? fit : inCity.length ? inCity : VENUES.filter(v => v.cap >= guests)).slice(0, 3);
 }
 async function priced(d) {
-  const { estimate } = await import('./kit.js?v=11');
+  const { estimate } = await import('./kit.js?v=12');
   return estimate({ type: d.type, guests: d.guests, city: CITIES.includes(d.city) ? d.city : 'Los Angeles', nights: 1, level: 'signature' });
 }
 function draftCard(d) {
@@ -166,21 +166,44 @@ function fileThem(files, t, ui) {
   if (canWrite() && e) files.forEach(f => S.files.unshift({ id: nextId('f'), ev: e.id, name: f.name, kind: f.voice ? 'Voice note' : 'Added by you', size: f.size, when: 'Just now', acct: acctId(), internal: false }));
   if (canWrite()) { trail(`Added ${files.length} ${files.length === 1 ? 'file' : 'files'} from the agent`); save(); }
   const voice = files.filter(f => f.voice);
-  ui.say(voice.length && voice.length === files.length ? `I saved your voice note${voice.length > 1 ? 's' : ''} (${voice.map(f => f.dur).join(', ')}) to ${e ? esc(e.name) + '’s files' : 'your files'}. This browser didn’t turn it into text, so I can’t act on what you said yet: in Chrome or Edge, or Safari with Siri on, I can.`
+  ui.say(voice.length && voice.length === files.length ? `I saved your voice note${voice.length > 1 ? 's' : ''} (${voice.map(f => f.dur).join(', ')}) to ${e ? esc(e.name) + '’s files' : 'your files'}. I couldn’t turn it into text on this device this time, so I can’t act on what you said yet. Try once more, or type it.`
     : `Got ${files.length === 1 ? esc(files[0].name) : files.length + ' files'}.${e && canWrite() ? ` Filed under ${esc(e.name)}, where your RASA team sees ${files.length === 1 ? 'it' : 'them'} too.` : ' This is a preview, so nothing was saved.'}`, e ? [['Open files', '#/files']] : null, 'crew', false, by('producer'));
 }
 
 function help(ui) {
   const k = kind();
   const can = {
-    hq: ['Create an event from one sentence, then change it by talking', 'Line up approvals, campaigns, partner activations and reports', 'Price an event and find venues', 'Open any page, or read the one you are on'],
+    hq: ['Create an event from one sentence, then change it by talking', 'Brief the event site, ads and content, and line up approvals', 'Price an event and find venues', 'Open any page, or read the one you are on'],
     brand: ['Turn a sentence into an event brief for your RASA team', 'Line up approvals and creative reviews', 'Price an event and find venues', 'Open any page, or read the one you are on'],
     agency: ['Draft an event for any of your clients from a sentence', 'Show what needs approval across clients', 'Price it and find venues', 'Open any page, or read the one you are on'],
-    organizer: ['Create a ticketed event from a sentence', 'Draft your next drop and campaigns on Tabulah', 'Price production and find venues', 'Open any page, or read the one you are on'],
+    organizer: ['Create a ticketed event from a sentence', 'Brief the event site, the ads and the content to RASA’s creative team', 'Price production and find venues', 'Open any page, or read the one you are on'],
   }[k] || ['Answer from what your account can see', 'Open any page, or read the one you are on', 'File what you attach'];
   const try_ = { hq: ['Plan a launch for 300 VIPs in LA this April', 'What needs my approval?', 'How much is a 200 guest gala in Miami?'], brand: ['Create a launch for 300 guests in LA in April', 'What needs my approval?', 'Find a venue in Miami for 200'], agency: ['Plan a summit for 600 guests in New York in May', 'What needs approval across my clients?', 'Open the budget builder'], organizer: ['Create a rooftop party for 400 in LA in June', 'How are Solstice sales?', 'Open drops'] }[k] || ['What can you see?', 'Open settings'];
   ui.say(`Here’s what I can do for ${esc(acct().name)}:<ul class="cando">${can.map(x => `<li>${ic('check')}${esc(x)}</li>`).join('')}</ul>I never approve, pay, sign or send on your behalf, and I can’t change the app itself.`, try_.map(x => [x, 'ask']), 'crew', false, by('conductor'));
 }
+
+/* ------------------------------------------------------------------ promote, and what belongs to Tabulah */
+const PROMO_WORDS = ['website', 'web site', 'landing page', 'event site', 'event page', ' site ', ' ads ', ' ad ', 'ad set', 'adverts', 'advertis', 'content plan', 'content calendar', 'content for', 'social posts', 'press kit', 'key art', 'promote ', 'promotion', 'marketing plan', 'marketing for', 'market it'];
+const TAB_WORDS = ['campaign', 'text blast', 'blast', 'my guest list', 'the guest list', 'newsletter', 'rsvp', 'pre-sale', 'presale', 'segment', ' sms', 'text my', 'text the', 'email my', 'email the', 'invite my', 'invite the', 'invite pier', 'the drop', 'a drop', 'next drop', 'loyalty', 'waitlist', 'check in a', 'scan a', 'ticket tier', 'refund'];
+const eventIn = t => { const evs = scoped(), words = x => x.name.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3 && !['night', 'event', 'launch', 'series'].includes(w)); return evs.find(x => words(x).some(w => t.includes(' ' + w))) || evs.find(x => x.stage !== 'done') || evs[0]; };
+async function promoteJob(t, ui) {
+  const e = eventIn(t); if (!e) { ui.say('Create an event first, then I can brief its site, ads and content.', [['Create an event', '#/create']], 'crew', false, by('promoter')); return; }
+  const want = [['site', ['site', 'website', 'landing', 'page']], ['ads', [' ad ', ' ads ', 'ad set', 'advert']], ['content', ['content', 'social', 'press', 'key art', 'posts']]].filter(([, w]) => has(t, ...w)).map(x => x[0]);
+  const ks = want.length ? want : ['site', 'ads', 'content'], L = { site: 'Write the site brief', ads: 'Write the ad brief', content: 'Plan the content' };
+  const D = { site: 'Story, line-up, venue, partners, gallery, FAQ', ads: 'Story 9:16, feed 1:1 and search, with a suggested spend', content: 'Six moments, from the announce to the day before' };
+  const team = isHQ() ? 'your creative team' : 'RASA’s creative team';
+  ui.say(`On it. I’ll brief ${ks.length === 3 ? 'the site, the ads and the content' : ks.map(k => ({ site: 'the site', ads: 'the ads', content: 'the content' })[k]).join(' and ')} for ${esc(e.name)} to ${team}. They make it; nothing is published or spent until you approve.`, null, 'crew', false, by('promoter'));
+  const card = ui.plan([...ks.map(k => ({ agent: 'promoter', label: L[k], detail: D[k] })), { agent: 'creative', label: `Send to ${team}`, detail: 'Design, film and edit are made by people' }]);
+  const { briefPromo, promoState } = await import('./tabulah.js?v=12');
+  for (let i = 0; i < ks.length; i++) { card.set(i, 'run'); await wait(520); card.set(i, 'ok', 'Written from the event'); }
+  const sent = canWrite() ? briefPromo(e, ks) : [];
+  card.set(ks.length, 'ok', canWrite() ? (sent.length ? 'Sent · draft in 2 working days' : 'Already in progress') : 'Preview: nothing sent'); card.done();
+  ui.say(`${promoState(e).map(([l, s]) => `${esc(l)}: ${({ brief: 'with the team', review: 'draft to approve', approved: 'approved', live: 'live' })[s] || 'not briefed'}`).join(' · ')}.<br>Tabulah keeps selling the tickets and messaging the guests.`, [['Open Promote', '#/promote/' + e.id], ['What needs my approval?', 'ask']], 'crew', false, by('promoter'));
+}
+function handOff(ui) {
+  ui.say(`That one lives in Tabulah: guest messages, segments, presales, loyalty and the door are Ophelia’s, and nothing like that is sent from Studio.<br>What I can do here is brief what it needs to RASA’s creative team: the copy, the key art and the page it lands on.`, [['Brief the content', 'ask'], ...(ROUTES_HAS('tabulah') ? [['On Tabulah', '#/tabulah']] : [])], 'crew', false, by('audience'));
+}
+const ROUTES_HAS = id => (NAV[kind()] || []).some(([, it]) => it.some(x => x[0] === id));
 
 /* ------------------------------------------------------------------ entry */
 export async function crew(text, ui, ctx = {}) {
@@ -192,6 +215,8 @@ export async function crew(text, ui, ctx = {}) {
   await wait(260);
   if (/\b(what can you do|what do you do|how do you work|help me use|what are you)\b/.test(t) || t.trim() === 'help') { help(ui); return true; }
   if (chat.draft && CREATORS.includes(k) && await editDraft(text, t, ui, chat)) return true;
+  if (CREATORS.includes(k) && has(t, ...PROMO_WORDS) && !has(t, 'how much', 'cost')) { await promoteJob(t, ui); return true; }
+  if (CREATORS.includes(k) && has(t, ...TAB_WORDS) && !has(t, 'how are', 'how is', 'how did', 'how many')) { handOff(ui); return true; }
   const creating = CREATORS.includes(k) && has(t, ...EVENT_WORDS) && has(t, ...DO_WORDS) && !has(t, 'report', 'recap', 'how did', 'how are', 'how is', 'sales', 'campaign', 'invite my', 'drop', 'sponsor', 'partner', 'cost', 'how much', 'approv', 'start a new brief');
   if (creating) { await startDraft(text, t, ui, chat); return true; }
   if (k !== 'guest' && has(t, 'how much', 'what would it cost', 'what does it cost', 'price', 'estimate') && (/\d/.test(t) || TYPE.some(([w]) => t.includes(w)))) { await budgetQ(text, t, ui); return true; }

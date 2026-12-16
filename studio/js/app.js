@@ -1,14 +1,14 @@
 // RASA Studio shell: sign-in, the account's navigation, scenes, menus and every shared action. The agent panel lives in dock.js.
-import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=11';
-import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=11';
-import { parseBrief } from './agent.js?v=11';
-import { sync as dockSync, dockSave } from './dock.js?v=11';
-import { connect, disconnect } from './connectors.js?v=11';
-import { VENUES, AGENTS } from './data.js?v=11';
-import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=11';
-import { $, $$, esc, ic, toast, avatar } from './ui.js?v=11';
-import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=11';
-import { feed } from './parts.js?v=11';
+import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=12';
+import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=12';
+import { parseBrief } from './agent.js?v=12';
+import { sync as dockSync, dockSave } from './dock.js?v=12';
+import { connect, disconnect } from './connectors.js?v=12';
+import { VENUES, AGENTS } from './data.js?v=12';
+import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=12';
+import { $, $$, esc, ic, toast, avatar } from './ui.js?v=12';
+import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=12';
+import { feed } from './parts.js?v=12';
 
 const routes = () => ROUTES[kind()] || {};
 const offList = () => (S.cfg.off || {})[kind()] || [];
@@ -182,7 +182,7 @@ addEventListener('keydown', e => {
 
 /* ---------- actions */
 const inThread = (el, st) => { const ac = el.closest('#thread') && el.closest('.ac'); if (ac) { ac.innerHTML = `<span class="chip ${st === 'declined' ? '' : 'good'}"><i></i>${st === 'held' ? 'Held' : st === 'declined' ? 'Declined' : st === 'changes' ? 'Changes asked' : 'Approved'}</span>`; dockSave(); } };
-import { trail } from './accounts.js?v=11';
+import { trail } from './accounts.js?v=12';
 // actions that only read or move around stay available in preview; everything else is blocked there
 const SAFE = new Set(['ws', 'me-notes', 'dk-new', 'dk-hist', 'dk-load', 'dk-del', 'dk-close', 'ag-edit', 'ag-venue', 'shortcuts', 'search', 'notes', 'note-go', 'notes-read', 'pal-go', 'spot-noop', 'kb-dump', 'kb-export',  'spot', 'spot-next', 'spot-back', 'spot-end', 'kb-mic', 'tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
 Object.assign(A, {
@@ -209,7 +209,6 @@ Object.assign(A, {
   'pick-dir': el => { S.directions.e3 = el.dataset.id; const a = S.approvals.find(x => x.id === 'a3'); if (a) a.state = 'approved'; log('creative', 'Delta chose ' + (DIRS.find(d => d.id === el.dataset.id)?.name || 'a direction'), 'e3'); trail('Chose a creative direction for Delta One Lounge Night'); save(); toast('Direction chosen. The producer agent starts the build list.'); render(true); },
   place: el => { const d = S.draftAct, k = el.dataset.id; d.places = d.places.includes(k) ? d.places.filter(x => x !== k) : [...d.places, k]; save(); render(true); },
   'send-act': () => { const d = S.draftAct; S.approvals.unshift({ id: nextId('a'), for: 'hq', ev: d.ev, title: `Send activation to ${d.partner}`, detail: `${d.outcome} · $${d.price} each · target ${d.target}`, who: 'You', state: 'waiting', kind: 'partner' }); log('partners', `Drafted a ${d.outcome.toLowerCase()} activation for ${d.partner}`, d.ev); save(); toast(`Drafted for ${d.partner}. It goes out when you approve it.`); render(true); },
-  scan: () => { liveScene()._arrive && liveScene()._arrive(1); toast('Checked in. Profile enriched in Tabulah.'); },
   incident: () => { S.incidents.unshift({ t: clock(), text: 'Bar 2 low on ice, runner sent from back of house', ok: false }); log('producer', 'Logged an incident: Bar 2 low on ice', 'e5'); save(); render(true); },
   'share-report': el => { const e = ev(el.dataset.id); S.approvals.unshift({ id: nextId('a'), for: 'hq', ev: e.id, title: 'Share report: ' + e.name, detail: 'PDF and live link for the client', who: 'You', state: 'waiting', kind: 'message' }); save(); toast('Report ready. It shares when you approve it.'); render(true); },
   level: el => { S.agents[el.dataset.id] = el.dataset.v; log('conductor', `${AGENTS.find(a => a.id === el.dataset.id).name} set to ${el.dataset.v}`); trail(`Set ${AGENTS.find(a => a.id === el.dataset.id).name} to ${el.dataset.v}`); save(); render(true); },
@@ -242,7 +241,7 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- boot: show once fonts and the first picture are ready, so nothing jumps */
-import('./portals.js?v=11').then(() => import('./hq.js?v=11')).then(() => import('./custom.js?v=11')).then(() => import('./kit.js?v=11')).finally(() => {
+import('./portals.js?v=12').then(() => import('./hq.js?v=12')).then(() => import('./custom.js?v=12')).then(() => import('./kit.js?v=12')).then(() => import('./tabulah.js?v=12')).then(() => import('./find.js?v=12')).finally(() => {
   render(false);
   const first = new Image(); first.src = 'img/bg-home.webp';
   let shown = false; const show = () => { if (shown) return; shown = true; document.documentElement.classList.remove('boot'); };
