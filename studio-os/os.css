@@ -407,3 +407,60 @@ button.note.gl{width:100%;text-align:left;cursor:pointer;margin:10px 0 4px}butto
   #tabs button .i{width:21px;height:21px}
 }
 [data-theme=flat] #cond.min #cpill{border-radius:16px}
+/* r12: Funnel, Sponsors, Finance, Goals, Calendar */
+.flip svg{transform:scaleX(-1)}
+.fnl-top{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;margin:12px 0 6px}
+.fnl-top small{display:block;font-size:12px;color:var(--c3);max-width:150px}
+.fnl-big{display:block;font:300 40px/1 var(--display);letter-spacing:-.04em;background:var(--holo);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.fnl-leak{display:flex;gap:9px;align-items:flex-start;margin:0;padding:11px 12px;border-radius:14px;font-size:12.5px;line-height:1.45;color:var(--c2);background:rgba(255,214,168,.07);box-shadow:inset 0 0 0 1px rgba(255,214,168,.18);text-wrap:pretty}
+.fnl-leak svg{flex:none;width:15px;height:15px;margin-top:1px;color:var(--warn)}
+.fnl{display:grid;gap:6px;margin:12px 0 4px}
+.fnl-r{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.4fr) auto;gap:12px;align-items:center;width:100%;padding:9px 11px;border-radius:14px;background:rgba(var(--w),.035);box-shadow:var(--r);text-align:left;transition:background .25s}
+.fnl-r:hover{background:var(--on)}
+.fnl-r.leak{box-shadow:inset 0 0 0 1px rgba(255,214,168,.45)}
+.fnl-l{display:grid;min-width:0}.fnl-l b{font-weight:500;font-size:13px}.fnl-l small{font-size:11px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnl-b{height:10px;border-radius:99px;background:rgba(var(--w),.06);overflow:hidden}
+.fnl-b i{display:block;height:100%;border-radius:inherit;background:var(--holo);background-size:300% 100%}
+.fnl-r.leak .fnl-b i{background:linear-gradient(90deg,var(--peach),var(--pink))}
+.fnl-n{display:grid;justify-items:end;min-width:86px}.fnl-n b{font:400 17px/1.1 var(--display);letter-spacing:-.02em}.fnl-n small{font-size:10.5px;color:var(--c3);white-space:nowrap}
+.fnl-r.leak .fnl-n small{color:var(--warn)}
+.fnl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.fnl-a{display:grid;gap:5px;align-content:start;padding:12px;border-radius:14px;background:rgba(var(--w),.035);box-shadow:var(--r)}
+.fnl-a small{color:var(--acc)}.fnl-a.save small{color:var(--warn)}
+.fnl-a b{font-weight:500;font-size:13.5px;line-height:1.3}.fnl-a p{margin:0;font-size:12px;line-height:1.4;color:var(--c3)}
+.fnl-a .btn{justify-self:start;margin-top:4px}
+.fnl-split{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:2px;margin:8px 0}
+.fnl-split i{display:block;height:100%}
+.fnl-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11.5px;color:var(--c2)}
+.fnl-key span{display:inline-flex;align-items:center;gap:6px}.fnl-key i{width:8px;height:8px;border-radius:50%}.fnl-key b{font-weight:500;color:var(--hi)}
+.heat{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(4,minmax(0,1fr));gap:4px;align-items:center;margin-top:8px}
+.heat small{font-size:10.5px;color:var(--c3);text-align:center}.heat small.hl{text-align:left;font-size:11.5px;color:var(--c2)}
+.heat b{display:grid;place-items:center;height:32px;border-radius:9px;font:500 12px/1 var(--body);background:rgba(var(--accr),var(--a));color:var(--hi)}
+.jr{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:14px;background:rgba(var(--w),.035);box-shadow:var(--r)}
+.jr+.jr{margin-top:7px}
+.jr .av{display:grid;place-items:center;font:600 11px/1 var(--body);background:rgba(var(--accr),.18);color:var(--acc)}
+.jr .tx small{white-space:normal}
+.kb{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:8px;overflow-x:auto;padding-bottom:6px;margin-top:10px;scrollbar-width:thin}
+.kc{display:grid;gap:6px;align-content:start;padding:8px;border-radius:14px;background:rgba(var(--w),.025);box-shadow:var(--r);min-width:0}
+.kh{display:grid;padding:2px 4px 4px}.kh b{font-weight:500;font-size:12.5px}.kh small{font-size:11px;color:var(--c3)}
+.kcard{display:grid;gap:3px;padding:10px;border-radius:12px;background:rgba(var(--w),.05);box-shadow:var(--r);min-width:0}
+.kcard>b{font-weight:500;font-size:13px}.kcard>small{font-size:11px;color:var(--c3)}
+.kcard .line{margin-top:4px;font-size:11.5px}.kcard .line span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kcard .btn,.kcard .chip{justify-self:start;margin-top:5px}
+.kc .empty{font-size:11.5px;padding:4px}
+.gl-r{padding:10px 12px;border-radius:14px;background:rgba(var(--w),.035);box-shadow:var(--r);margin-top:8px}
+.gl-r .line{margin-top:0}.gl-r .row{margin-top:8px;min-height:24px}
+.gl-add{display:flex;gap:8px;margin:10px 0 4px}
+.gl-add input{flex:1;min-width:0;height:34px;padding:0 13px;border-radius:99px;background:rgba(var(--w),.05);box-shadow:var(--r);color:var(--hi);font:inherit;font-size:12.5px;border:0}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0 4px}
+.cal>small{font-size:10.5px;color:var(--c3);text-align:center;padding-bottom:2px}
+.cd{display:grid;gap:4px;justify-items:center;padding:7px 2px 6px;border-radius:11px;background:rgba(var(--w),.03);box-shadow:var(--r);font-size:12.5px;color:var(--c2)}
+.cd.has{color:var(--hi);background:rgba(var(--w),.06)}.cd.now{box-shadow:inset 0 0 0 1.5px var(--acc);color:var(--hi)}
+.cd i{display:flex;gap:3px;height:5px}.cd em{width:5px;height:5px;border-radius:50%;background:var(--acc)}
+.cd em.good{background:var(--good)}.cd em.warn{background:var(--warn)}.cd em.ev{background:var(--pink)}
+@media (max-width:759px){.fnl-acts{grid-template-columns:1fr}.fnl-r{grid-template-columns:minmax(0,1fr) auto}.fnl-b{grid-column:1/-1;grid-row:2}.fnl-top{grid-template-columns:1fr}.heat{grid-template-columns:minmax(0,1.1fr) repeat(4,minmax(0,1fr))}}
+/* r12: Grid view is a bento board (os.js bento() sizes each block to its content) */
+.v-grid #plane{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));grid-auto-rows:1px;row-gap:0;column-gap:16px;grid-auto-flow:row dense;align-items:start}
+.v-grid .win{margin-bottom:16px;animation:bentoIn .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bentoIn{from{opacity:0;transform:translateY(8px) scale(.985)}}
+@media (prefers-reduced-motion:reduce){.v-grid .win{animation:none}}

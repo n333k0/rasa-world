@@ -1,8 +1,8 @@
 // Studio OS's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio, in studio/js/tourkit.js.
-import { S, save, A, render } from './core.js?v=11';
-import { D, brainAnswer } from './kinds.js?v=11';
-import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=21';
+import { S, save, A, render } from './core.js?v=12';
+import { D, brainAnswer } from './kinds.js?v=12';
+import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=22';
 
 const os = () => window.__os;
 const closeMenus = () => $$('.menu').forEach(m => m.remove());

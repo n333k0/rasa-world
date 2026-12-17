@@ -1,12 +1,12 @@
 // Every scene of Studio. Each returns its HTML; mount() wires anything live and returns a cleanup.
-import { S, save, log, ev, emit, nextId, clock } from './store.js?v=21';
-import { flowCard, feedCard, setupPanel } from './parts.js?v=21';
-import { hooks } from './bus.js?v=21';
-import { voiceForm, hasKey } from './voice.js?v=21';
-import { scoped, isHQ } from './accounts.js?v=21';
-import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=21';
-import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=21';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=21';
+import { S, save, log, ev, emit, nextId, clock } from './store.js?v=22';
+import { flowCard, feedCard, setupPanel } from './parts.js?v=22';
+import { hooks } from './bus.js?v=22';
+import { voiceForm, hasKey } from './voice.js?v=22';
+import { scoped, isHQ } from './accounts.js?v=22';
+import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=22';
+import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=22';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=22';
 
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const stageName = id => (STAGES.find(s => s[0] === id) || [0, id])[1];
@@ -101,13 +101,13 @@ const events = {
   render(p) {
     const evs = visibleEvents(), view = p[0] === 'list' ? 'list' : 'board';
     return `${head(`${evs.length} events · sample data`, 'Every event,', 'one pipeline.', 'From brief to the next edition. Health, budget and the next decision on every card.', `<div class="tabs"><a href="#/events" class="${view === 'board' ? 'on' : ''}">Board</a><a href="#/events/list" class="${view === 'list' ? 'on' : ''}">List</a></div><a class="btn pri" href="#/create">${ic('plus')}New event</a>`)}
-    ${view === 'board' ? `<div class="board rv" style="--i:1">${STAGES.map(([id, nm]) => { const list = evs.filter(e => e.stage === id); return `<div class="col"><h4>${nm} <em>${list.length}</em></h4>${list.map(e => `<a class="kc" href="#/event/${e.id}/overview"><img src="${e.img}" alt="" loading="lazy"><b>${esc(e.name)}</b><small>${day(e.date)} · ${esc(e.city)} · ${num(e.guests)} guests</small>${e.budget ? bar(e.spent / e.budget, e.spent / e.budget > .9 ? 'warn' : '') : ''}<small style="margin-top:8px">${esc(e.next)}</small></a>`).join('') || '<p class="muted" style="font-size:12.5px;margin:4px">Nothing here</p>'}</div>`; }).join('')}</div>`
-    : `<div class="card rv" style="--i:1">${evs.map(e => `<a class="li er" href="#/event/${e.id}/overview"><img class="th" src="${e.img}" alt="" loading="lazy"><div class="tx"><b>${esc(e.name)}</b><small>${esc(BRANDS[e.brand]?.name)} · ${day(e.date, true)} · ${esc(e.city)}</small></div><span class="ac">${chip(stageName(e.stage), e.stage === 'live' ? 'bad' : e.stage === 'done' ? 'good' : 'acc2')}<span class="muted" style="font-size:12.5px;min-width:64px;text-align:right;align-self:center">${e.budget ? money(e.budget) : 'TBD'}</span></span></a>`).join('')}</div>`}`;
+    ${view === 'board' ? `<div class="board rv" style="--i:1">${STAGES.map(([id, nm]) => { const list = evs.filter(e => e.stage === id); return `<div class="col"><h4>${nm} <em>${list.length}</em></h4>${list.map(e => `<div class="evw"><a class="kc" href="#/event/${e.id}/overview"><img src="${e.img}" alt="" loading="lazy"><b>${esc(e.name)}</b><small>${day(e.date)} · ${esc(e.city)} · ${num(e.guests)} guests</small>${e.budget ? bar(e.spent / e.budget, e.spent / e.budget > .9 ? 'warn' : '') : ''}<small style="margin-top:8px">${esc(e.next)}</small></a><button class="evx" type="button" data-act="ev-menu" data-id="${e.id}" aria-label="Manage ${esc(e.name)}" data-tip="Rename, edit or delete">${ic('more')}</button></div>`).join('') || '<p class="muted" style="font-size:12.5px;margin:4px">Nothing here</p>'}</div>`; }).join('')}</div>`
+    : `<div class="card rv" style="--i:1">${evs.map(e => `<div class="evw row"><a class="li er fl" href="#/event/${e.id}/overview"><img class="th" src="${e.img}" alt="" loading="lazy"><div class="tx"><b>${esc(e.name)}</b><small>${esc(BRANDS[e.brand]?.name)} · ${day(e.date, true)} · ${esc(e.city)}</small></div><span class="ac">${chip(stageName(e.stage), e.stage === 'live' ? 'bad' : e.stage === 'done' ? 'good' : 'acc2')}<span class="muted" style="font-size:12.5px;min-width:64px;text-align:right;align-self:center">${e.budget ? money(e.budget) : 'TBD'}</span></span></a><button class="evx inl" type="button" data-act="ev-menu" data-id="${e.id}" aria-label="Manage ${esc(e.name)}" data-tip="Rename, edit or delete">${ic('more')}</button></div>`).join('')}</div>`}`;
   },
 };
 
 /* ------------------------------------------------------------------ Event room */
-const TABS = [['overview', 'Overview'], ['run', 'Run of show'], ['budget', 'Budget'], ['team', 'Team'], ['guests', 'Guests'], ['approvals', 'Approvals'], ['setup', 'Customize']];
+const TABS = [['overview', 'Overview'], ['run', 'Run of show'], ['budget', 'Budget'], ['team', 'Team'], ['guests', 'Guests'], ['approvals', 'Approvals'], ['files', 'Files'], ['report', 'Results'], ['setup', 'Customize']];
 const room = {
   bg: null, crumb: p => ev(p[0])?.name || 'Event',
   render(p) {
@@ -115,7 +115,7 @@ const room = {
     const tab = TABS.some(t => t[0] === p[1]) ? p[1] : 'overview', v = VENUES.find(x => x.id === e.venue);
     const d = daysTo(e.date), o = e.outcome;
     const top = `<section class="hero rv"><img src="${e.hero || e.img}" alt="" decoding="async"><div class="in"><span class="st ${stCls(e)}"><i></i>${stageName(e.stage)}</span><h2>${esc(e.name)}</h2><div class="meta">${chip(day(e.date, true) + (e.end ? ' to ' + day(e.end) : ''))}${chip(v ? v.name : 'Venue to choose')}${chip(num(e.guests) + ' guests')}${chip(esc(BRANDS[e.brand]?.name), 'acc2')}</div></div></section>
-      <div class="row rv" style="--i:1;margin:14px 0"><div class="tabs">${TABS.map(([id, nm]) => `<a href="#/event/${e.id}/${id}" class="${tab === id ? 'on' : ''}">${nm}</a>`).join('')}</div></div>`;
+      <div class="row rv evbar" style="--i:1;margin:14px 0"><div class="tabs">${TABS.map(([id, nm]) => `<a href="#/event/${e.id}/${id}" class="${tab === id ? 'on' : ''}">${nm}</a>`).join('')}</div><span class="fl"></span><span class="row evman"><a class="chip" href="#/event/${e.id}/setup">${ic('pen')}Edit</a><button class="chip" data-act="ev-del-ask" data-id="${e.id}">${ic('trash')}Delete</button></span></div>`;
     let body = '';
     if (tab === 'overview') {
       const prog = o.unit === '%' ? o.now / o.target : o.target ? o.now / o.target : 0;
@@ -137,7 +137,7 @@ const room = {
         <section class="card rv working" style="--i:3"><span class="beam"></span><div class="ch"><h3>Producer agent</h3></div><p class="muted" style="margin:0 0 12px">${sents('Checks timing against the venue curfew, crew calls and talent riders. Flags gaps longer than 10 minutes.')}</p><div class="li"><span class="rb">${ic('alert')}</span><div class="tx"><b>15-minute gap after doors</b><small>Suggest a welcome moment at 7:00 pm</small></div></div><div class="li"><span class="rb">${ic('check')}</span><div class="tx"><b>Curfew 11:59 pm respected</b><small>Venue rules, checked</small></div></div></section></div>`;
     } else if (tab === 'budget') {
       const cats = [['Venue and permits', .22], ['Production and AV', .28], ['Talent', .14], ['Hospitality', .17], ['Staffing', .08], ['Content', .06], ['Contingency', .05]];
-      body = `<div class="grid g3"><section class="card span2 rv" style="--i:2"><div class="ch"><h3>Budget</h3><span class="fl"></span><span class="n">${money(e.spent)} committed of ${money(e.budget)}</span></div>${bar(e.budget ? e.spent / e.budget : 0, 'holo')}<div style="margin-top:16px">${cats.map(([n, f], i) => { const amt = e.budget * f, used = Math.min(1, (e.spent / (e.budget || 1)) * (1.4 - i * .12)); return `<div style="margin:12px 0"><div class="row" style="font-size:13.5px"><span class="fl">${n}</span><span class="muted">${money(amt * used)} of ${money(amt)}</span></div><div style="margin-top:6px">${bar(used, used > .95 ? 'warn' : '')}</div></div>`; }).join('')}</div></section>
+      body = `<div class="grid g3"><section class="card span2 rv" style="--i:2"><div class="ch"><h3>Budget</h3><span class="fl"></span><span class="n">${money(e.spent || 0)} committed of ${money(e.budget || 0)}</span></div><div class="row wrap" style="margin:-4px 0 14px;gap:8px"><button class="chip" data-act="doc-open" data-d="plan" data-id="${e.id}">${ic('file')}Plan and budget</button><button class="chip" data-act="doc-open" data-d="contract" data-id="${e.id}">${ic('file')}Contract</button><button class="chip" data-act="doc-open" data-d="brief" data-id="${e.id}">${ic('file')}The brief</button></div>${bar(e.budget ? e.spent / e.budget : 0, 'holo')}<div style="margin-top:16px">${cats.map(([n, f], i) => { const amt = e.budget * f, used = Math.min(1, (e.spent / (e.budget || 1)) * (1.4 - i * .12)); return `<div style="margin:12px 0"><div class="row" style="font-size:13.5px"><span class="fl">${n}</span><span class="muted">${money(amt * used)} of ${money(amt)}</span></div><div style="margin-top:6px">${bar(used, used > .95 ? 'warn' : '')}</div></div>`; }).join('')}</div></section>
         <section class="card rv" style="--i:3"><div class="ch"><h3>Vendors</h3></div>${VENDORS.map(v => `<div class="li"><div class="tx"><b>${esc(v.name)}</b><small>${esc(v.role)}</small></div><div style="text-align:right"><b style="font-size:13px">${money(v.amt)}</b>${stateChip(v.state === 'Booked' ? 'booked' : v.state === 'Held' ? 'held' : 'draft')}</div></div>`).join('')}</section></div>`;
     } else if (tab === 'team') {
       body = `<div class="grid g3"><section class="card rv" style="--i:2"><div class="ch"><h3>RASA team</h3></div>${[['Executive producer', 'Owns the outcome'], ['Creative director', 'Concept and look'], ['Production lead', 'Vendors, site, safety'], ['Guest experience lead', 'Tabulah, door, VIPs']].map(r => `<div class="li"><span class="avh">${r[0][0]}</span><div class="tx"><b>${r[0]}</b><small>${r[1]}</small></div></div>`).join('')}</section>
@@ -147,11 +147,13 @@ const room = {
       const g = e.guests, sold = e.sold || Math.round(g * .1);
       const f = [['Invited', Math.round(g * 2.6)], ['Opened', Math.round(g * 1.7)], ['RSVP or ticket', Math.min(g, sold)], ['Checked in', e.stage === 'live' ? S.checkins.e5 : e.stage === 'done' ? Math.round(g * .93) : 0]];
       body = `<div class="grid g3"><section class="card span2 rv" style="--i:2"><div class="ch"><h3>Guest funnel</h3><span class="fl"></span>${chip('Tabulah', 'sky')}</div><div class="fn">${f.map(r => `<div class="fr"><span>${r[0]}</span><div class="bx" style="--w:${Math.max(1, r[1] / f[0][1] * 100)}%"></div><em>${num(r[1])}</em></div>`).join('')}</div></section>
-        <section class="card rv" style="--i:3"><div class="ch"><h3>Segments invited</h3></div>${SEGMENTS.slice(0, 3).map(s => `<div class="li"><div class="tx"><b>${esc(s.name)}</b><small>${num(s.size)} people · ${pct(s.ret)} return</small></div></div>`).join('')}<a class="btn" style="margin-top:12px;width:100%" href="#/tabulah">${ic('plug')}On Tabulah</a></section></div>`;
+        <section class="card rv" style="--i:3"><div class="ch"><h3>Segments invited</h3></div>${SEGMENTS.slice(0, 3).map(s => `<div class="li"><div class="tx"><b>${esc(s.name)}</b><small>${num(s.size)} people · ${pct(s.ret)} return</small></div></div>`).join('')}<div class="stack" style="margin-top:12px"><button class="btn" data-act="doc-open" data-d="guests" data-id="${e.id}">${ic('users')}Open the guest list</button><button class="btn" data-act="doc-open" data-d="invite" data-id="${e.id}">${ic('msg')}Draft the invitation</button><a class="btn" href="#/tabulah">${ic('plug')}On Tabulah</a></div></section></div>`;
     } else {
       const list = S.approvals.filter(a => a.ev === e.id);
       body = `<section class="card rv" style="--i:2"><div class="ch"><h3>Approvals</h3><span class="fl"></span><span class="n">Proposed, held, approved and booked always look different</span></div>${list.length ? list.map(apRow).join('') : '<p class="muted">No approvals on this event yet.</p>'}</section>`;
     }
+    if (tab === 'files') body = hooks.filesPanel ? hooks.filesPanel(S.files.filter(f => f.ev === e.id), e.id) : '';
+    if (tab === 'report') body = hooks.reportPanel ? hooks.reportPanel(e) : '';
     if (tab === 'setup') body = setupPanel(e);
     if (tab === 'overview') body = flowCard(e, 'ev') + body + feedCard(e);
     return top + body;

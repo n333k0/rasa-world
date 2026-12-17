@@ -1,16 +1,16 @@
 // The creator's toolkit: who Studio serves and why, the tools each kind of account gets
 // (brain dump, budget builder, ROI, production map, sponsor portal, venue spaces, availability),
 // keyboard jumps, and the spotlight tour that walks a new person round the real screen.
-import { S, save, ev, nextId, log } from './store.js?v=21';
-import { reg, ROUTES } from './routes.js?v=21';
-import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=21';
-import { VENUES, TALENT } from './data.js?v=21';
-import { CALENDAR, WIDGETS } from './world.js?v=21';
-import { SCENES } from './scenes.js?v=21';
-import { parseBrief } from './agent.js?v=21';
-import { A, act, refresh, hooks } from './bus.js?v=21';
-import { card, stat } from './parts.js?v=21';
-import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, sheetAt, eatTap, $, $$ } from './ui.js?v=21';
+import { S, save, ev, nextId, log } from './store.js?v=22';
+import { reg, ROUTES } from './routes.js?v=22';
+import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=22';
+import { VENUES, TALENT } from './data.js?v=22';
+import { CALENDAR, WIDGETS } from './world.js?v=22';
+import { SCENES } from './scenes.js?v=22';
+import { parseBrief } from './agent.js?v=22';
+import { A, act, refresh, hooks } from './bus.js?v=22';
+import { card, stat } from './parts.js?v=22';
+import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, sheetAt, eatTap, $, $$ } from './ui.js?v=22';
 
 const K = () => (S.kit = S.kit || { budget: { guests: 300, city: 'Los Angeles', type: 'launch', nights: 1, level: 'signature' }, roi: { spend: 40000, guests: 2000, optin: 0.45, conv: 0.04, value: 180, reach: 900000 }, dump: '', prod: {}, avail: {} });
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -73,18 +73,23 @@ reg(['hq', 'brand', 'agency', 'organizer'], 'dump', {
     const t = K().dump, b = t.trim().length > 12 ? parseBrief(t) : null;
     return `${head('Brain dump', 'Say it messy,', 'get a brief.', 'Talk or type the idea the way you would to a friend. Studio pulls out the guests, city, date, format and budget, then hands it to the event creator.')}
     <div class="grid g3">
-      <section class="comp rv span2" id="dumpBox" data-onvoice="kb-dump" style="--i:1;min-height:260px"><span class="beam"></span>
-        <textarea id="dumpIn" rows="8" placeholder="e.g. Launch our first headphones to 300 tastemakers in LA in April. Press, creators, a listening room, and pre-orders on the night…" style="min-height:180px;font-size:19px">${esc(t)}</textarea>
+      <section class="comp rv span2 dumpc" id="dumpBox" data-onvoice="kb-dump" style="--i:1"><span class="beam"></span>
+        <textarea id="dumpIn" rows="6" placeholder="e.g. Launch our first headphones to 300 tastemakers in LA in April. Press, creators, a listening room, and pre-orders on the night…">${esc(t)}</textarea>
         <div class="vbar"><button class="rb" type="button" data-vx aria-label="Cancel voice">${ic('x')}</button><canvas class="vwave" aria-hidden="true"></canvas><button class="rb send" type="button" data-vok aria-label="Keep what you said">${ic('check')}</button></div>
         <div class="crow"><span class="lk"><i class="rl"></i>Brain dump</span><span class="fl"></span><button class="rb" type="button" data-mic aria-label="Talk">${ic('mic')}</button><button class="btn pri" type="button" data-act="kb-dump">${ic('wand')}Make it a brief</button></div>
       </section>
-      ${card('What Studio heard', b ? `<div class="stack">${[['Guests', num(b.guests)], ['City', b.city], ['When', day(b.date, true)], ['Format', b.format], ['Budget guide', money(b.budget)], ['Outcome', b.outcome || 'Set with your team']].map(([k, v]) => `<div class="row"><span class="muted fl">${k}</span><b>${esc(v)}</b></div>`).join('')}</div><button class="btn pri" style="width:100%;justify-content:center;margin-top:16px" data-act="kb-brief">${ic('arrow')}Open in the event creator</button>` : `<p class="muted" style="margin:0">${sents('Talk or type, then tap Make it a brief. The fields appear here.')}</p>`, '', 2)}
+      <div id="dumpHeard" class="rv" style="--i:2">${heard(b)}</div>
     </div>`;
   },
-  // the mic here is the same as the agent's (dock.js): tap once, see the wave, tap ✓ and the brief appears
-  mount(view) { const ta = $('#dumpIn', view); if (!ta || ta._on) return; ta._on = 1; ta.addEventListener('input', () => { K().dump = ta.value; save(); }); ta.addEventListener('blur', () => refresh()); },
+  // typing never re-draws the page: the box keeps focus, grows with the words (the buttons move down with it),
+  // and "What Studio heard" fills in beside it as you go. The mic is the same as the agent's (dock.js).
+  mount(view) { const ta = $('#dumpIn', view); if (!ta || ta._on) return; ta._on = 1; let t = 0;
+    const fit = () => { ta.style.height = 'auto'; ta.style.height = Math.min(Math.max(ta.scrollHeight, 150), Math.round(innerHeight * .55)) + 'px'; };
+    fit(); ta.addEventListener('input', () => { K().dump = ta.value; fit(); clearTimeout(t); t = setTimeout(() => { save(); hear(); }, 450); }); },
 });
-act('kb-dump', () => { const ta = $('#dumpIn'); if (ta) K().dump = ta.value; save(); if (K().dump.trim().length < 12) { toast('Say or type a sentence or two first.'); return; } refresh(); });
+const heard = b => card('What Studio heard', b ? `<div class="stack">${[['Guests', num(b.guests)], ['City', b.city], ['When', day(b.date, true)], ['Format', b.format], ['Budget guide', money(b.budget)], ['Outcome', b.outcome || 'Set with your team']].map(([k, v]) => `<div class="row"><span class="muted fl">${k}</span><b>${esc(v)}</b></div>`).join('')}</div><button class="btn pri" style="width:100%;justify-content:center;margin-top:16px" data-act="kb-brief">${ic('arrow')}Open in the event creator</button>` : `<p class="muted" style="margin:0">${sents('Talk or type. Guests, city, date, format and budget fill in here as you go.')}</p>`, '', 2);
+const hear = () => { const box = $('#dumpHeard'), t = K().dump; if (box) box.innerHTML = heard(t.trim().length > 12 ? parseBrief(t) : null); };
+act('kb-dump', () => { const ta = $('#dumpIn'); if (ta) K().dump = ta.value; save(); if (K().dump.trim().length < 12) { toast('Say or type a sentence or two first.'); ta?.focus(); return; } hear(); $('#dumpHeard')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); toast('Here’s the brief. Check it, then open it in the event creator.'); });
 act('kb-brief', () => {
   const b = parseBrief(K().dump), k = kind(), type = Object.entries(TYPE_OF).find(([f]) => b.format.toLowerCase().includes(f.toLowerCase()))?.[1] || (k === 'organizer' ? 'ticketed' : 'launch');
   const t = S.cfg.types.find(x => x.id === type) || S.cfg.types[0];
@@ -254,7 +259,7 @@ addEventListener('keydown', e => {
 
 /* ================================================================== The tour: the shared guided tour (tour.js), from Tour at the top,
    the account menu, Settings or search. It opens once per visit, after the welcome closes. */
-import { startTour, offerTour } from './tour.js?v=21';
+import { startTour, offerTour } from './tour.js?v=22';
 const visible = sel => $$(sel).find(n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden'; });
 act('spot', () => startTour());
 act('spot-play', () => startTour());
@@ -264,7 +269,7 @@ offerTour(1400);
 { let was = !!S.session; addEventListener('hashchange', () => { const now = !!S.session; if (now && !was) offerTour(1200); was = now; }); }
 
 /* ================================================================== Search: a palette that jumps anywhere (like Remoto AIOS). Ask is the crew; search is places. */
-import { myApprovals, mine } from './accounts.js?v=21';
+import { myApprovals, mine } from './accounts.js?v=22';
 const box = (id, cls) => { let n = $('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.className = cls; document.body.appendChild(n); } return n; };
 function commands() {
   const k = kind(), off = (S.cfg.off || {})[k] || [], out = [];

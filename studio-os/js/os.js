@@ -1,13 +1,14 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=11';
-import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=11';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=11';
-import { C, ask } from './conductor.js?v=11';
-import './tips.js?v=11';
-import { startTour, offerTour as offer } from './tour.js?v=11';
-import { hear, openTalk, plain } from '../../studio/js/talk.js?v=21';
-import { say as speak, hush, warm } from '../../studio/js/speak.js?v=21';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=12';
+import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=12';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=12';
+import { C, ask } from './conductor.js?v=12';
+import './tips.js?v=12';
+import './more.js?v=12';
+import { startTour, offerTour as offer } from './tour.js?v=12';
+import { hear, openTalk, plain } from '../../studio/js/talk.js?v=22';
+import { say as speak, hush, warm } from '../../studio/js/speak.js?v=22';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');
@@ -18,9 +19,9 @@ export const LAYOUTS = {
   today: { name: 'Today', k: ['today', 'needs', 'social', 'ads', 'sales'] },
   plan: { name: 'Plan', k: ['event', 'budget', 'venues', 'talent', 'brain'] },
   produce: { name: 'Produce', k: ['event', 'run', 'budget', 'needs', 'deliveries', 'activity'] },
-  marketing: { name: 'Marketing', k: ['creative', 'deliveries', 'social', 'ads', 'inbox', 'sales'] },
+  marketing: { name: 'Marketing', k: ['funnel', 'creative', 'deliveries', 'social', 'ads', 'inbox'] },
   showday: { name: 'Show day', k: ['run', 'sales', 'inbox', 'needs', 'activity'] },
-  wrap: { name: 'Wrap', k: ['dashboard', 'sales', 'ads', 'budget', 'brain'] },
+  wrap: { name: 'Wrap', k: ['dashboard', 'funnel', 'finance', 'sales', 'ads', 'brain'] },
 };
 
 /* ================================================================== windows */
@@ -37,14 +38,20 @@ function arrange(list) { // masonry columns across the visible width; wide kinds
   });
   return list;
 }
+// a new window takes the first free spot, reading left to right and top to bottom, so the board fills in as a block
+function slot(w) {
+  const xs = [0, ...S.wins.map(x => x.x + x.w + GAP)], ys = [0, ...S.wins.map(x => x.y + x.h + GAP)], R = Math.max(room(), w.w);
+  const hit = (x, y) => S.wins.some(o => x < o.x + o.w + GAP - 1 && x + w.w + GAP - 1 > o.x && y < o.y + o.h + GAP - 1 && y + w.h + GAP - 1 > o.y);
+  const spots = ys.flatMap(y => xs.map(x => ({ x, y }))).filter(p => p.x + w.w <= R).sort((a, b) => a.y - b.y || a.x - b.x);
+  return spots.find(p => !hit(p.x, p.y)) || { x: 0, y: S.wins.reduce((m, x) => Math.max(m, x.y + x.h), 0) + GAP };
+}
 function layout(name) { S.layout = name; S.wins = S.saved[name] ? JSON.parse(JSON.stringify(S.saved[name])) : arrange(LAYOUTS[name].k.filter(k => !hidden(k)).map(mk)); S.cam = { x: 24, y: 24, z: 1 }; if (S.view === 'focus') S.focus = S.wins[0]?.id; save(); render(); }
-const STAFF = ['apps', 'agents', 'dashboard', 'news', 'budget', 'guide'];
+const STAFF = ['apps', 'agents', 'dashboard', 'news', 'budget', 'guide', 'finance', 'sponsors'];
 const hidden = k => me().role === 'client' && STAFF.includes(k);
 function openWin(k, quiet) {
   if (hidden(k)) { toast('That’s run by RASA’s team. Ask in the chat if you need something from it.'); return; }
   let w = S.wins.find(x => x.k === k);
-  if (!w) { w = mk(k); const r = S.wins.reduce((m, x) => Math.max(m, x.x + x.w), 0); const fits = r + GAP + w.w <= room();
-    w.x = fits ? r + GAP : 0; w.y = fits ? 0 : S.wins.reduce((m, x) => Math.max(m, x.y + x.h), 0) + GAP; S.wins.push(w); }
+  if (!w) { w = mk(k); Object.assign(w, slot(w)); S.wins.push(w); }
   w.z = ++top; if (S.view === 'chat' && !quiet && !phone()) S.view = 'space';
   if (phone() || S.view === 'focus') { S.focus = w.id; if (phone()) S.view = 'focus'; }
   else if (S.view === 'space' && !quiet) { const z = S.cam.z; S.cam.x = Math.min(24, -(w.x * z) + 40); S.cam.y = Math.min(24, -(w.y * z) + 24); }
@@ -77,14 +84,29 @@ function wins() {
   list.forEach((w, i) => {
     let n = plane.querySelector(`[data-w="${w.id}"]`);
     if (!n) { n = document.createElement('section'); n.className = 'win'; n.dataset.w = w.id; n.innerHTML = `<div class="wh-slot"></div><div class="wb"></div><span class="wr" title="Resize"></span>`; plane.appendChild(n); }
-    const st = Object.assign(n.style, S.view === 'space' ? { left: w.x + 'px', top: w.y + 'px', width: w.w + 'px', height: w.h + 'px', zIndex: w.z, order: '' } : { left: '', top: '', width: '', height: S.view === 'grid' ? Math.min(Math.max(w.h, 420), 620) + 'px' : '', zIndex: '', order: i });
+    const st = Object.assign(n.style, S.view === 'space' ? { left: w.x + 'px', top: w.y + 'px', width: w.w + 'px', height: w.h + 'px', zIndex: w.z, order: '' } : { left: '', top: '', width: '', height: '', gridRowEnd: '', gridColumnEnd: '', zIndex: '', order: i });
     void st; n.dataset.k = w.k;
     n.querySelector('.wh-slot').innerHTML = frame(w);
     const b = n.querySelector('.wb'), sc = b.scrollTop; b.innerHTML = KINDS[w.k].body(w); b.scrollTop = sc;
   });
+  if (S.view === 'grid') bento();
   // focus view: a strip of the other windows to jump between
   $('#strip').innerHTML = S.view === 'focus' ? `<button class="back" data-view="space">${ic('grid')}<span>All windows</span></button>` + S.wins.map(w => `<button class="${w.id === (S.focus || S.wins[0]?.id) ? 'on' : ''}" data-fw="${w.id}">${ic(KINDS[w.k].i)}<span>${esc(KINDS[w.k].t)}</span></button>`).join('') + `<button data-act="add-menu" class="add">${ic('plus')}</button>` : '';
 }
+/* Grid view as a bento board: each block is as tall as what's in it (up to a cap, then it scrolls), wide windows take
+   two columns when there's room, and the board packs the gaps, so it reflows whenever a window opens, closes or grows. */
+const BGAP = 16, BIG = new Set(['social', 'dashboard', 'apps', 'sponsors', 'funnel']), TALL = new Set(['today', 'needs', 'creative', 'deliveries', 'event', 'settings', 'guide', 'news', 'brain']);
+function bento() {
+  if (S.view !== 'grid') return;
+  const ns = [...plane.querySelectorAll('.win')]; if (!ns.length) return;
+  const cols = Math.max(1, getComputedStyle(plane).gridTemplateColumns.split(' ').filter(Boolean).length);
+  const tall = Math.round(Math.max(420, Math.min(620, innerHeight * .64))), short = Math.round(tall * .64);
+  ns.forEach(n => { const k = n.dataset.k, wide = BIG.has(k) && cols >= 3; n.style.gridColumnEnd = `span ${Math.min(cols, wide ? 2 : 1)}`; n.style.height = 'auto'; });
+  ns.forEach(n => { const cap = BIG.has(n.dataset.k) || TALL.has(n.dataset.k) ? tall : short, h = Math.round(Math.min(cap, Math.max(200, n.offsetHeight))); n.style.height = h + 'px'; n.style.gridRowEnd = `span ${h + BGAP}`; });
+}
+let bentoT = 0; const bentoSoon = () => { clearTimeout(bentoT); bentoT = setTimeout(bento, 60); };
+addEventListener('resize', bentoSoon);
+plane.addEventListener('load', bentoSoon, true); // images arriving change a block's height
 function cam() { plane.style.transform = S.view === 'space' ? `translate(${S.cam.x}px,${S.cam.y}px) scale(${S.cam.z})` : ''; $('#zoomv').textContent = Math.round(S.cam.z * 100) + '%'; }
 
 function topbar() {

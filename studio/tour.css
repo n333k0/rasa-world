@@ -101,3 +101,6 @@ html.tour-new .tourbtn::before,html.tour-new .pill.tourp::before,html.tour-hint 
 #gtour .thead:hover .tmore{background:rgba(var(--w),.12);color:var(--hi)}
 #gtour .td.shut{display:none}
 #gtour .td.shut+.tbars{margin-top:12px}
+/* r22: the close ×, the fold chevron and the seconds sit on one vertical line */
+#gtour .tmore{margin-right:-4px}
+#gtour .ttime{min-width:30px;margin-right:-6px;text-align:center}

@@ -1,13 +1,13 @@
 // The Conductor: one bar for everything. Ask answers from your data with sources, Build arranges windows,
 // Do writes a plan with an action class on every step; read and write steps run, send and spend steps wait in Needs you.
-import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=11';
-import { CH, AGENTS } from './data.js?v=11';
-import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=11';
+import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=12';
+import { CH, AGENTS } from './data.js?v=12';
+import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=12';
 
 export const C = { mode: 'ask', plan: null, busy: false };
 const has = (t, ...w) => w.some(x => t.includes(x));
 const LAYOUT_WORDS = { plan: ['plan board', 'planning', 'plan layout', 'plan view'], produce: ['produce', 'production'], marketing: ['marketing', 'promo board', 'promotion'], showday: ['show day', 'show-day', 'tonight board'], wrap: ['wrap', 'report board', 'post-event'], today: ['today'] };
-const KIND_WORDS = { social: ['social', 'posts', 'calendar'], inbox: ['inbox', 'comments', 'dms', 'messages'], ads: ['ads', 'campaign'], deliveries: ['deliveries', 'review'], creative: ['creative desk', 'brief'], apps: ['apps', 'connections', 'integrations'], agents: ['agents'], brain: ['brain', 'documents', 'docs'], activity: ['activity', 'receipts', 'log'], needs: ['needs you', 'approvals'], budget: ['budget'], run: ['run of show'], venues: ['venues'], talent: ['talent'], sales: ['tabulah', 'sales', 'tickets'], event: ['event'], dashboard: ['dashboard', 'kpis', 'numbers'], settings: ['settings', 'limits', 'themes'] };
+const KIND_WORDS = { funnel: ['funnel', 'conversion', 'drop off', 'drop-off', 'leak'], sponsors: ['sponsors', 'sponsorships', 'pipeline', 'partners'], finance: ['finance', 'p&l', 'profit', 'margin'], goals: ['goals', 'okrs', 'targets'], calendar: ['calendar', 'schedule'], social: ['social', 'posts'], inbox: ['inbox', 'comments', 'dms', 'messages'], ads: ['ads', 'campaign'], deliveries: ['deliveries', 'review'], creative: ['creative desk', 'brief'], apps: ['apps', 'connections', 'integrations'], agents: ['agents'], brain: ['brain', 'documents', 'docs'], activity: ['activity', 'receipts', 'log'], needs: ['needs you', 'approvals'], budget: ['budget'], run: ['run of show'], venues: ['venues'], talent: ['talent'], sales: ['tabulah', 'sales', 'tickets'], event: ['event'], dashboard: ['dashboard', 'kpis', 'numbers'], settings: ['settings', 'limits', 'themes'] };
 
 function say(html, who = 'crew', agent) {
   const c = session(), m = c.msgs; m.push({ who, html, agent }); if (m.length > 80) m.splice(0, m.length - 80); c.at = Date.now();

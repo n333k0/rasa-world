@@ -50,12 +50,12 @@ export const compBody = (ph, ctx = '') => `<span class="beam"></span><div class=
 export function sheetAt(m, anchor, wide = 320) {
   const r = anchor.getBoundingClientRect();
   if (innerWidth < 760) {
-    const bar = $('.mtop')?.getBoundingClientRect(), top = Math.round(Math.max(r.bottom, bar?.bottom || 0) + 12), tb = $('.tabbar')?.getBoundingClientRect();
+    const bar = $('.mtop')?.getBoundingClientRect(), top = Math.round(Math.max(r.bottom, bar?.bottom || 0) + 16), tb = $('.tabbar')?.getBoundingClientRect();
     Object.assign(m.style, { width: 'auto', left: '8px', right: '8px', top: top + 'px', maxHeight: Math.round((tb && tb.height ? tb.top : innerHeight) - top - 12) + 'px' });
     m.classList.add('sheet'); return;
   }
   const w = Math.min(wide, innerWidth - 24); m.classList.remove('sheet');
-  Object.assign(m.style, { width: w + 'px', right: '', maxHeight: '', top: Math.round(r.bottom + 8) + 'px', left: Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.left < innerWidth / 3 ? r.left : r.right - w))) + 'px' });
+  Object.assign(m.style, { width: w + 'px', right: '', maxHeight: '', top: Math.round(r.bottom + 14) + 'px', left: Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.left < innerWidth / 3 ? r.left : r.right - w))) + 'px' });
 }
 // on a phone, the tap that closes a menu or panel only closes it: it doesn't also press whatever was underneath
 export function eatTap() { if (innerWidth >= 760) return; const f = e => { e.preventDefault(); e.stopPropagation(); }; addEventListener('click', f, { capture: true, once: true }); setTimeout(() => removeEventListener('click', f, { capture: true }), 700); }

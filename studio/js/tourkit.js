@@ -2,8 +2,8 @@
 // everything, a story, or "How do I…"), then a cursor walks the real app: it clicks, types and picks exactly as you would,
 // and the voice reads each step. Next/Back step by hand; Play runs on its own at the speed you pick. Esc or × ends it.
 // Each app gives it its steps, its tours, its "How do I" list and how to read and set the look (setupTour).
-import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=21';
-import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=21';
+import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=22';
+import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=22';
 const hush = () => { hush0(true); stopClip(); };
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg>';
 
@@ -19,8 +19,9 @@ export function setupTour(c) { cfg = c; window.__tour = { launcher, begin: k => 
 
 /* ---------- preferences, kept in this browser */
 const P = { get: (k, d) => { try { return localStorage.getItem('rasa-tour-' + k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('rasa-tour-' + k, v); } catch {} } };
-const SPEEDS = [[0.75, 'Slow'], [1, 'Normal'], [1.5, 'Fast'], [2, 'Faster']];
-let sp = +P.get('speed', 1); if (!SPEEDS.some(x => x[0] === sp)) sp = 1;
+const SPEEDS = [[0.75, '0.75×'], [1, '1×'], [1.25, '1.25×'], [1.5, '1.5×'], [2, '2×']];
+// 1.25× is the default (the presentation pace); a speed picked since this default keeps
+let sp = +P.get('pace', 1.25); if (!SPEEDS.some(x => x[0] === sp)) sp = 1.25;
 let voiceOn = P.get('voice', '1') === '1';
 // the Tour button pulses until a tour has been played once in this browser
 if (P.get('played', '0') !== '1') document.documentElement.classList.add('tour-new');
@@ -103,7 +104,7 @@ function onClick(e) {
   const d = t.dataset;
   if (d.tltheme) { cfg.setTheme(d.tltheme); if (before) before.theme = d.tltheme; return launcher(); }
   if (d.tlvoice != null) { voiceOn = d.tlvoice === '1'; descOpen = null; P.set('voice', voiceOn ? '1' : '0'); if (voiceOn) warm(); else hush(); return box.classList.contains('launch') ? launcher() : chrome(); }
-  if (d.tlspeed) { sp = +d.tlspeed; P.set('speed', sp); return launcher(); }
+  if (d.tlspeed) { sp = +d.tlspeed; P.set('pace', sp); return launcher(); }
   if (d.go) return begin(d.go);
   if (t.id === 'tauto') { P.set('auto', t.checked ? '1' : '0'); return; }
   const a = d.t; if (!a) return;
@@ -114,7 +115,7 @@ function onClick(e) {
   if (a === 'back') { stop(); show(i - 1); }
   if (a === 'play') { if (playing) { stop(); if (!pauseClip()) hush0(true); } else play(); }
   if (a === 'menu') { stop(); launcher(); }
-  if (a === 'spd') { const k = SPEEDS.findIndex(x => x[0] === sp); sp = SPEEDS[(k + 1) % SPEEDS.length][0]; P.set('speed', sp); chrome(); }
+  if (a === 'spd') { const k = SPEEDS.findIndex(x => x[0] === sp); sp = SPEEDS[(k + 1) % SPEEDS.length][0]; P.set('pace', sp); chrome(); }
   if (a === 'vo') { voiceOn = !voiceOn; descOpen = null; P.set('voice', voiceOn ? '1' : '0'); if (voiceOn) { warm(); speakStep(); } else hush(); chrome(); }
 }
 const GREET = 'Hi, I’m Bella. Pick a look and a speed, then press Play everything, and I’ll walk you through all of it.';
@@ -157,7 +158,7 @@ function chrome() {
 }
 const text = s => pack(cur).say?.[s.id] || (phone() && s.ph ? s.ph : s.d);
 const vsp = () => Math.min(1.25, Math.max(.9, .85 + sp * .2)), line = s => `${s.t}. ${text(s)}`;
-const RATE = () => ({ 0.75: .9, 1: 1, 1.5: 1.15, 2: 1.3 })[sp] || 1;
+const RATE = () => ({ 0.75: .9, 1: 1, 1.25: 1.1, 1.5: 1.18, 2: 1.3 })[sp] || 1;
 // Bella reads the step from her recording (or live, for a line with none yet), and the next line loads while she talks.
 // It resolves when she's finished: 'ok', or why not.
 function speakStep() {
@@ -283,5 +284,7 @@ addEventListener('keydown', e => {
 export function offerTour(delay = 600) {
   if (/[?&]tour=0/.test(location.search) || P.get('auto', '1') === '0') return;
   try { if (sessionStorage.getItem(cfg.key + '-tour-seen')) return; sessionStorage.setItem(cfg.key + '-tour-seen', '1'); } catch {}
-  setTimeout(launcher, delay);
+  // it never jumps in front of someone who has started doing something (typing, tapping) since it was offered
+  const t0 = Date.now(); setTimeout(() => { if (touchedAt > t0 || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || document.querySelector('#docx')) return; launcher(); }, delay);
 }
+let touchedAt = 0; ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { touchedAt = Date.now(); }, { capture: true, passive: true }));

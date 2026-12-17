@@ -1,8 +1,8 @@
 // Window kinds. Each renders its body from state; buttons carry data-act and are handled below.
 // Rule kept everywhere: Studio briefs, publishes and tracks. The creative itself is made by RASA's team.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render, me, can, avatar, ws } from './core.js?v=11';
-import { FREE, LANGS, VOICES, vcfg, setVcfg, say as speakIt, prepare, natural } from '../../studio/js/speak.js?v=21';
-import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES, ROLES, PERMS, NEWS, MODELS, JOBS } from './data.js?v=11';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render, me, can, avatar, ws } from './core.js?v=12';
+import { FREE, LANGS, VOICES, vcfg, setVcfg, say as speakIt, prepare, natural } from '../../studio/js/speak.js?v=22';
+import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES, ROLES, PERMS, NEWS, MODELS, JOBS } from './data.js?v=12';
 
 export const D = { newsAll: false, mAdd: false, stab: 'you', bview: 'list', doc: null, inv: { name: '', email: '', role: 'team' }, cap: '', asset: null, chans: ['ig'], when: 'Tomorrow 9:00 am', btype: 'Reel or video', bwhat: '', q: '', ans: null, reply: {}, chg: {}, inboxF: 'all', actF: 'all', appQ: '', adsAll: false };
 const opt = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l || v)}</option>`;
@@ -67,6 +67,7 @@ const GSTEPS = [
   ['Answer comments and DMs', 'Social inbox: Studio drafts the replies; they send only after you approve.', 'inbox'],
   ['Tickets and guests', 'On Tabulah: sales and RSVPs read live. Guest messages are Ophelia’s, in Tabulah.', 'sales'],
   ['Show day and wrap', 'Switch the layout at the top, or ask the Conductor: “Set up the show day board”.', null],
+  ['See where guests drop off', 'Funnel: from reach to tickets, the biggest leak in one sentence, and one tap to push the people who stalled or save the ones going cold.', 'funnel'],
 ];
 function guide() {
   return `<div class="row wrap" style="margin-bottom:10px"><button class="btn sm go" data-act="tour-play">${ic('play')}Play the tour</button><button class="btn sm" data-act="tour">Step through it</button></div><p class="muted sm">The whole marketing loop for one event, in order. Hover any button to see what it does; the Conductor at the bottom can do most of it from one sentence.</p>

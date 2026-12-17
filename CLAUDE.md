@@ -93,3 +93,32 @@ Example of the right shape:
 - Viewport fit (owner, 2026-12-15): no element taller than the viewport. Mockups (phones, dashboards, screenshots) are
   capped so the whole thing plus its caption fits on screen (`max-height: ~60vh`, `object-fit: contain`). Check at 1440×900
   and 390×844 on every page you touch; the full-screen hero film is the only exception.
+
+## Studio demo apps (studio/ and studio-os/), learned from the owner's reviews
+
+- Everything that looks clickable does something real, or says plainly that it's a demo or work in progress
+  (the `.dtag` "Sample data" / "Work in progress" tag). No dead buttons, no toast-only stand-ins for things the owner
+  will want to see.
+- Every document the flow mentions can be opened: brief, plan and budget, contract (signed by typing a name), deposit
+  and invoices, results. A step that says "signed" or "sent" links to the document.
+- After any hand-off ("Send to your RASA team", "Play RASA's side") show what came back and where it lives
+  (plan, budget, next step), not just a toast.
+- Events can be renamed, edited and deleted from Events, from the event page and from the demo guide. Pages that show
+  one event (guests, promote, files, budget, reports, guide) get an event picker; never get stuck on one event.
+- Event tabs are all functional (approvals, creative, guests, budget, files, results, customize) with a real empty
+  state that says what will land there and how.
+- Text inputs never re-render on blur or open the tour while someone is typing; the buttons move with a growing box.
+- Talk mode (shared `studio/js/talk.js`): asks for the mic on open and listens without a mute/unmute dance; shows
+  "Getting the voice ready…" until sound actually plays, then "Speaking…"; one close control (End + Esc), no extra X;
+  the whole conversation scrolls; mic, field and End are the same height; a short note says the demo voice is slower
+  than the live product. Spoken replies never end on a dangling "Try one:".
+- Toasts adapt to their text (wider before they wrap) and carry the Tour-button gradient ring; popovers sit a few px
+  clear of the navbar.
+- Tour: corner controls aligned on one vertical axis; speeds 0.75 to 2x with 1.25x as the default.
+- Studio OS: new windows take the first free spot left to right, then the next row, so the board stays a block.
+  Keep parity with Founder OS / Remoto OS: Funnel (leak sentence, Push now / Save now, sources, going cold),
+  Sponsors pipeline, Finance, Goals, Calendar. Staff-only windows stay hidden from clients.
+- Studio OS Grid view is a bento board: blocks sized to their content (large, tall or compact by kind), wide windows
+  span two columns when there's room, gaps fill (dense), and it reflows on open, close, content change and resize.
+- Test like the owner before reporting: the full flow script at 1440 and 390, the talk test in both apps, click audit,
+  no console errors, and look at every screenshot.

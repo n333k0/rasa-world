@@ -1,11 +1,11 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
-import { isHQ } from './accounts.js?v=21';
-import { assist, JOURNEY, journey } from './assist.js?v=21';
-import { S, save, log, ev, nextId, emit } from './store.js?v=21';
-import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=21';
-import { adapters } from './connectors.js?v=21';
-import { money, num, pct, day, esc } from './ui.js?v=21';
+import { isHQ } from './accounts.js?v=22';
+import { assist, JOURNEY, journey } from './assist.js?v=22';
+import { S, save, log, ev, nextId, emit } from './store.js?v=22';
+import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=22';
+import { adapters } from './connectors.js?v=22';
+import { money, num, pct, day, esc } from './ui.js?v=22';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -24,7 +24,8 @@ function findEvent(t) {
 
 export function parseBrief(text) {
   const t = ' ' + text.toLowerCase().replace(/[.,!?]/g, ' ') + ' ';
-  const g = t.match(/(\d[\d,]*)\s*(k\s)?\s*(guests|vips|people|attendees|tastemakers|clients|pax)/);
+  // "120 founders", "300 tastemakers", "2k fans": a number before a word for people (not money, not dates)
+  const g = t.match(/(\d[\d,]*)\s*(k\s)?\s*(guests|vips|people|attendees|tastemakers|clients|pax|founders|creators|fans|friends|members|investors|press|journalists|influencers|customers|executives|leaders|owners|partners|students|employees|staff|buyers|collectors|artists|dealers|ceos|cmos|designers|developers)/) || t.match(/(?:for|with|of)\s+(\d[\d,]*)\s*(k\s)?\s*(?!k\b|usd|dollars|\$)([a-z]+s)\b/);
   let guests = g ? parseInt(g[1].replace(/,/g, ''), 10) * (g[2] ? 1000 : 1) : 300;
   const city = (CITIES.find(c => t.includes(c[0])) || [0, 'Los Angeles'])[1];
   const mi = MONTHS.findIndex(m => t.includes(' ' + m) || t.includes(' ' + m.slice(0, 3) + ' '));
@@ -33,7 +34,10 @@ export function parseBrief(text) {
   const brand = brandM && !/^(The|A|An|Our|My)$/.test(brandM[1]) ? brandM[1] : '';
   const month = mi >= 0 ? mi + 1 : 4, year = month <= 12 && month >= 1 ? (month >= 12 ? 2026 : 2027) : 2027;
   const date = `${year}-${String(month).padStart(2, '0')}-${String(mi >= 0 ? 18 : 24).padStart(2, '0')}`;
-  const budget = Math.round(guests * f[2] / 5000) * 5000 || 50000;
+  // a budget they said ("budget 90k", "$250,000", "1.2m") wins over the estimate
+  const bm = text.toLowerCase().match(/(?:budget|spend|\$|usd)\s*(?:of|is|around|about|:)?\s*\$?\s*(\d+(?:[.,]\d+)?)\s*(k|m|million|thousand)?/) || text.toLowerCase().match(/\$\s*(\d+(?:[.,]\d+)?)\s*(k|m|million|thousand)?/);
+  const said = bm ? parseFloat(bm[1].replace(/,(?=\d{3})/g, '')) * ({ k: 1e3, thousand: 1e3, m: 1e6, million: 1e6 }[bm[2]] || 1) : 0;
+  const budget = said >= 1000 ? Math.round(said) : Math.round(guests * f[2] / 5000) * 5000 || 50000;
   return { guests, city, date, format: f[1], brand, budget, outcome: OUTCOMES[f[1]] };
 }
 

@@ -100,7 +100,7 @@ export const TABS = {
 };
 
 /* ---------- session: who is signed in and which account the screen speaks for */
-import { S, save } from './store.js?v=21';
+import { S, save } from './store.js?v=22';
 export const me = () => USERS[S.session?.user] || null;
 export const acctId = () => S.session?.preview || me()?.acct || null;
 export const acct = () => ACCOUNTS[acctId()] || null;
@@ -136,7 +136,7 @@ export function signIn(user) { S.session = { user, preview: null }; save(); }
 export function signOut() { S.session = null; save(); }
 export function preview(id) { if (!S.session) return; S.session.preview = id && id !== 'hq' ? id : null; save(); }
 // the audit trail line for anything a person does
-import { audit } from './store.js?v=21';
+import { audit } from './store.js?v=22';
 export const trail = text => audit(me()?.name || 'Someone', nameOf(acctId()), text);
 // whose eyes the screen is for: in a preview, the client's own lead person, never the RASA admin
 export const viewer = () => previewing() ? (Object.values(USERS).find(u => u.acct === acctId()) || me()) : me();
