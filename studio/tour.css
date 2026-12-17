@@ -87,3 +87,17 @@ html.tour-new .tourbtn::before,html.tour-new .pill.tourp::before,html.tour-hint 
 #gtour .btn.ready{animation:tnext 1.5s ease-in-out infinite}
 @keyframes tnext{0%,100%{box-shadow:0 0 0 0 rgba(var(--accr),0)}50%{box-shadow:0 0 0 5px rgba(var(--accr),.35)}}
 @media (prefers-reduced-motion:reduce){#gtour .btn.ready{animation:none;box-shadow:0 0 0 2px rgba(var(--accr),.6)}}
+/* r21: the bubble can be dragged anywhere (by its grip or any plain part of it); the title folds the words away
+   (folded while Bella speaks, open when the voice is off) */
+#gtour:not(.launch) .tbub{touch-action:none;cursor:grab}
+#gtour .tbub.drag{transition:none;cursor:grabbing;box-shadow:0 0 0 1px rgba(var(--accr),.5),0 24px 70px rgba(0,0,0,.6)}
+#gtour .tgrip{display:block;width:36px;height:4px;margin:-8px auto 8px;border-radius:2px;background:rgba(var(--w),.2)}
+#gtour.launch .tgrip{display:none}
+#gtour .thead{display:flex;align-items:center;gap:8px;margin:8px 0 6px;cursor:pointer;border-radius:8px;outline-offset:3px}
+#gtour .thead .tt{flex:1;margin:0}
+#gtour .tmore{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:var(--c3);background:rgba(var(--w),.06);transition:transform .25s,background .2s}
+#gtour .tmore svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#gtour .thead[aria-expanded=true] .tmore{transform:rotate(180deg)}
+#gtour .thead:hover .tmore{background:rgba(var(--w),.12);color:var(--hi)}
+#gtour .td.shut{display:none}
+#gtour .td.shut+.tbars{margin-top:12px}

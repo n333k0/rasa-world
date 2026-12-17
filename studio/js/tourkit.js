@@ -2,8 +2,8 @@
 // everything, a story, or "How do I…"), then a cursor walks the real app: it clicks, types and picks exactly as you would,
 // and the voice reads each step. Next/Back step by hand; Play runs on its own at the speed you pick. Esc or × ends it.
 // Each app gives it its steps, its tours, its "How do I" list and how to read and set the look (setupTour).
-import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=20';
-import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=20';
+import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=21';
+import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=21';
 const hush = () => { hush0(true); stopClip(); };
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg>';
 
@@ -11,7 +11,9 @@ export const $ = s => document.querySelector(s), $$ = s => [...document.querySel
 export const phone = () => innerWidth < 760;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // a target can be several selectors, "a|b": the first one showing wins
-export const pick = sel => !sel ? null : typeof sel !== 'string' ? sel : sel.split('|').map(x => $$(x.trim()).find(e => vis(e))).find(Boolean) || $(sel.split('|')[0].trim());
+// (among several matches, one that starts in plain view wins over one tucked under the top bar)
+const inView = e => { const r = vis(e); return r && r.top >= (phone() ? 60 : 0) && r.top < innerHeight * .8; };
+export const pick = sel => !sel ? null : typeof sel !== 'string' ? sel : sel.split('|').map(x => { const all = $$(x.trim()).filter(e => vis(e)); return all.find(inView) || all[0]; }).find(Boolean) || $(sel.split('|')[0].trim());
 let cfg = null;
 export function setupTour(c) { cfg = c; window.__tour = { launcher, begin: k => { ui(); begin(k); }, show: n => show(n), steps, end, cfg, setSpeed: v => { sp = v; } }; }
 
@@ -56,6 +58,9 @@ export async function choose(sel, value) {
 }
 /* ================================================================== the engine */
 let cur = null, i = 0, playing = false, box = null, before = null;
+// the bubble: where you dragged it (kept from step to step, unless it would cover what's shown), and whether its words show
+let manual = null, dragging = false, dragged = false, descOpen = null;
+const descShown = () => descOpen ?? !voiceOn;
 const pack = k => cfg.tours[k] || cfg.how[k];
 // the list is fixed when a tour starts, so a step that changes the app (a client preview, a theme) never reshuffles it
 let frozen = null;
@@ -66,13 +71,25 @@ function steps() {
   return [{ id: 'intro', t: x.name, d: x.intro, sel: null, ch: cfg.how[cur] ? 'How do I' : 'Tour' }, ...list];
 }
 const closeMenus = () => cfg.closeMenus?.();
-const ICON = { x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>', on: '<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>' };
+const ICON = { chev: '<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>', x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>', menu: '<svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg>', on: '<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>', off: '<svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>' };
 function ui() {
   if (box) return box;
   box = document.createElement('div'); box.id = 'gtour';
   box.innerHTML = `<div class="tring"></div><div class="tcur" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3.5 19 12l-6.2 1.6L9.6 19.5z"/></svg><i></i></div><div class="tbub" role="dialog" aria-live="polite"></div>`;
   document.body.appendChild(box);
   box.addEventListener('click', onClick);
+  const bub = box.querySelector('.tbub');
+  bub.addEventListener('pointerdown', e => {
+    if (box.classList.contains('launch') || e.button > 0 || e.target.closest('button, input, label, a')) return;
+    const r = bub.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY; let on = false;
+    const mv = ev => {
+      if (!on && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return;
+      if (!on) { on = dragging = true; bub.classList.add('drag'); try { bub.setPointerCapture(e.pointerId); } catch {} }
+      manual = { x: r.left + ev.clientX - x0, y: r.top + ev.clientY - y0 }; put(manual.x, manual.y); ev.preventDefault();
+    };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (on) { dragged = true; setTimeout(() => { dragged = false; }, 300); } dragging = false; bub.classList.remove('drag'); };
+    addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
   addEventListener('resize', place);
   onNatural(() => { const v = box.querySelector('.vst'); if (v) v.textContent = vstate(); });
   setInterval(() => { if (box.classList.contains('on') && !box.classList.contains('launch')) place(); }, 500);
@@ -81,27 +98,29 @@ function ui() {
 const vstate = () => 'Bella, your guide';
 const seg = (name, list, on) => `<div class="tseg" role="group" aria-label="${name}">${list.map(([v, l]) => `<button data-tl${name}="${v}" class="${String(v) === String(on) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function onClick(e) {
-  const t = e.target.closest('button, input'); if (!t) return; unlock();
+  if (dragged) { dragged = false; return; }
+  const t = e.target.closest('button, input, [data-t]'); if (!t) return; unlock();
   const d = t.dataset;
   if (d.tltheme) { cfg.setTheme(d.tltheme); if (before) before.theme = d.tltheme; return launcher(); }
-  if (d.tlvoice != null) { voiceOn = d.tlvoice === '1'; P.set('voice', voiceOn ? '1' : '0'); if (voiceOn) warm(); else hush(); return box.classList.contains('launch') ? launcher() : chrome(); }
+  if (d.tlvoice != null) { voiceOn = d.tlvoice === '1'; descOpen = null; P.set('voice', voiceOn ? '1' : '0'); if (voiceOn) warm(); else hush(); return box.classList.contains('launch') ? launcher() : chrome(); }
   if (d.tlspeed) { sp = +d.tlspeed; P.set('speed', sp); return launcher(); }
   if (d.go) return begin(d.go);
   if (t.id === 'tauto') { P.set('auto', t.checked ? '1' : '0'); return; }
   const a = d.t; if (!a) return;
   if (a === 'x' || a === 'later') { end(); hint(); }
+  if (a === 'desc') { descOpen = !descShown(); box.querySelector('.td')?.classList.toggle('shut', !descOpen); t.setAttribute('aria-expanded', descOpen); return place(); }
   if (a === 'next') { stop(); show(i + 1); }
   if (a === 'seek') { const L = steps(), r = t.getBoundingClientRect(), n = Math.max(0, Math.min(L.length - 1, Math.floor((e.clientX - r.left) / r.width * L.length))); if (n !== i) show(n); }
   if (a === 'back') { stop(); show(i - 1); }
   if (a === 'play') { if (playing) { stop(); if (!pauseClip()) hush0(true); } else play(); }
   if (a === 'menu') { stop(); launcher(); }
   if (a === 'spd') { const k = SPEEDS.findIndex(x => x[0] === sp); sp = SPEEDS[(k + 1) % SPEEDS.length][0]; P.set('speed', sp); chrome(); }
-  if (a === 'vo') { voiceOn = !voiceOn; P.set('voice', voiceOn ? '1' : '0'); if (voiceOn) { warm(); speakStep(); } else hush(); chrome(); }
+  if (a === 'vo') { voiceOn = !voiceOn; descOpen = null; P.set('voice', voiceOn ? '1' : '0'); if (voiceOn) { warm(); speakStep(); } else hush(); chrome(); }
 }
 const GREET = 'Hi, I’m Bella. Pick a look and a speed, then press Play everything, and I’ll walk you through all of it.';
 // the launcher: the look, the voice, the speed, and what to watch
 export function launcher(greet) {
-  const b = ui(); tok++; hush(); closeMenus(); b.classList.add('on', 'launch', 'none'); b.classList.remove('moving'); document.documentElement.classList.add('touring');
+  const b = ui(); tok++; hush(); closeMenus(); manual = null; b.classList.add('on', 'launch', 'none'); b.classList.remove('moving'); document.documentElement.classList.add('touring');
   b.querySelector('.tcur').classList.remove('on');
   const n = id => (cfg.tours[id] || cfg.how[id]).ids.filter(s => cfg.steps[s] && !(phone() && cfg.steps[s].skipPhone) && !(cfg.steps[s].only && !cfg.steps[s].only())).length + 1;
   b.querySelector('.tbub').innerHTML = `<button class="tx" data-t="x" aria-label="Close the tour">${ICON.x}</button>
@@ -129,7 +148,7 @@ export function restore() { if (!before) return; const b = before; before = null
 // the bubble's own words and buttons
 function chrome() {
   const L = steps(), s = L[i], b = box; if (!s) return;
-  b.querySelector('.tbub').innerHTML = `<button class="tx" data-t="x" aria-label="End the tour">${ICON.x}</button><small class="tn">${pack(cur).name}${s.ch && s.id !== 'intro' ? ' · ' + s.ch : ''} · ${i + 1} of ${L.length}</small><b class="tt"></b><p class="td"></p>
+  b.querySelector('.tbub').innerHTML = `<button class="tx" data-t="x" aria-label="End the tour">${ICON.x}</button><i class="tgrip" aria-hidden="true"></i><small class="tn">${pack(cur).name}${s.ch && s.id !== 'intro' ? ' · ' + s.ch : ''} · ${i + 1} of ${L.length}</small><div class="thead" data-t="desc" role="button" tabindex="0" aria-expanded="${descShown()}" aria-label="Show or hide what it says"><b class="tt"></b><span class="tmore">${ICON.chev}</span></div><p class="td ${descShown() ? '' : 'shut'}"></p>
   <div class="tbars"><button class="tdots" data-t="seek" aria-label="Jump to a step" data-tip="The whole tour: click to jump to a step"><i style="width:${((i + 1) / L.length * 100).toFixed(1)}%"></i></button><span class="tstep" data-tip="This step: when it fills, it's time for Next"><i></i></span><small class="ttime"></small></div>
   <div class="tnav"><button class="tic" data-t="menu" aria-label="All tours" data-tip="All tours and How do I">${ICON.menu}</button><button class="tic" data-t="vo" aria-label="${voiceOn ? 'Mute the voice' : 'Read it out loud'}">${voiceOn ? ICON.on : ICON.off}</button><button class="tic spd" data-t="spd" aria-label="Speed">${sp}×</button><span class="fl"></span>
   <button class="btn sm" data-t="back" ${i === 0 ? 'disabled' : ''}>Back</button><button class="btn sm playt" data-t="play">${playing ? PAUSE + 'Pause' : PLAY + 'Play'}</button><button class="btn sm go pri" data-t="next">${i === L.length - 1 ? 'Done' : 'Next'}</button></div>`;
@@ -165,6 +184,8 @@ async function show(n) {
   clk.len = read; vo.then(r => { if (clk.my !== my) return; if (r === 'ok' || !playing) clk.done = true; else clk.timer = true; });
   try { if (s.go) await s.go(); else await glide(phone() && s.phSel ? s.phSel : s.sel); } catch (e) { if (e !== STOP) console.warn('tour', s.id, e); }
   if (my !== tok) return; place();
+  try { await clear(); } catch (e) { if (e !== STOP) console.warn('tour', s.id, e); }
+  if (my !== tok) return;
   if (!playing) return;
   // a step lasts as long as Bella takes to explain it (or the cursor's actions, if longer); with the voice off, a reading time
   waitTok = my; const r = await vo; if (my !== tok) return;
@@ -195,8 +216,20 @@ function play() {
   const L = steps(); show(i >= L.length - 1 ? 0 : i + 1);
 }
 function stop() { playing = false; const p = box?.querySelector('[data-t=play]'); if (p) p.innerHTML = PLAY + 'Play'; }
+const put = (x, y) => { const b = box.querySelector('.tbub'); b.style.left = Math.max(6, Math.min(innerWidth - b.offsetWidth - 6, x)) + 'px'; b.style.top = Math.max(6, Math.min(innerHeight - b.offsetHeight - 6, y)) + 'px'; };
+const cover = (a, b) => Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) * Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+// on a phone, what the step shows scrolls up under the top bar, so the bubble at the bottom never sits on it
+async function clear() {
+  if (!phone() || !box) return; const s = steps()[i]; if (!s) return;
+  const el = pick(s.phSel || s.sel), r = el && vis(el); if (!r || (cfg.pops && $$(cfg.pops).some(m => vis(m) && !box.contains(m)))) return;
+  for (let n = el; n && n !== document.body; n = n.parentElement) { const p = getComputedStyle(n).position; if (p === 'fixed' || p === 'sticky') return; }
+  const bh = box.querySelector('.tbub').offsetHeight, free = innerHeight - bh - 22;
+  if ((r.top >= 64 && r.bottom <= free) || r.height > free - 76) return;
+  el.style.scrollMarginTop = '78px'; el.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' });
+  await W(500); el.style.scrollMarginTop = ''; place();
+}
 function place() {
-  if (!box || !box.classList.contains('on')) return;
+  if (!box || !box.classList.contains('on') || dragging) return;
   const ring = box.querySelector('.tring'), bub = box.querySelector('.tbub'), bw = bub.offsetWidth, bh = bub.offsetHeight;
   if (box.classList.contains('launch')) { box.classList.add('none'); bub.style.left = Math.max(10, (innerWidth - bw) / 2) + 'px'; bub.style.top = Math.max(10, (innerHeight - bh) / 2) + 'px'; return; }
   const s = steps()[i]; if (!s) return;
@@ -207,7 +240,14 @@ function place() {
   box.classList.toggle('none', !ok);
   if (ok) { const p = 6, x = Math.max(4, r.left - p), y = Math.max(4, r.top - p), w = Math.min(innerWidth - 8 - x, r.width + p * 2), h = Math.min(innerHeight - 8 - y, r.height + p * 2); Object.assign(ring.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
   let bx, by;
-  if (phone()) { bx = 10; by = ok && r.top > innerHeight / 2 ? 70 : innerHeight - bh - 150; }
+  const ringR = ok ? { left: r.left - 6, right: r.right + 6, top: r.top - 6, bottom: r.bottom + 6 } : null;
+  if (manual) { const m = { left: manual.x, top: manual.y, right: manual.x + bw, bottom: manual.y + bh }; if (!ringR || cover(m, ringR) < 400) return put(manual.x, manual.y); }
+  if (phone()) {
+    // low by default, over the tab bar; at the top when what's shown is down there
+    bx = 10; const lo = innerHeight - bh - 10, hi = 10;
+    if (!ringR) by = lo;
+    else { const at = y => ({ left: 10, right: innerWidth - 10, top: y, bottom: y + bh }); by = cover(at(lo), ringR) <= cover(at(hi), ringR) ? lo : hi; }
+  }
   else if (!ok) { bx = (innerWidth - bw) / 2; by = (innerHeight - bh) / 2; }
   else {
     const room = { right: innerWidth - r.right, left: r.left, below: innerHeight - r.bottom, above: r.top };
@@ -226,7 +266,7 @@ function hint() {
   clearTimeout(hint.t); hint.t = setTimeout(() => { t.classList.remove('on'); document.documentElement.classList.remove('tour-hint'); }, 4200);
 }
 function end() {
-  tok++; stop(); hush(); restore(); closeMenus();
+  tok++; stop(); hush(); restore(); closeMenus(); manual = null;
   box?.classList.remove('on', 'launch'); box?.querySelector('.tcur')?.classList.remove('on'); document.documentElement.classList.remove('touring');
   try { sessionStorage.setItem(cfg.key + '-tour-seen', '1'); } catch {}
 }
