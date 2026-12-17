@@ -1,15 +1,15 @@
 // The agent panel: always one tap away on the right (⌘J), it squeezes the page instead of covering it on wide screens
 // and goes full screen on phones. It keeps chats as sessions per person and account, starts a new one whenever you
 // ask from a page, takes files and photos, and listens like Claude: tap the mic once, see your voice as a wave, tap ✓.
-import { S, save } from './store.js?v=23';
-import { conduct } from './agent.js?v=23';
-import { crew, createDraft, draftCard } from './crew.js?v=23';
-import { AGENTS } from './data.js?v=23';
-import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=23';
-import { $, $$, esc, ic, toast, compBody } from './ui.js?v=23';
-import { A, refresh } from './bus.js?v=23';
-import { say as voiceSay, hush, speechLang } from './speak.js?v=23';
-import { openTalk, talking, plain } from './talk.js?v=23';
+import { S, save } from './store.js?v=24';
+import { conduct } from './agent.js?v=24';
+import { crew, createDraft, draftCard } from './crew.js?v=24';
+import { AGENTS } from './data.js?v=24';
+import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=24';
+import { $, $$, esc, ic, toast, compBody } from './ui.js?v=24';
+import { A, refresh } from './bus.js?v=24';
+import { say as voiceSay, hush, speechLang } from './speak.js?v=24';
+import { openTalk, talking, plain } from './talk.js?v=24';
 
 const dock = $('#dock'), thread = $('#thread'), dform = $('#cmdForm'), hist = $('#dkHist'), scrim = $('#scrim');
 dform.innerHTML = compBody('Ask, or tell the crew what to make…', '<span class="ctx" id="dkCtx"></span>');
@@ -187,7 +187,7 @@ async function talkAsk(q) {
     .map(m => { const b = m.querySelector('.bub'), dn = b?.querySelector('.dname'); return dn ? `The draft is on screen: ${dn.textContent}.` : b ? plain(b.innerHTML) : m.querySelector('.plan') ? 'I made a plan; it’s in the chat.' : ''; }).filter(Boolean);
   return said.join(' ').slice(0, 600) || 'Done. It’s in the chat.';
 }
-function startTalk() { if (!S.session) return; if (!cur) sync(); openDock(true); openTalk({ title: isHQ() ? 'Talking with the Conductor' : 'Talking with your Studio crew', ask: talkAsk, greet: 'Hi. Tell me what you need, like “create a launch for 300 guests in LA”, or ask what needs you.' }); }
+function startTalk() { if (!S.session) return; if (!cur) sync(); openDock(true); openTalk({ title: isHQ() ? 'Talking with the Conductor' : 'Talking with your Studio crew', ask: talkAsk, greet: 'Hi, I’m listening.', try: 'Try “create a launch for 300 guests in LA”, “how is my launch going?” or “what needs me?”' }); }
 A['talk'] = startTalk;
 document.addEventListener('click', e => { const t = e.target.closest('.comp [data-talk]'); if (!t) return; e.preventDefault(); if (vo) vo.stop(false); startTalk(); });
 document.addEventListener('click', e => {
@@ -253,7 +253,7 @@ async function listen(f) {
     if (self.MediaRecorder) try { rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(); } catch (e) { rec = null; } // last resort: a voice note
     const hint = () => say_(gotWords ? 'Tap ✓ to send' : 'Listening… say it your way, then tap ✓');
     hint();
-    try { stt = await import('./stt.js?v=23'); } catch (e) { stt = null; return; }
+    try { stt = await import('./stt.js?v=24'); } catch (e) { stt = null; return; }
     stt.load(p => { if (live && !gotWords) p < 1 ? say_(`Listening… getting voice ready, one time only (${Math.round(p * 100)}%)`) : hint(); }).catch(() => {});
     // words while you talk: every couple of seconds, read back what was said so far
     tick = setInterval(async () => {

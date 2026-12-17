@@ -122,5 +122,22 @@ Example of the right shape:
   Sponsors pipeline, Finance, Goals, Calendar. Staff-only windows stay hidden from clients.
 - Studio OS Grid view is a bento board: blocks sized to their content (large, tall or compact by kind), wide windows
   span two columns when there's room, gaps fill (dense), and it reflows on open, close, content change and resize.
+- Everything is built for both apps. A feature added to one gets its twin in the other, and a step in BOTH tours in the
+  same round. New or changed tour lines get Bella clips before deploy (`tools/studio/lines.js`, then `gen-clips.mjs`).
+- The story is an agentic workspace: tours open on the AI crew, who does what, the model for each job, smart routing and
+  adding a model (Studio OS: Settings, Models; Studio 1: the AI crew page), then a job going from one sentence to done.
+- Assets layer: every event has approved pieces with cuts per ratio and a week of posts (shared `studio/js/adapt.js`);
+  Assets opens per event, asks RASA for another cut, posts it or runs it as an ad. Deliveries and Social link to it.
+- Studio OS navigation: the rail lists every window, grouped and scrolling; Layouts (Today, Plan, Produce, Marketing,
+  Show night, Wrap) open the windows that phase needs, at 100%; Space, Grid, Page, Focus, Chat; zoom steps pass
+  through 100% and the readout returns to 100%; opening a window from the rail zooms to 100% and centres it.
+- Notifications show the full range of types (deliveries, mentions, spend, sales, agents, news, deadlines, sponsors,
+  reports) in both apps; the OS tray splits Needs you and Updates.
+- Chats: the seeded chats are real conversations recorded from the Conductor (`tools/studio/show-os.js`, `show-s1.js`),
+  with their side effects, so every chat matches the data. Never hand-write a transcript; re-record when answers change.
+  Questions ("how is X going", "how are the ads", "what's ready") are answered from the data, never turned into a plan.
+  Small talk ("okay", "thanks") gets a person's answer and a next step; "yes/okay" accepts the offer just made.
+- Talk mode: the spoken greeting is short ("Hi, I'm listening.") with examples on screen, so the mic is open within ~2 s;
+  replies show three dots until the voice starts, then the words appear as she speaks.
 - Test like the owner before reporting: the full flow script at 1440 and 390, the talk test in both apps, click audit,
-  no console errors, and look at every screenshot.
+  both tours stepped through, no console errors, and look at every screenshot.

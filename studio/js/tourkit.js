@@ -2,8 +2,8 @@
 // everything, a story, or "How do I…"), then a cursor walks the real app: it clicks, types and picks exactly as you would,
 // and the voice reads each step. Next/Back step by hand; Play runs on its own at the speed you pick. Esc or × ends it.
 // Each app gives it its steps, its tours, its "How do I" list and how to read and set the look (setupTour).
-import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=23';
-import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=23';
+import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=24';
+import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=24';
 const hush = () => { hush0(true); stopClip(); };
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg>';
 

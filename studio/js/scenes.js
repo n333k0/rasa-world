@@ -1,12 +1,13 @@
 // Every scene of Studio. Each returns its HTML; mount() wires anything live and returns a cleanup.
-import { S, save, log, ev, emit, nextId, clock } from './store.js?v=23';
-import { flowCard, feedCard, setupPanel } from './parts.js?v=23';
-import { hooks } from './bus.js?v=23';
-import { voiceForm, hasKey } from './voice.js?v=23';
-import { scoped, isHQ } from './accounts.js?v=23';
-import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=23';
-import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=23';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=23';
+import { S, save, log, ev, emit, nextId, clock } from './store.js?v=24';
+import { flowCard, feedCard, setupPanel } from './parts.js?v=24';
+import { hooks } from './bus.js?v=24';
+import { voiceForm, hasKey } from './voice.js?v=24';
+import { scoped, isHQ } from './accounts.js?v=24';
+import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=24';
+import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=24';
+import { modelsCard } from './models.js?v=24';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=24';
 
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const stageName = id => (STAGES.find(s => s[0] === id) || [0, id])[1];
@@ -299,6 +300,7 @@ const crew = {
   render() {
     return `${head('The agents', 'A crew that', 'shows its work.', 'Every agent plans before it acts, stops at a gate before money, signatures or messages to guests, and logs everything it does.')}
     <div class="grid g4" style="margin-bottom:14px">${AGENTS.map((a, i) => `<article class="card rv ${a.id === 'conductor' ? 'working' : ''}" style="--i:${i}"><span class="beam"></span><div class="row" style="margin-bottom:12px"><span class="rb">${ic(a.icon)}</span><div class="fl"><h3>${esc(a.name)}</h3></div></div><p class="muted" style="margin:0 0 14px;font-size:13px;min-height:2.8em">${esc(a.role)}</p><div class="seg">${[['suggest', 'Suggest'], ['draft', 'Draft'], ['act', 'Act']].map(([k, n]) => `<button class="${S.agents[a.id] === k ? 'on' : ''}" data-act="level" data-id="${a.id}" data-v="${k}">${n}</button>`).join('')}</div></article>`).join('')}</div>
+    ${modelsCard()}
     <div class="grid g3"><section class="card span2 rv" style="--i:9"><div class="ch"><h3>Activity log</h3><span class="fl"></span><span class="n">Every action, attributed</span></div>${S.log.slice(0, 12).map(logRow).join('')}</section>
     <section class="card rv" style="--i:10"><div class="ch"><h3>Guardrails</h3></div>${['Spending money waits for a person', 'Signing a contract waits for a person', 'Messages to guests or partners wait for a person', 'Holds over $5K wait for a person', 'One brand’s data never informs another’s'].map(r => `<div class="step ok"><span class="ic">${ic('shield')}</span><div><b>${r}</b></div><span></span></div>`).join('')}<div class="li" style="margin-top:12px"><div class="tx"><b>On-device AI</b><small id="localSt">Checking this browser…</small></div></div></section></div>`;
   },

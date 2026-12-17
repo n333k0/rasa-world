@@ -1,17 +1,17 @@
 // RASA Studio shell: sign-in, the account's navigation, scenes, menus and every shared action. The agent panel lives in dock.js.
-import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=23';
-import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=23';
-import { parseBrief } from './agent.js?v=23';
-import { sync as dockSync, dockSave } from './dock.js?v=23';
-import { connect, disconnect } from './connectors.js?v=23';
-import { VENUES, AGENTS } from './data.js?v=23';
-import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=23';
-import { $, $$, esc, ic, toast, avatar, sheetAt, eatTap } from './ui.js?v=23';
-import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=23';
-import { feed } from './parts.js?v=23';
-import './tips.js?v=23';
-import { warm } from './speak.js?v=23';
-import { applyLook, onLook, pickBg } from './look.js?v=23';
+import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=24';
+import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=24';
+import { parseBrief } from './agent.js?v=24';
+import { sync as dockSync, dockSave } from './dock.js?v=24';
+import { connect, disconnect } from './connectors.js?v=24';
+import { VENUES, AGENTS } from './data.js?v=24';
+import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=24';
+import { $, $$, esc, ic, toast, avatar, sheetAt, eatTap } from './ui.js?v=24';
+import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=24';
+import { feed } from './parts.js?v=24';
+import './tips.js?v=24';
+import { warm } from './speak.js?v=24';
+import { applyLook, onLook, pickBg } from './look.js?v=24';
 setTimeout(warm, 1200);
 
 const routes = () => ROUTES[kind()] || {};
@@ -195,9 +195,9 @@ addEventListener('keydown', e => {
 
 /* ---------- actions */
 const inThread = (el, st) => { const ac = el.closest('#thread') && el.closest('.ac'); if (ac) { ac.innerHTML = `<span class="chip ${st === 'declined' ? '' : 'good'}"><i></i>${st === 'held' ? 'Held' : st === 'declined' ? 'Declined' : st === 'changes' ? 'Changes asked' : 'Approved'}</span>`; dockSave(); } };
-import { trail } from './accounts.js?v=23';
+import { trail } from './accounts.js?v=24';
 // actions that only read or move around stay available in preview; everything else is blocked there
-const SAFE = new Set(['doc-open', 'doc-close', 'inv-open', 'g-filter', 'ev-menu', 'doc-dl', 'g-export', 'look-theme', 'look-bg', 'spot-play', 'spot-pause', 'ws', 'me-notes', 'dk-new', 'dk-hist', 'dk-load', 'dk-del', 'dk-close', 'ag-edit', 'ag-venue', 'shortcuts', 'search', 'notes', 'note-go', 'notes-read', 'pal-go', 'spot-noop', 'kb-dump', 'kb-export',  'spot', 'spot-next', 'spot-back', 'spot-end', 'kb-mic', 'tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
+const SAFE = new Set(['lib-tab', 'lib-type', 'doc-open', 'doc-close', 'inv-open', 'g-filter', 'ev-menu', 'doc-dl', 'g-export', 'look-theme', 'look-bg', 'spot-play', 'spot-pause', 'ws', 'me-notes', 'dk-new', 'dk-hist', 'dk-load', 'dk-del', 'dk-close', 'ag-edit', 'ag-venue', 'shortcuts', 'search', 'notes', 'note-go', 'notes-read', 'pal-go', 'spot-noop', 'kb-dump', 'kb-export',  'spot', 'spot-next', 'spot-back', 'spot-end', 'kb-mic', 'tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
 Object.assign(A, {
   me: el => meMenu(el),
   ws: el => wsMenu(el),
@@ -255,7 +255,7 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- boot: show once fonts and the first picture are ready, so nothing jumps */
-import('./portals.js?v=23').then(() => import('./hq.js?v=23')).then(() => import('./custom.js?v=23')).then(() => import('./kit.js?v=23')).then(() => import('./tabulah.js?v=23')).then(() => import('./find.js?v=23')).then(() => import('./guide.js?v=23')).finally(() => {
+import('./portals.js?v=24').then(() => import('./hq.js?v=24')).then(() => import('./custom.js?v=24')).then(() => import('./kit.js?v=24')).then(() => import('./tabulah.js?v=24')).then(() => import('./find.js?v=24')).then(() => import('./guide.js?v=24')).then(() => import('./library.js?v=24')).finally(() => {
   render(false);
   const first = new Image(); first.src = 'img/bg-home.webp';
   let shown = false; const show = () => { if (shown) return; shown = true; document.documentElement.classList.remove('boot'); };

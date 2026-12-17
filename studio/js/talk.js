@@ -1,8 +1,8 @@
 // Talking with the crew, like a voice call: it listens, notices when you stop, answers out loud and listens again.
 // Used by Studio 1 (the agent panel) and Studio OS (the Conductor). It also gives both apps one microphone engine:
 // the browser's speech-to-text where it works, and Whisper on this device where it doesn't (Brave, Firefox).
-import { say, hush as hush0, done, speechLang, prepare, natural, onNatural, vcfg, speaking, unlock } from './speak.js?v=23';
-import { playLine, stopClip, unlockClip, clipPlaying } from './clips.js?v=23';
+import { say, hush as hush0, done, speechLang, prepare, natural, onNatural, vcfg, speaking, unlock } from './speak.js?v=24';
+import { playLine, stopClip, unlockClip, clipPlaying } from './clips.js?v=24';
 const touringNow = () => document.documentElement.classList.contains('touring');
 const hush = f => { hush0(f); if (!touringNow()) stopClip(); };
 
@@ -48,17 +48,22 @@ const CSS = `
 #talk .tk-b.sm svg{width:18px;height:18px}
 #talk .tk-b.end{width:56px;height:56px}
 #talk .tk-slow{font-size:12px;color:rgba(255,255,255,.45);text-align:center;max-width:440px;text-wrap:balance}
-#talk .tk-hint{font-size:12px;color:rgba(255,255,255,.4);text-align:center}
+#talk .tk-hint{font-size:12.5px;color:rgba(255,255,255,.88);text-align:center}#talk .tk-hint kbd{font:inherit;font-weight:600;color:#fff;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.14)}
+#talk .tk-re .w{opacity:0;transition:opacity .22s}#talk .tk-re .w.on{opacity:1}
+#talk .tk-tip{font-size:14px;line-height:1.5;color:rgba(255,255,255,.62);margin:2px 0 0;text-wrap:balance}#talk .tk-log .old.tk-tip{display:none}
+#talk .tk-dots{display:inline-flex;gap:6px;padding:6px 0}#talk .tk-dots i{width:8px;height:8px;border-radius:50%;background:#c3b2ff;animation:tkdot 1.1s ease-in-out infinite}#talk .tk-dots i:nth-child(2){animation-delay:.15s}#talk .tk-dots i:nth-child(3){animation-delay:.3s}
+@keyframes tkdot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+#talk[data-st=listen] .tk-st{color:#c3b2ff;font-weight:500}
 #talk .tk-x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);touch-action:manipulation;z-index:2}
 #talk .tk-x svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #talk button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #talk .tk-b.end{position:relative}#talk .tk-b.end::after{content:"";position:absolute;inset:-10px;border-radius:50%}
 @media (max-width:520px){#talk .tk-b,#talk .tk-b.end{width:52px;height:52px}#talk .tk-bar form{min-height:52px;padding:4px 4px 4px 16px}#talk .tk-bar textarea{height:44px;font-size:16px}#talk .tk-b.sm{width:40px;height:40px}#talk .tk-bar{gap:8px}#talk .tk-re{font-size:17px}#talk .tk-log{max-height:36vh}}
-@media (prefers-reduced-motion:reduce){#talk .orb::before,#talk[data-st=think] .orb{animation:none}}
+@media (prefers-reduced-motion:reduce){#talk .orb::before,#talk[data-st=think] .orb,#talk .tk-dots i{animation:none}}
 `;
 const SR = () => self.SpeechRecognition || self.webkitSpeechRecognition;
 let sttMod = null;
-const stt = async () => sttMod || (sttMod = await import('./stt.js?v=23'));
+const stt = async () => sttMod || (sttMod = await import('./stt.js?v=24'));
 
 /* ------------------------------------------------------------------ the microphone engine
    hear({ auto, onWords, onLevel, onNote, onEnd }) starts listening and returns { stop(go) }.
@@ -186,7 +191,8 @@ export function plain(html) {
 /* ------------------------------------------------------------------ the conversation */
 let T = null;
 export const talking = () => !!T;
-export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m listening. What should happen next?' }) {
+// greet is said out loud and kept short, so the microphone opens in a second; try is an on-screen example, never spoken
+export function openTalk({ title = 'Talking with your crew', ask, greet = 'Hi, I’m listening.', try: ex = '' }) {
   if (T) return; hush();
   if (!document.getElementById('talk-css')) { const s = document.createElement('style'); s.id = 'talk-css'; s.textContent = CSS; document.head.appendChild(s); }
   const el = document.createElement('div'); el.id = 'talk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title);
@@ -195,7 +201,7 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   <div class="tk-st" aria-live="polite"></div>
   <div class="tk-log" aria-live="polite"></div>
   <div class="tk-bar"><button class="tk-b" type="button" data-tk="mute" aria-label="Mute the microphone">${SVG.mic}</button><form><textarea rows="1" placeholder="Listening… or type" aria-label="What you say, or type"></textarea><button class="tk-b sm" type="submit" aria-label="Send">${SVG.up}</button></form><button class="tk-b end" type="button" data-tk="end" aria-label="End the conversation">${SVG.x}</button></div>
-  <div class="tk-hint">Your words appear in the box as you speak · Enter sends · say “stop” to end · Esc closes</div>
+  <div class="tk-hint">Your words appear in the box as you speak · <kbd>Enter</kbd> sends · say “stop” to end · <kbd>Esc</kbd> closes</div>
   <div class="tk-slow">Demo: the voice runs inside your browser, so it can take a few seconds to answer. The live product answers in real time.</div>`;
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
   const $ = s => el.querySelector(s), orb = $('.orb'), st = $('.tk-st'), log = $('.tk-log'), mute = $('[data-tk=mute]'), box = $('textarea'), form = $('form');
@@ -208,7 +214,13 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   const line = cls => { log.querySelectorAll('p:not(.old)').forEach(p => { if (p !== log.lastElementChild || cls === 'tk-you') p.classList.add('old'); }); const p = document.createElement('p'); p.className = cls; log.appendChild(p); return p; };
   let youP = null;
   const you = { set textContent(t) { if (!t) { if (youP && !youP.textContent) youP.remove(); youP = null; return; } if (!youP) youP = line('tk-you'); youP.textContent = t; log.scrollTop = log.scrollHeight; } };
-  const re = { set textContent(t) { youP = null; const p = line('tk-re'); p.textContent = t; log.scrollTop = log.scrollHeight; } };
+  // Bella's reply: three dots while the voice gets ready, then the words appear as she says them (all at once if there's no voice)
+  let rv = null;
+  const reply = t => { youP = null; flush(); const p = line('tk-re'); p.innerHTML = '<span class="tk-dots" aria-label="Getting the voice ready"><i></i><i></i><i></i></span>'; rv = { p, t, ws: null, n: 0, tm: 0 }; log.scrollTop = log.scrollHeight; };
+  const words = () => { if (!rv || rv.ws) return; const r = rv; r.p.innerHTML = r.t.split(/(\s+)/).map(w => /^\s+$/.test(w) ? w : `<span class="w">${w.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])}</span>`).join(''); r.ws = [...r.p.querySelectorAll('.w')]; log.scrollTop = log.scrollHeight; };
+  const reveal = () => { if (!rv || rv.tm) return; words(); const r = rv, per = 1000 / (2.7 * (vcfg().speed || 1));
+    const f = () => { if (rv !== r) return; if (r.n < r.ws.length) { r.ws[r.n++].classList.add('on'); r.tm = setTimeout(f, per * (/[.,;:!?]$/.test(r.ws[r.n - 1].textContent) ? 1.9 : 1)); } }; f(); };
+  const flush = () => { if (!rv) return; const r = rv; rv = null; clearTimeout(r.tm); if (!r.ws) { r.p.textContent = r.t; return; } r.ws.forEach(w => w.classList.add('on')); };
   // ask for the microphone now, while the tap that opened this still counts (phones only ask inside a tap), and unlock the speaker
   unlock(); unlockClip();
   try { navigator.mediaDevices?.getUserMedia?.({ audio: true }).then(s => s.getTracks().forEach(t => t.stop())).catch(() => {}); } catch {}
@@ -218,7 +230,7 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   const speakWave = on => { cancelAnimationFrame(wave); if (!on) return lvl(0); const t0 = performance.now(); const f = now => { const t = (now - t0) / 1000; lvl(.25 + .2 * Math.sin(t * 7.3) * Math.sin(t * 2.1) + .12 * Math.sin(t * 13)); wave = requestAnimationFrame(f); }; wave = requestAnimationFrame(f); };
   function listen() {
     if (!T || muted) return; ctl?.stop(false); you.textContent = '';
-    state('listen', 'Listening…'); if (!typing) show('');
+    flush(); state('listen', 'Listening… speak now'); if (!typing) show('');
     ctl = hear({ auto: true, live: true, onWords: show, onLevel: lvl, onNote: m => m && state('listen', m), onBusy: b => b && state('think', 'Finishing your words…'),
       onFail: m => { state('muted', m); muted = true; mute.classList.add('on'); mute.innerHTML = SVG.off; tip(); },
       onEnd: t => { ctl = null; t ? handle(t) : listen(); } });
@@ -231,15 +243,15 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
     ctl?.stop(false); ctl = null; typing = false; show(''); you.textContent = t; tip();
     if (/^(stop|goodbye|bye|end( the)? (call|conversation)|that'?s all|that is all|thanks,? that'?s it)[.!]?$/i.test(t)) return close();
     state('think', 'Thinking… a few seconds in the demo'); lvl(0);
-    let reply = '';
-    try { reply = String(await ask(t) || '').trim(); } catch (e) { reply = 'Something went wrong there. Try saying it another way.'; }
+    let answer = '';
+    try { answer = String(await ask(t) || '').trim(); } catch (e) { answer = 'Something went wrong there. Try saying it another way.'; }
     if (!T) return;
-    re.textContent = reply || 'Done.';
-    const said = await voice(reply || 'Done.'); speakWave(false);
+    reply(answer || 'Done.');
+    const said = await voice(answer || 'Done.'); speakWave(false); flush();
     if (!said && T && !['listen', 'muted', 'type'].includes(el.dataset.st)) { state('think', voiceNote()); await new Promise(z => setTimeout(z, 900)); }
     if (T && !['listen', 'muted', 'type'].includes(el.dataset.st)) listen();
   }
-  function close() { if (!T) return; T = null; ctl?.stop(false); hush(); cancelAnimationFrame(wave); removeEventListener('keydown', key, true); el.classList.remove('on'); setTimeout(() => el.remove(), 260); }
+  function close() { if (!T) return; T = null; flush(); ctl?.stop(false); hush(); cancelAnimationFrame(wave); removeEventListener('keydown', key, true); el.classList.remove('on'); setTimeout(() => el.remove(), 260); }
   const key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } };
   addEventListener('keydown', key, true);
   orb.addEventListener('click', () => { const s = el.dataset.st; if (s === 'speak' || (s === 'think' && !ctl)) { hush(); speakWave(false); listen(); } else if (s === 'listen' && ctl) { const c = ctl; ctl = null; c.stop(true).then(t => (t ? handle(t) : listen())); } else if (s === 'muted') { muted = false; mute.classList.remove('on'); mute.innerHTML = SVG.mic; listen(); } });
@@ -263,7 +275,7 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   function watchVoice(limit) { let heard = false; const t0 = performance.now(), my = ++wtok;
     state('think', 'Getting the voice ready…'); lvl(0);
     return new Promise(ok => { const f = () => { if (my !== wtok || !T || ['listen', 'muted', 'type'].includes(el.dataset.st)) return ok(heard);
-      if (audible()) { if (!heard) { heard = true; state('speak', 'Speaking… tap the circle to interrupt'); speakWave(true); } }
+      if (audible()) { if (!heard) { heard = true; state('speak', 'Speaking… tap the circle to interrupt'); speakWave(true); reveal(); } }
       else if (heard) { speakWave(false); return ok(true); }
       else if (performance.now() - t0 > limit) return ok(false);
       setTimeout(f, 150); }; setTimeout(f, 60); }); }
@@ -278,7 +290,25 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   }
   const voiceNote = () => { const n = natural(); return n.state === 'loading' ? `The voice is getting ready (${Math.round(n.progress * 100)}%). Answers are on screen until then.` : n.state === 'failed' ? 'The voice couldn’t load here, so answers are on screen.' : 'Answers are on screen. Listening again…'; };
   if (!vcfg().key && natural().state !== 'ready') prepare().catch(() => {});
-  re.textContent = greet;
-  voice(greet, true).then(() => { speakWave(false); if (T && !asked && !['listen', 'muted', 'type'].includes(el.dataset.st)) listen(); });
+  reply(greet);
+  if (ex) { const p = document.createElement('p'); p.className = 'tk-tip'; p.textContent = ex; log.appendChild(p); }
+  voice(greet, true).then(() => { speakWave(false); flush(); if (T && !asked && !['listen', 'muted', 'type'].includes(el.dataset.st)) listen(); });
 }
 export const closeTalk = () => T?.close();
+
+/* ------------------------------------------------------------------ small talk
+   What people say between asks on a call ("okay", "thanks", "hi", "hmm"): answered like a person would, never with
+   the list of everything the crew can do. Returns a short reply, or '' when it's a real ask. ctx.ev names the event. */
+export function smallTalk(q, ctx = {}) {
+  const t = String(q || '').toLowerCase().replace(/[.!?,]+/g, ' ').replace(/\s+/g, ' ').trim(), ev = ctx.ev ? ` for ${ctx.ev}` : '';
+  if (!t) return '';
+  if (/^(hi|hello|hey|hiya|yo|good (morning|afternoon|evening))( there)?( bella| conductor| crew| team)?$/.test(t)) return `Hi. What should we work on${ev}? I can tell you what needs you, or get something made.`;
+  if (/^(how are you|how's it going|how are things|what's up|whats up)( today)?$/.test(t)) return `All good, and the crew is on it. What do you need${ev}?`;
+  if (/^(thanks|thank you|thx|cheers|great thanks|perfect thanks|thanks a lot|thank you so much)$/.test(t)) return 'Anytime. Anything else?';
+  if (/^(no|nope|not now|never ?mind|cancel|forget it|no thanks|nothing)$/.test(t)) return 'No problem, nothing changes. Say what you need whenever you’re ready.';
+  if (/^(wait|hold on|one sec(ond)?|hmm+|um+|uh+|mm+|let me think|give me a (sec|second|minute))$/.test(t)) return 'Take your time. I’m listening.';
+  if (/^(ok|okay|ok cool|okay cool|alright|all right|cool|great|nice|perfect|got it|i see|right|sounds good|good|awesome|yes|yeah|yep|sure)$/.test(t)) return ctx.next ? `Okay. ${ctx.next}` : `Okay. What’s next${ev}? You can ask what needs you, or have me post an approved piece.`;
+  if (/^(who are you|what are you|what can you do|what do you do|what can i (ask|say)|help)$/.test(t)) return `I’m ${ctx.name || 'the Conductor'}. ${ctx.can || 'I run the crew: I tell you what needs you, post approved pieces, brief RASA’s creative team, move ad budgets and answer from your documents.'} Where should we start?`;
+  if (/^(can you hear me|are you there|hello\?|testing|test|is this working)$/.test(t)) return 'I hear you. Go ahead.';
+  return '';
+}

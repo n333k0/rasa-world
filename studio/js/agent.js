@@ -1,11 +1,12 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
-import { isHQ } from './accounts.js?v=23';
-import { assist, JOURNEY, journey } from './assist.js?v=23';
-import { S, save, log, ev, nextId, emit } from './store.js?v=23';
-import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=23';
-import { adapters } from './connectors.js?v=23';
-import { money, num, pct, day, esc } from './ui.js?v=23';
+import { isHQ } from './accounts.js?v=24';
+import { assist, JOURNEY, journey } from './assist.js?v=24';
+import { S, save, log, ev, nextId, emit } from './store.js?v=24';
+import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=24';
+import { adapters } from './connectors.js?v=24';
+import { smallTalk } from './talk.js?v=24';
+import { money, num, pct, day, esc } from './ui.js?v=24';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -63,8 +64,10 @@ export async function conduct(text, ui) {
   if (/\b(change|edit|add|remove|rename|customi[sz]e|redesign|hide|move|delete|turn off|turn on)\b.*\b(menu|page|screen|platform|app|dashboard|layout|colou?rs?|theme|button|tab|feature|settings|logo|sidebar|navigation|role|permission)s?\b/i.test(text)) {
     return ui.say(`I work with your data: I can find things, add and update events and briefs, brief sites, ads and content, and draft plans and reports.<br>I can’t change the app itself. ${isHQ() ? 'You do that in Settings, and platform configuration is admin only.' : 'You choose your own home and shortcuts in Settings; the rest is set by your RASA team.'}`, [['Open Settings', '#/settings']]);
   }
+  const st = smallTalk(text, { next: 'What’s next? You can ask what’s waiting for your OK, or start something new.', name: isHQ() ? 'the Conductor' : 'your Studio crew', can: isHQ() ? 'I plan events, chase approvals, brief the site, ads and content, set up partner activations and pull reports.' : 'I tell you where your events stand, what needs your OK, and brief anything new to your RASA team.' }); if (st) return ui.say(esc(st));
   if (!isHQ()) return assist(text, ui);
   const t = ' ' + text.toLowerCase() + ' ';
+  if (status(t, ui)) return;
   if (JOURNEY.test(t) && journey(t, S.events, ui)) return;
   const intent = INTENTS.find(i => i.test(t));
   // a configured cloud model gets the first word; the local crew still does the work it can verify
@@ -90,6 +93,36 @@ export async function conduct(text, ui) {
   card.done();
   if (job.outro) ui.say(job.outro, job.actions);
   emit('data');
+}
+
+// questions about where things stand are answered from the events, never turned into a new plan
+const STATUS = /\b(how('?s| is| are)\b.*\b(going|tracking|doing|looking|shaping up|performing|pacing)|status|where (are|do) we stand|catch me up|update me|update on|brief me on|state of)\b/;
+const evName = e => e.name.split(':')[0];
+export function status(t, ui, evs = S.events) {
+  const assetQ = /\b(assets?|pieces|cuts)\b/.test(t) && /\b(ready|approved|have|got|which|what)\b/.test(t) && !has(t, 'make', 'create', 'brief');
+  if (!STATUS.test(t) && !assetQ) return false;
+  if (!evs.length) return false;
+  const f = findEvent(t), e = (f && evs.includes(f) ? f : null) || evs.find(x => x.id === 'e1') || evs.find(x => x.stage !== 'done') || evs[0];
+  const ok = (S.assets || []).filter(a => a.ev === e.id && a.state === 'approved'), rv = (S.assets || []).filter(a => a.ev === e.id && a.state !== 'approved'),
+    ps = (S.posts || []).filter(p => p.ev === e.id && p.state === 'scheduled'), ap = S.approvals.filter(a => a.ev === e.id && a.state === 'waiting');
+  const producer = { name: AG.producer.name, icon: AG.producer.icon }, promoter = { name: AG.promoter.name, icon: AG.promoter.icon };
+  if (assetQ) {
+    ui.say(`${ok.length ? `${ok.length} piece${ok.length === 1 ? '' : 's'} ready for ${esc(evName(e))}:<ul>${ok.slice(0, 5).map(a => `<li>${esc(a.name)}</li>`).join('')}</ul>` : `Nothing approved yet for ${esc(evName(e))}.`}${rv.length ? `${rv.length} more ${rv.length === 1 ? 'is' : 'are'} with you or the team for review. ` : ''}Each piece comes cut for Stories, the feed and YouTube.`,
+      [['Open Assets', `#/assets/${e.id}`], ...(rv.length ? [['Review creative', '#/review']] : [])], 'crew', false, promoter);
+    return true;
+  }
+  if (has(t, ' ads', ' ad ', 'campaign')) {
+    const live = evs.filter(x => x.stage !== 'done' && x.budget).slice(0, 4);
+    ui.say(`Ads are briefed to RASA’s team and run once you approve them. Where each one stands:<ul>${live.map(x => { const p = (S.promo || { e2: { ads: 'review' }, o1: { ads: 'approved' } })[x.id] || {}; return `<li><b>${esc(evName(x))}</b>: ${p.ads === 'live' ? 'live' : p.ads === 'approved' ? 'approved, going live' : p.ads === 'review' ? 'drafts waiting for your review' : p.ads === 'brief' ? 'with the team' : 'not briefed yet'}</li>`; }).join('')}</ul>Pacing and cost per result are in Insights once they run.`,
+      [['Open Promote', '#/promote'], ['Open Insights', '#/insights']], 'crew', false, promoter);
+    return true;
+  }
+  const d = Math.round((Date.parse(e.date) - Date.parse('2026-12-16')) / 864e5), o = e.outcome;
+  const when = e.stage === 'done' ? 'wrapped' : e.stage === 'live' ? 'live tonight' : d > 0 ? `${d} day${d === 1 ? '' : 's'} out` : 'today';
+  const next = ap.length ? `${ap.length} decision${ap.length === 1 ? '' : 's'} wait${ap.length === 1 ? 's' : ''} on you, starting with ${esc(ap[0].title)}` : e.next ? esc(e.next) : 'nothing is blocked';
+  ui.say(`<b>${esc(e.name)}</b>, ${esc(e.city || '')}: ${when}, in the ${esc(e.stage)} stage.<ul>${o ? `<li>${esc(o.label)}: ${o.now ? `<b>${num(o.now)}</b> of ${num(o.target)}` : `goal ${num(o.target)}, counted from the first invites`}</li>` : ''}${e.budget ? `<li>Budget: ${e.spent ? `${money(e.spent)} of ${money(e.budget)} spent` : `${money(e.budget)}, nothing spent yet`}</li>` : ''}<li>${ok.length} asset${ok.length === 1 ? '' : 's'} ready${rv.length ? `, ${rv.length} in review` : ''}; ${ps.length} post${ps.length === 1 ? '' : 's'} scheduled</li></ul>Next: ${next}.`,
+    [['Open the event', `#/event/${e.id}/overview`], ...(ap.length ? [["What's waiting for approval?", 'ask']] : [])], 'crew', false, producer);
+  return true;
 }
 
 function fallback(text, ui) {

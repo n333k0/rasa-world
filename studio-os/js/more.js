@@ -1,9 +1,9 @@
 // More windows: Funnel, Sponsors, Finance, Goals and Calendar.
 // Sample numbers for the demo, worked out from each event so they stay consistent; the live product reads Tabulah, the ad
 // platforms and the site. Everything here is labelled “Sample data”.
-import { S, save, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, sample, toast, act, render } from './core.js?v=13';
-import { BUDGET_SPLIT } from './data.js?v=13';
-import { KINDS, D, propose } from './kinds.js?v=13';
+import { S, save, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, sample, toast, act, render } from './core.js?v=14';
+import { BUDGET_SPLIT } from './data.js?v=14';
+import { KINDS, D, propose } from './kinds.js?v=14';
 
 const open = (k, l) => `<button class="lnk" data-open="${k}">${esc(l)} ${ic('right')}</button>`;
 const empty = t => `<p class="empty">${esc(t)}</p>`;

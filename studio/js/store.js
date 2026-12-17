@@ -1,7 +1,8 @@
 // One store for the whole app: the event record and everything around it.
 // Saved in the browser so a demo keeps its state; a real build swaps this for the Studio API.
-import * as D from './data.js?v=23';
-import * as W from './world.js?v=23';
+import * as D from './data.js?v=24';
+import * as W from './world.js?v=24';
+import { SHOW } from './showcase.js?v=24';
 
 const KEY = 'rasa-studio-v3';
 const fresh = () => JSON.parse(JSON.stringify({
@@ -29,6 +30,17 @@ const topUp = (have, add) => { add.forEach(x => { if (!have.some(y => y.id === x
 function tabSplit(s) { ['a8', 'a10'].forEach(id => { const a = s.approvals.find(x => x.id === id), n = D.APPROVALS.find(x => x.id === id); if (a && n && a.kind === 'guests') Object.assign(a, { title: n.title, detail: n.detail, who: n.who, kind: n.kind }); }); s.agents.promoter = s.agents.promoter || 'draft'; const o = s.events.find(e => e.id === 'o2'); if (o) o.src = 'tabulah'; }
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.events) { if ((s.mig || 0) < 5) { topUp(s.approvals, D.APPROVALS); topUp(s.assets, W.ASSETS); s.mig = 5; } if (s.mig < 6) { tabSplit(s); s.mig = 6; } if (s.mig < 7) { topUp(s.events, D.EVENTS); s.mig = 7; } return s; } } catch (e) {} return { ...fresh(), mig: 7 }; }
 export const S = load();
+// chats start as real conversations with the crew (old test chats are cleared once), with what they changed:
+// the event made in chat, its approval, the log lines, and that event's promotion state
+if ((S.showV || 0) < 1) {
+  const cl = x => JSON.parse(JSON.stringify(x));
+  S.chats = cl(SHOW.chats); Object.values(S.chats).forEach(l => l.forEach((c, i) => { c.at = Date.now() - (i * 95 + 14) * 6e4; })); S.chatCur = { ...(S.chatCur || {}), ...cl(SHOW.chatCur) };
+  for (const [k, list] of Object.entries(SHOW.add)) { S[k] = S[k] || []; const have = new Set(S[k].map(x => x.id)); S[k].unshift(...cl(list).filter(x => !have.has(x.id))); }
+  for (const [k, list] of Object.entries(SHOW.pre)) if (Array.isArray(S[k])) S[k].unshift(...cl(list));
+  const made = new Set((SHOW.add.events || []).map(e => e.id));
+  for (const k of ['promo', 'run', 'glist']) for (const [id, v] of Object.entries(SHOW.keys[k] || {})) if (made.has(id)) { S[k] = S[k] || {}; S[k][id] = cl(v); }
+  S.seq = Math.max(S.seq || 0, 9100); S.showV = 1;
+}
 let t; export function save() { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 120); }
 export function reset() { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#/signin'; location.reload(); }
 

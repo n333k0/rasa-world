@@ -1,14 +1,15 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=13';
-import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=13';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=13';
-import { C, ask } from './conductor.js?v=13';
-import './tips.js?v=13';
-import './more.js?v=13';
-import { startTour, offerTour as offer } from './tour.js?v=13';
-import { hear, openTalk, plain } from '../../studio/js/talk.js?v=23';
-import { say as speak, hush, warm } from '../../studio/js/speak.js?v=23';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=14';
+import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=14';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=14';
+import { C, ask } from './conductor.js?v=14';
+import './tips.js?v=14';
+import './more.js?v=14';
+import { notesHtml, unread } from './apps.js?v=14';
+import { startTour, offerTour as offer } from './tour.js?v=14';
+import { hear, openTalk, plain } from '../../studio/js/talk.js?v=24';
+import { say as speak, hush, warm } from '../../studio/js/speak.js?v=24';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');
@@ -16,12 +17,13 @@ const phone = () => innerWidth < 760;
 const GAP = 22;
 
 export const LAYOUTS = {
-  today: { name: 'Today', k: ['today', 'needs', 'social', 'ads', 'sales'] },
-  plan: { name: 'Plan', k: ['event', 'budget', 'venues', 'talent', 'brain'] },
-  produce: { name: 'Produce', k: ['event', 'run', 'budget', 'needs', 'deliveries', 'activity'] },
-  marketing: { name: 'Marketing', k: ['funnel', 'creative', 'deliveries', 'social', 'ads', 'inbox'] },
+  // each phase of an event gets the windows that phase is about, most important first (top left)
+  today: { name: 'Today', k: ['today', 'needs', 'events', 'social', 'assets'] },
+  plan: { name: 'Plan', k: ['event', 'tasks', 'budget', 'venues', 'talent', 'timeline'] },
+  produce: { name: 'Produce', k: ['event', 'tasks', 'run', 'deliveries', 'assets', 'needs'] },
+  marketing: { name: 'Marketing', k: ['funnel', 'assets', 'social', 'ads', 'audience', 'inbox'] },
   showday: { name: 'Show day', k: ['run', 'sales', 'inbox', 'needs', 'activity'] },
-  wrap: { name: 'Wrap', k: ['dashboard', 'funnel', 'finance', 'sales', 'ads', 'brain'] },
+  wrap: { name: 'Wrap', k: ['reports', 'dashboard', 'funnel', 'finance', 'assets'] },
 };
 
 /* ================================================================== windows */
@@ -45,8 +47,8 @@ function slot(w) {
   const spots = ys.flatMap(y => xs.map(x => ({ x, y }))).filter(p => p.x + w.w <= R).sort((a, b) => a.y - b.y || a.x - b.x);
   return spots.find(p => !hit(p.x, p.y)) || { x: 0, y: S.wins.reduce((m, x) => Math.max(m, x.y + x.h), 0) + GAP };
 }
-function layout(name) { S.layout = name; S.wins = S.saved[name] ? JSON.parse(JSON.stringify(S.saved[name])) : arrange(LAYOUTS[name].k.filter(k => !hidden(k)).map(mk)); S.cam = { x: 24, y: 24, z: 1 }; if (S.view === 'focus') S.focus = S.wins[0]?.id; save(); render(); }
-const STAFF = ['apps', 'agents', 'dashboard', 'news', 'budget', 'guide', 'finance', 'sponsors'];
+function layout(name) { S.layout = name; S.cam.z = 1; S.wins = S.saved[name] ? JSON.parse(JSON.stringify(S.saved[name])) : arrange(LAYOUTS[name].k.filter(k => !hidden(k)).map(mk)); S.cam = { x: 24, y: 24, z: 1 }; if (S.view === 'focus') S.focus = S.wins[0]?.id; save(); render(); }
+const STAFF = ['apps', 'agents', 'dashboard', 'news', 'budget', 'guide', 'finance', 'sponsors', 'usage'];
 const hidden = k => me().role === 'client' && STAFF.includes(k);
 function openWin(k, quiet) {
   if (hidden(k)) { toast('That’s run by RASA’s team. Ask in the chat if you need something from it.'); return; }
@@ -54,8 +56,9 @@ function openWin(k, quiet) {
   if (!w) { w = mk(k); Object.assign(w, slot(w)); S.wins.push(w); }
   w.z = ++top; if (S.view === 'chat' && !quiet && !phone()) S.view = 'space';
   if (phone() || S.view === 'focus') { S.focus = w.id; if (phone()) S.view = 'focus'; }
-  else if (S.view === 'space' && !quiet) { const z = S.cam.z; S.cam.x = Math.min(24, -(w.x * z) + 40); S.cam.y = Math.min(24, -(w.y * z) + 24); }
-  save(); render(); setTimeout(() => document.querySelector(`[data-w="${w.id}"]`)?.classList.add('flash'), 30);
+  else if (S.view === 'space' && !quiet) { const W = space.clientWidth, H = space.clientHeight - 140; S.cam.z = 1;
+    S.cam.x = Math.round((W - w.w) / 2 - w.x); S.cam.y = Math.round(w.h < H ? (H - w.h) / 2 - w.y : 24 - w.y); glide(); }
+  save(); render(); setTimeout(() => { const n = document.querySelector(`[data-w="${w.id}"]`); n?.classList.add('flash'); if (!quiet && (S.view === 'grid' || S.view === 'page')) n?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
 }
 window.__os = { openWin, layout, LAYOUTS, showAnswer, switchUser: id => switchUser(id), setView: v => setView(v), tray: on => openTray(on) };
 
@@ -91,7 +94,7 @@ function wins() {
   });
   if (S.view === 'grid') bento();
   // focus view: a strip of the other windows to jump between
-  $('#strip').innerHTML = S.view === 'focus' ? `<button class="back" data-view="space">${ic('grid')}<span>All windows</span></button>` + S.wins.map(w => `<button class="${w.id === (S.focus || S.wins[0]?.id) ? 'on' : ''}" data-fw="${w.id}">${ic(KINDS[w.k].i)}<span>${esc(KINDS[w.k].t)}</span></button>`).join('') + `<button data-act="add-menu" class="add">${ic('plus')}</button>` : '';
+  $('#strip').innerHTML = S.view === 'page' ? S.wins.map(w => `<button data-pg="${w.id}">${ic(KINDS[w.k].i)}<span>${esc(KINDS[w.k].t)}</span></button>`).join('') + `<button data-act="add-menu" class="add">${ic('plus')}</button>` : S.view === 'focus' ? `<button class="back" data-view="space">${ic('grid')}<span>All windows</span></button>` + S.wins.map(w => `<button class="${w.id === (S.focus || S.wins[0]?.id) ? 'on' : ''}" data-fw="${w.id}">${ic(KINDS[w.k].i)}<span>${esc(KINDS[w.k].t)}</span></button>`).join('') + `<button data-act="add-menu" class="add">${ic('plus')}</button>` : '';
 }
 /* Grid view as a bento board: each block is as tall as what's in it (up to a cap, then it scrolls), wide windows take
    two columns when there's room, and the board packs the gaps, so it reflows whenever a window opens, closes or grows. */
@@ -101,30 +104,40 @@ function bento() {
   const ns = [...plane.querySelectorAll('.win')]; if (!ns.length) return;
   const cols = Math.max(1, getComputedStyle(plane).gridTemplateColumns.split(' ').filter(Boolean).length);
   const tall = Math.round(Math.max(420, Math.min(620, innerHeight * .64))), short = Math.round(tall * .64);
-  ns.forEach(n => { const k = n.dataset.k, wide = BIG.has(k) && cols >= 3; n.style.gridColumnEnd = `span ${Math.min(cols, wide ? 2 : 1)}`; n.style.height = 'auto'; });
-  ns.forEach(n => { const cap = BIG.has(n.dataset.k) || TALL.has(n.dataset.k) ? tall : short, h = Math.round(Math.min(cap, Math.max(200, n.offsetHeight))); n.style.height = h + 'px'; n.style.gridRowEnd = `span ${h + BGAP}`; });
+  const own = n => S.wins.find(x => x.id === n.dataset.w) || {}; // a block you resized keeps your size
+  ns.forEach(n => { const k = n.dataset.k, o = own(n), wide = BIG.has(k) && cols >= 3; n.style.gridColumnEnd = `span ${Math.min(cols, o.gs || (wide ? 2 : 1))}`; n.style.height = o.gh ? o.gh + 'px' : 'auto'; });
+  ns.forEach(n => { const o = own(n), cap = BIG.has(n.dataset.k) || TALL.has(n.dataset.k) ? tall : short, h = o.gh || Math.round(Math.min(cap, Math.max(200, n.offsetHeight))); n.style.height = h + 'px'; n.style.gridRowEnd = `span ${h + BGAP}`; });
 }
 let bentoT = 0; const bentoSoon = () => { clearTimeout(bentoT); bentoT = setTimeout(bento, 60); };
 addEventListener('resize', bentoSoon);
 plane.addEventListener('load', bentoSoon, true); // images arriving change a block's height
-function cam() { plane.style.transform = S.view === 'space' ? `translate(${S.cam.x}px,${S.cam.y}px) scale(${S.cam.z})` : ''; $('#zoomv').textContent = Math.round(S.cam.z * 100) + '%'; }
+function glide() { plane.classList.add('glide'); clearTimeout(glide.t); glide.t = setTimeout(() => plane.classList.remove('glide'), 520); }
+function cam() { plane.style.transform = S.view === 'space' ? `translate(${S.cam.x}px,${S.cam.y}px) scale(${S.cam.z})` : ''; const zv = $('#zoomv'); zv.textContent = Math.round(S.cam.z * 100) + '%'; zv.classList.toggle('off', Math.abs(S.cam.z - 1) > .004); }
 
 function topbar() {
   const w = ws(), e = cur(), n = mine(S.needs).filter(x => !x.state || x.state === 'open').length;
   $('#wsb').innerHTML = `<img src="${w.img}" alt=""><span><b>${esc(w.name)}</b><small>${esc(w.sub)}</small></span>${ic('down')}`;
   $('#evsel').innerHTML = evs().map(x => `<option value="${x.id}"${x.id === e?.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
   document.querySelectorAll('#views [data-view], #tabs [data-view], #rail [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === S.view));
-  $('#laysel').innerHTML = `<option value="" disabled${LAYOUTS[S.layout] || S.saved[S.layout] ? '' : ' selected'}>Layout</option>` + Object.entries(LAYOUTS).map(([k, l]) => `<option value="${k}"${S.layout === k ? ' selected' : ''}>${esc(l.name)}</option>`).join('') + Object.keys(S.saved).filter(k => !LAYOUTS[k]).map(k => `<option value="${esc(k)}"${S.layout === k ? ' selected' : ''}>${esc(k)}</option>`).join('') + `<option value="__save">Save this layout…</option>`;
+  $('#laysel').innerHTML = `<option value="" disabled${LAYOUTS[S.layout] || S.saved[S.layout] ? '' : ' selected'}>Your own</option>` + Object.entries(LAYOUTS).map(([k, l]) => `<option value="${k}"${S.layout === k ? ' selected' : ''}>${esc(l.name)}</option>`).join('') + Object.keys(S.saved).filter(k => !LAYOUTS[k]).map(k => `<option value="${esc(k)}"${S.layout === k ? ' selected' : ''}>${esc(k)}</option>`).join('') + `<option value="__save">Save this layout…</option>`;
   const u = me(); $('#meb').innerHTML = avatar(u); $('#meb').dataset.tip = `${u.name} · ${ROLES[u.role][0]}`;
   document.querySelectorAll('.ncount').forEach(b => { b.textContent = n || ''; b.hidden = !n; });
 }
 // the rail: Work and Chat light up for the view you're in; a window that's open gets a small dot, not a pressed look
-function railR() { document.querySelectorAll('#rail [data-open]').forEach(b => b.classList.toggle('open', S.wins.some(w => w.k === b.dataset.open))); const wk = $('#rail .rv-work'); wk && wk.classList.toggle('on', ['space', 'grid', 'focus', 'list'].includes(S.view)); }
+// the rail lists every window, in sections, and scrolls between Chat and your profile: one tap opens any of them
+let railFor = '';
+function railApps() { const key = me().role; if (railFor === key) return; railFor = key;
+  $('#rapps').innerHTML = [['', ['guide']], ...GROUPS].map(([g, ks]) => { const list = ks.filter(k => KINDS[k] && !hidden(k) && k !== 'settings' && (g || k === 'guide') && !(g && k === 'guide')); return list.length ? (g ? `<small class="rg">${esc(g)}</small>` : '') + list.map(k => `<button data-open="${k}" data-tip="${esc(KINDS[k].t)}"><svg class="i"><use href="#i-${KINDS[k].i}"/></svg><span>${esc(KINDS[k].t)}</span></button>`).join('') : ''; }).join(''); }
+function railR() { railApps(); document.querySelectorAll('#rail [data-open]').forEach(b => b.classList.toggle('open', S.wins.some(w => w.k === b.dataset.open))); const wk = $('#rail .rv-work'); wk && wk.classList.toggle('on', ['space', 'grid', 'focus', 'list'].includes(S.view)); }
 
 /* ================================================================== tray: Needs you */
 function tray() {
   const list = mine(S.needs).filter(n => !n.state || n.state === 'open');
-  $('#trayb').innerHTML = list.map(needCard).join('') || `<div class="calm">${ic('check')}<b>Nothing needs you.</b><small>Agents keep working inside your limits.</small></div>`;
+  const t = D.trayTab || 'needs', u = unread();
+  $('#traytabs').innerHTML = `<button class="${t === 'needs' ? 'on' : ''}" data-act="tray-tab" data-k="needs">Needs you${list.length ? ` · ${list.length}` : ''}</button><button class="${t === 'updates' ? 'on' : ''}" data-act="tray-tab" data-k="updates">Updates${u ? ` · ${u}` : ''}</button>`;
+  $('#traynote').textContent = t === 'needs' ? 'Anything that posts, sends or spends. You see exactly what happens; it runs once.' : 'What happened: deliveries, comments, alerts, milestones, news and agents. Tap one to go there.';
+  $('#trayb').innerHTML = t === 'updates' ? notesHtml() : list.map(needCard).join('') || `<div class="calm">${ic('check')}<b>Nothing needs you.</b><small>Agents keep working inside your limits.</small></div>`;
+  document.querySelectorAll('.bell').forEach(b => b.classList.toggle('unr', !!u));
 }
 const openTray = on => { document.documentElement.classList.toggle('tray-on', on); };
 
@@ -187,7 +200,7 @@ act('c-mic', () => {
 });
 act('c-talk', () => {
   if (dict) dictStop(false);
-  openTalk({ title: 'Talking with the Conductor', greet: 'Hi. Ask about your events, or tell the crew what to do. For example: make a teaser video for the launch.',
+  openTalk({ title: 'Talking with the Conductor', greet: 'Hi, I’m listening.', try: 'Try “make a teaser video for the launch”, “how are the ads doing?” or “what needs me?”',
     ask: async q => { ask(q); const m = [...msgs()].reverse().find(x => x.who !== 'me'); return m ? replyText(m) : 'Done.'; } });
 });
 const grow = () => { const t = $('#cin'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, innerWidth < 760 ? Math.round(innerHeight * .34) : 140) + 'px'; };
@@ -205,6 +218,7 @@ document.addEventListener('click', e => {
   const v = t.closest('[data-view]'); if (v) { setView(v.dataset.view); return; }
   const md = t.closest('[data-mode]'); if (md) { C.mode = md.dataset.mode; chat(); $('#cin').focus(); return; }
   const fw = t.closest('[data-fw]'); if (fw) { S.focus = fw.dataset.fw; setView('focus'); return; }
+  const pg = t.closest('[data-pg]'); if (pg) { document.querySelector(`[data-w="${pg.dataset.pg}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   const evb = t.closest('[data-ev]'); if (evb) { S.ev = evb.dataset.ev; openWin('event'); return; }
   const wsb = t.closest('[data-ws]'); if (wsb) { S.ws = wsb.dataset.ws; S.ev = null; S.ev = cur()?.id; closeMenus(); save(); render(); toast('Workspace: ' + ws().name); return; }
   const wa = t.closest('[data-wa]'); if (wa) { winAct(wa.dataset.wa, wa.closest('[data-w]').dataset.w, wa); return; }
@@ -226,7 +240,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && dict) { dictStop(false); return; }
   if (e.key === 'Escape') { openTray(false); closeMenus(); $('#ans').hidden = true; hush(); }
 });
-function setView(v) { S.view = phone() && (v === 'space' || v === 'grid') ? 'list' : v; if (v === 'focus' && !S.focus) S.focus = S.wins[0]?.id; save(); render(); if (v === 'chat') setTimeout(() => $('#cin').focus(), 50); }
+function setView(v) { S.view = phone() && (v === 'space' || v === 'grid' || v === 'page') ? 'list' : v; if (v === 'focus' && !S.focus) S.focus = S.wins[0]?.id; save(); render(); if (v === 'chat') setTimeout(() => $('#cin').focus(), 50); }
 function winAct(a, id, btn) {
   const w = S.wins.find(x => x.id === id); if (!w) return;
   if (a === 'close') { S.wins = S.wins.filter(x => x.id !== id); if (S.focus === id) S.focus = S.wins[0]?.id; if (phone() && S.view === 'focus') S.view = 'list'; save(); render(); return; }
@@ -297,14 +311,24 @@ function allowed(name, change) {
 }
 function closeMenus() { document.querySelectorAll('.menu').forEach(m => m.remove()); }
 act('ws-menu', el => { closeMenus(); const m = document.createElement('div'); m.className = 'menu wsm'; m.innerHTML = `<small class="mono muted">Workspaces</small>` + WORKSPACES.filter(w => wsOk(w.id)).map(w => `<button data-ws="${w.id}" class="${w.id === S.ws ? 'on' : ''}"><img src="${w.img}" alt=""><span><b>${esc(w.name)}</b><small>${esc(w.sub)}</small></span></button>`).join(''); el.parentElement.appendChild(m); });
-act('add-menu', el => { closeMenus(); const m = document.createElement('div'); m.className = 'menu addm'; m.id = 'addm'; m.innerHTML = `<small class="mono muted">Open a window</small><div class="ag3">` + Object.entries(KINDS).filter(([k]) => !hidden(k)).map(([k, K]) => `<button data-open="${k}">${ic(K.i)}<span>${esc(K.t)}</span></button>`).join('') + '</div>'; document.body.appendChild(m); });
+// the + menu, in sections, so forty windows stay findable
+const GROUPS = [['Events', ['today', 'events', 'event', 'timeline', 'calendar', 'run', 'venues', 'talent']], ['Content', ['assets', 'creative', 'deliveries', 'social', 'inbox']], ['Growth', ['funnel', 'ads', 'audience', 'sales', 'sponsors']],
+  ['Money and results', ['budget', 'finance', 'dashboard', 'reports', 'goals']], ['Team and work', ['needs', 'tasks', 'team', 'playbooks', 'activity']], ['System', ['brain', 'agents', 'apps', 'news', 'usage', 'guide', 'settings']]];
+act('add-menu', el => { closeMenus(); const m = document.createElement('div'); m.className = 'menu addm'; m.id = 'addm'; const seen = new Set(GROUPS.flatMap(g => g[1]));
+  const groups = [...GROUPS, ['More', Object.keys(KINDS).filter(k => !seen.has(k))]];
+  m.innerHTML = `<small class="mono muted">Open a window</small>` + groups.map(([g, ks]) => { const list = ks.filter(k => KINDS[k] && !hidden(k)); return list.length ? `<h6>${esc(g)}</h6><div class="ag3">${list.map(k => `<button data-open="${k}">${ic(KINDS[k].i)}<span>${esc(KINDS[k].t)}</span></button>`).join('')}</div>` : ''; }).join(''); document.body.appendChild(m); });
 act('tray', () => openTray(!document.documentElement.classList.contains('tray-on')));
 act('tray-x', () => openTray(false));
+act('tray-tab', el => { D.trayTab = el.dataset.k; tray(); });
+act('tray-needs', () => { D.trayTab = 'needs'; tray(); openTray(true); });
 act('share-all', el => { closeMenus(); const m = shareMenu('board'); m.classList.add('shb'); document.body.appendChild(m); const r = el.getBoundingClientRect(); m.style.top = (r.bottom + 10) + 'px'; m.style.right = Math.max(12, innerWidth - r.right) + 'px'; });
 act('reset', () => { if (confirm('Reset the demo? Your changes in this browser are cleared.')) reset(); });
-act('zoom-in', () => zoomBy(1.15)); act('zoom-out', () => zoomBy(1 / 1.15));
+const ZS = [.35, .5, .67, .8, 1, 1.25, 1.5];
+act('zoom-in', () => { const z = S.cam.z, n = ZS.find(v => v > z + .01) || 1.5; glide(); zoomBy(n / z); });
+act('zoom-out', () => { const z = S.cam.z, n = [...ZS].reverse().find(v => v < z - .01) || .35; glide(); zoomBy(n / z); });
+act('zoom-100', () => { glide(); zoomBy(1 / S.cam.z); });
 act('tour', () => startTour()); act('tour-play', () => startTour(true));
-act('fit', () => fit()); act('tidy', () => { arrange(S.wins); S.cam = { x: 24, y: 24, z: S.cam.z }; save(); render(); toast('Tidied.'); });
+act('fit', () => { glide(); fit(); toast(`Zoomed to ${Math.round(S.cam.z * 100)}% to show every window.`); }); act('tidy', () => { arrange(S.wins); S.cam = { x: 24, y: 24, z: S.cam.z }; glide(); save(); render(); toast('Lined up in rows, nothing overlapping.'); });
 
 /* ================================================================== look and feel: theme and background */
 const BOARD_BG = { today: 'bg-home', plan: 'bg-venues', produce: 'bg-crew', marketing: 'bg-audience', showday: 'bg-live', wrap: 'bg-insights' };
@@ -323,7 +347,7 @@ function theme() {
 setInterval(() => { if (S.bg === 'cycle' && !document.hidden) { cyc++; theme(); } }, 30000);
 
 /* ================================================================== canvas: pan, zoom, drag, resize */
-function zoomBy(f, cx = space.clientWidth / 2, cy = space.clientHeight / 2) { const z = S.cam.z, nz = Math.max(.35, Math.min(1.5, z * f)); S.cam.x = cx - (cx - S.cam.x) * nz / z; S.cam.y = cy - (cy - S.cam.y) * nz / z; S.cam.z = nz; cam(); saveSoon(); }
+function zoomBy(f, cx = space.clientWidth / 2, cy = space.clientHeight / 2) { const z = S.cam.z; let nz = Math.max(.35, Math.min(1.5, z * f)); if (Math.abs(nz - 1) < .025) nz = 1; S.cam.x = cx - (cx - S.cam.x) * nz / z; S.cam.y = cy - (cy - S.cam.y) * nz / z; S.cam.z = nz; cam(); saveSoon(); }
 function fit() { if (!S.wins.length) return; const x0 = Math.min(...S.wins.map(w => w.x)), y0 = Math.min(...S.wins.map(w => w.y)), x1 = Math.max(...S.wins.map(w => w.x + w.w)), y1 = Math.max(...S.wins.map(w => w.y + w.h));
   const z = Math.max(.35, Math.min(1, (space.clientWidth - 60) / (x1 - x0), (space.clientHeight - 150) / (y1 - y0))); S.cam = { z, x: (space.clientWidth - (x1 - x0) * z) / 2 - x0 * z, y: 24 - y0 * z }; cam(); saveSoon(); }
 let st; const saveSoon = () => { clearTimeout(st); st = setTimeout(save, 300); };
@@ -367,10 +391,37 @@ addEventListener('click', e => { if (downAt && Math.hypot(e.clientX - downAt.x, 
 const end = () => { pend = null; if (!drag) return; if (drag.w) { const sn = v => Math.round(v / 8) * 8; drag.w.x = sn(drag.w.x); drag.w.y = sn(drag.w.y); drag.n.style.left = drag.w.x + 'px'; drag.n.style.top = drag.w.y + 'px'; drag.n.classList.remove('lift'); } drag = null; space.classList.remove('panning'); save(); };
 space.addEventListener('pointerup', end); space.addEventListener('pointercancel', end);
 
+/* Grid: drag a block anywhere that isn't a control to move it, the others make room; pull the corner to resize it
+   (the width snaps to columns). The order and sizes are kept. */
+let gd = null;
+space.addEventListener('pointerdown', e => {
+  if (S.view !== 'grid' || e.button !== 0) return; const n = e.target.closest('.win'); if (!n) return;
+  const w = S.wins.find(x => x.id === n.dataset.w); if (!w) return;
+  if (e.target.closest('.wr')) { gd = { t: 'size', n, w, sx: e.clientX, sy: e.clientY, ow: n.offsetWidth, oh: n.offsetHeight }; space.setPointerCapture(e.pointerId); e.preventDefault(); return; }
+  if (e.target.closest('button, a, input, select, textarea, label, [contenteditable]')) return;
+  const b = e.target.closest('.wb'); if (b && e.target === b && e.offsetX >= b.clientWidth) return; // its scrollbar
+  if (e.pointerType === 'touch' && !e.target.closest('.wh')) return;
+  const r = n.getBoundingClientRect(); gd = { t: 'pend', n, w, sx: e.clientX, sy: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, id: e.pointerId };
+});
+space.addEventListener('pointermove', e => {
+  if (!gd) return;
+  if (gd.t === 'pend') { if (Math.hypot(e.clientX - gd.sx, e.clientY - gd.sy) < 6) return; gd.t = 'move'; gd.n.classList.add('lift', 'gdrag'); try { space.setPointerCapture(gd.id); } catch {} getSelection()?.removeAllRanges(); }
+  e.preventDefault();
+  if (gd.t === 'size') { const cols = Math.max(1, getComputedStyle(plane).gridTemplateColumns.split(' ').filter(Boolean).length), cw = (plane.clientWidth + 16) / cols;
+    gd.w.gs = Math.max(1, Math.min(cols, Math.round((gd.ow + e.clientX - gd.sx + 16) / cw))); gd.w.gh = Math.max(200, Math.round(gd.oh + e.clientY - gd.sy));
+    gd.n.style.gridColumnEnd = `span ${gd.w.gs}`; gd.n.style.height = gd.w.gh + 'px'; gd.n.style.gridRowEnd = `span ${gd.w.gh + BGAP}`; return; }
+  const n = gd.n; n.style.transform = ''; const under = document.elementFromPoint(e.clientX, e.clientY)?.closest('.win');
+  if (under && under !== n) { const a = S.wins.indexOf(gd.w), b = S.wins.findIndex(x => x.id === under.dataset.w); if (a > -1 && b > -1) { S.wins.splice(a, 1); S.wins.splice(b, 0, gd.w); S.wins.forEach((x, i) => { const m = plane.querySelector(`[data-w="${x.id}"]`); if (m) m.style.order = i; }); } }
+  const base = n.getBoundingClientRect(); n.style.transform = `translate(${Math.round(e.clientX - gd.gx - base.left)}px,${Math.round(e.clientY - gd.gy - base.top)}px)`;
+  const sr = space.getBoundingClientRect(); if (e.clientY > sr.bottom - 70) space.scrollTop += 14; else if (e.clientY < sr.top + 40) space.scrollTop -= 14;
+});
+const gend = () => { if (!gd) return; const n = gd.n, moved = gd.t !== 'pend'; n.style.transform = ''; n.classList.remove('lift', 'gdrag'); gd = null; if (moved) { save(); bento(); } };
+space.addEventListener('pointerup', gend); space.addEventListener('pointercancel', gend);
+
 /* ================================================================== boot */
 let pw = phone();
-addEventListener('resize', () => { if (phone() !== pw) { pw = phone(); if (pw && (S.view === 'space' || S.view === 'grid')) S.view = 'list'; if (!pw && S.view === 'list') S.view = 'space'; render(); } });
-if (phone() && (S.view === 'space' || S.view === 'grid')) S.view = 'list';
+addEventListener('resize', () => { if (phone() !== pw) { pw = phone(); if (pw && (S.view === 'space' || S.view === 'grid' || S.view === 'page')) S.view = 'list'; if (!pw && S.view === 'list') S.view = 'space'; render(); } });
+if (phone() && (S.view === 'space' || S.view === 'grid' || S.view === 'page')) S.view = 'list';
 if (!phone() && S.view === 'list') S.view = 'space';
 if (!S.wins) layout(S.layout || 'today');
 openShared(); render();

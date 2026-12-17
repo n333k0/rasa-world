@@ -1,12 +1,12 @@
 // Documents you can open and read, not just a button that says they exist: the brief, the plan and budget,
 // the contract, invoices, files, the guest list, the invitation, the RSVP page and the results.
 // They are drawn from the event's own data, so what you read matches the numbers on the page. Sample content says so.
-import { S, save, ev, nextId, clock } from './store.js?v=23';
-import { me, nameOf, isHQ, acctId, kind, trail, canWrite } from './accounts.js?v=23';
-import { VENUES } from './data.js?v=23';
-import { MODULES } from './world.js?v=23';
-import { A, act, form, refresh } from './bus.js?v=23';
-import { $, esc, ic, money, num, day, daysTo, chip, toast, sents } from './ui.js?v=23';
+import { S, save, ev, nextId, clock } from './store.js?v=24';
+import { me, nameOf, isHQ, acctId, kind, trail, canWrite } from './accounts.js?v=24';
+import { VENUES } from './data.js?v=24';
+import { MODULES } from './world.js?v=24';
+import { A, act, form, refresh } from './bus.js?v=24';
+import { $, esc, ic, money, num, day, daysTo, chip, toast, sents } from './ui.js?v=24';
 
 /* ------------------------------------------------------------------ the sheet: one overlay for every document */
 export const demoTag = (t = 'Demo content') => `<span class="dtag">${ic('spark')}${esc(t)}</span>`;

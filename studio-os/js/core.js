@@ -1,5 +1,7 @@
 // State, helpers and the action registry. State lives in this browser only (localStorage), separate from Studio 1.
-import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS, TEAM, PERMS, MODELS, JOBS } from './data.js?v=13';
+import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS, TEAM, PERMS, MODELS, JOBS, im } from './data.js?v=14';
+import { piecesFor, postsFor } from '../../studio/js/adapt.js?v=24';
+import { SHOW } from './showcase.js?v=14';
 
 const KEY = 'rasa-os-v1';
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -18,6 +20,22 @@ if (Array.isArray(S.chat)) { if (S.chat.length) S.chats.neeko = [{ id: 'c0', tit
 delete S.pro;
 if (S.agents && !S.agents.scout) S.agents.scout = 'suggest';
 if (S.lookV !== 2) { S.theme = 'flat'; S.bg = 'aurora'; S.lookV = 2; } // everyone starts Flat over the Glow
+// every event has pieces and a week of posts in the demo (older saves get them too)
+function seed(S) {
+  EVENTS.filter(e => !e.org).forEach((e, i) => {
+    let mine = S.deliveries.filter(d => d.ev === e.id);
+    if (mine.length < 3 || !mine.some(d => d.state === 'approved')) { const have = new Set(mine.filter(d => d.state === 'approved').map(d => d.kind.split(' ')[0])); piecesFor(e, i).filter(p => !have.has(p.kind.split(' ')[0])).forEach((p, k) => S.deliveries.push({ id: `g${e.id}-${k}`, ev: e.id, ...p, img: im(p.img) })); mine = S.deliveries.filter(d => d.ev === e.id); }
+    if (!S.posts.some(p => p.ev === e.id)) postsFor(e, i).forEach((p, k) => { const ok = mine.filter(d => d.state === 'approved'), a = mine[p.piece] && mine[p.piece].state === 'approved' ? mine[p.piece] : ok[k % Math.max(1, ok.length)] || mine[0];
+      S.posts.push({ id: `gp${e.id}-${k}`, ev: e.id, ch: p.ch, asset: a?.id, caption: p.caption, at: p.at, state: p.state, ...(p.reach ? { reach: p.reach } : {}) }); });
+  });
+}
+if ((S.seedV || 0) < 13) { seed(S); S.seedV = 13; }
+// the owner's chats start as real conversations with the crew (old test chats are cleared once), with what they changed
+if ((S.showV || 0) < 1) {
+  S.chats.neeko = clone(SHOW.chats); S.chats.neeko.forEach((c, i) => { c.at = Date.now() - (i * 95 + 14) * 6e4; }); S.chatCur.neeko = SHOW.chats[0]?.id;
+  for (const k of ['needs', 'briefs', 'deliveries', 'posts']) { const have = new Set(S[k].map(x => x.id)); S[k].unshift(...clone(SHOW[k]).filter(x => !have.has(x.id))); }
+  S.receipts.unshift(...clone(SHOW.receipts)); S.n = Math.max(S.n || 0, 90100); S.showV = 1;
+}
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 export const reset = () => { localStorage.removeItem(KEY); location.reload(); };
 export const nid = p => p + (++S.n);

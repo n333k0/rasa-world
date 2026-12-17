@@ -941,3 +941,25 @@ button.pmt:hover{background:rgba(var(--w),.06)}
 .docx label.chk{display:flex}.docx label.btn{display:inline-flex}.docx .gtools label.chk{height:44px}
 .toasts{left:16px;right:16px;transform:none;width:auto;max-width:none}
 .ch{flex-wrap:wrap;row-gap:6px}.ch .dtag{max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* r24: Assets library */
+.libc{display:grid;text-decoration:none;color:inherit;overflow:hidden}.libc .libi{position:relative;aspect-ratio:4/3;background:#0b0a12;overflow:hidden}
+.libc .libi img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}.libc:hover .libi img{transform:scale(1.04)}
+.libc .libi .chip{position:absolute;left:12px;top:12px;backdrop-filter:blur(8px)}
+.libc b{display:block;font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.libc small{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12.5px;color:var(--c3)}.libc small .i{width:13px;height:13px}
+*{scrollbar-width:thin}
+
+/* ---------- r24: who does what, the models behind the crew (AI crew page) */
+.mdl .mflow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px;color:var(--c3)}
+.mdl .mflow span{padding:8px 12px;border-radius:12px;background:rgba(var(--w),.05);box-shadow:var(--r);font-size:13px;color:var(--c1)}
+.mdl .mflow span.on{background:var(--on);box-shadow:var(--ron)}.mdl .mflow small{display:block;font-size:11px;color:var(--c3);margin-top:2px}
+.mdl .mflow svg{width:14px;height:14px}
+.mdl .mjobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px 18px;margin:8px 0 4px}
+.mdl .mjob{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;color:var(--c2);padding:4px 0}
+.mdl .mjob span{min-width:0}.mdl .mjob select{width:auto;max-width:190px;flex:none;height:34px;font-size:12.5px}
+.mdl .mh{font:600 13px/1 var(--display);margin:16px 0 10px;color:var(--c2)}
+.mdl .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.mdl .mm{position:relative;display:grid;gap:3px;text-align:left;padding:12px 52px 12px 12px;border-radius:14px;background:rgba(var(--w),.04);box-shadow:var(--r);cursor:pointer}
+.mdl .mm b{font-weight:500;font-size:14px}.mdl .mm small{font-size:11.5px;color:var(--c3)}.mdl .mm em{font-style:normal;font-size:12px;color:var(--c2)}
+.mdl .mm .sw{position:absolute;top:12px;right:12px}.mdl .mm:not(.on){opacity:.62}
+.mdl .madd{gap:8px;margin-top:12px}.mdl .madd input{flex:1 1 220px;min-width:0}.mdl .madd select{width:auto}
+@media (max-width:640px){.mdl .mjobs{grid-template-columns:1fr}.mdl .mjob select{max-width:150px}}
