@@ -1,0 +1,1 @@
+{"d":14,"t":"Models and orchestration. The Conductor hands each ask to the right agent, and each job runs on the model you pick: a reasoning model for plans, a fast one for replies, a vision model for photos."}

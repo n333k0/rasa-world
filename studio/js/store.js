@@ -1,7 +1,7 @@
 // One store for the whole app: the event record and everything around it.
 // Saved in the browser so a demo keeps its state; a real build swaps this for the Studio API.
-import * as D from './data.js?v=18';
-import * as W from './world.js?v=18';
+import * as D from './data.js?v=19';
+import * as W from './world.js?v=19';
 
 const KEY = 'rasa-studio-v3';
 const fresh = () => JSON.parse(JSON.stringify({
@@ -27,7 +27,7 @@ const fresh = () => JSON.parse(JSON.stringify({
 const topUp = (have, add) => { add.forEach(x => { if (!have.some(y => y.id === x.id)) have.push(JSON.parse(JSON.stringify(x))); }); };
 // version 12: guest lists are Tabulah's, so those two approvals became production ones; the Promoter joined the crew
 function tabSplit(s) { ['a8', 'a10'].forEach(id => { const a = s.approvals.find(x => x.id === id), n = D.APPROVALS.find(x => x.id === id); if (a && n && a.kind === 'guests') Object.assign(a, { title: n.title, detail: n.detail, who: n.who, kind: n.kind }); }); s.agents.promoter = s.agents.promoter || 'draft'; const o = s.events.find(e => e.id === 'o2'); if (o) o.src = 'tabulah'; }
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.events) { if ((s.mig || 0) < 5) { topUp(s.approvals, D.APPROVALS); topUp(s.assets, W.ASSETS); s.mig = 5; } if (s.mig < 6) { tabSplit(s); s.mig = 6; } return s; } } catch (e) {} return { ...fresh(), mig: 6 }; }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.events) { if ((s.mig || 0) < 5) { topUp(s.approvals, D.APPROVALS); topUp(s.assets, W.ASSETS); s.mig = 5; } if (s.mig < 6) { tabSplit(s); s.mig = 6; } if (s.mig < 7) { topUp(s.events, D.EVENTS); s.mig = 7; } return s; } } catch (e) {} return { ...fresh(), mig: 7 }; }
 export const S = load();
 let t; export function save() { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 120); }
 export function reset() { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#/signin'; location.reload(); }

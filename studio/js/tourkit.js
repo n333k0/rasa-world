@@ -2,8 +2,10 @@
 // everything, a story, or "How do I…"), then a cursor walks the real app: it clicks, types and picks exactly as you would,
 // and the voice reads each step. Next/Back step by hand; Play runs on its own at the speed you pick. Esc or × ends it.
 // Each app gives it its steps, its tours, its "How do I" list and how to read and set the look (setupTour).
-import { say, hush as hush0, done, natural, onNatural, warm, unlock, prefetch } from './speak.js?v=18';
-const hush = () => hush0(true);
+import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=19';
+import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip } from './clips.js?v=19';
+const hush = () => { hush0(true); stopClip(); };
+const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg>';
 
 export const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 export const phone = () => innerWidth < 760;
@@ -76,7 +78,7 @@ function ui() {
   setInterval(() => { if (box.classList.contains('on') && !box.classList.contains('launch')) place(); }, 500);
   return box;
 }
-const vstate = () => { const n = natural(); return n.state === 'ready' ? 'Bella · ready' : n.state === 'loading' ? (n.progress > .98 ? 'Getting the voice ready…' : `Installing the voice · ${Math.round(n.progress * 100)}%`) : n.state === 'failed' ? 'The voice couldn’t load here' : 'Bella'; };
+const vstate = () => 'Bella, your guide';
 const seg = (name, list, on) => `<div class="tseg" role="group" aria-label="${name}">${list.map(([v, l]) => `<button data-tl${name}="${v}" class="${String(v) === String(on) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function onClick(e) {
   const t = e.target.closest('button, input'); if (!t) return; unlock();
@@ -87,14 +89,15 @@ function onClick(e) {
   if (d.go) return begin(d.go);
   if (t.id === 'tauto') { P.set('auto', t.checked ? '1' : '0'); return; }
   const a = d.t; if (!a) return;
-  if (a === 'x' || a === 'later') end();
+  if (a === 'x' || a === 'later') { end(); hint(); }
   if (a === 'next') { stop(); show(i + 1); }
   if (a === 'back') { stop(); show(i - 1); }
-  if (a === 'play') { if (playing) { stop(); hush(); } else play(); }
+  if (a === 'play') { if (playing) { stop(); if (!pauseClip()) hush0(true); } else play(); }
   if (a === 'menu') { stop(); launcher(); }
   if (a === 'spd') { const k = SPEEDS.findIndex(x => x[0] === sp); sp = SPEEDS[(k + 1) % SPEEDS.length][0]; P.set('speed', sp); chrome(); }
   if (a === 'vo') { voiceOn = !voiceOn; P.set('voice', voiceOn ? '1' : '0'); if (voiceOn) { warm(); speakStep(); } else hush(); chrome(); }
 }
+const GREET = 'Hi, I’m Bella. Pick a look and a speed, then press Play everything, and I’ll walk you through all of it.';
 // the launcher: the look, the voice, the speed, and what to watch
 export function launcher(greet) {
   const b = ui(); tok++; hush(); closeMenus(); b.classList.add('on', 'launch', 'none'); b.classList.remove('moving'); document.documentElement.classList.add('touring');
@@ -103,17 +106,18 @@ export function launcher(greet) {
   b.querySelector('.tbub').innerHTML = `<button class="tx" data-t="x" aria-label="Close the tour">${ICON.x}</button>
   <div class="tl"><small class="tn">RASA Studio · Tour</small><b class="tt">${cfg.title || 'See everything RASA Studio does'}</b>
   <p class="td">Watch it all, follow a story, or pick what you want to do. The cursor does it in the real app, step by step, and Bella explains each one out loud.</p>
+  <div class="ttop"><button class="btn go pri tplay" data-go="all">${PLAY}Play everything</button><button class="btn" data-t="later">Not now</button></div>
+  <label class="tauto"><input type="checkbox" id="tauto" ${P.get('auto', '1') === '1' ? 'checked' : ''}>Open this when Studio starts</label>
   <div class="tset"><label>Look</label>${seg('theme', [['glass', 'Glass'], ['flat', 'Flat'], ['light', 'Light']], cfg.getTheme() || 'flat')}
   <label>Voice</label><div class="tvo">${seg('voice', [['1', 'On'], ['0', 'Off']], voiceOn ? '1' : '0')}<small class="vst">${vstate()}</small></div>
   <label>Speed</label>${seg('speed', SPEEDS, sp)}</div>
   <small class="tlh">Tours</small><div class="tch">${Object.entries(cfg.tours).map(([k, x]) => `<button data-go="${k}" class="${k === 'all' ? 'big' : ''}">${x.name}<em>${n(k)}</em></button>`).join('')}</div>
-  <small class="tlh">How do I…</small><div class="tch how">${Object.entries(cfg.how).map(([k, x]) => `<button data-go="${k}">${x.name}</button>`).join('')}</div>
-  <div class="tfoot"><label class="tauto"><input type="checkbox" id="tauto" ${P.get('auto', '1') === '1' ? 'checked' : ''}>Open this when Studio starts</label><span class="fl"></span><button class="btn sm" data-t="later">Not now</button><button class="btn sm go pri" data-go="all">▶ Play everything</button></div></div>`;
-  place();
-  if (greet && voiceOn) say('Hi, I’m Bella. Pick a look and a speed, then press Play everything, and I’ll walk you through all of it.', null, { speed: 1, tour: true });
+  <small class="tlh">How do I…</small><div class="tch how">${Object.entries(cfg.how).map(([k, x]) => `<button data-go="${k}">${x.name}</button>`).join('')}</div></div>`;
+  place(); b.querySelector('.tbub').scrollTop = 0;
+  if (greet && voiceOn) playLine(GREET).then(r => { if (r === 'missing') say(GREET, null, { speed: 1, tour: true }); });
 }
 function begin(k) {
-  cur = k; const x = pack(k); cfg.onBegin?.(x); unlock();
+  cur = k; const x = pack(k); cfg.onBegin?.(x); unlock(); unlockClip();
   P.set('played', '1'); document.documentElement.classList.remove('tour-new');
   if (!before) before = cfg.snapshot();
   if (voiceOn) warm();
@@ -127,39 +131,63 @@ function chrome() {
   b.querySelector('.tbub').innerHTML = `<button class="tx" data-t="x" aria-label="End the tour">${ICON.x}</button><small class="tn">${pack(cur).name}${s.ch && s.id !== 'intro' ? ' · ' + s.ch : ''} · ${i + 1} of ${L.length}</small><b class="tt"></b><p class="td"></p>
   <div class="tdots"><i style="width:${((i + 1) / L.length * 100).toFixed(1)}%"></i></div>
   <div class="tnav"><button class="tic" data-t="menu" aria-label="All tours" data-tip="All tours and How do I">${ICON.menu}</button><button class="tic" data-t="vo" aria-label="${voiceOn ? 'Mute the voice' : 'Read it out loud'}">${voiceOn ? ICON.on : ICON.off}</button><button class="tic spd" data-t="spd" aria-label="Speed">${sp}×</button><span class="fl"></span>
-  <button class="btn sm" data-t="back" ${i === 0 ? 'disabled' : ''}>Back</button><button class="btn sm playt" data-t="play">${playing ? '❚❚ Pause' : '▶ Play'}</button><button class="btn sm go pri" data-t="next">${i === L.length - 1 ? 'Done' : 'Next'}</button></div>`;
+  <button class="btn sm" data-t="back" ${i === 0 ? 'disabled' : ''}>Back</button><button class="btn sm playt" data-t="play">${playing ? PAUSE + 'Pause' : PLAY + 'Play'}</button><button class="btn sm go pri" data-t="next">${i === L.length - 1 ? 'Done' : 'Next'}</button></div>`;
   b.querySelector('.tt').textContent = s.t;
   b.querySelector('.td').textContent = text(s);
-  if (voiceOn && natural().state !== 'ready') b.querySelector('.tdots').insertAdjacentHTML('afterend', `<small class="vst">${vstate()}</small>`);
 }
 const text = s => pack(cur).say?.[s.id] || (phone() && s.ph ? s.ph : s.d);
 const vsp = () => Math.min(1.25, Math.max(.9, .85 + sp * .2)), line = s => `${s.t}. ${text(s)}`;
-// Bella reads the step, and gets the next one ready while she talks, so there's no pause between steps
-const speakStep = () => { const L = steps(), s = L[i]; if (!s || !voiceOn) return; say(line(s), null, { speed: vsp(), max: 900, tour: true }); if (L[i + 1]) prefetch(line(L[i + 1]), { speed: vsp(), max: 900 }); };
+const RATE = () => ({ 0.75: .9, 1: 1, 1.5: 1.15, 2: 1.3 })[sp] || 1;
+// Bella reads the step from her recording (or live, for a line with none yet), and the next line loads while she talks.
+// It resolves when she's finished: 'ok', or why not.
+function speakStep() {
+  const L = steps(), s = L[i]; if (!s || !voiceOn) return Promise.resolve('off');
+  const ln = line(s); if (L[i + 1]) warmLine(line(L[i + 1]));
+  return playLine(ln, RATE(), cur + ':' + i).then(r => {
+    if (r === 'blocked') { const v = box?.querySelector('.tdots'); if (v && !box.querySelector('.vst')) v.insertAdjacentHTML('afterend', '<small class="vst">Tap anywhere to hear Bella</small>'); }
+    if (r !== 'missing') return r;
+    say(ln, null, { speed: vsp(), max: 900, tour: true });
+    return (natural().state === 'ready' ? done() : Promise.race([done(), new Promise(z => setTimeout(z, 25000))])).then(() => 'ok');
+  });
+}
 async function show(n) {
-  const L = steps(); if (n < 0) n = 0; if (n >= L.length) return end();
+  const L = steps(); if (n < 0) n = 0; if (n >= L.length) { end(); return hint(); }
   const my = ++tok; i = n; const s = L[i], b = ui(); hush();
+  // a menu the last step opened closes as the next one begins
+  if (cfg.pops && $$(cfg.pops).some(m => vis(m) && !box?.contains(m))) closeMenus();
   b.classList.add('on', 'moving'); b.classList.remove('launch'); document.documentElement.classList.add('touring');
   const t0 = Date.now();
   try { if (s.set) await s.set(); } catch (e) { if (e !== STOP) console.warn('tour', s.id, e); }
   if (my !== tok) return;
-  chrome(); place(); b.classList.remove('moving'); speakStep();
+  chrome(); place(); b.classList.remove('moving'); const vo = speakStep();
   try { if (s.go) await s.go(); else await glide(phone() && s.phSel ? s.phSel : s.sel); } catch (e) { if (e !== STOP) console.warn('tour', s.id, e); }
   if (my !== tok) return; place();
   if (!playing) return;
+  // a step lasts as long as Bella takes to explain it (or the cursor's actions, if longer); with the voice off, a reading time
   const words = (s.t + ' ' + text(s)).split(/\s+/).length, read = Math.min(15000, Math.max(3800, 1600 + words * 250)) / sp;
-  const spoken = !voiceOn ? null : natural().state === 'ready' ? done() : Promise.race([done(), new Promise(r => setTimeout(r, 25000))]);
-  await Promise.all([new Promise(r => setTimeout(r, Math.max(400, read - (Date.now() - t0)))), spoken]);
-  if (my === tok && playing) setTimeout(() => { if (my === tok && playing) show(i + 1); }, 450 / sp);
+  waitTok = my; const r = await vo; if (my !== tok) return;
+  if (r !== 'ok') await new Promise(z => setTimeout(z, Math.max(400, read - (Date.now() - t0))));
+  next(my);
 }
-function play() { playing = true; const L = steps(); show(i >= L.length - 1 ? 0 : i + 1); }
-function stop() { playing = false; const p = box?.querySelector('[data-t=play]'); if (p) p.innerHTML = '▶ Play'; }
+let waitTok = -1;
+const next = my => { if (my === tok && playing) setTimeout(() => { if (my === tok && playing) show(i + 1); }, 350 / sp); };
+// Play carries on: a line that was paused halfway picks up where it stopped, then the tour moves on
+function play() {
+  playing = true;
+  const my = tok;
+  if (resumeClip(cur + ':' + i, waitTok === my ? null : () => next(my))) { const p = box?.querySelector('[data-t=play]'); if (p) p.innerHTML = PAUSE + 'Pause'; return; }
+  const L = steps(); show(i >= L.length - 1 ? 0 : i + 1);
+}
+function stop() { playing = false; const p = box?.querySelector('[data-t=play]'); if (p) p.innerHTML = PLAY + 'Play'; }
 function place() {
   if (!box || !box.classList.contains('on')) return;
   const ring = box.querySelector('.tring'), bub = box.querySelector('.tbub'), bw = bub.offsetWidth, bh = bub.offsetHeight;
   if (box.classList.contains('launch')) { box.classList.add('none'); bub.style.left = Math.max(10, (innerWidth - bw) / 2) + 'px'; bub.style.top = Math.max(10, (innerHeight - bh) / 2) + 'px'; return; }
   const s = steps()[i]; if (!s) return;
-  const el = pick(phone() && s.phSel ? s.phSel : s.sel), r = el && vis(el), ok = !!r && !el.hidden;
+  const el = pick(phone() && s.phSel ? s.phSel : s.sel); let r = el && vis(el); const ok = !!r && !el.hidden;
+  // a menu or panel that's open grows the ring, so it frames what just opened as well as what opened it
+  if (ok && cfg.pops) for (const m of $$(cfg.pops)) { const q = vis(m); if (!q || box.contains(m)) continue;
+    const L = Math.min(r.left, q.left), T = Math.min(r.top, q.top), Rt = Math.max(r.right, q.right), B = Math.max(r.bottom, q.bottom); r = { left: L, top: T, right: Rt, bottom: B, width: Rt - L, height: B - T }; }
   box.classList.toggle('none', !ok);
   if (ok) { const p = 6, x = Math.max(4, r.left - p), y = Math.max(4, r.top - p), w = Math.min(innerWidth - 8 - x, r.width + p * 2), h = Math.min(innerHeight - 8 - y, r.height + p * 2); Object.assign(ring.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
   let bx, by;
@@ -175,6 +203,12 @@ function place() {
   }
   bub.style.left = Math.max(10, Math.min(innerWidth - bw - 10, bx)) + 'px'; bub.style.top = Math.max(10, Math.min(innerHeight - bh - 10, by)) + 'px';
 }
+// after a tour is closed, a short note says where to find it again, and the Tour button glows for a moment
+function hint() {
+  if (!cfg.find) return; let t = $('#ttoast'); if (!t) { t = document.createElement('div'); t.id = 'ttoast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = phone() && cfg.findPh ? cfg.findPh : cfg.find; t.classList.add('on'); document.documentElement.classList.add('tour-hint');
+  clearTimeout(hint.t); hint.t = setTimeout(() => { t.classList.remove('on'); document.documentElement.classList.remove('tour-hint'); }, 4200);
+}
 function end() {
   tok++; stop(); hush(); restore(); closeMenus();
   box?.classList.remove('on', 'launch'); box?.querySelector('.tcur')?.classList.remove('on'); document.documentElement.classList.remove('touring');
@@ -185,7 +219,7 @@ export function startTour(k) { if (k) { ui(); begin(k); } else launcher(true); }
 export const touring = () => !!box?.classList.contains('on');
 addEventListener('keydown', e => {
   if (!box?.classList.contains('on')) return; const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
-  if (e.key === 'Escape') { e.stopPropagation(); end(); }
+  if (e.key === 'Escape') { e.stopPropagation(); end(); hint(); }
   if (box.classList.contains('launch') || typing) return;
   if (e.key === 'ArrowRight') { stop(); show(i + 1); } if (e.key === 'ArrowLeft') { stop(); show(i - 1); } if (e.key === ' ') { e.preventDefault(); playing ? stop() : play(); }
 }, true);

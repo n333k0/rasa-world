@@ -1,11 +1,11 @@
 // Studio's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio OS, in tourkit.js. The cursor walks the real pages: it opens them from the sidebar, types into the
 // composers, approves, previews a client's portal and changes the look, exactly as you would.
-import { S, save } from './store.js?v=18';
-import { A, refresh } from './bus.js?v=18';
-import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=18';
-import { look, setLook } from './look.js?v=18';
-import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=18';
+import { S, save } from './store.js?v=19';
+import { A, refresh } from './bus.js?v=19';
+import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=19';
+import { look, setLook } from './look.js?v=19';
+import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=19';
 
 // who is signed in (not whose portal is being previewed)
 const hq = () => ACCOUNTS[USERS[S.session?.user]?.acct]?.kind === 'hq';
@@ -51,7 +51,7 @@ const STEPS = {
     go: async () => { closeMenus(); await tap('.top .search', 600); await type('#palIn', 'rivian'); await W(1200); A['pal-close']?.(); } },
   notes: { ch: 'Basics', sel: '#npanel|.top [data-act=notes]', t: 'Notifications', d: 'The bell holds what changed: approvals waiting, a delivery back from RASA, a payment in. Tap one to open it.', skipPhone: true,
     go: async () => { closeMenus(); await tap('.top [data-act=notes]', 1500); } },
-  me: { ch: 'Basics', sel: '.top .mebtn|.mtop .mebtn', t: 'You', d: 'Your profile, notifications, keyboard shortcuts, this tour, and switching account.', go: async () => { closeMenus(); await tap('.top .mebtn|.mtop .mebtn', 1500); A['menu-close']?.(); } },
+  me: { ch: 'Basics', sel: '.top .mebtn|.mtop .mebtn', t: 'You', d: 'Your profile, notifications, keyboard shortcuts, this tour, and switching account.', go: async () => { closeMenus(); await tap('.top .mebtn|.mtop .mebtn', 900); } },
 
   /* ----- Ask, the agent */
   ask: { ch: 'Ask', sel: '#dock|.top .askbtn', t: 'Ask Studio, your agent', d: 'Ask opens beside the page, or press ⌘J. It keeps your chats, and it stops before anything costs money or reaches a guest.', go: () => openAsk() },
@@ -165,6 +165,7 @@ export const HOW = {
 };
 
 setupTour({ key: 'rasa-studio', steps: STEPS, tours: TOURS, how: HOW, title: 'See everything RASA Studio does', closeMenus,
+  pops: '#menu.on, #npanel.on, #pal.on .pal-card, #dkHist.on', find: 'The tour is always one click away: Tour, at the top, or in your profile menu.', findPh: 'The tour is always one tap away: the play button at the top, or your profile menu.',
   getTheme: () => look().theme, setTheme,
   onBegin: () => { if (previewing()) { preview(null); location.hash = '#/home'; } },
   snapshot: () => { const l = look(); return { theme: l.theme, bg: l.bg, pv: S.session?.preview || null }; },

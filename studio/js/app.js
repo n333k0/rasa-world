@@ -1,17 +1,17 @@
 // RASA Studio shell: sign-in, the account's navigation, scenes, menus and every shared action. The agent panel lives in dock.js.
-import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=18';
-import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=18';
-import { parseBrief } from './agent.js?v=18';
-import { sync as dockSync, dockSave } from './dock.js?v=18';
-import { connect, disconnect } from './connectors.js?v=18';
-import { VENUES, AGENTS } from './data.js?v=18';
-import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=18';
-import { $, $$, esc, ic, toast, avatar } from './ui.js?v=18';
-import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=18';
-import { feed } from './parts.js?v=18';
-import './tips.js?v=18';
-import { warm } from './speak.js?v=18';
-import { applyLook, onLook, pickBg } from './look.js?v=18';
+import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=19';
+import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=19';
+import { parseBrief } from './agent.js?v=19';
+import { sync as dockSync, dockSave } from './dock.js?v=19';
+import { connect, disconnect } from './connectors.js?v=19';
+import { VENUES, AGENTS } from './data.js?v=19';
+import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=19';
+import { $, $$, esc, ic, toast, avatar, sheetAt, eatTap } from './ui.js?v=19';
+import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=19';
+import { feed } from './parts.js?v=19';
+import './tips.js?v=19';
+import { warm } from './speak.js?v=19';
+import { applyLook, onLook, pickBg } from './look.js?v=19';
 setTimeout(warm, 1200);
 
 const routes = () => ROUTES[kind()] || {};
@@ -150,23 +150,24 @@ addEventListener('hashchange', () => render(false));
 on(what => { if (['conn', 'data', 'approvals'].includes(what)) render(true); });
 
 /* ---------- popovers: account menu and Preview as */
-function popover(html, anchor) {
-  const m = $('#menu'); m.innerHTML = html; m.classList.add('on');
-  const r = anchor.getBoundingClientRect(), w = Math.min(320, innerWidth - 24);
-  m.style.width = w + 'px'; m.style.top = Math.round(r.bottom + 8) + 'px'; m.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.left < innerWidth / 3 ? r.left : r.right - w))) + 'px';
-}
+function popover(html, anchor) { const m = $('#menu'); m.innerHTML = html; m.classList.add('on'); m.scrollTop = 0; sheetAt(m, anchor); }
 function closeMenu() { $('#menu').classList.remove('on'); }
-// the avatar is you: your profile, notifications, the tour and signing out
+// the avatar is you: your profile, notifications, the tour, signing out, and switching to another account
+// (admin accounts are RASA's own team and see everything; user accounts are clients, partners and guests)
 function meMenu(el) {
   const u = me(), real = USERS[S.session.user], a = ACCOUNTS[real.acct];
+  const who = id => { const x = USERS[id], ac = ACCOUNTS[x.acct]; return `<button class="mi who ${id === S.session.user ? 'on' : ''}" type="button" data-act="as-user" data-id="${id}">${avatar(x.name, x.img || ac.img)}<span><b>${esc(x.name)}</b><small>${esc(x.acct === 'hq' ? x.title : ac.name)}</small></span>${id === S.session.user ? '<em class="tag">You</em>' : ''}</button>`; };
+  const admins = Object.keys(USERS).filter(id => USERS[id].acct === 'hq'), users = DEMO.filter(id => USERS[id].acct !== 'hq');
   popover(`<div class="mh">${avatar(u.name, u.img)}<div><b>${esc(real.name)}</b><small>${esc(real.title)} · ${esc(a.name)}</small></div></div>
     <a class="mi" href="#/${kind() === 'guest' ? 'profile' : 'settings'}" data-act="menu-close">${ic('users')}Your profile and preferences</a>
     <button class="mi" type="button" data-act="me-notes">${ic('bell')}Notifications</button>
-    ${['brand', 'agency', 'hq'].includes(kind()) ? `<a class="mi" href="#/guide" data-act="menu-close">${ic('play')}Demo guide</a>` : ''}
-    <button class="mi" type="button" data-act="spot">${ic('eye')}Take the tour</button>
-    <button class="mi" type="button" data-act="shortcuts">${ic('grid')}Keyboard shortcuts</button>
+    <button class="mi" type="button" data-act="spot">${ic('play')}Take the tour</button>
+    ${['brand', 'agency', 'hq'].includes(kind()) ? `<a class="mi" href="#/guide" data-act="menu-close">${ic('eye')}Demo guide</a>` : ''}
+    <button class="mi kb" type="button" data-act="shortcuts">${ic('grid')}Keyboard shortcuts</button>
     <button class="mi" type="button" data-act="reset">${ic('undo')}Reset sample data</button>
-    <button class="mi" type="button" data-act="signout">${ic('arrow')}Sign out</button>`, el);
+    <button class="mi" type="button" data-act="signout">${ic('arrow')}Sign out</button>
+    <p class="ng mg">Switch account</p><p class="ng sub">Admin accounts · RASA, sees everything</p>${admins.map(who).join('')}
+    <p class="ng sub">User accounts · clients, partners and guests</p>${users.map(who).join('')}`, el);
 }
 // the workspace button is the account you're working in: its plan, its people, its settings, and switching to another
 function wsMenu(el) {
@@ -182,7 +183,9 @@ function pvMenu(el) {
   popover(`<p class="mono muted" style="margin:4px 8px 8px">Preview a portal, read-only</p>${previewing() ? `<button class="mi" type="button" data-act="exit-preview">${ic('undo')}Back to RASA HQ</button>` : ''}
     ${Object.entries(by).map(([k, list]) => `<p class="ng" style="margin:10px 8px 4px">${esc(KINDS[k].who)}</p>` + list.map(([id, a]) => `<button class="mi ${acctId() === id ? 'on' : ''}" type="button" data-act="preview" data-id="${id}"><img src="${a.img}" alt="">${esc(a.name)}${KINDS[k].discarded ? '<em class="tag disc">Discarded</em>' : ''}</button>`).join('')).join('')}`, el);
 }
-document.addEventListener('click', e => { if (!e.target.closest('#menu,[data-act=me],[data-act=pv],[data-act=ws]')) closeMenu(); });
+// any tap outside closes it (pointerdown, so a tap on plain space counts on iPhone too)
+document.addEventListener('pointerdown', e => { if ($('#menu.on') && !e.target.closest('#menu,[data-act=me],[data-act=pv],[data-act=ws],#gtour')) { closeMenu(); eatTap(); } });
+addEventListener('resize', () => { if (innerWidth < 760 !== $('#menu').classList.contains('sheet')) closeMenu(); });
 
 addEventListener('keydown', e => {
   if (!S.session) return;
@@ -192,7 +195,7 @@ addEventListener('keydown', e => {
 
 /* ---------- actions */
 const inThread = (el, st) => { const ac = el.closest('#thread') && el.closest('.ac'); if (ac) { ac.innerHTML = `<span class="chip ${st === 'declined' ? '' : 'good'}"><i></i>${st === 'held' ? 'Held' : st === 'declined' ? 'Declined' : st === 'changes' ? 'Changes asked' : 'Approved'}</span>`; dockSave(); } };
-import { trail } from './accounts.js?v=18';
+import { trail } from './accounts.js?v=19';
 // actions that only read or move around stay available in preview; everything else is blocked there
 const SAFE = new Set(['look-theme', 'look-bg', 'spot-play', 'spot-pause', 'ws', 'me-notes', 'dk-new', 'dk-hist', 'dk-load', 'dk-del', 'dk-close', 'ag-edit', 'ag-venue', 'shortcuts', 'search', 'notes', 'note-go', 'notes-read', 'pal-go', 'spot-noop', 'kb-dump', 'kb-export',  'spot', 'spot-next', 'spot-back', 'spot-end', 'kb-mic', 'tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
 Object.assign(A, {
@@ -207,6 +210,7 @@ Object.assign(A, {
   signin: el => { signIn(el.dataset.id); trail('Signed in'); location.hash = '#/home'; render(false); },
   sso: () => toast('SSO (Google, Microsoft, Okta) signs you into your company’s account. Pick a preview account below for now.'),
   switch: () => { closeMenu(); signOut(); render(false); },
+  'as-user': el => { closeMenu(); const id = el.dataset.id; if (id === S.session.user) return; if (previewing()) preview(null); signIn(id); trail('Signed in'); toast(`Signed in as ${USERS[id].name}, ${USERS[id].acct === 'hq' ? 'RASA admin' : ACCOUNTS[USERS[id].acct].name}.`); location.hash === '#/home' ? render(false) : (location.hash = '#/home'); },
   signout: () => { closeMenu(); trail('Signed out'); signOut(); location.hash = '#/signin'; render(false); },
   approve: el => { const a = S.approvals.find(x => x.id === el.dataset.id); if (!a || a.state !== 'waiting') return; a.state = a.kind === 'venue' ? 'held' : 'approved'; inThread(el, a.state); log('conductor', `${nameOf(acctId())} approved: ${a.title}`, a.ev); trail(`Approved: ${a.title}`); feed(a.ev, `Approved: ${a.title}`); toast(a.kind === 'venue' ? 'Hold confirmed. It isn’t booked until the contract is signed.' : 'Approved. Your RASA team has been told.'); render(true); },
   decline: el => { const a = S.approvals.find(x => x.id === el.dataset.id); if (!a || a.state !== 'waiting') return; a.state = 'declined'; inThread(el, a.state); log('conductor', `${nameOf(acctId())} declined: ${a.title}`, a.ev); trail(`Declined: ${a.title}`); toast('Declined. Nothing was sent.'); render(true); },
@@ -251,7 +255,7 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- boot: show once fonts and the first picture are ready, so nothing jumps */
-import('./portals.js?v=18').then(() => import('./hq.js?v=18')).then(() => import('./custom.js?v=18')).then(() => import('./kit.js?v=18')).then(() => import('./tabulah.js?v=18')).then(() => import('./find.js?v=18')).then(() => import('./guide.js?v=18')).finally(() => {
+import('./portals.js?v=19').then(() => import('./hq.js?v=19')).then(() => import('./custom.js?v=19')).then(() => import('./kit.js?v=19')).then(() => import('./tabulah.js?v=19')).then(() => import('./find.js?v=19')).then(() => import('./guide.js?v=19')).finally(() => {
   render(false);
   const first = new Image(); first.src = 'img/bg-home.webp';
   let shown = false; const show = () => { if (shown) return; shown = true; document.documentElement.classList.remove('boot'); };

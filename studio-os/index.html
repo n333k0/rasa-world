@@ -12,13 +12,13 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/hanken-grotesk-latin.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/instrument-sans-latin.woff2">
 <link rel="stylesheet" href="../final/assets/fonts-web/fonts.css">
-<link rel="stylesheet" href="os.css?r=8">
-<link rel="stylesheet" href="../studio/tour.css?r=18">
-<link rel="modulepreload" href="js/os.js?v=8">
-<link rel="modulepreload" href="js/core.js?v=8">
-<link rel="modulepreload" href="js/data.js?v=8">
-<link rel="modulepreload" href="js/kinds.js?v=8">
-<link rel="modulepreload" href="js/conductor.js?v=8">
+<link rel="stylesheet" href="os.css?r=9">
+<link rel="stylesheet" href="../studio/tour.css?r=19">
+<link rel="modulepreload" href="js/os.js?v=9">
+<link rel="modulepreload" href="js/core.js?v=9">
+<link rel="modulepreload" href="js/data.js?v=9">
+<link rel="modulepreload" href="js/kinds.js?v=9">
+<link rel="modulepreload" href="js/conductor.js?v=9">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -112,6 +112,7 @@
 
 <div id="cond">
   <div id="ans" hidden></div>
+  <div id="cpill"><button type="button" class="cpo" data-act="c-open"><svg class="i"><use href="#i-spark"/></svg><span>Ask the Conductor</span></button><button type="button" class="cbt tk" data-act="c-talk" aria-label="Voice conversation"><svg class="i"><use href="#i-wave"/></svg><span>Talk</span></button></div>
   <div id="catts" hidden></div>
   <form id="cform" autocomplete="off">
     <button class="cbt" type="button" data-act="c-att" aria-label="Add files" data-tip="Add files: contracts, riders, briefs. They go to the Brain"><svg class="i"><use href="#i-plus"/></svg></button><input type="file" id="cfile" multiple hidden>
@@ -119,8 +120,9 @@
     <textarea id="cin" rows="1" aria-label="Talk to the Conductor"></textarea>
     <kbd>⌘K</kbd>
     <button class="cbt" type="button" data-act="c-mic" aria-label="Dictate" data-tip="Dictate: speak, then tap again to send. The answer is read out loud"><svg class="i"><use href="#i-mic"/></svg></button>
-    <button class="cbt tk" type="button" data-act="c-talk" aria-label="Voice conversation" data-tip="Voice conversation: talk it through hands-free, like a call"><svg class="i"><use href="#i-wave"/></svg></button>
+    <button class="cbt tk" type="button" data-act="c-talk" aria-label="Voice conversation" data-tip="Voice conversation: talk it through hands-free, like a call"><svg class="i"><use href="#i-wave"/></svg><span>Talk</span></button>
     <button class="send" type="submit" aria-label="Send"><svg class="i"><use href="#i-up"/></svg></button>
+    <button class="cbt cmin" type="button" data-act="c-min" aria-label="Minimise the chat box"><svg class="i"><use href="#i-down"/></svg></button>
   </form>
 </div>
 
@@ -129,6 +131,6 @@
 
 <nav id="tabs" aria-label="Phone"><button data-view="chat"><svg class="i"><use href="#i-spark"/></svg><span>Chat</span></button><button data-view="list"><svg class="i"><use href="#i-grid"/></svg><span>Windows</span></button><button data-act="tray"><svg class="i"><use href="#i-bell"/></svg><span>Needs you</span><em class="ncount" hidden></em></button><button data-open="apps"><svg class="i"><use href="#i-plug"/></svg><span>Apps</span></button></nav>
 <div id="toasts" aria-live="polite"></div>
-<script type="module" src="js/os.js?v=8"></script>
+<script type="module" src="js/os.js?v=9"></script>
 </body>
 </html>

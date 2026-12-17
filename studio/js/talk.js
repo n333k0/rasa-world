@@ -1,7 +1,10 @@
 // Talking with the crew, like a voice call: it listens, notices when you stop, answers out loud and listens again.
 // Used by Studio 1 (the agent panel) and Studio OS (the Conductor). It also gives both apps one microphone engine:
 // the browser's speech-to-text where it works, and Whisper on this device where it doesn't (Brave, Firefox).
-import { say, hush, done, speechLang, prepare, natural, onNatural, vcfg } from './speak.js?v=18';
+import { say, hush as hush0, done, speechLang, prepare, natural, onNatural, vcfg } from './speak.js?v=19';
+import { playLine, stopClip } from './clips.js?v=19';
+const touringNow = () => document.documentElement.classList.contains('touring');
+const hush = f => { hush0(f); if (!touringNow()) stopClip(); };
 
 const SVG = {
   mic: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 8a4.2 4.2 0 0 0 8.4 0M8 12.2V14"/></svg>',
@@ -38,12 +41,16 @@ const CSS = `
 #talk .tk-b svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #talk .tk-b.sm svg{width:16px;height:16px}
 #talk .tk-hint{font-size:12px;color:rgba(255,255,255,.4);text-align:center}
-@media (max-width:520px){#talk .tk-b{width:46px;height:46px}#talk .tk-bar{gap:8px}#talk .tk-re{font-size:17px}}
+#talk .tk-x{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);touch-action:manipulation;z-index:2}
+#talk .tk-x svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#talk button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#talk .tk-b.end{position:relative}#talk .tk-b.end::after{content:"";position:absolute;inset:-10px;border-radius:50%}
+@media (max-width:520px){#talk .tk-b{width:50px;height:50px}#talk .tk-b.end{width:56px;height:56px}#talk .tk-bar{gap:8px}#talk .tk-re{font-size:17px}}
 @media (prefers-reduced-motion:reduce){#talk .orb::before,#talk[data-st=think] .orb{animation:none}}
 `;
 const SR = () => self.SpeechRecognition || self.webkitSpeechRecognition;
 let sttMod = null;
-const stt = async () => sttMod || (sttMod = await import('./stt.js?v=18'));
+const stt = async () => sttMod || (sttMod = await import('./stt.js?v=19'));
 
 /* ------------------------------------------------------------------ the microphone engine
    hear({ auto, onWords, onLevel, onNote, onEnd }) starts listening and returns { stop(go) }.
@@ -165,7 +172,7 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   if (T) return; hush();
   if (!document.getElementById('talk-css')) { const s = document.createElement('style'); s.id = 'talk-css'; s.textContent = CSS; document.head.appendChild(s); }
   const el = document.createElement('div'); el.id = 'talk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', title);
-  el.innerHTML = `<div class="tk-top"><b>${title}</b>Talk naturally. It answers out loud, then listens again.</div>
+  el.innerHTML = `<button class="tk-x" type="button" data-tk="x" aria-label="Close">${SVG.x}</button><div class="tk-top"><b>${title}</b>Talk naturally. It answers out loud, then listens again.</div>
   <button class="orb" type="button" aria-label="Tap to finish speaking, or to interrupt"></button>
   <div class="tk-st" aria-live="polite"></div>
   <div class="tk-cap"><div class="tk-you"></div><div class="tk-re"></div></div>
@@ -196,7 +203,8 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
     if (!T) return;
     re.textContent = reply || 'Done.';
     state('speak', 'Speaking… tap the circle to interrupt');
-    speakWave(true); await say(reply || 'Done.'); await done(); speakWave(false);
+    speakWave(true); const said = await voice(reply || 'Done.'); speakWave(false);
+    if (!said && T && el.dataset.st === 'speak') { state('speak', voiceNote()); await new Promise(z => setTimeout(z, 1400)); }
     if (T && el.dataset.st === 'speak') listen();
   }
   function close() { if (!T) return; T = null; ctl?.stop(false); hush(); cancelAnimationFrame(wave); removeEventListener('keydown', key, true); el.classList.remove('on'); setTimeout(() => el.remove(), 260); }
@@ -204,18 +212,23 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   addEventListener('keydown', key, true);
   orb.addEventListener('click', () => { const s = el.dataset.st; if (s === 'speak') { hush(); listen(); } else if (s === 'listen' && ctl) { const c = ctl; ctl = null; c.stop(true).then(t => (t ? handle(t) : listen())); } else if (s === 'muted') { muted = false; mute.classList.remove('on'); mute.innerHTML = SVG.mic; listen(); } });
   mute.addEventListener('click', () => { muted = !muted; mute.classList.toggle('on', muted); mute.innerHTML = muted ? SVG.off : SVG.mic; mute.setAttribute('aria-label', muted ? 'Unmute the microphone' : 'Mute the microphone'); if (muted) { ctl?.stop(false); ctl = null; hush(); speakWave(false); state('muted', 'Muted. Tap the microphone, or type.'); } else listen(); });
-  $('[data-tk=end]').addEventListener('click', close);
+  $('[data-tk=end]').addEventListener('click', close); $('[data-tk=x]').addEventListener('click', close);
   $('form').addEventListener('submit', e => { e.preventDefault(); const i = $('input'), t = i.value.trim(); if (!t) return; i.value = ''; hush(); handle(t); });
   T = { el, handle, close };
   window.__talk = T; // lets the demo tests speak without a microphone
-  // the free natural voice: wait for it the first time (it downloads once), then greet
-  const greetNow = () => { if (!T || asked) return; re.textContent = greet; state('speak', 'Speaking…'); speakWave(true);
-    say(greet).then(() => done()).then(() => { speakWave(false); if (T && el.dataset.st === 'speak') listen(); }); };
-  if (natural().state === 'ready' || vcfg().key) greetNow();
-  else {
-    state('think', 'The voice is installing, one time only…');
-    const off = onNatural(n => { if (T && n.state === 'loading') st.textContent = `The voice is installing, one time only (${Math.round(n.progress * 100)}%)`; });
-    prepare().then(() => { off(); greetNow(); }, () => { off(); if (T) { re.textContent = greet; listen(); } });
+  // Bella says it out loud: her recording when there is one (the greeting always has one, so it starts at once on any phone),
+  // otherwise the natural voice. Nothing waits for the voice to install: it gets ready in the background while you talk.
+  async function voice(t) {
+    if (touringNow()) return false; // the tour's narrator has the floor
+    if (vcfg().key || natural().state === 'ready') { await say(t); await done(); return true; }
+    const r = await playLine(t); if (r === 'ok') return true;
+    if (r === 'blocked') return false;
+    if (natural().state === 'ready') { await say(t); await done(); return true; }
+    return false;
   }
+  const voiceNote = () => { const n = natural(); return n.state === 'loading' ? `The voice is getting ready (${Math.round(n.progress * 100)}%). Its answers are on screen until then.` : n.state === 'failed' ? 'The voice couldn’t load here, so answers are on screen.' : 'Answers are on screen.'; };
+  if (!vcfg().key && natural().state !== 'ready') prepare().catch(() => {});
+  re.textContent = greet; state('speak', 'Speaking…'); speakWave(true);
+  voice(greet).then(() => { speakWave(false); if (T && !asked && el.dataset.st === 'speak') listen(); });
 }
 export const closeTalk = () => T?.close();

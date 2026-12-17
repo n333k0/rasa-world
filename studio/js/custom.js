@@ -1,13 +1,13 @@
 // Making Studio your own: personal settings, admin-only platform configuration, the event creator,
 // Drops, and the first-run tour. People configure the app here; the AI never does.
-import { S, save, log, ev, nextId } from './store.js?v=18';
-import { reg } from './routes.js?v=18';
-import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=18';
-import { MODULES, WIDGETS } from './world.js?v=18';
-import { act, form, refresh, hooks } from './bus.js?v=18';
-import { card, stat, feed } from './parts.js?v=18';
-import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=18';
-import { THEMES, BACKS, look, setLook } from './look.js?v=18';
+import { S, save, log, ev, nextId } from './store.js?v=19';
+import { reg } from './routes.js?v=19';
+import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=19';
+import { MODULES, WIDGETS } from './world.js?v=19';
+import { act, form, refresh, hooks } from './bus.js?v=19';
+import { card, stat, feed } from './parts.js?v=19';
+import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=19';
+import { THEMES, BACKS, look, setLook } from './look.js?v=19';
 
 const tg = (label, on, actName, attrs, small = '') => `<label class="row tg"><span><b>${label}</b>${small ? `<small>${small}</small>` : ''}</span><button type="button" class="sw ${on ? 'on' : ''}" data-act="${actName}" ${attrs} aria-label="${label}"></button></label>`;
 const ACCENTS = [['', 'Lavender', '#c3b2ff'], ['#8fd3ff', 'Sky', '#8fd3ff'], ['#c9f7e4', 'Mint', '#c9f7e4'], ['#ffd6a8', 'Peach', '#ffd6a8'], ['#ff9fd8', 'Pink', '#ff9fd8']];
@@ -69,31 +69,36 @@ hooks.home = view => {
 
 /* ------------------------------------------------------------------ Event creator */
 const fromType = (t, keep = {}) => ({ type: t.id, name: '', date: '2027-05-15', city: 'Los Angeles', budget: '', client: '', ...keep, guests: t.guests, mods: [...t.mods], outcome: t.outcome });
-const draft = () => (S.draftEv && S.cfg.types.some(t => t.id === S.draftEv.type)) ? S.draftEv : (S.draftEv = fromType(S.cfg.types.find(t => t.id === (kind() === 'organizer' ? 'ticketed' : 'vip')) || S.cfg.types[0]));
+// a new event starts with no type picked: you choose, and the page walks you down to the next step each time
+const blank = () => ({ type: null, at: 1, name: '', date: '2027-05-15', city: 'Los Angeles', budget: '', client: '', guests: '', mods: [], outcome: '' });
+const draft = () => (S.draftEv && (S.draftEv.type === null || S.cfg.types.some(t => t.id === S.draftEv.type))) ? S.draftEv : (S.draftEv = blank());
+const toStep = n => setTimeout(() => { const el = document.getElementById('ev-s' + n); if (!el) return; el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: innerWidth < 760 ? 'start' : 'center' }); if (n === 2 && innerWidth >= 760) el.querySelector('input')?.focus({ preventScroll: true }); }, 80);
 const fld = (label, key, val, type = 'text', ph = '') => `<label class="fld"><span>${label}</span><input class="inp" type="${type}" data-set="${key}" data-on="draftEv" value="${esc(val)}" placeholder="${esc(ph)}"></label>`;
 reg(['hq', 'brand', 'agency', 'organizer'], 'create', {
   bg: 'img/bg-events.webp', crumb: () => 'Create an event',
   render() {
-    const d = draft(), k = kind(), t = S.cfg.types.find(x => x.id === d.type);
+    const d = draft(), k = kind(), t = S.cfg.types.find(x => x.id === d.type), at = d.at || (t ? 2 : 1);
     const clients = k === 'agency' ? acct().clients : k === 'hq' ? ['hq', ...Object.keys(ACCOUNTS).filter(id => ACCOUNTS[id].kind === 'brand')] : null;
     const lede = k === 'organizer' ? 'Pick a type and switch on what it needs. When it’s ready to sell, publish it to Tabulah.' : k === 'hq' ? 'Pick a type, set the basics and switch on what it needs. The crew drafts the rest for you to check.' : 'Pick a type, shape it and send it. Your RASA team replies with a plan and a budget, and you keep customizing from there.';
     const cta = k === 'organizer' ? 'Create the event' : k === 'hq' ? 'Create the event' : 'Send to your RASA team';
     return `${head('Event creator', 'Build your event,', 'your way.', lede)}
-    <p class="mono muted" style="margin:0 4px 10px">1 · What kind of event</p>
+    <p class="mono muted evstep ${at === 1 ? 'now' : ''}" id="ev-s1">1 · What kind of event${t ? '' : ' · pick one to start'}</p>
     <div class="types rv" style="--i:1">${S.cfg.types.map(x => `<button type="button" class="ty ${x.id === d.type ? 'on' : ''}" data-act="ev-type" data-id="${x.id}"><img src="${x.img}" alt="" loading="lazy"><span><b>${esc(x.name)}</b><small>${esc(x.note || '')}</small></span></button>`).join('')}</div>
-    <div class="grid g3" style="margin-top:14px">
-      ${card('2 · The basics', fld('Name', 'name', d.name, 'text', `${k === 'hq' ? 'RASA' : acct().name} ${t.name}`) + fld('Date', 'date', d.date, 'date') + fld('City', 'city', d.city) + fld('Guests', 'guests', d.guests, 'number') + fld('What should it achieve', 'outcome', d.outcome) + (k !== 'organizer' ? fld('Budget, if you have one ($)', 'budget', d.budget, 'number', 'Leave empty for a proposal') : '') + (clients ? `<label class="fld"><span>For</span><select class="inp" data-set="client" data-on="draftEv">${clients.map(c => `<option value="${c}" ${d.client === c ? 'selected' : ''}>${esc(c === 'hq' ? 'A RASA original' : ACCOUNTS[c].name)}</option>`).join('')}</select></label>` : ''), '', 2)}
-      ${card('3 · What it needs', MODULES.map(([id, l, s]) => tg(l, d.mods.includes(id), 'ev-mod', `data-id="${id}"`, s)).join(''), '', 3)}
-      <section class="card pad0 rv" style="--i:4"><div class="hero" style="min-height:210px;border-radius:0"><img src="${t.img}" alt=""><div class="in" style="padding:18px"><span class="st"><i></i>${esc(t.name)}</span><h2 style="font-size:28px">${esc(d.name || 'Your event')}</h2><div class="meta">${chip(day(d.date, true))}${chip(d.city)}${chip(num(d.guests) + ' guests')}</div></div></div>
+    ${!t ? `<div class="evwait rv" style="--i:2">${ic('arrow')}<span>Pick the kind of event above. The basics, what it needs and the summary open right here.</span></div>` : `<div class="grid g3 evgrid" style="margin-top:14px">
+      ${card('2 · The basics', fld('Name', 'name', d.name, 'text', `${k === 'hq' ? 'RASA' : acct().name} ${t.name}`) + fld('Date', 'date', d.date, 'date') + fld('City', 'city', d.city) + fld('Guests', 'guests', d.guests, 'number') + fld('What should it achieve', 'outcome', d.outcome) + (k !== 'organizer' ? fld('Budget, if you have one ($)', 'budget', d.budget, 'number', 'Leave empty for a proposal') : '') + (clients ? `<label class="fld"><span>For</span><select class="inp" data-set="client" data-on="draftEv">${clients.map(c => `<option value="${c}" ${d.client === c ? 'selected' : ''}>${esc(c === 'hq' ? 'A RASA original' : ACCOUNTS[c].name)}</option>`).join('')}</select></label>` : '') + `<button class="btn sm evnext" type="button" data-act="ev-next" data-to="3">Next: what it needs${ic('arrow')}</button>`, `evstep ${at === 2 ? 'now' : ''}" id="ev-s2`, 2)}
+      ${card('3 · What it needs', MODULES.map(([id, l, s]) => tg(l, d.mods.includes(id), 'ev-mod', `data-id="${id}"`, s)).join('') + `<button class="btn sm evnext" type="button" data-act="ev-next" data-to="4">Next: check and ${k === 'brand' || k === 'agency' ? 'send' : 'create'}${ic('arrow')}</button>`, `evstep ${at === 3 ? 'now' : ''}" id="ev-s3`, 3)}
+      <section class="card pad0 rv evstep ${at === 4 ? 'now' : ''}" id="ev-s4" style="--i:4"><div class="hero" style="min-height:210px;border-radius:0"><img src="${t.img}" alt=""><div class="in" style="padding:18px"><span class="st"><i></i>${esc(t.name)}</span><h2 style="font-size:28px">${esc(d.name || 'Your event')}</h2><div class="meta">${chip(day(d.date, true))}${chip(d.city)}${chip(num(d.guests) + ' guests')}</div></div></div>
         <div style="padding:16px"><span class="mono muted">Outcome</span><p style="margin:6px 0 12px">${esc(d.outcome)}</p><div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:16px">${MODULES.filter(m => d.mods.includes(m[0])).map(m => chip(m[1], 'sky')).join('')}</div>
         <button class="btn pri" style="width:100%;justify-content:center" data-act="ev-create">${ic('check')}${cta}</button><p class="muted" style="font-size:12.5px;margin:12px 0 0">${k === 'organizer' || k === 'hq' ? 'Everything stays editable in the event’s Customize tab.' : 'Nothing is booked or billed until you approve a plan.'}</p></div></section>
-    </div>`;
+    </div>`}`;
   },
 });
-act('ev-type', el => { const t = S.cfg.types.find(x => x.id === el.dataset.id), d = draft(); S.draftEv = fromType(t, { name: d.name, date: d.date, city: d.city, budget: d.budget, client: d.client }); save(); refresh(); });
+act('ev-type', el => { const t = S.cfg.types.find(x => x.id === el.dataset.id), d = draft(); S.draftEv = { ...fromType(t, { name: d.name, date: d.date, city: d.city, budget: d.budget, client: d.client }), at: 2 }; save(); refresh(); toStep(2); });
+act('ev-next', el => { const n = +el.dataset.to; draft().at = n; save(); refresh(); toStep(n); });
 act('ev-mod', el => { const d = draft(), m = el.dataset.id; d.mods = d.mods.includes(m) ? d.mods.filter(x => x !== m) : [...d.mods, m]; save(); refresh(); });
 act('ev-create', () => {
-  const d = draft(), k = kind(), t = S.cfg.types.find(x => x.id === d.type), id = nextId('e'), me = acctId();
+  const d = draft(), k = kind(), t = S.cfg.types.find(x => x.id === d.type); if (!t) { toStep(1); return toast('Pick the kind of event first.'); }
+  const id = nextId('e'), me = acctId();
   const client = k === 'agency' ? (d.client || acct().clients[0]) : k === 'hq' ? (d.client || 'hq') : me;
   const name = (d.name || '').trim() || `${k === 'hq' ? (client === 'hq' ? 'RASA' : ACCOUNTS[client].name) : k === 'agency' ? ACCOUNTS[client].name : acct().name} ${t.name}`;
   const e = { id, name, type: t.id, brand: client, stage: k === 'organizer' ? 'plan' : k === 'hq' ? 'plan' : 'brief', date: d.date || '2027-05-15', city: d.city || 'Los Angeles', venue: null, format: t.name, guests: +d.guests || t.guests, budget: +d.budget || 0, spent: 0, img: t.img, hero: t.img, mods: [...d.mods],

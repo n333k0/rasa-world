@@ -58,8 +58,19 @@
 [data-theme=light] .tourbtn,[data-theme=light] .pill.tourp{--tbg:#fff}
 .tourbtn::before,.pill.tourp::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:inherit;background:conic-gradient(from var(--tga),#c3b2ff,#8fd3ff,#ffb3d9,#c3b2ff);filter:blur(5px);opacity:.6;animation:tgspin 4s linear infinite;pointer-events:none}
 .tourbtn::after,.pill.tourp::after{content:"";position:absolute;inset:1px;z-index:-1;border-radius:inherit;background:var(--tbg,#18171f)}
-html.tour-new .tourbtn::before,html.tour-new .pill.tourp::before{animation:tgspin 3s linear infinite,tgpulse 1.8s ease-in-out infinite}
+html.tour-new .tourbtn::before,html.tour-new .pill.tourp::before,html.tour-hint .tourbtn::before,html.tour-hint .pill.tourp::before{animation:tgspin 3s linear infinite,tgpulse 1.8s ease-in-out infinite}
 @keyframes tgspin{to{--tga:360deg}}
 @keyframes tgpulse{0%,100%{opacity:.55;inset:-2px}50%{opacity:1;inset:-5px;filter:blur(9px)}}
 [data-theme=light] .tourbtn::before,[data-theme=light] .pill.tourp::before{opacity:.75}
 @media (prefers-reduced-motion:reduce){.tourbtn::before,.pill.tourp::before{animation:none}}
+/* r19: the launcher's actions sit on top; play and pause are drawn, not emoji; a note says where the tour lives after closing */
+#gtour .ttop{display:flex;justify-content:center;gap:10px;margin:18px 0 10px}
+#gtour .ttop .btn{height:44px;padding:0 20px;font-size:14px}
+#gtour .tplay svg,#gtour .playt svg{width:13px;height:13px;fill:currentColor;stroke:none;margin-right:7px;flex:none}
+#gtour .tplay,#gtour .playt{display:inline-flex;align-items:center}
+#gtour.launch .tauto{justify-content:center;margin:0 0 4px}
+#gtour.launch .tset{margin-top:18px}
+#ttoast{position:fixed;left:50%;top:76px;z-index:10000;transform:translate(-50%,-8px);opacity:0;pointer-events:none;max-width:calc(100vw - 32px);padding:11px 16px;border-radius:12px;font-size:13px;font-weight:500;line-height:1.4;color:var(--cream,#f3f2f7);background:rgba(var(--surf,22,24,38),.97);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 12px 40px rgba(0,0,0,.35),inset 0 0 0 1px rgba(var(--w,255,255,255),.1);text-align:center;text-wrap:balance;transition:opacity .25s,transform .25s}
+#ttoast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:759px){#gtour .ttop .btn{flex:1}#ttoast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}}
+[data-theme=light] #ttoast{background:#fff;color:#1b1a21;box-shadow:0 12px 40px rgba(20,18,30,.18),0 0 0 1px rgba(20,18,30,.08)}

@@ -826,3 +826,23 @@ html.signedout .dock,html.signedout .scrim{display:none}
 @media (max-width:1799px){html.docked .top .crumb{display:none}}
 @media (max-width:440px){.mtop{gap:6px;padding-left:14px}.mtop .pvbtn span,.mtop .pvbtn .i:last-child{display:none}.mtop .pvbtn{width:38px;padding:0;justify-content:center;flex:none}.mtop .mebtn{flex:none}}
 .mtop .tourbtn.mt{display:flex;flex:none;height:34px;padding:0 11px;font-size:12.5px}@media (max-width:400px){.mtop .tourbtn.mt{width:36px;padding:0;justify-content:center}.mtop .tourbtn.mt span{display:none}}@media (max-width:360px){.mtop .brand span{display:none}}
+/* r19: profile menu (switch to admin or user accounts) and notifications share one look; on a phone both are a full-width sheet */
+.npanel{background:linear-gradient(180deg,rgba(var(--w),.07),rgba(var(--w),.02)),rgba(var(--surf),.9);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.menu .ng.mg{margin:12px 8px 2px;padding-top:12px;border-top:1px solid rgba(var(--w),.08);font:500 11px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--c3)}
+.menu .ng.sub{margin:10px 10px 4px;font-size:12px;color:var(--c3)}
+.mi.who{min-height:48px}.mi.who .av{width:30px;height:30px;flex:none;font-size:12px}.mi.who span{min-width:0;flex:1}.mi.who b{display:block;font-weight:500;color:var(--c2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mi.who small{display:block;font-size:12px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mi.who.on b{color:var(--hi)}.mi.who .tag{flex:none}
+.menu.sheet,.npanel.sheet{overflow:auto;overscroll-behavior:contain;border-radius:24px;padding:10px}
+.npanel.sheet .nlist{max-height:none}
+@media (max-width:759px){.mi{min-height:46px;font-size:15px}.mi.kb{display:none}}
+@media (max-width:759px){.tabbar .tc{width:48px;height:48px;margin:0 8px;border-radius:50%}.tabbar .tc::after{inset:-4px;border-radius:50%}}
+/* r19: the event creator guides you: no type picked at first, each step lights up as you reach it */
+.evwait{display:flex;align-items:center;gap:12px;margin-top:14px;padding:18px 20px;border-radius:20px;background:var(--panel);box-shadow:var(--r);color:var(--c2);font-size:14px;text-wrap:balance}
+.evwait svg.i{transform:rotate(-90deg);color:var(--acc,#c3b2ff);flex:none}
+p.evstep.now{color:var(--hi)}
+.card.evstep{scroll-margin-top:96px;transition:box-shadow .35s}
+.card.evstep.now{box-shadow:var(--ron),0 0 0 1.5px var(--acc,#c3b2ff)}
+.evnext{margin-top:14px;width:100%;justify-content:center}.evnext svg.i{width:14px;height:14px}
+#ev-s1{scroll-margin-top:96px}
+.menu.sheet,.npanel.sheet{background:rgba(var(--surf),.985);box-shadow:var(--r),0 30px 80px -10px rgba(0,0,0,.7)}
+.menu,.npanel{background:linear-gradient(180deg,rgba(var(--w),.05),rgba(var(--w),.01)),rgba(var(--surf),.975)}
+[data-theme=light] .menu,[data-theme=light] .npanel{background:#fff}

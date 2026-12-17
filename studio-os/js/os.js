@@ -1,13 +1,13 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=8';
-import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=8';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=8';
-import { C, ask } from './conductor.js?v=8';
-import './tips.js?v=8';
-import { startTour, offerTour as offer } from './tour.js?v=8';
-import { hear, openTalk, plain } from '../../studio/js/talk.js?v=18';
-import { say as speak, hush, warm } from '../../studio/js/speak.js?v=18';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=9';
+import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=9';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=9';
+import { C, ask } from './conductor.js?v=9';
+import './tips.js?v=9';
+import { startTour, offerTour as offer } from './tour.js?v=9';
+import { hear, openTalk, plain } from '../../studio/js/talk.js?v=19';
+import { say as speak, hush, warm } from '../../studio/js/speak.js?v=19';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');
@@ -133,6 +133,9 @@ async function addFiles(list) {
   atts = atts.concat(add).slice(0, 8); drawAtts(); $('#cin').focus();
 }
 act('c-att', () => $('#cfile').click());
+// on a phone the chat box can fold down to a slim bar (tap it to type, or Talk to speak), and open again
+act('c-min', () => { $('#cin').blur(); $('#cond').classList.add('min'); });
+act('c-open', () => { $('#cond').classList.remove('min'); $('#cin').focus(); });
 $('#cfile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
 $('#catts').addEventListener('click', e => { const x = e.target.closest('[data-attx]'); if (x) { atts.splice(+x.dataset.attx, 1); drawAtts(); } });
 const cond = $('#cond');
@@ -165,7 +168,7 @@ act('c-talk', () => {
   openTalk({ title: 'Talking with the Conductor', greet: 'Hi. Ask about your events, or tell the crew what to do. For example: make a teaser video for the launch.',
     ask: async q => { ask(q); const m = [...msgs()].reverse().find(x => x.who !== 'me'); return m ? replyText(m) : 'Done.'; } });
 });
-const grow = () => { const t = $('#cin'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; };
+const grow = () => { const t = $('#cin'); t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, innerWidth < 760 ? Math.round(innerHeight * .34) : 140) + 'px'; };
 $('#cin').addEventListener('input', grow);
 $('#cin').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#cform').requestSubmit(); } });
 

@@ -46,3 +46,16 @@ export const compBody = (ph, ctx = '') => `<span class="beam"></span><div class=
 <textarea rows="1" placeholder="${esc(ph)}" enterkeyhint="send" aria-label="${esc(ph)}"></textarea>
 <div class="vbar"><button class="rb" type="button" data-vx aria-label="Cancel voice">${ic('x')}</button><canvas class="vwave" aria-hidden="true"></canvas><button class="rb send" type="button" data-vok aria-label="Send what you said">${ic('check')}</button></div>
 <div class="crow"><button class="rb" type="button" data-att aria-label="Add files" title="Add files or photos">${ic('plus')}</button><input type="file" multiple hidden data-file>${ctx}<span class="fl"></span><button class="rb" type="button" data-mic aria-label="Dictate" title="Dictate: speak, then tap ✓">${ic('mic')}</button><button class="rb tk" type="button" data-talk aria-label="Voice conversation" title="Voice conversation: talk it through, hands-free">${ic('wave')}</button><button class="rb send" type="submit" aria-label="Send">${ic('up')}</button></div>`;
+// on a phone a menu is a full-width sheet under the top bar, above the tab bar; on a computer it drops from its button
+export function sheetAt(m, anchor, wide = 320) {
+  const r = anchor.getBoundingClientRect();
+  if (innerWidth < 760) {
+    const bar = $('.mtop')?.getBoundingClientRect(), top = Math.round(Math.max(r.bottom, bar?.bottom || 0) + 12), tb = $('.tabbar')?.getBoundingClientRect();
+    Object.assign(m.style, { width: 'auto', left: '8px', right: '8px', top: top + 'px', maxHeight: Math.round((tb && tb.height ? tb.top : innerHeight) - top - 12) + 'px' });
+    m.classList.add('sheet'); return;
+  }
+  const w = Math.min(wide, innerWidth - 24); m.classList.remove('sheet');
+  Object.assign(m.style, { width: w + 'px', right: '', maxHeight: '', top: Math.round(r.bottom + 8) + 'px', left: Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.left < innerWidth / 3 ? r.left : r.right - w))) + 'px' });
+}
+// on a phone, the tap that closes a menu or panel only closes it: it doesn't also press whatever was underneath
+export function eatTap() { if (innerWidth >= 760) return; const f = e => { e.preventDefault(); e.stopPropagation(); }; addEventListener('click', f, { capture: true, once: true }); setTimeout(() => removeEventListener('click', f, { capture: true }), 700); }

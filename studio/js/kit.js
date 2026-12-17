@@ -1,16 +1,16 @@
 // The creator's toolkit: who Studio serves and why, the tools each kind of account gets
 // (brain dump, budget builder, ROI, production map, sponsor portal, venue spaces, availability),
 // keyboard jumps, and the spotlight tour that walks a new person round the real screen.
-import { S, save, ev, nextId, log } from './store.js?v=18';
-import { reg, ROUTES } from './routes.js?v=18';
-import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=18';
-import { VENUES, TALENT } from './data.js?v=18';
-import { CALENDAR, WIDGETS } from './world.js?v=18';
-import { SCENES } from './scenes.js?v=18';
-import { parseBrief } from './agent.js?v=18';
-import { A, act, refresh, hooks } from './bus.js?v=18';
-import { card, stat } from './parts.js?v=18';
-import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=18';
+import { S, save, ev, nextId, log } from './store.js?v=19';
+import { reg, ROUTES } from './routes.js?v=19';
+import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=19';
+import { VENUES, TALENT } from './data.js?v=19';
+import { CALENDAR, WIDGETS } from './world.js?v=19';
+import { SCENES } from './scenes.js?v=19';
+import { parseBrief } from './agent.js?v=19';
+import { A, act, refresh, hooks } from './bus.js?v=19';
+import { card, stat } from './parts.js?v=19';
+import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, sheetAt, eatTap, $, $$ } from './ui.js?v=19';
 
 const K = () => (S.kit = S.kit || { budget: { guests: 300, city: 'Los Angeles', type: 'launch', nights: 1, level: 'signature' }, roi: { spend: 40000, guests: 2000, optin: 0.45, conv: 0.04, value: 180, reach: 900000 }, dump: '', prod: {}, avail: {} });
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -254,16 +254,17 @@ addEventListener('keydown', e => {
 
 /* ================================================================== The tour: the shared guided tour (tour.js), from Tour at the top,
    the account menu, Settings or search. It opens once per visit, after the welcome closes. */
-import { startTour, offerTour } from './tour.js?v=18';
+import { startTour, offerTour } from './tour.js?v=19';
 const visible = sel => $$(sel).find(n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden'; });
 act('spot', () => startTour());
 act('spot-play', () => startTour());
-{ const orig = A['tour-skip']; act('tour-skip', (el, e) => { orig(el, e); if (el.tagName !== 'A') offerTour(500); }); }
+// it's offered only at the start: on opening Studio signed in, right after signing in, or when the welcome closes. Never mid-task.
+{ const orig = A['tour-skip']; act('tour-skip', (el, e) => { orig(el, e); offerTour(700); }); }
 offerTour(1400);
-addEventListener('hashchange', () => offerTour(1200));
+{ let was = !!S.session; addEventListener('hashchange', () => { const now = !!S.session; if (now && !was) offerTour(1200); was = now; }); }
 
 /* ================================================================== Search: a palette that jumps anywhere (like Remoto AIOS). Ask is the crew; search is places. */
-import { myApprovals, mine } from './accounts.js?v=18';
+import { myApprovals, mine } from './accounts.js?v=19';
 const box = (id, cls) => { let n = $('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.className = cls; document.body.appendChild(n); } return n; };
 function commands() {
   const k = kind(), off = (S.cfg.off || {})[k] || [], out = [];
@@ -328,8 +329,7 @@ const seen = () => { S.seen = S.seen || {}; return S.seen[S.session.user] = S.se
 function bell() { if (!S.session) return; const n = notes().filter(x => !seen().includes(x.id)).length; $$('[data-act=notes] .dot').forEach(d => d.style.display = n ? '' : 'none'); $$('[data-act=notes]').forEach(b => b.setAttribute('aria-label', n ? `Notifications, ${n} unread` : 'Notifications')); }
 function openNotes(anchor) {
   const n = box('npanel', 'npanel'), list = notes(), s = seen();
-  const r = anchor.getBoundingClientRect(), w = Math.min(380, innerWidth - 24);
-  n.style.width = w + 'px'; n.style.top = Math.round(r.bottom + 8) + 'px'; n.style.left = Math.round(Math.max(12, Math.min(innerWidth - w - 12, r.right - w))) + 'px';
+  sheetAt(n, anchor, 380);
   n.innerHTML = `<div class="row" style="padding:6px 8px 10px"><b style="font:500 16px/1 var(--display)">Notifications</b><span class="fl"></span>${list.some(x => !s.includes(x.id)) ? `<button class="chip" type="button" data-act="notes-read">Mark all read</button>` : ''}</div>
     <div class="nlist">${list.length ? list.map(x => `<a class="ni2 ${s.includes(x.id) ? '' : 'new'}" href="${x.href}" data-act="note-go" data-id="${esc(x.id)}"><span class="rb">${ic(x.i)}</span><span class="tx"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span>${x.when ? `<time>${esc(x.when)}</time>` : ''}</a>`).join('') : '<p class="muted" style="margin:16px 8px">You’re all caught up.</p>'}</div>`;
   n.classList.add('on');
@@ -338,7 +338,7 @@ const closeNotes = () => $('#npanel')?.classList.remove('on');
 act('notes', el => $('#npanel.on') ? closeNotes() : openNotes(el));
 act('notes-read', () => { const s = seen(); notes().forEach(x => s.includes(x.id) || s.push(x.id)); save(); bell(); openNotes(visible('[data-act=notes]')); });
 act('note-go', el => { const s = seen(); if (!s.includes(el.dataset.id)) s.push(el.dataset.id); save(); closeNotes(); bell(); location.hash = el.getAttribute('href'); });
-document.addEventListener('click', e => { if (!e.target.closest('#npanel,[data-act=notes]')) closeNotes(); });
+document.addEventListener('pointerdown', e => { if ($('#npanel.on') && !e.target.closest('#npanel,[data-act=notes],#gtour')) { closeNotes(); eatTap(); } });
 addEventListener('keydown', e => { if (e.key === 'Escape') { closeNotes(); closePal(); } });
 { const t = hooks.tour; hooks.tour = () => { t && t(); bell(); }; }
 

@@ -1,8 +1,8 @@
 // Studio OS's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio, in studio/js/tourkit.js.
-import { S, save, A, render } from './core.js?v=8';
-import { D, brainAnswer } from './kinds.js?v=8';
-import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=18';
+import { S, save, A, render } from './core.js?v=9';
+import { D, brainAnswer } from './kinds.js?v=9';
+import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=19';
 
 const os = () => window.__os;
 const closeMenus = () => $$('.menu').forEach(m => m.remove());
@@ -50,7 +50,7 @@ const STEPS = {
   doq: { ch: 'Chat', sel: '#ans|#log', t: 'Give the crew a job', d: 'Say what you want done. You get a plan first: read and write steps run straight away; anything that posts, sends or spends waits for you.', go: () => ask('Make a teaser video for the launch') },
   runplan: { ch: 'Chat', sel: '#ans|#log|#space', t: 'Run the plan', d: 'Run it, or say “run it”. Video and design are never generated here: the brief goes to RASA’s creative team.', go: async () => { const b = $$('#ans:not([hidden]) [data-act=plan-run], #log [data-act=plan-run]').filter(x => vis(x)).pop(); if (b) await tap(b, 1200); hideAns(); } },
   files: { ch: 'Chat', sel: '#cform [data-act=c-att]', t: 'Add files', d: 'The + adds contracts, riders, decks and briefs. They’re filed in the Brain, and the crew answers from them, with the source.', go: () => glide('#cform [data-act=c-att]') },
-  dictate: { ch: 'Chat', skipPhone: true, sel: '#cform [data-act=c-mic]', t: 'Dictate', d: 'The mic types what you say: tap, talk, tap again. It waits for your last words before sending, and the answer is read out loud.', go: () => glide('#cform [data-act=c-mic]') },
+  dictate: { ch: 'Chat', sel: '#cform [data-act=c-mic]', t: 'Dictate', d: 'The mic types what you say: tap, talk, tap again. It waits for your last words before sending, and the answer is read out loud.', go: () => glide('#cform [data-act=c-mic]') },
   talkv: { ch: 'Chat', sel: '#cform [data-act=c-talk]', t: 'Talk it through, hands-free', d: 'The wave starts a voice conversation, like a call, in this same voice. Ask, interrupt by tapping the circle, and say “run it” to run a plan.', go: () => glide('#cform [data-act=c-talk]') },
   voiceset: { ch: 'Chat', sel: win('settings'), t: 'The voice', d: 'Settings, Voice: pick Bella, Nicole, Heart, Sky, Emma or Michael, the language you speak, and whether answers are read out loud. It installs by itself when Studio opens, then it’s instant.', set: () => setTab('voice'), go: async () => { await glide('[data-act-change=v-free]'); await glide('[data-act-change=v-lang]'); await glide('[data-act=v-sample]'); } },
 
@@ -176,6 +176,7 @@ export const HOW = {
 
 
 setupTour({ key: 'rasa-os', steps: STEPS, tours: TOURS, how: HOW, title: 'See everything RASA Studio does', closeMenus,
+  find: 'The tour is always one tap away: Tour, at the top.', pops: '.menu',
   getTheme: () => S.theme, setTheme: t => { S.theme = t; save(); render(); },
   onBegin: x => { if (x.ev) S.ev = x.ev; },
   snapshot: () => ({ theme: S.theme, bg: S.bg, user: S.user }),

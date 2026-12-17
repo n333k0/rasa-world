@@ -5,3 +5,6 @@
 - `voices/`: the six voices Studio offers (Bella, Nicole, Heart, Sky, Emma, Michael).
 
 Served from the same site so a browser shield or network filter can't block the download. Hugging Face is the fallback.
+- `tour/`: Bella's recorded lines (Kokoro, voice af_bella): every tour step in both apps, the tour greeting and the talk mode's fixed lines.
+  Each file is named by a hash of the line's words (FNV-1a, see `js/clips.js`), with a `.json` beside it holding its length and text.
+  When a tour line changes, record it again (a line with no recording falls back to the live voice, then to reading time).

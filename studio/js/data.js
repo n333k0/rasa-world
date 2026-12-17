@@ -13,6 +13,7 @@ export const BRANDS = {
   lumen: { name: 'Lumen Audio', img: 'img/m-club.webp' },
   northwind: { name: 'Northwind Bank', img: 'img/m-carousel.webp' },
   afterglow: { name: 'Afterglow Society', img: 'img/m-lasers.webp' },
+  nomad: { name: 'Nomad Tequila', img: 'img/v-finca.webp' },
 };
 
 export const EVENTS = [
@@ -36,6 +37,31 @@ export const EVENTS = [
     outcome: { label: 'Tickets sold', target: 450, now: 388, unit: '' }, sold: 388, returning: 0.44, health: 'good', next: 'Final release · Dec 18' },
   { id: 'o2', src: 'tabulah', org: 'afterglow', model: 'Tabulah', name: 'Afterglow Rooftop Series', brand: 'afterglow', stage: 'plan', date: '2027-02-13', city: 'Los Angeles', venue: null, format: 'Series', guests: 300, budget: 0, spent: 0, img: 'img/m-lasers.webp', hero: 'img/m-lasers.webp',
     outcome: { label: 'Tickets sold', target: 900, now: 0, unit: '' }, health: 'good', next: 'Announce · Jan 6' },
+  // more sample events, so every account has some in each stage: new briefs, work in progress and past editions with results
+  { id: 'e9', client: 'lumen', model: 'Manifest', name: 'Lumen Pulse Listening Sessions', brand: 'lumen', stage: 'brief', date: '2027-05-20', city: 'New York', venue: null, format: 'Launch', guests: 200, budget: 0, spent: 0, img: 'img/m-club.webp', hero: 'img/m-club.webp',
+    outcome: { label: 'Pre-orders', target: 1500, now: 0, unit: '' }, health: 'good', next: 'RASA replies with a plan · Dec 19' },
+  { id: 'e10', client: 'lumen', model: 'Manifest', talent: ['t2'], name: 'Lumen Studio Pop-up', brand: 'lumen', stage: 'done', date: '2026-09-12', city: 'Los Angeles', venue: 'v5', format: 'Launch', guests: 180, budget: 85000, spent: 81200, img: 'img/f-launch.webp', hero: 'img/f-launch.webp',
+    outcome: { label: 'Pre-orders', target: 600, now: 710, unit: '' }, nps: 68, health: 'done', next: 'Report shared · Sep 30' },
+  { id: 'e11', client: 'aston', model: 'Activate', talent: ['t4'], vendors: ['novaav'], name: 'Aston Martin DB12 Track Day', brand: 'aston', stage: 'done', date: '2026-08-22', city: 'Los Angeles', venue: 'v2', format: 'VIP event', guests: 120, budget: 310000, spent: 296000, img: 'img/m-thrill.webp', hero: 'img/m-thrill.webp',
+    outcome: { label: 'Test drives booked', target: 90, now: 104, unit: '' }, nps: 74, health: 'done', next: 'Report shared · Sep 8' },
+  { id: 'e12', client: 'aston', model: 'Elevate', name: 'Aston Martin Owners Gala', brand: 'aston', stage: 'brief', date: '2027-06-05', city: 'Monaco', venue: null, format: 'VIP event', guests: 220, budget: 0, spent: 0, img: 'img/f-vip.webp', hero: 'img/f-vip.webp',
+    outcome: { label: 'Owners attending', target: 180, now: 0, unit: '' }, health: 'good', next: 'Venue shortlist · Jan 9' },
+  { id: 'e13', client: 'rivian', model: 'Activate', talent: ['t3'], name: 'Rivian Adventure Weekend', brand: 'rivian', stage: 'invite', date: '2027-04-10', city: 'Malibu', venue: 'v7', format: 'Experience', guests: 400, budget: 260000, spent: 98000, img: 'img/m-rivian4.webp', hero: 'img/m-rivian4.webp',
+    outcome: { label: 'RSVPs', target: 400, now: 268, unit: '' }, health: 'good', next: 'Second invite wave · Jan 14' },
+  { id: 'e14', client: 'rivian', model: 'Elevate', talent: ['t1'], vendors: ['novaav'], name: 'Rivian R1S Owners Night', brand: 'rivian', stage: 'done', date: '2026-07-18', city: 'San Francisco', venue: 'v4', format: 'VIP event', guests: 500, budget: 210000, spent: 204000, img: 'img/v-palace.webp', hero: 'img/v-palace.webp',
+    outcome: { label: 'Returning guests', target: 0.35, now: 0.42, unit: '%' }, returning: 0.42, nps: 77, health: 'done', next: 'Report shared · Aug 2' },
+  { id: 'e15', client: 'delta', model: 'Elevate', vendors: ['novaav'], name: 'Delta Sky Club Opening', brand: 'delta', stage: 'produce', date: '2027-02-04', city: 'Los Angeles', venue: 'v9', format: 'Launch', guests: 320, budget: 230000, spent: 121000, img: 'img/f-summit.webp', hero: 'img/f-summit.webp',
+    outcome: { label: 'Card sign-ups', target: 300, now: 0, unit: '' }, health: 'good', next: 'Floor plan sign-off · Jan 7' },
+  { id: 'e16', client: 'delta', model: 'Elevate', name: 'Delta Holiday Lounge', brand: 'delta', stage: 'done', date: '2026-11-20', city: 'Atlanta', venue: null, format: 'VIP event', guests: 260, budget: 140000, spent: 133500, img: 'img/v-whotel.webp', hero: 'img/v-whotel.webp',
+    outcome: { label: 'Card sign-ups', target: 250, now: 291, unit: '' }, nps: 70, health: 'done', next: 'Report shared · Dec 4' },
+  { id: 'e17', client: 'northwind', agency: 'halo', model: 'White-label', name: 'Northwind Private Wealth Dinner', brand: 'northwind', stage: 'plan', date: '2027-03-03', city: 'New York', venue: null, format: 'VIP event', guests: 80, budget: 95000, spent: 4000, img: 'img/v-nightingale.webp', hero: 'img/v-nightingale.webp',
+    outcome: { label: 'Advisor meetings', target: 60, now: 0, unit: '' }, health: 'good', next: 'Menu and venue · Jan 10' },
+  { id: 'e18', client: 'nomad', agency: 'halo', model: 'Activate', talent: ['t5'], name: 'Nomad Tequila Agave Nights', brand: 'nomad', stage: 'produce', date: '2027-01-22', city: 'Los Angeles', venue: 'v6', format: 'Experience', guests: 350, budget: 160000, spent: 71000, img: 'img/v-finca.webp', hero: 'img/v-finca.webp',
+    outcome: { label: 'Bottles sold on site', target: 900, now: 0, unit: '' }, health: 'warn', next: 'Bar plan approval · Dec 22' },
+  { id: 'o3', org: 'afterglow', model: 'Tabulah', name: 'Afterglow: Masquerade', brand: 'afterglow', stage: 'done', date: '2026-10-31', city: 'Los Angeles', venue: null, format: 'Ticketed event', guests: 520, budget: 0, spent: 0, img: 'img/t-knights.webp', hero: 'img/t-knights.webp',
+    outcome: { label: 'Tickets sold', target: 500, now: 520, unit: '' }, sold: 520, returning: 0.39, health: 'done', next: 'Sold out · recap sent' },
+  { id: 'o4', org: 'afterglow', model: 'Tabulah', name: 'Afterglow: New Year Rooftop', brand: 'afterglow', stage: 'produce', date: '2026-12-31', city: 'Los Angeles', venue: null, format: 'Ticketed event', guests: 400, budget: 0, spent: 0, img: 'img/m-lafw.webp', hero: 'img/m-lafw.webp',
+    outcome: { label: 'Tickets sold', target: 400, now: 140, unit: '' }, sold: 140, health: 'good', next: 'Line-up reveal · Dec 20' },
 ];
 
 export const BRIEFS = [

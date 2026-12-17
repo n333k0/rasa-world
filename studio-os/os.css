@@ -390,3 +390,20 @@ button.note.gl{width:100%;text-align:left;cursor:pointer;margin:10px 0 4px}butto
 [data-theme=flat][data-bg=aurora] .bg{background:radial-gradient(90% 70% at 50% 108%,rgba(124,132,255,.36),transparent 70%),radial-gradient(55% 50% at 0% 0%,rgba(180,156,255,.24),transparent 70%),radial-gradient(45% 45% at 100% 0%,rgba(143,211,255,.13),transparent 70%),#131314}
 /* ---------- the tour: launcher (centered) and step controls */
 .touring #toasts{top:88px;bottom:auto}
+/* r9: the chat box on a phone: the words on top, full width, growing as you type; the controls under them, with a clear Talk
+   button; it folds down to a slim bar and opens again */
+#cpill,.cmin,#cform .tk span,#cpill .tk span{display:none}
+@media (max-width:759px){
+  #cform{display:grid;grid-template-columns:auto auto 1fr auto auto auto;grid-template-areas:"in in in in in min" "att modes . mic talk send";align-items:center;gap:4px 6px;padding:8px;border-radius:24px}
+  #cin{grid-area:in;font-size:16px;line-height:1.4;min-height:42px;max-height:34vh;padding:9px 8px 5px}
+  #cform [data-act=c-att]{grid-area:att}#modes{grid-area:modes}#cform [data-act=c-mic]{display:grid;grid-area:mic}#cform .tk{grid-area:talk}#cform .send{grid-area:send}
+  #cform .cmin{display:grid;grid-area:min;align-self:start;color:var(--c3)}
+  #cform .tk,#cpill .tk{display:flex;align-items:center;gap:6px;width:auto;height:36px;padding:0 13px 0 11px;border-radius:18px;font-size:13.5px;font-weight:500}
+  #cform .tk span,#cpill .tk span{display:inline}
+  #cond.min #cform{display:none}
+  #cond.min #cpill{display:flex;align-items:center;gap:8px;height:56px;padding:0 10px 0 6px;border-radius:28px;background:var(--panel);box-shadow:var(--ron),0 24px 60px -20px rgba(0,0,0,.8);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+  #cpill .cpo{flex:1;display:flex;align-items:center;gap:10px;height:100%;padding:0 10px;color:var(--c3);font-size:15px;text-align:left}#cpill .cpo .i{color:var(--acc)}
+  #tabs button{align-content:center;gap:3px;padding-top:2px}
+  #tabs button .i{width:21px;height:21px}
+}
+[data-theme=flat] #cond.min #cpill{border-radius:16px}

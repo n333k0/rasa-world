@@ -1,13 +1,13 @@
 // RASA HQ: the admin side. Everything here is only ever seen by RASA's own team.
-import { S, save, log, ev, nextId } from './store.js?v=18';
-import { reg, ROUTES } from './routes.js?v=18';
-import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=18';
-import { DEAL_STAGES, CALENDAR } from './world.js?v=18';
-import { VENDORS, AGENTS } from './data.js?v=18';
-import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=18';
-import { act, refresh } from './bus.js?v=18';
-import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=18';
-import { card, stat, invChip, thread, flowCard } from './parts.js?v=18';
+import { S, save, log, ev, nextId } from './store.js?v=19';
+import { reg, ROUTES } from './routes.js?v=19';
+import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=19';
+import { DEAL_STAGES, CALENDAR } from './world.js?v=19';
+import { VENDORS, AGENTS } from './data.js?v=19';
+import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=19';
+import { act, refresh } from './bus.js?v=19';
+import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=19';
+import { card, stat, invChip, thread, flowCard } from './parts.js?v=19';
 
 const H = 'hq';
 const acctRow = id => { const a = ACCOUNTS[id]; return `<a class="li" href="#/clients/${id}"><img class="th" src="${a.img}" alt="" loading="lazy"><div class="tx"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></div>${ic('right')}</a>`; };
