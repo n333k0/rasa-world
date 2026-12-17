@@ -1,11 +1,11 @@
 // Studio's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio OS, in tourkit.js. The cursor walks the real pages: it opens them from the sidebar, types into the
 // composers, approves, previews a client's portal and changes the look, exactly as you would.
-import { S, save } from './store.js?v=22';
-import { A, refresh } from './bus.js?v=22';
-import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=22';
-import { look, setLook } from './look.js?v=22';
-import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=22';
+import { S, save } from './store.js?v=23';
+import { A, refresh } from './bus.js?v=23';
+import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=23';
+import { look, setLook } from './look.js?v=23';
+import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=23';
 
 // who is signed in (not whose portal is being previewed)
 const hq = () => ACCOUNTS[USERS[S.session?.user]?.acct]?.kind === 'hq';

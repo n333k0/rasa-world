@@ -1,15 +1,15 @@
 // Every portal outside RASA: brands and sponsors, agencies (white-label), organizers on Tabulah,
 // venues, talent and vendors, and guests. Each screen reads only through the account's scope.
-import { S, save, log, ev, nextId } from './store.js?v=22';
-import { reg, ROUTES } from './routes.js?v=22';
-import { ACCOUNTS, USERS, ROLES, me, viewer, acct, acctId, kind, actsFor, scoped, mine, myApprovals, trail, nameOf, canWrite } from './accounts.js?v=22';
-import { CALENDAR } from './world.js?v=22';
-import { VENUES, SEGMENTS } from './data.js?v=22';
-import { evCard, stateChip, composer, today, greet, stageName, stCls } from './scenes.js?v=22';
-import { A, act, form, refresh, wait, hooks } from './bus.js?v=22';
-import { card, stat, invChip, thread, feed, feedCard, flowCard, flowWaits, flowRow, advance, FLOWS, setupPanel, canSetup } from './parts.js?v=22';
-import { planBudget, pickedEv, evPick, demoTag } from './docs.js?v=22';
-import { esc, ic, money, num, pct, day, daysTo, head, chip, bar, ring, toast, sents, spark, bars, avatar } from './ui.js?v=22';
+import { S, save, log, ev, nextId } from './store.js?v=23';
+import { reg, ROUTES } from './routes.js?v=23';
+import { ACCOUNTS, USERS, ROLES, me, viewer, acct, acctId, kind, actsFor, scoped, mine, myApprovals, trail, nameOf, canWrite } from './accounts.js?v=23';
+import { CALENDAR } from './world.js?v=23';
+import { VENUES, SEGMENTS } from './data.js?v=23';
+import { evCard, stateChip, composer, today, greet, stageName, stCls } from './scenes.js?v=23';
+import { A, act, form, refresh, wait, hooks } from './bus.js?v=23';
+import { card, stat, invChip, thread, feed, feedCard, flowCard, flowWaits, flowRow, advance, FLOWS, setupPanel, canSetup } from './parts.js?v=23';
+import { planBudget, pickedEv, evPick, demoTag } from './docs.js?v=23';
+import { esc, ic, money, num, pct, day, daysTo, head, chip, bar, ring, toast, sents, spark, bars, avatar } from './ui.js?v=23';
 
 const C = ['brand', 'agency'];
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -62,7 +62,7 @@ reg(C, 'events', {
 
 // an event card with a menu: open it, edit its details, or delete it
 export const evBox = (e, i) => `<div class="evw">${evCard(e, i)}${canSetup(e) ? `<button class="evx" type="button" data-act="ev-menu" data-id="${e.id}" aria-label="Manage ${esc(e.name)}" data-tip="Rename, edit or delete">${ic('more')}</button>` : ''}</div>`;
-act('ev-menu', el => { const e = ev(el.dataset.id); if (!e) return; import('./docs.js?v=22').then(d => d.sheet({ eyebrow: 'Manage', title: esc(e.name), body: `<div class="stack">${[[`#/event/${e.id}/overview`, 'arrow', 'Open the event', 'Where it stands and what’s next'], [`#/event/${e.id}/setup`, 'pen', 'Rename or edit the details', 'Name, date, city, guests, cover and what it uses']].map(([h, i, t, d]) => `<a class="li er" href="${h}" data-act="closego"><span class="rb">${ic(i)}</span><div class="tx"><b>${t}</b><small>${d}</small></div>${ic('right')}</a>`).join('')}<button class="li er danger" data-act="ev-del-ask" data-id="${e.id}"><span class="rb">${ic('trash')}</span><div class="tx"><b>Delete the event</b><small>Asks you to confirm first</small></div></button></div>` })); });
+act('ev-menu', el => { const e = ev(el.dataset.id); if (!e) return; import('./docs.js?v=23').then(d => d.sheet({ eyebrow: 'Manage', title: esc(e.name), body: `<div class="stack">${[[`#/event/${e.id}/overview`, 'arrow', 'Open the event', 'Where it stands and what’s next'], [`#/event/${e.id}/setup`, 'pen', 'Rename or edit the details', 'Name, date, city, guests, cover and what it uses']].map(([h, i, t, d]) => `<a class="li er" href="${h}" data-act="closego"><span class="rb">${ic(i)}</span><div class="tx"><b>${t}</b><small>${d}</small></div>${ic('right')}</a>`).join('')}<button class="li er danger" data-act="ev-del-ask" data-id="${e.id}"><span class="rb">${ic('trash')}</span><div class="tx"><b>Delete the event</b><small>Asks you to confirm first</small></div></button></div>` })); });
 
 // the client's event room: no margins, no internal files, no other clients
 const CTABS = [['overview', 'Overview'], ['approvals', 'Approvals'], ['creative', 'Creative'], ['guests', 'Guests'], ['budget', 'Budget'], ['files', 'Files'], ['report', 'Results']];
@@ -267,7 +267,7 @@ reg(V, 'home', {
     <div class="grid g4 keep2 rv" data-w="stats" style="--i:3;margin-top:22px">${stat(hs.filter(h => h.state === 'confirmed').length, 'Confirmed dates')}${stat(req.length, 'Holds to answer')}${stat(money(186400), 'Revenue share, 2026')}${stat('5,000', 'Guests a night at Pier Play')}</div>
     <div class="grid g3" style="margin-top:14px">${card('Hold requests', req.map(holdRow).join('') || empty('No open requests.'), 'span2" data-w="holds', 4, `<a class="chip" href="#/dates">Calendar</a>`)}${card('Documents', S.holds && venueDocs().slice(0, 3).map(([t, w, s]) => `<div class="li"><div class="tx"><b style="white-space:normal">${esc(t)}</b><small>${esc(w)}</small></div>${chip(s, s === 'Approved' || s === 'On file' ? 'good' : 'warn')}</div>`).join(''), '" data-w="docs', 5, `<a class="chip" href="#/docs">All</a>`)}</div>`; },
 });
-import { VENUE_DOCS } from './world.js?v=22';
+import { VENUE_DOCS } from './world.js?v=23';
 const venueDocs = () => VENUE_DOCS;
 const holdRow = h => `<div class="li ap"><span class="rb" style="width:38px;height:38px">${ic('cal')}</span><div class="tx"><b>${esc(h.date)} · ${esc(h.opt)}</b><small style="white-space:normal">${esc(h.what)}${h.expires ? ' · answer by ' + esc(h.expires) : ''}</small></div><span class="ac">${h.state === 'requested' ? `<button class="btn sm" data-act="hold-no" data-id="${h.id}">Release</button><button class="btn sm go" data-act="hold-ok" data-id="${h.id}">${ic('check')}Confirm hold</button>` : h.state === 'proposal' ? `<button class="btn sm" data-act="hold-ok" data-id="${h.id}">Interested</button>` : chip(h.state === 'confirmed' ? 'Confirmed' : h.state === 'held' ? 'Held' : 'Released', h.state === 'released' ? '' : 'good')}</span></div>`;
 act('hold-ok', el => { const h = S.holds.find(x => x.id === el.dataset.id); h.state = h.state === 'proposal' ? 'requested' : 'held'; const a = S.approvals.find(x => x.for === 'pier' && x.state === 'waiting' && h.ev && x.ev === h.ev); if (a) a.state = 'approved'; trail(`Confirmed the ${h.opt.toLowerCase()} hold for ${h.date}`); if (h.ev) feed(h.ev, `Confirmed the venue hold for ${h.date}`); log('producer', `Santa Monica Pier confirmed the hold for ${h.date}`, h.ev); save(); toast('Hold confirmed. It becomes a booking when the contract is signed and the deposit lands.'); refresh(); });

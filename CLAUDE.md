@@ -111,7 +111,9 @@ Example of the right shape:
 - Talk mode (shared `studio/js/talk.js`): asks for the mic on open and listens without a mute/unmute dance; shows
   "Getting the voice ready…" until sound actually plays, then "Speaking…"; one close control (End + Esc), no extra X;
   the whole conversation scrolls; mic, field and End are the same height; a short note says the demo voice is slower
-  than the live product. Spoken replies never end on a dangling "Try one:".
+  than the live product. Spoken replies never end on a dangling "Try one:". What you say appears live in the bar's text
+  box (like typing in Claude), the box grows, Enter or a pause sends, typing pauses the mic until you send.
+- Canvas (Studio OS Space): a press that travels is a drag, never a click; windows drag from any non-control part.
 - Toasts adapt to their text (wider before they wrap) and carry the Tour-button gradient ring; popovers sit a few px
   clear of the navbar.
 - Tour: corner controls aligned on one vertical axis; speeds 0.75 to 2x with 1.25x as the default.

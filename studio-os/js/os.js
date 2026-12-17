@@ -1,14 +1,14 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=12';
-import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=12';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=12';
-import { C, ask } from './conductor.js?v=12';
-import './tips.js?v=12';
-import './more.js?v=12';
-import { startTour, offerTour as offer } from './tour.js?v=12';
-import { hear, openTalk, plain } from '../../studio/js/talk.js?v=22';
-import { say as speak, hush, warm } from '../../studio/js/speak.js?v=22';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=13';
+import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=13';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=13';
+import { C, ask } from './conductor.js?v=13';
+import './tips.js?v=13';
+import './more.js?v=13';
+import { startTour, offerTour as offer } from './tour.js?v=13';
+import { hear, openTalk, plain } from '../../studio/js/talk.js?v=23';
+import { say as speak, hush, warm } from '../../studio/js/speak.js?v=23';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');
@@ -343,14 +343,28 @@ space.addEventListener('pointerdown', e => {
   if (wh && !e.target.closest('button')) { const w = S.wins.find(x => x.id === wn.dataset.w); w.z = ++top; wn.style.zIndex = w.z; drag = { t: 'move', w, n: wn, sx: e.clientX, sy: e.clientY, ox: w.x, oy: w.y }; }
   else if (wr) { const w = S.wins.find(x => x.id === wn.dataset.w); drag = { t: 'size', w, n: wn, sx: e.clientX, sy: e.clientY, ow: w.w, oh: w.h }; }
   else if (!wn) { drag = { t: 'pan', sx: e.clientX, sy: e.clientY, ox: S.cam.x, oy: S.cam.y }; space.classList.add('panning'); }
-  else return;
+  else { // anywhere else on a window: it becomes a move once the pointer travels, so a press is still a click
+    const b = e.target.closest('.wb'), onBar = b && e.target === b && e.offsetX >= b.clientWidth;
+    if (e.pointerType === 'touch' || onBar || e.target.closest('input, textarea, select, [contenteditable], .wr')) return;
+    const w = S.wins.find(x => x.id === wn.dataset.w); if (w) pend = { w, n: wn, sx: e.clientX, sy: e.clientY, ox: w.x, oy: w.y, id: e.pointerId };
+    return;
+  }
   space.setPointerCapture(e.pointerId); e.preventDefault();
 });
-space.addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy, z = S.cam.z;
+let pend = null;
+space.addEventListener('pointermove', e => {
+  if (pend && !drag) { if (Math.hypot(e.clientX - pend.sx, e.clientY - pend.sy) < 6) return;
+    drag = { t: 'move', w: pend.w, n: pend.n, sx: pend.sx, sy: pend.sy, ox: pend.ox, oy: pend.oy }; pend.w.z = ++top; pend.n.style.zIndex = pend.w.z;
+    try { space.setPointerCapture(pend.id); } catch {} pend = null; getSelection()?.removeAllRanges(); }
+  if (!drag) return; e.preventDefault(); const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy, z = S.cam.z;
   if (drag.t === 'pan') { S.cam.x = drag.ox + dx; S.cam.y = drag.oy + dy; cam(); }
   if (drag.t === 'move') { drag.w.x = drag.ox + dx / z; drag.w.y = drag.oy + dy / z; drag.n.style.left = drag.w.x + 'px'; drag.n.style.top = drag.w.y + 'px'; drag.n.classList.add('lift'); }
   if (drag.t === 'size') { drag.w.w = Math.max(320, drag.ow + dx / z); drag.w.h = Math.max(240, drag.oh + dy / z); drag.n.style.width = drag.w.w + 'px'; drag.n.style.height = drag.w.h + 'px'; } });
-const end = () => { if (!drag) return; if (drag.w) { const sn = v => Math.round(v / 8) * 8; drag.w.x = sn(drag.w.x); drag.w.y = sn(drag.w.y); drag.n.style.left = drag.w.x + 'px'; drag.n.style.top = drag.w.y + 'px'; drag.n.classList.remove('lift'); } drag = null; space.classList.remove('panning'); save(); };
+// a press that travelled was a drag, never a click: the button it started or ended on doesn't fire
+let downAt = null;
+addEventListener('pointerdown', e => { downAt = { x: e.clientX, y: e.clientY }; }, true);
+addEventListener('click', e => { if (downAt && Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y) > 8 && e.detail) { e.stopPropagation(); e.preventDefault(); } downAt = null; }, true);
+const end = () => { pend = null; if (!drag) return; if (drag.w) { const sn = v => Math.round(v / 8) * 8; drag.w.x = sn(drag.w.x); drag.w.y = sn(drag.w.y); drag.n.style.left = drag.w.x + 'px'; drag.n.style.top = drag.w.y + 'px'; drag.n.classList.remove('lift'); } drag = null; space.classList.remove('panning'); save(); };
 space.addEventListener('pointerup', end); space.addEventListener('pointercancel', end);
 
 /* ================================================================== boot */

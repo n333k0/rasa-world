@@ -1,8 +1,8 @@
 // The Voice card in Connections; the speaking itself is in speak.js.
-import { VOICES, FREE, LANGS, vcfg, setVcfg, hush, say, prepare, natural } from './speak.js?v=22';
-export * from './speak.js?v=22';
-import { act, form, refresh } from './bus.js?v=22';
-import { toast } from './ui.js?v=22';
+import { VOICES, FREE, LANGS, vcfg, setVcfg, hush, say, prepare, natural } from './speak.js?v=23';
+export * from './speak.js?v=23';
+import { act, form, refresh } from './bus.js?v=23';
+import { toast } from './ui.js?v=23';
 const q = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const opts = (list, on) => list.map(([id, l]) => `<option value="${q(id)}"${id === on ? ' selected' : ''}>${q(l)}</option>`).join('');
 export const voiceForm = () => { const c = vcfg();

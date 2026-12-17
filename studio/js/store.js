@@ -1,7 +1,7 @@
 // One store for the whole app: the event record and everything around it.
 // Saved in the browser so a demo keeps its state; a real build swaps this for the Studio API.
-import * as D from './data.js?v=22';
-import * as W from './world.js?v=22';
+import * as D from './data.js?v=23';
+import * as W from './world.js?v=23';
 
 const KEY = 'rasa-studio-v3';
 const fresh = () => JSON.parse(JSON.stringify({

@@ -1,8 +1,8 @@
 // Talking with the crew, like a voice call: it listens, notices when you stop, answers out loud and listens again.
 // Used by Studio 1 (the agent panel) and Studio OS (the Conductor). It also gives both apps one microphone engine:
 // the browser's speech-to-text where it works, and Whisper on this device where it doesn't (Brave, Firefox).
-import { say, hush as hush0, done, speechLang, prepare, natural, onNatural, vcfg, speaking, unlock } from './speak.js?v=22';
-import { playLine, stopClip, unlockClip, clipPlaying } from './clips.js?v=22';
+import { say, hush as hush0, done, speechLang, prepare, natural, onNatural, vcfg, speaking, unlock } from './speak.js?v=23';
+import { playLine, stopClip, unlockClip, clipPlaying } from './clips.js?v=23';
 const touringNow = () => document.documentElement.classList.contains('touring');
 const hush = f => { hush0(f); if (!touringNow()) stopClip(); };
 
@@ -34,9 +34,12 @@ const CSS = `
 #talk .tk-you{font-size:14.5px;color:rgba(255,255,255,.58);font-style:italic;line-height:1.4}
 #talk .tk-re{font-size:clamp(17px,2.1vw,20px);line-height:1.45;text-wrap:pretty}
 #talk .tk-log .old{opacity:.5}#talk .tk-log .old.tk-re{font-size:15.5px}
-#talk .tk-bar{display:flex;align-items:center;gap:12px;width:min(560px,100%)}
-#talk .tk-bar form{flex:1;min-width:0;height:56px;display:flex;align-items:center;gap:6px;padding:0 6px 0 18px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
-#talk .tk-bar input{flex:1;min-width:0;border:0;outline:0;background:none;color:#fff;font:inherit;font-size:14px}
+#talk .tk-bar{display:flex;align-items:flex-end;gap:12px;width:min(600px,100%)}
+#talk .tk-bar form{flex:1;min-width:0;min-height:56px;display:flex;align-items:flex-end;gap:6px;padding:6px 6px 6px 18px;border-radius:28px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);transition:box-shadow .2s,background .2s}
+#talk .tk-bar form.live{background:rgba(195,178,255,.1);box-shadow:inset 0 0 0 1.5px rgba(195,178,255,.55)}
+#talk .tk-bar textarea{flex:1;min-width:0;height:44px;max-height:176px;padding:11px 0;border:0;outline:0;resize:none;background:none;color:#fff;font:inherit;font-size:15px;line-height:22px;overflow-y:auto;scrollbar-width:thin}
+#talk .tk-bar textarea::placeholder{color:rgba(255,255,255,.45)}
+#talk .tk-bar form.live textarea::placeholder{color:rgba(195,178,255,.8)}
 #talk .tk-b{flex:none;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;color:#fff;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 #talk .tk-b.sm{width:44px;height:44px;background:#c3b2ff;color:#140d33}
 #talk .tk-b.end{background:#e5484d}
@@ -50,19 +53,19 @@ const CSS = `
 #talk .tk-x svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 #talk button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #talk .tk-b.end{position:relative}#talk .tk-b.end::after{content:"";position:absolute;inset:-10px;border-radius:50%}
-@media (max-width:520px){#talk .tk-b,#talk .tk-b.end{width:52px;height:52px}#talk .tk-bar form{height:52px}#talk .tk-b.sm{width:40px;height:40px}#talk .tk-bar{gap:8px}#talk .tk-re{font-size:17px}#talk .tk-log{max-height:36vh}}
+@media (max-width:520px){#talk .tk-b,#talk .tk-b.end{width:52px;height:52px}#talk .tk-bar form{min-height:52px;padding:4px 4px 4px 16px}#talk .tk-bar textarea{height:44px;font-size:16px}#talk .tk-b.sm{width:40px;height:40px}#talk .tk-bar{gap:8px}#talk .tk-re{font-size:17px}#talk .tk-log{max-height:36vh}}
 @media (prefers-reduced-motion:reduce){#talk .orb::before,#talk[data-st=think] .orb{animation:none}}
 `;
 const SR = () => self.SpeechRecognition || self.webkitSpeechRecognition;
 let sttMod = null;
-const stt = async () => sttMod || (sttMod = await import('./stt.js?v=22'));
+const stt = async () => sttMod || (sttMod = await import('./stt.js?v=23'));
 
 /* ------------------------------------------------------------------ the microphone engine
    hear({ auto, onWords, onLevel, onNote, onEnd }) starts listening and returns { stop(go) }.
    auto: ends by itself when you stop talking and calls onEnd(text). Otherwise stop(true) finishes and resolves the words. */
 export function hear(o = {}) {
   let live = true, stream = null, ac = null, an = null, r = null, text = '', base = '', lastWord = 0, raf = 0, timer = 0;
-  let pcm = [], pcmN = 0, onDevice = false, heardAt = 0, quietAt = 0, startN = 0, busy = false, restarts = [];
+  let pcm = [], pcmN = 0, onDevice = false, heardAt = 0, quietAt = 0, startN = 0, busy = false, restarts = [], ltimer = 0, lbusy = false;
   const md = navigator.mediaDevices, buf = new Uint8Array(512); let lv = 0;
   const words = t => { text = t.trim(); o.onWords?.(text); };
   const note = m => o.onNote?.(m);
@@ -94,6 +97,12 @@ export function hear(o = {}) {
     if (onDevice) return; onDevice = true;
     let m; try { m = await stt(); } catch (e) { note('Voice isn’t available here. Type instead.'); return; }
     if (!m.ready()) m.load(p => { if (live) note(p < 1 ? `Getting voice ready on this device, one time only (${Math.round(p * 100)}%)` : ''); }).catch(() => note('Voice couldn’t load on this device. Type instead.'));
+    if (o.auto && o.live) ltimer = setInterval(async () => { // talk mode: the words show up in the box while you talk
+      if (!live || lbusy || busy || !heardAt || !m.ready()) return;
+      const part = []; let n = 0; for (const c of pcm) { const e = n + c.length; if (e > startN) part.push(startN > n ? c.subarray(startN - n) : c); n = e; }
+      const a = m.to16k(part, ac.sampleRate, 20); if (!a || a.length < 16000 * .6) return; lbusy = true;
+      try { const t = await m.transcribe(a); if (live && t) { words(t); lastWord = performance.now(); } } catch (e) {} lbusy = false;
+    }, 900);
     if (!o.auto) timer = setInterval(async () => { // dictation: words appear while you talk
       if (!live || busy || !m.ready() || pcmN < ac.sampleRate * 1.2 || pcmN > ac.sampleRate * 28) return;
       const a = m.to16k(pcm, ac.sampleRate); if (!a) return; busy = true;
@@ -122,18 +131,18 @@ export function hear(o = {}) {
     const thr = .09;
     timer = setInterval(async () => {
       if (!live || busy) return; const now = performance.now();
-      if (!onDevice) { if (text && now - lastWord > 1250 && lv < thr * 1.6) finish(true); return; }
+      if (!onDevice) { if (text && now - lastWord > 950 && lv < thr * 1.6) finish(true); return; }
       if (!ac) return;
       if (lv > thr) { if (!heardAt) { heardAt = now; startN = Math.max(0, pcmN - ac.sampleRate * .4); } quietAt = 0; lastWord = now; }
       else if (heardAt && !quietAt) quietAt = now;
-      if (heardAt && ((quietAt && now - quietAt > 1100) || now - heardAt > 25000)) finish(true);
+      if (heardAt && ((quietAt && now - quietAt > 850) || now - heardAt > 25000)) finish(true);
     }, 120);
   }
   async function finish(go) {
-    if (!live) return; live = false; clearInterval(timer); cancelAnimationFrame(raf); o.onLevel?.(0);
+    if (!live) return; live = false; clearInterval(timer); clearInterval(ltimer); cancelAnimationFrame(raf); o.onLevel?.(0);
     if (r) { const rr = r; r = null; rr.onend = null;
       // the browser sends the last words just after it stops listening: wait for them (briefly)
-      if (go) { await new Promise(ok => { const tm = setTimeout(ok, 1200); rr.onresult = e => { let x = ''; for (const y of e.results) x += y[0].transcript; text = (base + x).trim(); o.onWords?.(text); }; rr.onend = () => { clearTimeout(tm); ok(); }; try { rr.stop(); } catch (e) { clearTimeout(tm); ok(); } }); }
+      if (go) { await new Promise(ok => { const tm = setTimeout(ok, 700); rr.onresult = e => { let x = ''; for (const y of e.results) x += y[0].transcript; text = (base + x).trim(); o.onWords?.(text); }; rr.onend = () => { clearTimeout(tm); ok(); }; try { rr.stop(); } catch (e) { clearTimeout(tm); ok(); } }); }
       else { try { rr.abort(); } catch (e) {} } }
     let out = go ? text : '';
     if (go && onDevice && ac && pcmN > ac.sampleRate * .5) {
@@ -185,11 +194,16 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   <button class="orb" type="button" aria-label="Tap to finish speaking, or to interrupt"></button>
   <div class="tk-st" aria-live="polite"></div>
   <div class="tk-log" aria-live="polite"></div>
-  <div class="tk-bar"><button class="tk-b" type="button" data-tk="mute" aria-label="Mute the microphone">${SVG.mic}</button><form><input placeholder="Or type here" aria-label="Type instead"><button class="tk-b sm" type="submit" aria-label="Send">${SVG.up}</button></form><button class="tk-b end" type="button" data-tk="end" aria-label="End the conversation">${SVG.x}</button></div>
-  <div class="tk-hint">Say “stop” to end · Esc closes</div>
+  <div class="tk-bar"><button class="tk-b" type="button" data-tk="mute" aria-label="Mute the microphone">${SVG.mic}</button><form><textarea rows="1" placeholder="Listening… or type" aria-label="What you say, or type"></textarea><button class="tk-b sm" type="submit" aria-label="Send">${SVG.up}</button></form><button class="tk-b end" type="button" data-tk="end" aria-label="End the conversation">${SVG.x}</button></div>
+  <div class="tk-hint">Your words appear in the box as you speak · Enter sends · say “stop” to end · Esc closes</div>
   <div class="tk-slow">Demo: the voice runs inside your browser, so it can take a few seconds to answer. The live product answers in real time.</div>`;
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
-  const $ = s => el.querySelector(s), orb = $('.orb'), st = $('.tk-st'), log = $('.tk-log'), mute = $('[data-tk=mute]');
+  const $ = s => el.querySelector(s), orb = $('.orb'), st = $('.tk-st'), log = $('.tk-log'), mute = $('[data-tk=mute]'), box = $('textarea'), form = $('form');
+  // the box grows with what you say or type, like a chat composer, then scrolls
+  const grow = () => { box.style.height = 'auto'; box.style.height = Math.min(box.scrollHeight, 176) + 'px'; box.scrollTop = box.scrollHeight; };
+  let typing = false;
+  const show = t => { if (typing) return; box.value = t || ''; grow(); form.classList.toggle('live', !!t); };
+  const tip = () => { box.placeholder = muted ? 'Type here, or tap the mic' : ctl ? 'Listening… or type' : 'Type here'; };
   // the whole conversation stays: older turns fade, the newest is at the bottom, and it scrolls
   const line = cls => { log.querySelectorAll('p:not(.old)').forEach(p => { if (p !== log.lastElementChild || cls === 'tk-you') p.classList.add('old'); }); const p = document.createElement('p'); p.className = cls; log.appendChild(p); return p; };
   let youP = null;
@@ -204,16 +218,17 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   const speakWave = on => { cancelAnimationFrame(wave); if (!on) return lvl(0); const t0 = performance.now(); const f = now => { const t = (now - t0) / 1000; lvl(.25 + .2 * Math.sin(t * 7.3) * Math.sin(t * 2.1) + .12 * Math.sin(t * 13)); wave = requestAnimationFrame(f); }; wave = requestAnimationFrame(f); };
   function listen() {
     if (!T || muted) return; ctl?.stop(false); you.textContent = '';
-    state('listen', 'Listening…');
-    ctl = hear({ auto: true, onWords: t => { you.textContent = t; }, onLevel: lvl, onNote: m => m && state('listen', m), onBusy: b => b && state('think', 'Turning your voice into text…'),
-      onFail: m => { state('muted', m); muted = true; mute.classList.add('on'); mute.innerHTML = SVG.off; },
+    state('listen', 'Listening…'); if (!typing) show('');
+    ctl = hear({ auto: true, live: true, onWords: show, onLevel: lvl, onNote: m => m && state('listen', m), onBusy: b => b && state('think', 'Finishing your words…'),
+      onFail: m => { state('muted', m); muted = true; mute.classList.add('on'); mute.innerHTML = SVG.off; tip(); },
       onEnd: t => { ctl = null; t ? handle(t) : listen(); } });
+    tip();
   }
   let asked = false;
   async function handle(t) {
     asked = true;
     t = String(t || '').trim(); if (!t || !T) return listen();
-    ctl?.stop(false); ctl = null; you.textContent = t;
+    ctl?.stop(false); ctl = null; typing = false; show(''); you.textContent = t; tip();
     if (/^(stop|goodbye|bye|end( the)? (call|conversation)|that'?s all|that is all|thanks,? that'?s it)[.!]?$/i.test(t)) return close();
     state('think', 'Thinking… a few seconds in the demo'); lvl(0);
     let reply = '';
@@ -221,8 +236,8 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
     if (!T) return;
     re.textContent = reply || 'Done.';
     const said = await voice(reply || 'Done.'); speakWave(false);
-    if (!said && T && el.dataset.st !== 'listen' && el.dataset.st !== 'muted') { state('think', voiceNote()); await new Promise(z => setTimeout(z, 1400)); }
-    if (T && el.dataset.st !== 'listen' && el.dataset.st !== 'muted') listen();
+    if (!said && T && !['listen', 'muted', 'type'].includes(el.dataset.st)) { state('think', voiceNote()); await new Promise(z => setTimeout(z, 900)); }
+    if (T && !['listen', 'muted', 'type'].includes(el.dataset.st)) listen();
   }
   function close() { if (!T) return; T = null; ctl?.stop(false); hush(); cancelAnimationFrame(wave); removeEventListener('keydown', key, true); el.classList.remove('on'); setTimeout(() => el.remove(), 260); }
   const key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); close(); } };
@@ -230,30 +245,40 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   orb.addEventListener('click', () => { const s = el.dataset.st; if (s === 'speak' || (s === 'think' && !ctl)) { hush(); speakWave(false); listen(); } else if (s === 'listen' && ctl) { const c = ctl; ctl = null; c.stop(true).then(t => (t ? handle(t) : listen())); } else if (s === 'muted') { muted = false; mute.classList.remove('on'); mute.innerHTML = SVG.mic; listen(); } });
   mute.addEventListener('click', () => { muted = !muted; mute.classList.toggle('on', muted); mute.innerHTML = muted ? SVG.off : SVG.mic; mute.setAttribute('aria-label', muted ? 'Unmute the microphone' : 'Mute the microphone'); if (muted) { ctl?.stop(false); ctl = null; hush(); speakWave(false); state('muted', 'Muted. Tap the microphone, or type.'); } else listen(); });
   $('[data-tk=end]').addEventListener('click', close);
-  $('form').addEventListener('submit', e => { e.preventDefault(); const i = $('input'), t = i.value.trim(); if (!t) return; i.value = ''; hush(); handle(t); });
+  // send: what's in the box, whether you said it or typed it
+  form.addEventListener('submit', e => { e.preventDefault(); const t = box.value.trim();
+    if (ctl) { const c = ctl; ctl = null; c.stop(true).then(w => { hush(); handle((w || t || '').trim()); }); return; }
+    if (!t) return; typing = false; show(''); hush(); handle(t); });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
+  // typing takes over from the microphone until you send
+  box.addEventListener('input', e => { grow(); if (!e.isTrusted) return; typing = !!box.value.trim(); form.classList.remove('live');
+    if (ctl) { ctl.stop(false); ctl = null; lvl(0); } if (typing) state('type', 'Typing… Enter sends.'); else if (!muted) listen(); });
   T = { el, handle, close };
   window.__talk = T; // lets the demo tests speak without a microphone
   // Bella says it out loud: her recording when there is one (the greeting always has one, so it starts at once on any phone),
   // otherwise the natural voice. Nothing waits for the voice to install: it gets ready in the background while you talk.
   const audible = () => speaking() || clipPlaying();
   // shows "Getting the voice ready" until sound actually comes out, then "Speaking"; gives up after a while instead of hanging
-  function watchVoice(limit) { let heard = false; const t0 = performance.now();
+  let wtok = 0;
+  function watchVoice(limit) { let heard = false; const t0 = performance.now(), my = ++wtok;
     state('think', 'Getting the voice ready…'); lvl(0);
-    return new Promise(ok => { const f = () => { if (!T || el.dataset.st === 'listen' || el.dataset.st === 'muted') return ok(heard);
+    return new Promise(ok => { const f = () => { if (my !== wtok || !T || ['listen', 'muted', 'type'].includes(el.dataset.st)) return ok(heard);
       if (audible()) { if (!heard) { heard = true; state('speak', 'Speaking… tap the circle to interrupt'); speakWave(true); } }
       else if (heard) { speakWave(false); return ok(true); }
       else if (performance.now() - t0 > limit) return ok(false);
       setTimeout(f, 150); }; setTimeout(f, 60); }); }
-  async function voice(t) {
+  // quick: the greeting. Only a recording is worth waiting for; otherwise it's on screen and the mic opens at once.
+  async function voice(t, quick) {
     if (touringNow()) return false; // the tour's narrator has the floor
-    if (vcfg().key || natural().state === 'ready') { const w = watchVoice(15000 + t.length * 20); say(t); const ok = await w; if (!ok) hush(); return ok; }
-    const w = watchVoice(6000); const r = await playLine(t); const ok = await w; if (r === 'ok' || ok) return true;
+    if (!quick && (vcfg().key || natural().state === 'ready')) { const w = watchVoice(15000 + t.length * 20); say(t); const ok = await w; if (!ok) hush(); return ok; }
+    const w = watchVoice(6000); const r = await playLine(t); if (r !== 'ok') wtok++; const ok = await w; if (r === 'ok' || ok) return true;
+    if (quick) return false;
     if (natural().state === 'ready') { const w2 = watchVoice(15000 + t.length * 20); say(t); const ok2 = await w2; if (!ok2) hush(); return ok2; }
     return false;
   }
   const voiceNote = () => { const n = natural(); return n.state === 'loading' ? `The voice is getting ready (${Math.round(n.progress * 100)}%). Answers are on screen until then.` : n.state === 'failed' ? 'The voice couldn’t load here, so answers are on screen.' : 'Answers are on screen. Listening again…'; };
   if (!vcfg().key && natural().state !== 'ready') prepare().catch(() => {});
   re.textContent = greet;
-  voice(greet).then(() => { speakWave(false); if (T && !asked && el.dataset.st !== 'listen' && el.dataset.st !== 'muted') listen(); });
+  voice(greet, true).then(() => { speakWave(false); if (T && !asked && !['listen', 'muted', 'type'].includes(el.dataset.st)) listen(); });
 }
 export const closeTalk = () => T?.close();
