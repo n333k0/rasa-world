@@ -74,3 +74,16 @@ html.tour-new .tourbtn::before,html.tour-new .pill.tourp::before,html.tour-hint 
 #ttoast.on{opacity:1;transform:translate(-50%,0)}
 @media (max-width:759px){#gtour .ttop .btn{flex:1}#ttoast{top:auto;bottom:calc(96px + env(safe-area-inset-bottom))}}
 [data-theme=light] #ttoast{background:#fff;color:#1b1a21;box-shadow:0 12px 40px rgba(20,18,30,.18),0 0 0 1px rgba(20,18,30,.08)}
+/* r20: two bars. The long one is the whole tour (click it to jump to a step); the short one is this step, filling while
+   Bella explains it, with the seconds left. When it's full and the tour isn't playing by itself, Next pulses. */
+#gtour .tbars{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+#gtour .tbars .tdots{flex:1;position:relative;display:block;height:16px;margin:0;padding:0;border:0;background:none;cursor:pointer;overflow:visible;border-radius:0}
+#gtour .tbars .tdots::before{content:"";position:absolute;left:0;right:0;top:6.5px;height:3px;border-radius:2px;background:rgba(var(--w),.12);transition:background .2s}
+#gtour .tbars .tdots:hover::before{background:rgba(var(--w),.22)}
+#gtour .tbars .tdots i{position:absolute;left:0;top:6.5px;height:3px;border-radius:2px;background:var(--acc)}
+#gtour .tstep{flex:none;width:64px;height:3px;border-radius:2px;background:rgba(var(--w),.12);overflow:hidden}
+#gtour .tstep i{display:block;width:0;height:100%;border-radius:2px;background:rgba(var(--w),.75);transition:width .15s linear}
+#gtour .ttime{flex:none;min-width:20px;font:500 10.5px/1 var(--mono);color:var(--c3);text-align:right}
+#gtour .btn.ready{animation:tnext 1.5s ease-in-out infinite}
+@keyframes tnext{0%,100%{box-shadow:0 0 0 0 rgba(var(--accr),0)}50%{box-shadow:0 0 0 5px rgba(var(--accr),.35)}}
+@media (prefers-reduced-motion:reduce){#gtour .btn.ready{animation:none;box-shadow:0 0 0 2px rgba(var(--accr),.6)}}

@@ -1,10 +1,10 @@
 // The demo guide: the whole story of an event in order, with where to click for each step.
 // It reads the demo event's real state, so the steps tick themselves off as you go.
-import { S } from './store.js?v=19';
-import { reg } from './routes.js?v=19';
-import { kind, isHQ, scoped, acct } from './accounts.js?v=19';
-import { FLOWS, flowBtn } from './parts.js?v=19';
-import { esc, ic, head, chip } from './ui.js?v=19';
+import { S } from './store.js?v=20';
+import { reg } from './routes.js?v=20';
+import { kind, isHQ, scoped, acct } from './accounts.js?v=20';
+import { FLOWS, flowBtn } from './parts.js?v=20';
+import { esc, ic, head, chip } from './ui.js?v=20';
 
 const demoEv = () => { const fl = scoped().filter(e => e.flow != null); return fl.find(e => e.flow < 9) || fl[0]; };
 // [title, what to do, done when the journey is past this flow index, where]

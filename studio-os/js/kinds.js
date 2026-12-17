@@ -1,8 +1,8 @@
 // Window kinds. Each renders its body from state; buttons carry data-act and are handled below.
 // Rule kept everywhere: Studio briefs, publishes and tracks. The creative itself is made by RASA's team.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render, me, can, avatar, ws } from './core.js?v=9';
-import { FREE, LANGS, VOICES, vcfg, setVcfg, say as speakIt, prepare, natural } from '../../studio/js/speak.js?v=19';
-import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES, ROLES, PERMS, NEWS, MODELS, JOBS } from './data.js?v=9';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render, me, can, avatar, ws } from './core.js?v=10';
+import { FREE, LANGS, VOICES, vcfg, setVcfg, say as speakIt, prepare, natural } from '../../studio/js/speak.js?v=20';
+import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES, ROLES, PERMS, NEWS, MODELS, JOBS } from './data.js?v=10';
 
 export const D = { newsAll: false, mAdd: false, stab: 'you', bview: 'list', doc: null, inv: { name: '', email: '', role: 'team' }, cap: '', asset: null, chans: ['ig'], when: 'Tomorrow 9:00 am', btype: 'Reel or video', bwhat: '', q: '', ans: null, reply: {}, chg: {}, inboxF: 'all', actF: 'all', appQ: '', adsAll: false };
 const opt = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l || v)}</option>`;

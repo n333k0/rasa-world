@@ -28,6 +28,8 @@ export function playLine(t, rate = 1, key = null) {
 }
 export const stopClip = () => { tok++; if (clip && !clip.paused) clip.pause(); settle('stopped'); };
 export const clipPlaying = () => open && !!clip && !clip.paused;
+// where the line that's playing is: seconds in, its length, its speed, and whose it is
+export const clipPos = () => open && clip ? { t: clip.currentTime, d: clip.duration, rate: clip.playbackRate, key: tag } : null;
 export const pauseClip = () => { if (!clipPlaying()) return false; clip.pause(); return true; };
 // picks a paused line back up where it stopped (only the one with this key); then() runs when it ends
 export function resumeClip(key, then) {

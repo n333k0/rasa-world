@@ -2,8 +2,8 @@
 // everything, a story, or "How do I…"), then a cursor walks the real app: it clicks, types and picks exactly as you would,
 // and the voice reads each step. Next/Back step by hand; Play runs on its own at the speed you pick. Esc or × ends it.
 // Each app gives it its steps, its tours, its "How do I" list and how to read and set the look (setupTour).
-import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=19';
-import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip } from './clips.js?v=19';
+import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=20';
+import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=20';
 const hush = () => { hush0(true); stopClip(); };
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg>';
 
@@ -91,6 +91,7 @@ function onClick(e) {
   const a = d.t; if (!a) return;
   if (a === 'x' || a === 'later') { end(); hint(); }
   if (a === 'next') { stop(); show(i + 1); }
+  if (a === 'seek') { const L = steps(), r = t.getBoundingClientRect(), n = Math.max(0, Math.min(L.length - 1, Math.floor((e.clientX - r.left) / r.width * L.length))); if (n !== i) show(n); }
   if (a === 'back') { stop(); show(i - 1); }
   if (a === 'play') { if (playing) { stop(); if (!pauseClip()) hush0(true); } else play(); }
   if (a === 'menu') { stop(); launcher(); }
@@ -129,7 +130,7 @@ export function restore() { if (!before) return; const b = before; before = null
 function chrome() {
   const L = steps(), s = L[i], b = box; if (!s) return;
   b.querySelector('.tbub').innerHTML = `<button class="tx" data-t="x" aria-label="End the tour">${ICON.x}</button><small class="tn">${pack(cur).name}${s.ch && s.id !== 'intro' ? ' · ' + s.ch : ''} · ${i + 1} of ${L.length}</small><b class="tt"></b><p class="td"></p>
-  <div class="tdots"><i style="width:${((i + 1) / L.length * 100).toFixed(1)}%"></i></div>
+  <div class="tbars"><button class="tdots" data-t="seek" aria-label="Jump to a step" data-tip="The whole tour: click to jump to a step"><i style="width:${((i + 1) / L.length * 100).toFixed(1)}%"></i></button><span class="tstep" data-tip="This step: when it fills, it's time for Next"><i></i></span><small class="ttime"></small></div>
   <div class="tnav"><button class="tic" data-t="menu" aria-label="All tours" data-tip="All tours and How do I">${ICON.menu}</button><button class="tic" data-t="vo" aria-label="${voiceOn ? 'Mute the voice' : 'Read it out loud'}">${voiceOn ? ICON.on : ICON.off}</button><button class="tic spd" data-t="spd" aria-label="Speed">${sp}×</button><span class="fl"></span>
   <button class="btn sm" data-t="back" ${i === 0 ? 'disabled' : ''}>Back</button><button class="btn sm playt" data-t="play">${playing ? PAUSE + 'Pause' : PLAY + 'Play'}</button><button class="btn sm go pri" data-t="next">${i === L.length - 1 ? 'Done' : 'Next'}</button></div>`;
   b.querySelector('.tt').textContent = s.t;
@@ -144,7 +145,7 @@ function speakStep() {
   const L = steps(), s = L[i]; if (!s || !voiceOn) return Promise.resolve('off');
   const ln = line(s); if (L[i + 1]) warmLine(line(L[i + 1]));
   return playLine(ln, RATE(), cur + ':' + i).then(r => {
-    if (r === 'blocked') { const v = box?.querySelector('.tdots'); if (v && !box.querySelector('.vst')) v.insertAdjacentHTML('afterend', '<small class="vst">Tap anywhere to hear Bella</small>'); }
+    if (r === 'blocked') { const v = box?.querySelector('.tbars'); if (v && !box.querySelector('.vst')) v.insertAdjacentHTML('afterend', '<small class="vst">Tap anywhere to hear Bella</small>'); }
     if (r !== 'missing') return r;
     say(ln, null, { speed: vsp(), max: 900, tour: true });
     return (natural().state === 'ready' ? done() : Promise.race([done(), new Promise(z => setTimeout(z, 25000))])).then(() => 'ok');
@@ -156,20 +157,35 @@ async function show(n) {
   // a menu the last step opened closes as the next one begins
   if (cfg.pops && $$(cfg.pops).some(m => vis(m) && !box?.contains(m))) closeMenus();
   b.classList.add('on', 'moving'); b.classList.remove('launch'); document.documentElement.classList.add('touring');
-  const t0 = Date.now();
+  const t0 = Date.now(); clk = { my, t0, len: 0, done: false, timer: false };
   try { if (s.set) await s.set(); } catch (e) { if (e !== STOP) console.warn('tour', s.id, e); }
   if (my !== tok) return;
   chrome(); place(); b.classList.remove('moving'); const vo = speakStep();
+  const words = (s.t + ' ' + text(s)).split(/\s+/).length, read = Math.min(15000, Math.max(3800, 1600 + words * 250)) / sp;
+  clk.len = read; vo.then(r => { if (clk.my !== my) return; if (r === 'ok' || !playing) clk.done = true; else clk.timer = true; });
   try { if (s.go) await s.go(); else await glide(phone() && s.phSel ? s.phSel : s.sel); } catch (e) { if (e !== STOP) console.warn('tour', s.id, e); }
   if (my !== tok) return; place();
   if (!playing) return;
   // a step lasts as long as Bella takes to explain it (or the cursor's actions, if longer); with the voice off, a reading time
-  const words = (s.t + ' ' + text(s)).split(/\s+/).length, read = Math.min(15000, Math.max(3800, 1600 + words * 250)) / sp;
   waitTok = my; const r = await vo; if (my !== tok) return;
   if (r !== 'ok') await new Promise(z => setTimeout(z, Math.max(400, read - (Date.now() - t0))));
-  next(my);
+  if (clk.my === my) clk.done = true; next(my);
 }
-let waitTok = -1;
+let waitTok = -1, clk = { my: -1 };
+// the step's own bar: how much of Bella's explanation is left (or of the reading time with the voice off).
+// When it's full and the tour isn't playing by itself, Next lights up.
+function tick() {
+  if (!box?.classList.contains('on') || box.classList.contains('launch')) return;
+  const bar = box.querySelector('.tstep i'), tm = box.querySelector('.ttime'), nx = box.querySelector('[data-t=next]'); if (!bar) return;
+  let f = 0, left = 0; const c = clipPos();
+  if (clk.done) f = 1;
+  else if (c && c.d > 0 && c.key === cur + ':' + i) { f = c.t / c.d; left = (c.d - c.t) / (c.rate || 1); }
+  else if (clk.timer || (!voiceOn && playing)) { const el = Date.now() - clk.t0; f = Math.min(1, el / clk.len); left = (clk.len - el) / 1000; }
+  bar.style.width = (Math.max(0, Math.min(1, f)) * 100).toFixed(1) + '%';
+  tm.textContent = f >= 1 ? '' : left > 0 ? Math.ceil(left) + 's' : '';
+  nx?.classList.toggle('ready', f >= 1 && !playing);
+}
+setInterval(tick, 150);
 const next = my => { if (my === tok && playing) setTimeout(() => { if (my === tok && playing) show(i + 1); }, 350 / sp); };
 // Play carries on: a line that was paused halfway picks up where it stopped, then the tour moves on
 function play() {
