@@ -41,7 +41,7 @@ const tell = () => kfans.forEach(f => { try { f(natural()); } catch {} });
 export function prepare() {
   if (kstate === 'ready') return Promise.resolve();
   if (!w) {
-    try { w = new Worker(new URL('./tts-worker.js?v=16', import.meta.url), { type: 'module' }); } catch (e) { kstate = 'failed'; tell(); return Promise.reject(e); }
+    try { w = new Worker(new URL('./tts-worker.js?v=17', import.meta.url), { type: 'module' }); } catch (e) { kstate = 'failed'; tell(); return Promise.reject(e); }
     kstate = 'loading'; tell();
     w.onmessage = e => { const m = e.data;
       if (m.type === 'progress') { kprog = m.value; tell(); }
@@ -56,7 +56,7 @@ export function prepare() {
 // always have it installed: start downloading (or, after the first time, loading from the cache) as soon as the page settles
 export const warm = () => { if (kstate !== 'idle') return;
   // where the browser has no speech-to-text of its own (Brave), the listening model installs too
-  const ears = () => { if (navigator.brave || !(self.SpeechRecognition || self.webkitSpeechRecognition)) import('./stt.js?v=16').then(m => m.load()).catch(() => {}); };
+  const ears = () => { if (navigator.brave || !(self.SpeechRecognition || self.webkitSpeechRecognition)) import('./stt.js?v=17').then(m => m.load()).catch(() => {}); };
   const go = () => { prepare().catch(() => {}); setTimeout(ears, 1500); }; 'requestIdleCallback' in self ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 800); };
 export const wasReady = () => { try { return !!localStorage.getItem(READY); } catch { return false; } };
 const gen = (text, voice, speed) => new Promise((ok, no) => { const id = ++kid; kjobs.set(id, [ok, no]); w.postMessage({ type: 'say', id, text, voice, speed }); });
@@ -90,9 +90,9 @@ async function eleven(text, c, my) {
 let fin = Promise.resolve();
 export const done = () => fin;
 // speak plain text; returns how it was spoken. A reply that comes while the voice is still loading waits for it.
-export async function say(text, onNote) {
-  hush(); const my = seq; text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 700); if (!text) return null;
-  const c = vcfg();
+export async function say(text, onNote, o = {}) {
+  hush(); const my = seq; text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, o.max || 700); if (!text) return null;
+  const c = { ...vcfg(), ...(o.speed ? { speed: o.speed } : {}) };
   let end; fin = new Promise(r => { end = r; waiters.push(r); });
   if (c.key) {
     try { await eleven(text, c, my); return 'eleven'; }

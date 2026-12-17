@@ -806,3 +806,22 @@ html.signedout .dock,html.signedout .scrim{display:none}
 
 /* flat over the glow (the default look): a soft light from below, like a chat app */
 [data-theme=flat][data-bg=aurora] .bg{background:radial-gradient(90% 70% at 50% 108%,rgba(124,132,255,.36),transparent 70%),radial-gradient(55% 50% at 0% 0%,rgba(180,156,255,.24),transparent 70%),radial-gradient(45% 45% at 100% 0%,rgba(143,211,255,.13),transparent 70%),#131314}
+/* the tour's colours in Studio (Studio OS has its own) */
+#gtour{--menu:rgb(30,31,34);--accr:195,178,255;--drop:0 20px 60px rgba(0,0,0,.55)}
+[data-theme=glass] #gtour{--menu:rgb(24,22,36)}
+[data-theme=light] #gtour{--menu:#fff;--accr:106,78,214}
+#gtour .btn.go{background:var(--hi);color:var(--ink)}[data-theme=light] #gtour .btn.go{background:#17151d;color:#fff}
+.touring #toasts,.touring .toasts{top:88px;bottom:auto}
+/* the chat panel and the phone bars follow the theme: solid in Flat, white in Light (they were dark in every theme) */
+[data-theme=flat] .dock{background:#1e1f20}
+[data-theme=light] .dock{background:#fff;box-shadow:0 0 0 1px rgba(20,18,30,.09),0 30px 80px -30px rgba(20,18,30,.3)}
+[data-theme=light] .dcard,[data-theme=light] .dk-hist{background:#f6f6f9}
+[data-theme=light] .scrim{background:rgba(20,18,30,.28)}
+@media (max-width:1023px){
+  .dock{background:#0e101c}[data-theme=flat] .dock{background:#1b1c1d}[data-theme=light] .dock{background:#fff;box-shadow:none}
+  [data-theme=flat] .mtop{background:rgba(30,31,32,.92)}[data-theme=flat] .tabbar{background:rgba(30,31,32,.94)}
+  [data-theme=light] .mtop{background:rgba(255,255,255,.9);border-color:rgba(20,18,30,.09);box-shadow:0 10px 30px -18px rgba(20,18,30,.3)}
+  [data-theme=light] .tabbar{background:rgba(255,255,255,.94);box-shadow:0 0 0 1px rgba(20,18,30,.09),0 18px 40px -18px rgba(20,18,30,.3)}
+}
+@media (max-width:1799px){html.docked .top .crumb{display:none}}
+@media (max-width:440px){.mtop{gap:6px;padding-left:14px}.mtop .pvbtn span,.mtop .pvbtn .i:last-child{display:none}.mtop .pvbtn{width:38px;padding:0;justify-content:center;flex:none}.mtop .mebtn{flex:none}}

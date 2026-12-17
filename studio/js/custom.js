@@ -1,13 +1,13 @@
 // Making Studio your own: personal settings, admin-only platform configuration, the event creator,
 // Drops, and the first-run tour. People configure the app here; the AI never does.
-import { S, save, log, ev, nextId } from './store.js?v=16';
-import { reg } from './routes.js?v=16';
-import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=16';
-import { MODULES, WIDGETS } from './world.js?v=16';
-import { act, form, refresh, hooks } from './bus.js?v=16';
-import { card, stat, feed } from './parts.js?v=16';
-import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=16';
-import { THEMES, BACKS, look, setLook } from './look.js?v=16';
+import { S, save, log, ev, nextId } from './store.js?v=17';
+import { reg } from './routes.js?v=17';
+import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=17';
+import { MODULES, WIDGETS } from './world.js?v=17';
+import { act, form, refresh, hooks } from './bus.js?v=17';
+import { card, stat, feed } from './parts.js?v=17';
+import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=17';
+import { THEMES, BACKS, look, setLook } from './look.js?v=17';
 
 const tg = (label, on, actName, attrs, small = '') => `<label class="row tg"><span><b>${label}</b>${small ? `<small>${small}</small>` : ''}</span><button type="button" class="sw ${on ? 'on' : ''}" data-act="${actName}" ${attrs} aria-label="${label}"></button></label>`;
 const ACCENTS = [['', 'Lavender', '#c3b2ff'], ['#8fd3ff', 'Sky', '#8fd3ff'], ['#c9f7e4', 'Mint', '#c9f7e4'], ['#ffd6a8', 'Peach', '#ffd6a8'], ['#ff9fd8', 'Pink', '#ff9fd8']];
@@ -37,7 +37,7 @@ function lookCard() {
   <div class="looks">${THEMES.map(([k, n, d]) => `<button type="button" class="lkc ${l.theme === k ? 'on' : ''}" data-act="look-theme" data-k="${k}"><span class="swt swt-${k}"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
   <div class="bks">${BACKS.map(([k, n]) => `<button type="button" class="bk ${l.bg === k ? 'on' : ''}" data-act="look-bg" data-k="${k}">${/^bg-/.test(k) ? `<img src="img/${k}.webp" alt="" loading="lazy">` : `<i class="bk-${k}"></i>`}<small>${n}</small></button>`).join('')}</div>`;
 }
-act('look-theme', el => { const t = el.dataset.k, l = look(); setLook({ theme: t, ...(t !== 'glass' && l.bg === 'aurora' ? { bg: 'none' } : t === 'glass' && l.bg === 'none' ? { bg: 'aurora' } : {}) }); refresh(); toast(`Theme: ${THEMES.find(x => x[0] === t)[1]}.`); });
+act('look-theme', el => { const t = el.dataset.k, l = look(); setLook({ theme: t, ...(t === 'glass' && l.bg === 'none' ? { bg: 'aurora' } : {}) }); refresh(); toast(`Theme: ${THEMES.find(x => x[0] === t)[1]}.`); });
 act('look-bg', el => { setLook({ bg: el.dataset.k }); refresh(); });
 function platform() {
   const L = S.cfg.limits, off = S.cfg.off || {};

@@ -1,16 +1,16 @@
 // The creator's toolkit: who Studio serves and why, the tools each kind of account gets
 // (brain dump, budget builder, ROI, production map, sponsor portal, venue spaces, availability),
 // keyboard jumps, and the spotlight tour that walks a new person round the real screen.
-import { S, save, ev, nextId, log } from './store.js?v=16';
-import { reg, ROUTES } from './routes.js?v=16';
-import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=16';
-import { VENUES, TALENT } from './data.js?v=16';
-import { CALENDAR, WIDGETS } from './world.js?v=16';
-import { SCENES } from './scenes.js?v=16';
-import { parseBrief } from './agent.js?v=16';
-import { A, act, refresh, hooks } from './bus.js?v=16';
-import { card, stat } from './parts.js?v=16';
-import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=16';
+import { S, save, ev, nextId, log } from './store.js?v=17';
+import { reg, ROUTES } from './routes.js?v=17';
+import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=17';
+import { VENUES, TALENT } from './data.js?v=17';
+import { CALENDAR, WIDGETS } from './world.js?v=17';
+import { SCENES } from './scenes.js?v=17';
+import { parseBrief } from './agent.js?v=17';
+import { A, act, refresh, hooks } from './bus.js?v=17';
+import { card, stat } from './parts.js?v=17';
+import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=17';
 
 const K = () => (S.kit = S.kit || { budget: { guests: 300, city: 'Los Angeles', type: 'launch', nights: 1, level: 'signature' }, roi: { spend: 40000, guests: 2000, optin: 0.45, conv: 0.04, value: 180, reach: 900000 }, dump: '', prod: {}, avail: {} });
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -247,96 +247,23 @@ act('kb-sync', () => toast('In the live product this connects Google or Outlook 
 
 /* ================================================================== Jump with 1–9, like Founder OS */
 addEventListener('keydown', e => {
-  if (!S.session || e.metaKey || e.ctrlKey || e.altKey || !/^[1-9]$/.test(e.key) || e.target.closest('input,textarea,select,[contenteditable]') || $('#sheet.on') || $('#spot .spot-bg')) return;
+  if (!S.session || e.metaKey || e.ctrlKey || e.altKey || !/^[1-9]$/.test(e.key) || e.target.closest('input,textarea,select,[contenteditable]') || $('#sheet.on') || document.documentElement.classList.contains('touring')) return;
   const off = (S.cfg.off || {})[kind()] || [], items = (NAV[kind()] || []).flatMap(([, it]) => it).filter(x => !off.includes(x[0]));
   const it = items[+e.key - 1]; if (it) location.hash = '#/' + it[0];
 });
 
-/* ================================================================== Spotlight tour: highlights the real screen, one thing at a time, and stops when you say */
-const navSel = id => `#nav a[href="#/${id}"], #tabbar a[href="#/${id}"]`;
-const ASK = ['.top .askbtn, #tabbar .tc', 'Ask Studio, your agent', 'It opens beside the page and keeps your chats. Type, talk or add files: it drafts and creates events for you, and stops before anything costs money or reaches a guest.'];
-const ME = ['.top .mebtn, .mtop .mebtn', 'You', 'Your profile, notifications, shortcuts and this tour again whenever you want it. The workspace button in the sidebar is the account: its people, plan and settings.'];
-const TOUR = {
-  hq: [['#ws', 'This is RASA HQ', 'Every client, event, deal and dollar, in one workspace.'], ['.view .comp', 'Your crew, on the home page', 'Brief the AI crew in one sentence. It shows a plan before anything runs.'], ['[data-w=decisions], [data-w=stats]', 'What needs RASA', 'Decisions and numbers at a glance. Switch cards off in Settings.'],
-    [navSel('events'), 'Events', 'Every event, its stage, its health and what’s next. Open one for the whole journey: brief, plan, produce, promote, run, prove.'], [navSel('dump'), 'Brain dump', 'Say a messy idea and get a structured brief.'], [navSel('production'), 'Production map', 'Every step, its owner and what a bottleneck costs.'],
-    [navSel('promote'), 'Promote', 'Brief the event site, the ads and the content in one tap. RASA’s creative team makes them; Studio publishes and tracks.'], [navSel('tabulah'), 'On Tabulah', 'Tickets, guests and loyalty live in Tabulah. This page shows what came back, and profit per event.'], [navSel('live'), 'Live', 'Show night: the run of show, the door and the crew, minute by minute.'],
-    [navSel('insights'), 'Insights', 'What each event proved, for the client report and the next pitch.'], [navSel('crew'), 'The AI crew', 'Each agent, its job and how far it may go on its own.'], [navSel('connections'), 'Connections', 'Socials, ads, payments and tools. Only an admin connects them, here, never through the chat.'],
-    ['.top .pvbtn, .mtop .pvbtn', 'Preview as', 'See any client’s portal exactly as they do, read-only.'], [navSel('platform'), 'Who Studio serves', 'Every client type and why they use it.'],
-    ['[data-look]', 'Look and feel', 'Three themes, Glass, Flat and Light, and a background of your own: the photo of each page, changing photos, a glow or plain.', 'settings'], ASK, ME],
-  brand: [['[data-w=needs]', 'Decisions, one tap each', 'Approve scope, creative and spend right here, or ask for changes.'], ['[data-w=next]', 'Your next event', 'Days to go and the next milestone.'], [navSel('dump'), 'Brain dump', 'Talk through an idea; it becomes a brief your RASA team can price.'], [navSel('budget'), 'Budget builder', 'A credible range before the first call.'], [navSel('venues'), 'Venues and talent', 'The RASA network, with fit scores and open dates.'], [navSel('roi'), 'ROI calculator', 'Answer the CFO before and after.'], ASK, ME],
-  organizer: [['[data-w=produce]', 'Produce here', 'Studio is where you make the event: idea, budget, venue, crew.'], [navSel('create'), 'Create an event', 'Pick a type, switch on what it needs, done.'], [navSel('production'), 'Production map', 'Who does what, and what’s at risk.'], [navSel('promote'), 'Promote', 'Brief the event site, the ads and the content. RASA’s creative team makes them.'], [navSel('tabulah'), 'Sell on Tabulah', 'Tickets, guests and loyalty stay in Tabulah. One page shows what came back.'], ASK, ME],
-  sponsor: [['[data-w=owe]', 'What you still owe', 'Logos, menus and briefs, uploaded in one tap.'], [navSel('leads'), 'Your leads', 'Guests who opted in to hear from you.'], [navSel('inventory'), 'Book 2027', 'Next year’s packages, with first refusal.'], [navSel('proof'), 'Proof of placement', 'Everything you need for the internal report.'], ASK, ME],
-  venue: [['[data-w=holds]', 'Holds to answer', 'Producers ask for dates; you say yes or no.'], [navSel('programmes'), 'What’s programmed', 'Everything coming to your venue.'], [navSel('spaces'), 'Spaces and capacity', 'Keep it right and the right events find you.'], [navSel('revenue'), 'Revenue share', 'What each programme earned you.'], ASK, ME],
-  supplier: [['[data-w=offers]', 'Offers', 'Accept or decline bookings with the fee and terms in view.'], [navSel('schedule'), 'Call sheets', 'Where to be, when, and who to ask.'], [navSel('availability'), 'Availability', 'Block dates once and never get double-booked.'], [navSel('payments'), 'Payments', 'Deposits and balances, with dates.'], ASK, ME],
-  guest: [['.view .disc', 'A discarded account type', 'Guests belong in Tabulah. This portal is kept only so the UI can still be seen.'], ME],
-};
-TOUR.agency = [[navSel('clients'), 'Your clients', 'Every client’s events, under your own brand.'], ...TOUR.brand.slice(0, 1), [navSel('whitelabel'), 'White-label', 'Your name, colour and domain on everything clients see.'], ...TOUR.brand.slice(2)];
-let spot = null;
+/* ================================================================== The tour: the shared guided tour (tour.js), from Tour at the top,
+   the account menu, Settings or search. It opens once per visit, after the welcome closes. */
+import { startTour, offerTour } from './tour.js?v=17';
 const visible = sel => $$(sel).find(n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden'; });
-const routeOf = st => st[3] || ((st[0] || '').match(/href="#\/([a-z-]+)"/) || [])[1];
-function steps() { const k = kind(); return [[null, `Here’s your Studio, ${first()}`, `A guided walk round the real screens: ${(TOUR[k] || []).length} stops. Press Play to watch it, or Next to go at your pace.`], ...(TOUR[k] || [])].filter(st => !st[0] || routeOf(st) || visible(st[0])); }
-const here = () => location.hash.replace(/^#\/?/, '').split('/')[0] || 'home';
-function startSpot(play) { if (!S.session) return; if (here() !== 'home') { location.hash = '#/home'; setTimeout(() => startSpot(play), 650); return; } spot = { i: 0, list: steps(), play: !!play }; drawSpot(); }
-function endSpot(done) {
-  if (!spot) return; clearTimeout(spot.timer); spot = null; const box = $('#spot'); if (box) box.innerHTML = ''; $('#spotcur')?.classList.remove('on'); document.documentElement.classList.remove('spotting');
-  S.spotDone = S.spotDone || {}; S.spotDone[S.session.user] = true; save();
-  toast(done ? 'That’s the tour. Ask the crew anything, any time.' : 'Tour stopped. Restart it from your account menu or Settings.');
-}
-const pause = ms => new Promise(r => setTimeout(r, ms));
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-// the cursor glides to what the step is about, and taps what it opens
-async function glide(el, tap) {
-  let c = $('#spotcur'); if (!c) { c = document.createElement('div'); c.id = 'spotcur'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 3.5 19 12l-6.2 1.6L9.6 19.5z"/></svg><i></i>'; document.body.appendChild(c); }
-  const r = el?.getBoundingClientRect(); if (!r || !r.width) { c.classList.remove('on'); return; }
-  c.classList.add('on'); c.style.left = Math.round(r.left + Math.min(r.width / 2, 70)) + 'px'; c.style.top = Math.round(r.top + Math.min(r.height / 2, 40)) + 'px';
-  await pause(still ? 0 : 620);
-  if (tap) { c.classList.remove('tap'); void c.offsetWidth; c.classList.add('tap'); await pause(240); }
-}
-async function drawSpot() {
-  const me = spot; if (!me) return; clearTimeout(me.timer); const tok = me.tok = (me.tok || 0) + 1;
-  let box = $('#spot'); if (!box) { box = document.createElement('div'); box.id = 'spot'; document.body.appendChild(box); }
-  const st = me.list[me.i], [sel0, t, d, go] = st, route = routeOf(st), n = me.list.length, last = me.i === n - 1;
-  document.documentElement.classList.add('spotting');
-  if (route && here() !== route) { box.classList.add('moving'); const link = visible(sel0) || visible(navSel(route)); await glide(link, true); if (spot !== me || me.tok !== tok) return; location.hash = '#/' + route; await pause(800); if (spot !== me || me.tok !== tok) return; window.scrollTo({ top: 0 }); }
-  const sel = route && !go ? '.view .sh' : sel0, tgt = sel && visible(sel);
-  if (tgt) { const r = tgt.getBoundingClientRect(); if (r.top < 70 || r.bottom > innerHeight - 90) { tgt.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' }); await pause(450); } }
-  box.classList.remove('moving');
-  box.innerHTML = `<div class="spot-bg" data-act="spot-noop"></div><div class="spot-hole ${tgt ? '' : 'none'}"></div>
-    <div class="spot-card" role="dialog" aria-modal="true" aria-label="Tour, step ${me.i + 1} of ${n}"><div class="row" style="margin-bottom:10px"><span class="mono muted">${me.i + 1} of ${n}</span><span class="fl"></span><button class="ib" type="button" data-act="spot-end" aria-label="End tour">${ic('x')}</button></div>
-      <div class="spot-prog"><i style="--w:${((me.i + 1) / n * 100).toFixed(1)}%"></i></div>
-      <h3>${esc(t)}</h3><p>${sents(d)}</p>
-      <div class="row" style="margin-top:16px"><button class="btn sm" type="button" data-act="spot-end">${me.i ? 'End' : 'Not now'}</button><span class="fl"></span>${me.i ? `<button class="btn sm" type="button" data-act="spot-back">Back</button>` : ''}<button class="btn sm spot-pp" type="button" data-act="spot-pause">${me.play ? '❚❚ Pause' : '▶ Play'}</button><button class="btn pri sm" type="button" data-act="spot-next">${last ? 'Done' : 'Next'}${last ? '' : ic('arrow')}</button></div></div>`;
-  const place = () => {
-    if (!spot) return; const hole = $('.spot-hole', box), cardEl = $('.spot-card', box), el = sel && visible(sel);
-    const cw = Math.min(340, innerWidth - 24); cardEl.style.width = cw + 'px';
-    if (!el) { cardEl.style.left = Math.round((innerWidth - cw) / 2) + 'px'; cardEl.style.top = Math.round(innerHeight / 2 - cardEl.offsetHeight / 2) + 'px'; return; }
-    const r = el.getBoundingClientRect(), pad = 6, ch = cardEl.offsetHeight, rr = { top: Math.max(4, r.top), bottom: Math.min(innerHeight - 4, r.bottom) };
-    Object.assign(hole.style, { left: r.left - pad + 'px', top: rr.top - pad + 'px', width: r.width + pad * 2 + 'px', height: rr.bottom - rr.top + pad * 2 + 'px', borderRadius: Math.min(28, parseFloat(getComputedStyle(el).borderRadius) + pad || 14) + 'px' });
-    let top = rr.bottom + 14, left = r.left;
-    if (top + ch > innerHeight - 12) top = rr.top - ch - 14;
-    if (top < 12) { top = Math.max(12, Math.min(innerHeight - ch - 12, rr.top)); left = r.right + 14 + cw < innerWidth ? r.right + 14 : r.left - cw - 14; }
-    if (left < 12 || left + cw > innerWidth - 12) { left = (innerWidth - cw) / 2; top = innerHeight - ch - 16; }
-    cardEl.style.left = Math.round(Math.max(12, Math.min(innerWidth - cw - 12, left))) + 'px'; cardEl.style.top = Math.round(Math.max(12, top)) + 'px';
-  };
-  place(); setTimeout(place, 380); me.place = place;
-  if (!route || go) glide(tgt, false); else glide(visible(navSel(route)), false);
-  $('.spot-card .btn.pri', box)?.focus({ preventScroll: true });
-  if (me.play) me.timer = setTimeout(() => { if (spot === me) (last ? endSpot(true) : A['spot-next']()); }, 6500);
-}
-addEventListener('resize', () => spot?.place?.()); addEventListener('scroll', () => spot?.place?.(), { passive: true });
-addEventListener('keydown', e => { if (!spot) return; if (e.key === 'Escape') { e.stopPropagation(); endSpot(false); } else if (e.key === 'ArrowRight') A['spot-next'](); else if (e.key === 'ArrowLeft') A['spot-back'](); }, true);
-act('spot', () => { spot = null; startSpot(); });
-act('spot-play', () => { if (spot) { spot.play = true; drawSpot(); return; } startSpot(true); });
-act('spot-pause', () => { if (!spot) return; spot.play = !spot.play; drawSpot(); });
-act('spot-next', () => { if (!spot) return; if (spot.i >= spot.list.length - 1) return endSpot(true); spot.i++; drawSpot(); });
-act('spot-back', () => { if (!spot || !spot.i) return; spot.i--; spot.play = false; drawSpot(); });
-act('spot-end', () => endSpot(false));
-act('spot-noop', () => {});
-// the welcome (choices) runs first; when it closes, the spotlight walks round the real screen once
-{ const orig = A['tour-skip']; act('tour-skip', (el, e) => { const fresh = !(S.spotDone || {})[S.session.user]; orig(el, e); if (fresh && el.tagName !== 'A') setTimeout(startSpot, 500); }); }
+act('spot', () => startTour());
+act('spot-play', () => startTour());
+{ const orig = A['tour-skip']; act('tour-skip', (el, e) => { orig(el, e); if (el.tagName !== 'A') offerTour(500); }); }
+offerTour(1400);
+addEventListener('hashchange', () => offerTour(1200));
 
 /* ================================================================== Search: a palette that jumps anywhere (like Remoto AIOS). Ask is the crew; search is places. */
-import { myApprovals, mine } from './accounts.js?v=16';
+import { myApprovals, mine } from './accounts.js?v=17';
 const box = (id, cls) => { let n = $('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.className = cls; document.body.appendChild(n); } return n; };
 function commands() {
   const k = kind(), off = (S.cfg.off || {})[k] || [], out = [];
