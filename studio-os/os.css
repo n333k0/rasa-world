@@ -409,3 +409,6 @@ button.note.gl{width:100%;text-align:left;cursor:pointer;margin:10px 0 4px}butto
 .role-client #rail [data-open=apps],.role-client #rail [data-open=agents],.role-client #rail [data-open=dashboard],.role-client #rail [data-open=news],.role-client #rail [data-open=guide]{display:none}
 .role-client #tabs [data-open=apps]{display:none}
 @media (max-width:759px){.dt th:nth-child(2),.dt td:nth-child(2){display:none}}
+
+/* flat over the glow (the default look): a soft light from below, like a chat app */
+[data-theme=flat][data-bg=aurora] .bg{background:radial-gradient(90% 70% at 50% 108%,rgba(124,132,255,.36),transparent 70%),radial-gradient(55% 50% at 0% 0%,rgba(180,156,255,.24),transparent 70%),radial-gradient(45% 45% at 100% 0%,rgba(143,211,255,.13),transparent 70%),#131314}

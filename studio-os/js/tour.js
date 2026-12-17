@@ -1,8 +1,8 @@
 // The tour: Play or Next walks through every view and the main windows, doing a little of each
 // (a plan, a brief, a delivery, a Brain answer) so the demo shows itself. Esc or × ends it.
-import { S, save, A, render } from './core.js?v=5';
-import { D, brainAnswer } from './kinds.js?v=5';
-import { ask, C } from './conductor.js?v=5';
+import { S, save, A, render } from './core.js?v=6';
+import { D, brainAnswer } from './kinds.js?v=6';
+import { ask, C } from './conductor.js?v=6';
 
 const $ = s => document.querySelector(s);
 const os = () => window.__os;

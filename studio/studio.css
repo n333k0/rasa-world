@@ -803,3 +803,6 @@ html.signedout .dock,html.signedout .scrim{display:none}
 [data-theme=light] .btn.go,[data-theme=light] .rb.send{background:#17151d;color:#fff}
 [data-theme=light] .acc,[data-theme=light] h1 .acc,[data-theme=light] h2 .acc{background:linear-gradient(100deg,#6a4ed6,#2f7fc0 45%,#c42c78);-webkit-background-clip:text;background-clip:text;color:transparent}
 [data-theme=light] .tourbtn{color:#5b3fc9}
+
+/* flat over the glow (the default look): a soft light from below, like a chat app */
+[data-theme=flat][data-bg=aurora] .bg{background:radial-gradient(90% 70% at 50% 108%,rgba(124,132,255,.36),transparent 70%),radial-gradient(55% 50% at 0% 0%,rgba(180,156,255,.24),transparent 70%),radial-gradient(45% 45% at 100% 0%,rgba(143,211,255,.13),transparent 70%),#131314}

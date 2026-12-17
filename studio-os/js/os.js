@@ -1,13 +1,13 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=5';
-import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=5';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=5';
-import { C, ask } from './conductor.js?v=5';
-import './tips.js?v=5';
-import { startTour, offerTour as offer } from './tour.js?v=5';
-import { hear, openTalk, plain } from '../../studio/js/talk.js?v=15';
-import { say as speak, hush } from '../../studio/js/speak.js?v=15';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=6';
+import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=6';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=6';
+import { C, ask } from './conductor.js?v=6';
+import './tips.js?v=6';
+import { startTour, offerTour as offer } from './tour.js?v=6';
+import { hear, openTalk, plain } from '../../studio/js/talk.js?v=16';
+import { say as speak, hush, warm } from '../../studio/js/speak.js?v=16';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');
@@ -312,6 +312,8 @@ space.addEventListener('wheel', e => {
 let drag = null;
 space.addEventListener('pointerdown', e => {
   if (S.view !== 'space' || e.button !== 0) return;
+  // the zoom bar and any other control on the canvas keep their own clicks (the pan used to swallow them)
+  if (!e.target.closest('.win') && e.target.closest('#zoom, button, a, input, select, textarea, label')) return;
   const wh = e.target.closest('.wh'), wr = e.target.closest('.wr'), wn = e.target.closest('.win');
   if (wh && !e.target.closest('button')) { const w = S.wins.find(x => x.id === wn.dataset.w); w.z = ++top; wn.style.zIndex = w.z; drag = { t: 'move', w, n: wn, sx: e.clientX, sy: e.clientY, ox: w.x, oy: w.y }; }
   else if (wr) { const w = S.wins.find(x => x.id === wn.dataset.w); drag = { t: 'size', w, n: wn, sx: e.clientX, sy: e.clientY, ow: w.w, oh: w.h }; }
@@ -336,4 +338,4 @@ openShared(); render();
 addEventListener('hashchange', () => { if (/^#(board|win)=/.test(location.hash)) { openShared(); render(); } });
 if (!S.ev) S.ev = cur()?.id;
 document.documentElement.classList.remove('boot');
-offer();
+offer(); setTimeout(warm, 1200);

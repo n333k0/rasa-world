@@ -1,7 +1,7 @@
 // Talking with the crew, like a voice call: it listens, notices when you stop, answers out loud and listens again.
 // Used by Studio 1 (the agent panel) and Studio OS (the Conductor). It also gives both apps one microphone engine:
 // the browser's speech-to-text where it works, and Whisper on this device where it doesn't (Brave, Firefox).
-import { say, hush, done, speechLang, prepare, natural, onNatural, vcfg } from './speak.js?v=15';
+import { say, hush, done, speechLang, prepare, natural, onNatural, vcfg } from './speak.js?v=16';
 
 const SVG = {
   mic: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 8a4.2 4.2 0 0 0 8.4 0M8 12.2V14"/></svg>',
@@ -43,7 +43,7 @@ const CSS = `
 `;
 const SR = () => self.SpeechRecognition || self.webkitSpeechRecognition;
 let sttMod = null;
-const stt = async () => sttMod || (sttMod = await import('./stt.js?v=15'));
+const stt = async () => sttMod || (sttMod = await import('./stt.js?v=16'));
 
 /* ------------------------------------------------------------------ the microphone engine
    hear({ auto, onWords, onLevel, onNote, onEnd }) starts listening and returns { stop(go) }.
@@ -211,11 +211,11 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   // the free natural voice: wait for it the first time (it downloads once), then greet
   const greetNow = () => { if (!T || asked) return; re.textContent = greet; state('speak', 'Speaking…'); speakWave(true);
     say(greet).then(() => done()).then(() => { speakWave(false); if (T && el.dataset.st === 'speak') listen(); }); };
-  if (natural().state === 'ready' || vcfg().key || /^es/.test(vcfg().lang || '') || vcfg().free === 'off') greetNow();
+  if (natural().state === 'ready' || vcfg().key) greetNow();
   else {
-    state('think', 'Getting the natural voice ready…');
-    const off = onNatural(n => { if (T && n.state === 'loading') st.textContent = `Getting the natural voice ready, one time only (${Math.round(n.progress * 100)}%)`; });
-    Promise.race([prepare(), new Promise(r => setTimeout(r, 25000))]).catch(() => {}).then(() => { off(); greetNow(); });
+    state('think', 'The voice is installing, one time only…');
+    const off = onNatural(n => { if (T && n.state === 'loading') st.textContent = `The voice is installing, one time only (${Math.round(n.progress * 100)}%)`; });
+    prepare().then(() => { off(); greetNow(); }, () => { off(); if (T) { re.textContent = greet; listen(); } });
   }
 }
 export const closeTalk = () => T?.close();

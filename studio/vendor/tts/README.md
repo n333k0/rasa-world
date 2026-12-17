@@ -1,7 +1,7 @@
-# On-device text to speech
+# Free voice (Kokoro)
 
-The free natural voice: Kokoro (82M parameters), running in the browser.
+- `kokoro.web.js`: kokoro-js 1.2.1 (Apache-2.0), patched so the voice files and the model load from this folder first.
+- `models/onnx-community/Kokoro-82M-v1.0-ONNX/`: Kokoro-82M v1.0, 8-bit ONNX (Apache-2.0), from Hugging Face.
+- `voices/`: the six voices Studio offers (Bella, Nicole, Heart, Sky, Emma, Michael).
 
-- `kokoro.web.js`: kokoro-js 1.2.1 (Apache-2.0), from npm. It bundles @huggingface/transformers 3.5.1 and phonemizer.
-- The ONNX Runtime files are shared with `../stt/`, because both use the same onnxruntime-web build.
-- Model: onnx-community/Kokoro-82M-v1.0-ONNX (Apache-2.0), quantized (q8, about 90 MB). It's downloaded from Hugging Face the first time and then cached by the browser.
+Served from the same site so a browser shield or network filter can't block the download. Hugging Face is the fallback.

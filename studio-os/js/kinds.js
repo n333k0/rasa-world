@@ -1,8 +1,8 @@
 // Window kinds. Each renders its body from state; buttons carry data-act and are handled below.
 // Rule kept everywhere: Studio briefs, publishes and tracks. The creative itself is made by RASA's team.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render, me, can, avatar, ws } from './core.js?v=5';
-import { FREE, LANGS, VOICES, vcfg, setVcfg, say as speakIt, prepare, natural } from '../../studio/js/speak.js?v=15';
-import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES, ROLES, PERMS, NEWS, MODELS, JOBS } from './data.js?v=5';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render, me, can, avatar, ws } from './core.js?v=6';
+import { FREE, LANGS, VOICES, vcfg, setVcfg, say as speakIt, prepare, natural } from '../../studio/js/speak.js?v=16';
+import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES, ROLES, PERMS, NEWS, MODELS, JOBS } from './data.js?v=6';
 
 export const D = { newsAll: false, mAdd: false, stab: 'you', bview: 'list', doc: null, inv: { name: '', email: '', role: 'team' }, cap: '', asset: null, chans: ['ig'], when: 'Tomorrow 9:00 am', btype: 'Reel or video', bwhat: '', q: '', ans: null, reply: {}, chg: {}, inboxF: 'all', actF: 'all', appQ: '', adsAll: false };
 const opt = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l || v)}</option>`;
@@ -389,13 +389,13 @@ function settings() {
     ${can('team') ? `<form class="inv" data-form="team-add"><input class="inp sm" data-d="inv.name" placeholder="Name" value="${esc(D.inv.name)}"><input class="inp sm" data-d="inv.email" placeholder="Email" value="${esc(D.inv.email)}"><select class="inp sm" data-d="inv.role">${Object.entries(ROLES).filter(([k]) => k !== 'owner').map(([k, r]) => opt(k, r[0], D.inv.role === k)).join('')}</select><button class="btn sm go" type="submit">${ic('plus')}Invite</button></form>` : ''}
     <h4>What each role can do</h4><div class="acc"><table><thead><tr><th></th>${Object.values(ROLES).map(r => `<th>${esc(r[0])}</th>`).join('')}</tr></thead><tbody>${CAPS.map(([l, p]) => `<tr><td>${esc(l)}</td>${Object.keys(ROLES).map(r => `<td>${!p || PERMS[p].includes(r) ? ic('check') : '<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <p class="muted sm">Clients only ever see their own workspace. Everything that posts, sends or spends still waits in Needs you, whoever asks for it.</p>`;
-  if (t === 'look') b = `<h4>Theme</h4><div class="themes">${THEMES.map(([k, l, d]) => `<button class="th-c${(S.theme || 'glass') === k ? ' on' : ''}" data-act="theme" data-k="${k}"><i class="sw sw-${k}"><b></b><b></b><b></b></i><b>${esc(l)}</b><small>${esc(d)}</small></button>`).join('')}</div>
+  if (t === 'look') b = `<h4>Theme</h4><div class="themes">${THEMES.map(([k, l, d]) => `<button class="th-c${(S.theme || 'flat') === k ? ' on' : ''}" data-act="theme" data-k="${k}"><i class="sw sw-${k}"><b></b><b></b><b></b></i><b>${esc(l)}</b><small>${esc(d)}</small></button>`).join('')}</div>
     <h4>Background</h4><div class="backs">${BACKS.map(([k, l]) => `<button class="bk${(S.bg || 'aurora') === k ? ' on' : ''}" data-act="bg" data-k="${k}">${/^bg-/.test(k) ? `<img src="../studio/img/${k}.webp" alt="">` : `<i class="bk-${k}"></i>`}<small>${esc(l)}</small></button>`).join('')}</div>
     <p class="muted sm">Saved in this browser. “Changes with the board” picks a photo for each layout; “Changing photos” moves to the next one every 30 seconds.</p>`;
   if (t === 'voice') { const c = vcfg(), n = natural();
     b = `<p class="muted sm">How the crew sounds when it answers out loud, and how it hears you.</p>
-    <label class="fs1"><small>Voice (free, natural, runs on this device)</small><select class="inp sm" data-act-change="v-free">${[...FREE, ['off', 'Off: use this device’s own voice']].map(([k, l]) => opt(k, l, c.free === k)).join('')}</select></label>
-    <p class="muted sm">${n.state === 'ready' ? `${ic('check')} Ready on this device.` : n.state === 'loading' ? `Getting it ready, one time only: ${Math.round(n.progress * 100)}%.` : 'Downloads once (about 90 MB) the first time it speaks, then it’s instant.'}</p>
+    <label class="fs1"><small>Voice (free, natural, runs on this device)</small><select class="inp sm" data-act-change="v-free">${FREE.map(([k, l]) => opt(k, l, c.free === k)).join('')}</select></label>
+    <p class="muted sm">${n.state === 'ready' ? `${ic('check')} Ready on this device.` : n.state === 'loading' ? `Getting it ready, one time only: ${Math.round(n.progress * 100)}%.` : 'It installs on its own when Studio opens (about 90 MB, one time), then it’s instant.'}</p>
     <label class="fs1"><small>I speak in</small><select class="inp sm" data-act-change="v-lang">${LANGS.map(([k, l]) => opt(k, l, c.lang === k)).join('')}</select></label>
     <label class="tg"><input type="checkbox" data-act-change="v-aloud" ${c.aloud !== false ? 'checked' : ''}><span>Read the answer out loud when I ask with the mic</span></label>
     <div class="row wrap"><button class="btn sm go" data-act="v-sample">${ic('play')}Play a sample</button><button class="btn sm" data-act="c-talk">${ic('wave')}Start a voice conversation</button></div>
@@ -421,7 +421,7 @@ function settings() {
   return tabs + `<div class="stb">${b}</div>`;
 }
 act('st-tab', el => { D.stab = el.dataset.k; render(); });
-act('theme', el => { S.theme = el.dataset.k; if (S.theme !== 'glass' && (S.bg || 'aurora') === 'aurora') S.bg = 'none'; if (S.theme === 'glass' && S.bg === 'none') S.bg = 'aurora'; save(); render(); toast(`Theme: ${THEMES.find(t => t[0] === S.theme)[1]}.`); });
+act('theme', el => { S.theme = el.dataset.k; save(); render(); toast(`Theme: ${THEMES.find(t => t[0] === S.theme)[1]}.`); });
 act('bg', el => { S.bg = el.dataset.k; save(); render(); });
 act('team-add', () => { const v = D.inv; if (!v.name.trim()) { toast('Add a name first.'); return; } S.team.push({ id: nid('u'), name: v.name.trim(), title: (v.email || 'Invited').trim(), role: v.role, ws: v.role === 'client' ? [S.ws === 'hq' ? 'rivian' : S.ws] : ['hq', 'rivian', 'aston'] }); receipt('You', 'write', `Invited ${v.name.trim()} as ${ROLES[v.role][0]}`); D.inv = { name: '', email: '', role: 'team' }; save(); render(); toast('Invited. They get an email to join.'); });
 act('open-models', () => { D.stab = 'models'; window.__os.openWin('settings'); render(); });
@@ -429,14 +429,14 @@ act('m-add-o', () => { D.mAdd = true; render(); });
 act('m-add-x', () => { D.mAdd = false; render(); });
 act('m-add', () => { const name = document.getElementById('mname')?.value.trim(); if (!name) { toast('Add the model’s name.'); return; } const m = { id: nid('m'), name, by: document.getElementById('mby').value, kind: document.getElementById('mkind').value, where: 'Cloud', note: 'Added by ' + me().name, on: true }; S.models.push(m); receipt('You', 'write', `Added the model ${name} (${m.by})`); D.mAdd = false; save(); render(); toast(`${name} added. Route a job to it above.`); });
 act('team-rm', el => { const i = S.team.findIndex(u => u.id === el.dataset.id); if (i < 0 || S.team[i].role === 'owner' || S.team[i].id === S.user) { toast('You can’t remove yourself or the owner.'); return; } const x = S.team[i]; if (!confirm(`Remove ${x.name}? They lose access straight away; their past work stays in Activity.`)) return; S.team.splice(i, 1); receipt('You', 'write', `Removed ${x.name} from the team`); save(); render(); toast(`${x.name} removed.`); });
-act('v-sample', async () => { const c = vcfg(); if (!c.key && c.free !== 'off' && natural().state !== 'ready') { toast('Getting the natural voice ready, one time only…'); const t = setInterval(render, 1500); try { await prepare(); } catch (e) { toast('The natural voice couldn’t load here; using this device’s voice.'); } clearInterval(t); render(); } speakIt('Hi, I’m your RASA crew. Ask me anything about your events, and I’ll answer out loud.', toast); });
+act('v-sample', async () => { const c = vcfg(); if (!c.key && natural().state !== 'ready') { toast('The voice is still installing, one time only. It speaks as soon as it’s ready.'); const t = setInterval(render, 1500); try { await prepare(); } catch (e) { toast('The voice couldn’t load on this browser.'); } clearInterval(t); render(); } speakIt('Hi, I’m your RASA crew. Ask me anything about your events, and I’ll answer out loud.', toast); });
 act('v-key', () => { const c = vcfg(), k = document.getElementById('vkey')?.value.trim(); if (k) c.key = k; c.voice = document.getElementById('vvoice')?.value || c.voice; setVcfg(c); toast(c.key ? 'Saved. Answers use ElevenLabs.' : 'Saved.'); render(); });
 act('v-nokey', () => { const c = vcfg(); delete c.key; setVcfg(c); toast('Key removed. Answers use the free voice.'); render(); });
 Object.assign(onChange, {
   'g-above': el => { S.gate.above = +el.value; save(); render(); }, 'g-cap': el => { S.gate.cap = +el.value; save(); render(); },
   'g-alert': el => { S.gate.alert = +el.value; save(); render(); }, 'g-stop': el => { S.gate.stop = el.checked; save(); render(); },
   'team-role': el => { const x = S.team.find(u => u.id === el.dataset.id); x.role = el.value; if (el.value === 'client' && x.ws.length > 1) x.ws = [x.ws.find(w => w !== 'hq') || 'rivian']; if (el.value !== 'client') x.ws = ['hq', 'rivian', 'aston']; receipt('You', 'write', `Made ${x.name} ${ROLES[el.value][0]}`); save(); render(); },
-  'v-free': el => { const c = vcfg(); c.free = el.value; setVcfg(c); if (el.value !== 'off') prepare().catch(() => {}); render(); toast('Voice saved. Play a sample to hear it.'); },
+  'v-free': el => { const c = vcfg(); c.free = el.value; setVcfg(c); prepare().catch(() => {}); render(); toast('Voice saved. Play a sample to hear it.'); },
   'v-lang': el => { const c = vcfg(); c.lang = el.value; setVcfg(c); toast('Saved. The mic listens in ' + (LANGS.find(l => l[0] === el.value)?.[1] || 'your language') + '.'); },
   'news-at': el => { S.newsAt = +el.value; save(); render(); toast(S.newsAt >= 80 ? 'You’ll hear only about urgent news.' : S.newsAt >= 60 ? 'You’ll hear about important and urgent news.' : 'You’ll hear about everything Scout finds.'); },
   route: el => { S.route[el.dataset.j] = el.value; receipt('You', 'write', `Routed “${JOBS.find(j => j[0] === el.dataset.j)[1].split(':')[0]}” to ${S.models.find(m => m.id === el.value)?.name}`); save(); render(); },

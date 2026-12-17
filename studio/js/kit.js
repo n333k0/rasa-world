@@ -1,16 +1,16 @@
 // The creator's toolkit: who Studio serves and why, the tools each kind of account gets
 // (brain dump, budget builder, ROI, production map, sponsor portal, venue spaces, availability),
 // keyboard jumps, and the spotlight tour that walks a new person round the real screen.
-import { S, save, ev, nextId, log } from './store.js?v=15';
-import { reg, ROUTES } from './routes.js?v=15';
-import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=15';
-import { VENUES, TALENT } from './data.js?v=15';
-import { CALENDAR, WIDGETS } from './world.js?v=15';
-import { SCENES } from './scenes.js?v=15';
-import { parseBrief } from './agent.js?v=15';
-import { A, act, refresh, hooks } from './bus.js?v=15';
-import { card, stat } from './parts.js?v=15';
-import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=15';
+import { S, save, ev, nextId, log } from './store.js?v=16';
+import { reg, ROUTES } from './routes.js?v=16';
+import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=16';
+import { VENUES, TALENT } from './data.js?v=16';
+import { CALENDAR, WIDGETS } from './world.js?v=16';
+import { SCENES } from './scenes.js?v=16';
+import { parseBrief } from './agent.js?v=16';
+import { A, act, refresh, hooks } from './bus.js?v=16';
+import { card, stat } from './parts.js?v=16';
+import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, $, $$ } from './ui.js?v=16';
 
 const K = () => (S.kit = S.kit || { budget: { guests: 300, city: 'Los Angeles', type: 'launch', nights: 1, level: 'signature' }, roi: { spend: 40000, guests: 2000, optin: 0.45, conv: 0.04, value: 180, reach: 900000 }, dump: '', prod: {}, avail: {} });
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -336,7 +336,7 @@ act('spot-noop', () => {});
 { const orig = A['tour-skip']; act('tour-skip', (el, e) => { const fresh = !(S.spotDone || {})[S.session.user]; orig(el, e); if (fresh && el.tagName !== 'A') setTimeout(startSpot, 500); }); }
 
 /* ================================================================== Search: a palette that jumps anywhere (like Remoto AIOS). Ask is the crew; search is places. */
-import { myApprovals, mine } from './accounts.js?v=15';
+import { myApprovals, mine } from './accounts.js?v=16';
 const box = (id, cls) => { let n = $('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.className = cls; document.body.appendChild(n); } return n; };
 function commands() {
   const k = kind(), off = (S.cfg.off || {})[k] || [], out = [];

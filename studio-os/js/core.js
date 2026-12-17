@@ -1,11 +1,11 @@
 // State, helpers and the action registry. State lives in this browser only (localStorage), separate from Studio 1.
-import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS, TEAM, PERMS, MODELS, JOBS } from './data.js?v=5';
+import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS, TEAM, PERMS, MODELS, JOBS } from './data.js?v=6';
 
 const KEY = 'rasa-os-v1';
 const clone = x => JSON.parse(JSON.stringify(x));
 const fresh = () => ({
   ws: 'hq', ev: 'e1', view: 'space', layout: 'today', user: 'neeko', team: clone(TEAM), chats: {}, chatCur: {}, comments: {},
-  theme: 'glass', bg: 'board', notify: { needs: true, spend: true, daily: true, wins: false, push: true }, newsAt: 60, newsOff: [], models: clone(MODELS), route: Object.fromEntries(JOBS.map(j => [j[0], j[3]])), smart: true, wins: null, cam: { x: 0, y: 0, z: 1 }, focus: null,
+  theme: 'flat', bg: 'aurora', lookV: 2, notify: { needs: true, spend: true, daily: true, wins: false, push: true }, newsAt: 60, newsOff: [], models: clone(MODELS), route: Object.fromEntries(JOBS.map(j => [j[0], j[3]])), smart: true, wins: null, cam: { x: 0, y: 0, z: 1 }, focus: null,
   apps: Object.fromEntries(APPS.flatMap(g => g[1]).map(a => [a.id, a.st])),
   deliveries: clone(DELIVERIES), posts: clone(POSTS), campaigns: clone(CAMPAIGNS), inbox: clone(INBOX),
   agents: Object.fromEntries(AGENTS.map(a => [a.id, a.level])), needs: clone(NEEDS), receipts: clone(RECEIPTS),
@@ -17,6 +17,7 @@ try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } ca
 if (Array.isArray(S.chat)) { if (S.chat.length) S.chats.neeko = [{ id: 'c0', title: (S.chat.find(m => m.who === 'me')?.html || 'Chat').replace(/<[^>]+>/g, '').slice(0, 60), at: Date.now(), msgs: S.chat }, ...(S.chats.neeko || [])]; delete S.chat; }
 delete S.pro;
 if (S.agents && !S.agents.scout) S.agents.scout = 'suggest';
+if (S.lookV !== 2) { S.theme = 'flat'; S.bg = 'aurora'; S.lookV = 2; } // everyone starts Flat over the Glow
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 export const reset = () => { localStorage.removeItem(KEY); location.reload(); };
 export const nid = p => p + (++S.n);
