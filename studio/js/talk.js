@@ -1,7 +1,7 @@
 // Talking with the crew, like a voice call: it listens, notices when you stop, answers out loud and listens again.
 // Used by Studio 1 (the agent panel) and Studio OS (the Conductor). It also gives both apps one microphone engine:
 // the browser's speech-to-text where it works, and Whisper on this device where it doesn't (Brave, Firefox).
-import { say, hush, done } from './speak.js?v=14';
+import { say, hush, done, speechLang, prepare, natural, onNatural, vcfg } from './speak.js?v=15';
 
 const SVG = {
   mic: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 8a4.2 4.2 0 0 0 8.4 0M8 12.2V14"/></svg>',
@@ -43,7 +43,7 @@ const CSS = `
 `;
 const SR = () => self.SpeechRecognition || self.webkitSpeechRecognition;
 let sttMod = null;
-const stt = async () => sttMod || (sttMod = await import('./stt.js?v=14'));
+const stt = async () => sttMod || (sttMod = await import('./stt.js?v=15'));
 
 /* ------------------------------------------------------------------ the microphone engine
    hear({ auto, onWords, onLevel, onNote, onEnd }) starts listening and returns { stop(go) }.
@@ -89,7 +89,7 @@ export function hear(o = {}) {
     }, 1400);
   }
   function srStart() {
-    const S = SR(); r = new S(); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = true;
+    const S = SR(); r = new S(); r.lang = speechLang(); r.interimResults = true; r.continuous = true;
     r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; words(base + t); lastWord = performance.now(); };
     r.onend = () => {
       if (!live || !r) return;
@@ -119,7 +119,10 @@ export function hear(o = {}) {
   }
   async function finish(go) {
     if (!live) return; live = false; clearInterval(timer); cancelAnimationFrame(raf); o.onLevel?.(0);
-    if (r) { r.onend = null; try { r.stop(); } catch (e) {} r = null; }
+    if (r) { const rr = r; r = null; rr.onend = null;
+      // the browser sends the last words just after it stops listening: wait for them (briefly)
+      if (go) { await new Promise(ok => { const tm = setTimeout(ok, 1200); rr.onresult = e => { let x = ''; for (const y of e.results) x += y[0].transcript; text = (base + x).trim(); o.onWords?.(text); }; rr.onend = () => { clearTimeout(tm); ok(); }; try { rr.stop(); } catch (e) { clearTimeout(tm); ok(); } }); }
+      else { try { rr.abort(); } catch (e) {} } }
     let out = go ? text : '';
     if (go && onDevice && ac && pcmN > ac.sampleRate * .5) {
       note(o.auto ? '' : 'Finishing your words…'); o.onBusy?.(true);
@@ -181,7 +184,9 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
       onFail: m => { state('muted', m); muted = true; mute.classList.add('on'); mute.innerHTML = SVG.off; },
       onEnd: t => { ctl = null; t ? handle(t) : listen(); } });
   }
+  let asked = false;
   async function handle(t) {
+    asked = true;
     t = String(t || '').trim(); if (!t || !T) return listen();
     ctl?.stop(false); ctl = null; you.textContent = t;
     if (/^(stop|goodbye|bye|end( the)? (call|conversation)|that'?s all|that is all|thanks,? that'?s it)[.!]?$/i.test(t)) return close();
@@ -203,7 +208,14 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'I’m
   $('form').addEventListener('submit', e => { e.preventDefault(); const i = $('input'), t = i.value.trim(); if (!t) return; i.value = ''; hush(); handle(t); });
   T = { el, handle, close };
   window.__talk = T; // lets the demo tests speak without a microphone
-  re.textContent = greet; state('speak', 'Speaking…'); speakWave(true);
-  say(greet).then(() => done()).then(() => { speakWave(false); if (T && el.dataset.st === 'speak') listen(); });
+  // the free natural voice: wait for it the first time (it downloads once), then greet
+  const greetNow = () => { if (!T || asked) return; re.textContent = greet; state('speak', 'Speaking…'); speakWave(true);
+    say(greet).then(() => done()).then(() => { speakWave(false); if (T && el.dataset.st === 'speak') listen(); }); };
+  if (natural().state === 'ready' || vcfg().key || /^es/.test(vcfg().lang || '') || vcfg().free === 'off') greetNow();
+  else {
+    state('think', 'Getting the natural voice ready…');
+    const off = onNatural(n => { if (T && n.state === 'loading') st.textContent = `Getting the natural voice ready, one time only (${Math.round(n.progress * 100)}%)`; });
+    Promise.race([prepare(), new Promise(r => setTimeout(r, 25000))]).catch(() => {}).then(() => { off(); greetNow(); });
+  }
 }
 export const closeTalk = () => T?.close();

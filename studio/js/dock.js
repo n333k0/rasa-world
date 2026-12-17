@@ -1,15 +1,15 @@
 // The agent panel: always one tap away on the right (⌘J), it squeezes the page instead of covering it on wide screens
 // and goes full screen on phones. It keeps chats as sessions per person and account, starts a new one whenever you
 // ask from a page, takes files and photos, and listens like Claude: tap the mic once, see your voice as a wave, tap ✓.
-import { S, save } from './store.js?v=14';
-import { conduct } from './agent.js?v=14';
-import { crew, createDraft, draftCard } from './crew.js?v=14';
-import { AGENTS } from './data.js?v=14';
-import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=14';
-import { $, $$, esc, ic, toast, compBody } from './ui.js?v=14';
-import { A, refresh } from './bus.js?v=14';
-import { say as voiceSay, hush } from './speak.js?v=14';
-import { openTalk, talking, plain } from './talk.js?v=14';
+import { S, save } from './store.js?v=15';
+import { conduct } from './agent.js?v=15';
+import { crew, createDraft, draftCard } from './crew.js?v=15';
+import { AGENTS } from './data.js?v=15';
+import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=15';
+import { $, $$, esc, ic, toast, compBody } from './ui.js?v=15';
+import { A, refresh } from './bus.js?v=15';
+import { say as voiceSay, hush, speechLang } from './speak.js?v=15';
+import { openTalk, talking, plain } from './talk.js?v=15';
 
 const dock = $('#dock'), thread = $('#thread'), dform = $('#cmdForm'), hist = $('#dkHist'), scrim = $('#scrim');
 dform.innerHTML = compBody('Ask, or tell the crew what to make…', '<span class="ctx" id="dkCtx"></span>');
@@ -73,7 +73,7 @@ function openDock(focus) {
   if (wide()) { D().open = true; save(); }
   if (focus) setTimeout(() => dIn.focus({ preventScroll: true }), 80);
 }
-function closeDock() {
+function closeDock() { hush();
   if (vo && vo.f === dform) vo.stop(false); if (self.speechSynthesis) speechSynthesis.cancel();
   dock.classList.remove('on'); dock.setAttribute('aria-hidden', 'true'); closeHist();
   document.documentElement.classList.remove('docked'); scrim.classList.remove('on');
@@ -253,7 +253,7 @@ async function listen(f) {
     if (self.MediaRecorder) try { rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(); } catch (e) { rec = null; } // last resort: a voice note
     const hint = () => say_(gotWords ? 'Tap ✓ to send' : 'Listening… say it your way, then tap ✓');
     hint();
-    try { stt = await import('./stt.js?v=14'); } catch (e) { stt = null; return; }
+    try { stt = await import('./stt.js?v=15'); } catch (e) { stt = null; return; }
     stt.load(p => { if (live && !gotWords) p < 1 ? say_(`Listening… getting voice ready, one time only (${Math.round(p * 100)}%)`) : hint(); }).catch(() => {});
     // words while you talk: every couple of seconds, read back what was said so far
     tick = setInterval(async () => {
@@ -265,7 +265,7 @@ async function listen(f) {
     }, 1400);
   };
   const startSR = () => {
-    r = new SR(); r.lang = navigator.language || 'en-US'; r.interimResults = true; r.continuous = true;
+    r = new SR(); r.lang = speechLang(); r.interimResults = true; r.continuous = true;
     r.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; box.value = (base + t).trimStart(); grow(box); f.classList.add('typed'); gotWords = true; talkUntil = performance.now() + 700; say_('Tap ✓ to send'); };
     r.onspeechstart = () => { talkUntil = performance.now() + 900; };
     r.onend = () => {
@@ -284,9 +284,12 @@ async function listen(f) {
     try { r.start(); } catch (e) { record('Speech-to-text didn’t start.'); }
   };
   if (SR && !navigator.brave) startSR(); else record('This browser can’t turn speech into text.');
-  function stop(go) {
+  async function stop(go) {
     if (!live) return; live = false; vo = null; cancelAnimationFrame(raf); clearInterval(tick);
-    if (r) { r.onend = null; try { r.stop(); } catch (e) {} }
+    // the browser sends the last words just after it stops listening: wait for them (briefly)
+    if (r) { const rr = r; rr.onend = null;
+      if (go) await new Promise(ok => { const tm = setTimeout(ok, 1200); rr.onresult = e => { let t = ''; for (const x of e.results) t += x[0].transcript; box.value = (base + t).trimStart(); gotWords = gotWords || !!t; }; rr.onend = () => { clearTimeout(tm); ok(); }; try { rr.stop(); } catch (e) { clearTimeout(tm); ok(); } });
+      else try { rr.abort(); } catch (e) {} }
     const finish = blob => {
       if (stream) stream.getTracks().forEach(t => t.stop()); if (ac) ac.close().catch(() => {});
       f.classList.remove('voice'); mic?.classList.remove('rec'); box.placeholder = ph; ctx.clearRect(0, 0, cv.width, cv.height);

@@ -4,12 +4,12 @@
 // The creative itself is made by RASA's team, not generated here: Studio takes the brief, then publishes, runs and tracks.
 // So Studio reads the few Tabulah numbers a producer plans around, links out for the rest, and hands work over:
 // an event made here is published to Tabulah as a listing, and an event started in Tabulah arrives here to be produced.
-import { S, save, ev, nextId, log } from './store.js?v=14';
-import { ROUTES, reg } from './routes.js?v=14';
-import { kind, acctId, scoped, trail, canWrite } from './accounts.js?v=14';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, toast } from './ui.js?v=14';
-import { card, stat, setupPanel } from './parts.js?v=14';
-import { act, refresh, wait, hooks } from './bus.js?v=14';
+import { S, save, ev, nextId, log } from './store.js?v=15';
+import { ROUTES, reg } from './routes.js?v=15';
+import { kind, acctId, scoped, trail, canWrite } from './accounts.js?v=15';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, toast } from './ui.js?v=15';
+import { card, stat, setupPanel } from './parts.js?v=15';
+import { act, refresh, wait, hooks } from './bus.js?v=15';
 
 export const TAB = 'https://n333k0.github.io/rasa-world/final/pages/tabulah.html';
 const out = (label, cls = 'btn sm') => `<a class="${cls}" href="${TAB}" target="_blank" rel="noopener">${label}</a>`;

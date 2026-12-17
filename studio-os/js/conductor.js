@@ -1,15 +1,18 @@
 // The Conductor: one bar for everything. Ask answers from your data with sources, Build arranges windows,
 // Do writes a plan with an action class on every step; read and write steps run, send and spend steps wait in Needs you.
-import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render } from './core.js?v=4';
-import { CH, AGENTS } from './data.js?v=4';
-import { KINDS, propose, brainAnswer } from './kinds.js?v=4';
+import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=5';
+import { CH, AGENTS } from './data.js?v=5';
+import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=5';
 
 export const C = { mode: 'ask', plan: null, busy: false };
 const has = (t, ...w) => w.some(x => t.includes(x));
 const LAYOUT_WORDS = { plan: ['plan board', 'planning', 'plan layout', 'plan view'], produce: ['produce', 'production'], marketing: ['marketing', 'promo board', 'promotion'], showday: ['show day', 'show-day', 'tonight board'], wrap: ['wrap', 'report board', 'post-event'], today: ['today'] };
-const KIND_WORDS = { social: ['social', 'posts', 'calendar'], inbox: ['inbox', 'comments', 'dms', 'messages'], ads: ['ads', 'campaign'], deliveries: ['deliveries', 'review'], creative: ['creative desk', 'brief'], apps: ['apps', 'connections', 'integrations'], agents: ['agents'], brain: ['brain', 'documents', 'docs'], activity: ['activity', 'receipts', 'log'], needs: ['needs you', 'approvals'], budget: ['budget'], run: ['run of show'], venues: ['venues'], talent: ['talent'], sales: ['tabulah', 'sales', 'tickets'], event: ['event'], settings: ['settings', 'limits'] };
+const KIND_WORDS = { social: ['social', 'posts', 'calendar'], inbox: ['inbox', 'comments', 'dms', 'messages'], ads: ['ads', 'campaign'], deliveries: ['deliveries', 'review'], creative: ['creative desk', 'brief'], apps: ['apps', 'connections', 'integrations'], agents: ['agents'], brain: ['brain', 'documents', 'docs'], activity: ['activity', 'receipts', 'log'], needs: ['needs you', 'approvals'], budget: ['budget'], run: ['run of show'], venues: ['venues'], talent: ['talent'], sales: ['tabulah', 'sales', 'tickets'], event: ['event'], dashboard: ['dashboard', 'kpis', 'numbers'], settings: ['settings', 'limits', 'themes'] };
 
-function say(html, who = 'crew', agent) { S.chat.push({ who, html, agent }); if (S.chat.length > 60) S.chat.splice(0, S.chat.length - 60); }
+function say(html, who = 'crew', agent) {
+  const c = session(), m = c.msgs; m.push({ who, html, agent }); if (m.length > 80) m.splice(0, m.length - 80); c.at = Date.now();
+  if (who === 'me' && c.title === 'New chat') c.title = html.replace(/<[^>]+>/g, '').replace(/&[a-z#0-9]+;/g, "'").slice(0, 60) || 'Files';
+}
 const by = a => a ? `<span class="by">${esc(AGENTS.find(x => x.id === a)?.name || a)}</span>` : '';
 
 const fsize = n => n > 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1e3)) + ' KB';
@@ -20,7 +23,13 @@ export function ask(q, files = []) {
   q = String(q || '').trim(); if (!q && !files.length) return; const t = ' ' + q.toLowerCase() + ' ', e = cur();
   // “yes, run it”: runs the plan that's on the table
   if (C.plan && q && !files.length && RUN.test(q)) { const id = C.plan.id; say(esc(q), 'me'); runPlan(id); say('Done: the plan ran. Anything that posts, sends or spends is waiting in <b>Needs you</b>.<div class="ca"><button class="btn sm" data-act="tray">Open Needs you</button></div>'); return done(); }
+  if (/^(new chat|new conversation|start over)$/i.test(q)) { newChat(); return done(); }
+  if (/^(clear|erase|delete) (the |this )?(chat|conversation)$/i.test(q)) { session().msgs.length = 0; session().title = 'New chat'; toast('Chat cleared.'); return done(); }
   say(esc(q) + fchips(files), 'me'); C.plan = null;
+  // connections are made by an admin in Apps, never by the crew
+  if (/\b(connect|disconnect|link|unlink|log ?in to|sign ?in to|add)\b.*\b(instagram|tiktok|youtube|linkedin|threads|meta|google ads|stripe|slack|notion|shopify|account|app)s?\b/i.test(q)) {
+    say(`Apps are connected by an owner or admin in <b>Apps</b>, never by the crew, so nothing can be linked or unlinked from the chat.${can('apps') ? '' : ` Your role (${esc(me().role === 'client' ? 'Client' : 'RASA team')}) can see what’s connected; ask an admin to add one.`}<div class="ca"><button class="btn sm" data-open="apps">Open Apps</button></div>`); return done();
+  }
   // files: filed in the Brain, so the crew can answer from them
   if (files.length) {
     S.uploads = S.uploads || [];
@@ -28,6 +37,18 @@ export function ask(q, files = []) {
     S.uploads.splice(30); receipt('You', 'write', `Added ${files.length === 1 ? files[0].name : files.length + ' files'} to the Brain`, e?.id);
     const readable = files.filter(f => f.text).length;
     if (!q) { say(`Filed ${files.length === 1 ? `<b>${esc(files[0].name)}</b>` : `<b>${files.length} files</b>`} in the Brain for ${esc(e?.name || 'this event')}.${readable ? ' I can answer from it now: ask me anything in it.' : ' The crew uses it as a reference; text files can be searched right away.'}<div class="ca"><button class="btn sm" data-open="brain">Open the Brain</button></div>`); return done(); }
+  }
+  // the news: what Scout found that could change an event
+  if (/\b(news|headlines?|what'?s happening|anything i should know)\b/.test(t)) {
+    window.__os.openWin('news'); const hot = newsFor();
+    say(`${by('scout')}${hot.length ? `${hot.length} ${hot.length === 1 ? 'story' : 'stories'} could change an event:<ul>${hot.slice(0, 3).map(x => `<li><b>${esc(newsLevel(x.score)[0])}:</b> ${esc(x.title)}. <small>${esc(x.why)}</small></li>`).join('')}</ul>I opened <b>News</b>; the rest is under Everything.<div class="ca">${hot.slice(0, 2).map(x => `<button class="btn sm" data-q="${esc(x.q)}">${esc(x.q)}</button>`).join('')}</div>` : 'Nothing in the news changes an event right now. I opened <b>News</b> with everything Scout read.'}`);
+    return done();
+  }
+  // which model runs what: answered here, changed only in Settings
+  if (/\b(models?|llm|which ai|orchestrat)/.test(t)) {
+    const r = S.route, n = id => esc(S.models.find(m => m.id === id)?.name || id);
+    say(`The Conductor runs on <b>${n(r.conductor)}</b> and hands each ask to an agent. Plans and documents use <b>${n(r.brain)}</b>, quick replies <b>${n(r.social)}</b>, photos and files <b>${n(r.vision)}</b>; the voice is <b>${n(r.voice)}</b> and listening is <b>${n(r.ears)}</b>. ${S.smart ? 'Smart routing is on.' : ''} You add models and change the routing in Settings, Models${can('apps') ? '' : ' (adding a model needs an owner or admin)'}.<div class="ca"><button class="btn sm" data-act="open-models">Open Models</button></div>`);
+    return done();
   }
   // the guide: where to start, what's next
   if (/(guide|how does (this|it) work|where do i start|what'?s next|next step|walk me through|show me how|^ help $| help me )/.test(t)) {
@@ -107,7 +128,7 @@ function plan(agent, intro, steps, run) {
 export function runPlan(id, el) {
   if (!C.plan || C.plan.id !== id) { toast('That plan already ran.'); return false; }
   const open = C.plan.run() || []; C.plan = null; el?.closest?.('.plan')?.classList.add('ran');
-  const m = [...S.chat].reverse().find(x => x.html.includes(`data-plan="${id}"`)); if (m) m.html = m.html.replace('class="plan"', 'class="plan ran"').replace(/<button class="btn sm pri" data-act="plan-run"[^]*?<\/button>/, '<span class="chip good"><i></i>Ran</span>');
+  const m = [...msgs()].reverse().find(x => x.html.includes(`data-plan="${id}"`)); if (m) m.html = m.html.replace('class="plan"', 'class="plan ran"').replace(/<button class="btn sm pri" data-act="plan-run"[^]*?<\/button>/, '<span class="chip good"><i></i>Ran</span>');
   save(); open.forEach(k => window.__os.openWin(k, true)); render(); toast('Plan ran. Anything that sends or spends is waiting in Needs you.'); return true;
 }
 act('plan-run', el => runPlan(el.dataset.id, el));

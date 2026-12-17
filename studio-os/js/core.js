@@ -1,10 +1,11 @@
 // State, helpers and the action registry. State lives in this browser only (localStorage), separate from Studio 1.
-import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS } from './data.js?v=4';
+import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS, TEAM, PERMS, MODELS, JOBS } from './data.js?v=5';
 
 const KEY = 'rasa-os-v1';
 const clone = x => JSON.parse(JSON.stringify(x));
 const fresh = () => ({
-  ws: 'hq', ev: 'e1', view: 'space', pro: false, layout: 'today', wins: null, cam: { x: 0, y: 0, z: 1 }, focus: null,
+  ws: 'hq', ev: 'e1', view: 'space', layout: 'today', user: 'neeko', team: clone(TEAM), chats: {}, chatCur: {}, comments: {},
+  theme: 'glass', bg: 'board', notify: { needs: true, spend: true, daily: true, wins: false, push: true }, newsAt: 60, newsOff: [], models: clone(MODELS), route: Object.fromEntries(JOBS.map(j => [j[0], j[3]])), smart: true, wins: null, cam: { x: 0, y: 0, z: 1 }, focus: null,
   apps: Object.fromEntries(APPS.flatMap(g => g[1]).map(a => [a.id, a.st])),
   deliveries: clone(DELIVERIES), posts: clone(POSTS), campaigns: clone(CAMPAIGNS), inbox: clone(INBOX),
   agents: Object.fromEntries(AGENTS.map(a => [a.id, a.level])), needs: clone(NEEDS), receipts: clone(RECEIPTS),
@@ -12,12 +13,31 @@ const fresh = () => ({
 });
 export let S;
 try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = fresh(); }
+// one-time moves from older saves: the single chat becomes Neeko's first chat
+if (Array.isArray(S.chat)) { if (S.chat.length) S.chats.neeko = [{ id: 'c0', title: (S.chat.find(m => m.who === 'me')?.html || 'Chat').replace(/<[^>]+>/g, '').slice(0, 60), at: Date.now(), msgs: S.chat }, ...(S.chats.neeko || [])]; delete S.chat; }
+delete S.pro;
+if (S.agents && !S.agents.scout) S.agents.scout = 'suggest';
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 export const reset = () => { localStorage.removeItem(KEY); location.reload(); };
 export const nid = p => p + (++S.n);
 
+/* ---------- people, roles and chats: each person has their own chats; approvals, activity and the Brain are shared */
+export const me = () => S.team.find(u => u.id === S.user) || S.team[0];
+export const can = p => !PERMS[p] || PERMS[p].includes(me().role);
+export const wsOk = id => me().ws.includes(id);
+export function session() {
+  const u = S.user, list = S.chats[u] || (S.chats[u] = []);
+  let c = list.find(x => x.id === S.chatCur[u]) || list[0];
+  if (!c) { c = { id: nid('c'), title: 'New chat', at: Date.now(), msgs: [] }; list.unshift(c); }
+  S.chatCur[u] = c.id; return c;
+}
+export const msgs = () => session().msgs;
+export function newChat() { const c = { id: nid('c'), title: 'New chat', at: Date.now(), msgs: [] }; (S.chats[S.user] || (S.chats[S.user] = [])).unshift(c); S.chatCur[S.user] = c.id; return c; }
+export const initials = n => String(n || '?').split(' ').map(w => w[0]).slice(0, 2).join('');
+export const avatar = (u, cls = '') => u?.img ? `<img class="av ${cls}" src="${u.img}" alt="">` : `<span class="av avh ${cls}">${esc(initials(u?.name))}</span>`;
+
 /* ---------- workspace and events */
-export const ws = () => WORKSPACES.find(w => w.id === S.ws) || WORKSPACES[0];
+export const ws = () => WORKSPACES.find(w => w.id === S.ws && wsOk(w.id)) || WORKSPACES.find(w => wsOk(w.id)) || WORKSPACES[0];
 export const evs = () => { const c = ws().client; return EVENTS.filter(e => !e.org && (!c || e.client === c || (e.sponsors || []).includes(c))); };
 export const ev = id => EVENTS.find(e => e.id === id);
 export const cur = () => { const list = evs(); return list.find(e => e.id === S.ev) || list.find(e => e.stage !== 'done') || list[0]; };

@@ -1,9 +1,10 @@
 // Window kinds. Each renders its body from state; buttons carry data-act and are handled below.
 // Rule kept everywhere: Studio briefs, publishes and tracks. The creative itself is made by RASA's team.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render } from './core.js?v=4';
-import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES } from './data.js?v=4';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render, me, can, avatar, ws } from './core.js?v=5';
+import { FREE, LANGS, VOICES, vcfg, setVcfg, say as speakIt, prepare, natural } from '../../studio/js/speak.js?v=15';
+import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES, ROLES, PERMS, NEWS, MODELS, JOBS } from './data.js?v=5';
 
-export const D = { cap: '', asset: null, chans: ['ig'], when: 'Tomorrow 9:00 am', btype: 'Reel or video', bwhat: '', q: '', ans: null, reply: {}, chg: {}, inboxF: 'all', actF: 'all', appQ: '', adsAll: false };
+export const D = { newsAll: false, mAdd: false, stab: 'you', bview: 'list', doc: null, inv: { name: '', email: '', role: 'team' }, cap: '', asset: null, chans: ['ig'], when: 'Tomorrow 9:00 am', btype: 'Reel or video', bwhat: '', q: '', ans: null, reply: {}, chg: {}, inboxF: 'all', actF: 'all', appQ: '', adsAll: false };
 const opt = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l || v)}</option>`;
 const empty = t => `<p class="empty">${esc(t)}</p>`;
 const ago = s => s;
@@ -33,7 +34,9 @@ export const KINDS = {
   agents: { t: 'Agents', i: 'crew', w: 540, h: 560, body: agents },
   brain: { t: 'Brain', i: 'file', w: 480, h: 560, body: brain },
   activity: { t: 'Activity', i: 'shield', w: 480, h: 560, body: activity },
-  settings: { t: 'Settings', i: 'gear', w: 460, h: 600, body: settings },
+  news: { t: 'News', i: 'globe', w: 520, h: 600, body: news },
+  dashboard: { t: 'Dashboard', i: 'chart', w: 760, h: 620, body: dashboard },
+  settings: { t: 'Settings', i: 'gear', w: 520, h: 680, body: settings },
   guide: { t: 'Demo guide', i: 'play', w: 480, h: 620, body: guide },
 };
 
@@ -45,6 +48,7 @@ function today() {
   const done = mine(S.receipts).filter(r => r.t.startsWith('Today')).slice(0, 4);
   return `<p class="mono muted">Wednesday, Dec 16 · ${esc(WORKSPACES.find(w => w.id === S.ws).name)}</p>
   <button class="note gl" data-act="tour-play">${ic('play')}<span><b>New here?</b> Take the tour: it shows every view and window. The Guide walks the marketing loop.</span>${ic('right')}</button>
+  ${newsFor().slice(0, 1).map(x => `<button class="note gl nwa" data-open="news">${ic('alert')}<span><b>From the news:</b> ${esc(x.title)}</span>${ic('right')}</button>`).join('')}
   <div class="sts">${stat(n, 'need you')}${stat(week, 'posts scheduled')}${stat(money(S.gate.month), 'ad spend this month', `<div class="mini">${bar(S.gate.month / S.gate.cap, S.gate.month / S.gate.cap * 100 >= S.gate.alert ? 'warn' : '')}</div>`)}</div>
   <h4>Coming up</h4>${list.map(e => `<button class="li" data-ev="${e.id}"><img class="th" src="${im(e.img)}" alt=""><span class="tx"><b>${esc(e.name)}</b><small>${e.stage === 'live' ? 'Live now' : daysTo(e.date) + ' days'} · ${esc(e.next || '')}</small></span>${ic('right')}</button>`).join('') || empty('No events in this workspace yet.')}
   <h4>Done today</h4>${done.map(r => `<div class="rc">${cls(r.cls)}<span>${esc(r.what)}</span><small>${esc(r.who)} · ${esc(r.t.replace('Today ', ''))}</small></div>`).join('') || empty('Nothing yet today.')}
@@ -97,14 +101,15 @@ export function needCard(n) {
   const e = ev(n.ev), a = AGENTS.find(x => x.id === n.agent);
   return `<article class="need"><div class="row">${cls(n.cls)}<b class="fl">${esc(n.title)}</b>${n.cost ? `<span class="cost">${money(n.cost)}</span>` : ''}</div>
   <small class="muted">${esc(e?.name || '')}${a ? ' · from ' + esc(a.name) : ''} · expires ${esc(n.exp)}</small>
-  <details class="pl"${S.pro ? ' open' : ''}><summary>Exactly what happens</summary><dl>${n.payload.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>
+  <details class="pl"><summary>Exactly what happens</summary><dl>${n.payload.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl></details>
   <div class="row acts"><button class="btn sm" data-act="n-no" data-id="${n.id}">Decline</button><button class="btn sm go" data-act="n-ok" data-id="${n.id}">${ic('check')}Approve${n.cost ? ' ' + money(n.cost) : ''}</button></div></article>`;
 }
 export function runNeed(n) {
   n.state = 'done';
   if (n.link) {
     const p = S.posts.find(x => x.id === n.link); if (p) p.state = 'scheduled';
-    const c = S.campaigns.find(x => x.id === n.link); if (c) { if (n.title.startsWith('Raise')) { c.budget += n.cost; } else { c.state = 'live'; } S.gate.month += 0; }
+    const c = S.campaigns.find(x => x.id === n.link); if (c) { if (n.title.startsWith('Raise')) { c.budget += n.cost; } else { c.state = 'live'; } }
+    if (n.cls === 'spend') S.gate.month += n.cost || 0;
     const m = S.inbox.find(x => x.id === n.link); if (m) m.state = 'replied';
   }
   if (n.brief) S.briefs.forEach(b => { if (b.id === n.brief) b.state = 'with'; });
@@ -113,7 +118,7 @@ export function runNeed(n) {
 act('n-ok', el => { const n = S.needs.find(x => x.id === el.dataset.id); if (!n) return;
   if (n.cls === 'spend' && S.gate.stop && S.gate.month + n.cost > S.gate.cap) { toast(`That would pass the monthly cap of ${money(S.gate.cap)}. Raise the cap in Settings first.`); return; }
   runNeed(n); save(); toast('Approved. It ran once, and the receipt is in Activity.'); render(); });
-act('n-no', el => { const n = S.needs.find(x => x.id === el.dataset.id); n.state = 'declined'; receipt('You', n.cls, 'Declined: ' + n.title, n.ev); save(); toast('Declined. Nothing was sent or spent.'); render(); });
+act('n-no', el => { const n = S.needs.find(x => x.id === el.dataset.id); if (!n) return; n.state = 'declined'; receipt('You', n.cls, 'Declined: ' + n.title, n.ev); save(); toast('Declined. Nothing was sent or spent.'); render(); });
 
 // agents propose; you approve
 export function propose(n) { const x = { id: nid('n'), state: 'open', exp: 'in 2 days', cost: 0, ...n }; S.needs.unshift(x); return x; }
@@ -256,7 +261,8 @@ function apps() {
   const all = APPS.flatMap(g => g[1]), live = all.filter(a => S.apps[a.id] === 'live').length, q = D.appQ.toLowerCase();
   return `<div class="row wrap"><label class="inp sm srch">${ic('search')}<input data-d="appQ" placeholder="Search apps" value="${esc(D.appQ)}" autocomplete="off"></label><span class="fl"></span>${chip(live + ' connected', 'good')}${chip(all.length - live + ' not set up')}</div>
   <p class="muted sm">Connecting asks the app for exactly the permissions shown. Anything that posts, sends or spends still waits for you in Needs you.</p>
-  ${APPS.map(([g, list]) => { const l = list.filter(a => !q || (a.name + ' ' + a.does).toLowerCase().includes(q)); return l.length ? `<h4>${esc(g)}</h4><div class="ag">${l.map(a => { const on = S.apps[a.id] === 'live'; return `<article class="app${on ? ' on' : ''}">${mono(a.mono, a.color)}<span class="tx"><b>${esc(a.name)}</b><small>${esc(a.does)}</small><span class="perm">${a.perms.map(p => cls(p)).join('')}</span></span><button class="btn sm${on ? '' : ' go'}" data-act="app" data-id="${a.id}">${on ? 'Connected' : 'Connect'}</button></article>`; }).join('')}</div>` : ''; }).join('')}
+  ${can('apps') ? '' : `<p class="note">${ic('lock')}<span>Only an owner or admin connects or removes apps, so nobody breaks a live connection by accident. You can see what’s connected.</span></p>`}
+  ${APPS.map(([g, list]) => { const l = list.filter(a => !q || (a.name + ' ' + a.does).toLowerCase().includes(q)); return l.length ? `<h4>${esc(g)}</h4><div class="ag">${l.map(a => { const on = S.apps[a.id] === 'live'; return `<article class="app${on ? ' on' : ''}">${mono(a.mono, a.color)}<span class="tx"><b>${esc(a.name)}</b><small>${esc(a.does)}</small><span class="perm">${a.perms.map(p => cls(p)).join('')}</span></span>${can('apps') ? `<button class="btn sm${on ? '' : ' go'}" data-act="app" data-id="${a.id}">${on ? 'Connected' : 'Connect'}</button>` : chip(on ? 'Connected' : 'Not set up', on ? 'good' : '')}</article>`; }).join('')}</div>` : ''; }).join('')}
   <div class="note">${ic('shield')}<span><b>Honest status.</b> “Connected” in this demo means sample data. Numbers from an app that isn’t connected show as —, never as 0.</span></div>`;
 }
 act('app', el => { const a = APPS.flatMap(g => g[1]).find(x => x.id === el.dataset.id), on = S.apps[a.id] === 'live';
@@ -266,10 +272,10 @@ act('app', el => { const a = APPS.flatMap(g => g[1]).find(x => x.id === el.datas
 /* ================================================================== Agents */
 function agents() {
   return `<p class="muted sm">Each agent has a job, a schedule and a limit. You decide how far each one goes.</p>${AGENTS.map(a => `<article class="ag2"><div class="row"><span class="ico">${ic(a.icon)}</span><span class="tx fl"><b>${esc(a.name)}</b><small>${esc(a.does)}</small></span></div>
-  <div class="row wrap">${a.level === 'external' ? chip('Runs in Tabulah', 'acc2') : `<select class="inp sm" data-act-change="ag-level" data-id="${a.id}" style="width:auto">${LEVELS.map(([k, l]) => opt(k, l, S.agents[a.id] === k)).join('')}</select>`}<span class="muted sm fl">${ic('clock')} ${esc(a.every)} · last ${esc(a.last)}</span>${a.level === 'external' ? '' : `<button class="btn sm" data-act="ag-run" data-id="${a.id}">Run now</button>`}</div></article>`).join('')}`;
+  <div class="row wrap">${a.level === 'external' ? chip('Runs in Tabulah', 'acc2') : `<select class="inp sm" data-act-change="ag-level" data-id="${a.id}" style="width:auto"${lock('agents')}>${LEVELS.map(([k, l]) => opt(k, l, S.agents[a.id] === k)).join('')}</select>`}<span class="muted sm fl">${ic('clock')} ${esc(a.every)} · last ${esc(a.last)}</span>${a.level === 'external' ? '' : `<button class="btn sm" data-act="ag-run" data-id="${a.id}">Run now</button>`}</div></article>`).join('')}`;
 }
 act('ag-run', el => { const a = AGENTS.find(x => x.id === el.dataset.id), e = cur();
-  const out = { producer: `Run of show for ${e.name}: no gaps, two vendor confirmations due Friday.`, promoter: `${forEv(S.deliveries).filter(d => d.state === 'review').length} deliveries waiting for you; nothing late.`, social: `${mine(S.inbox).filter(m => m.state === 'new').length} new comments and messages; replies drafted for you.`, ads: `Pacing checked. ${mine(S.campaigns).filter(c => c.budget && c.spent / c.budget > S.gate.alert / 100).length} campaigns above ${S.gate.alert}% of budget.`, finance: `Spend this month ${money(S.gate.month)} of ${money(S.gate.cap)}.` }[a.id];
+  const out = { producer: `Run of show for ${e.name}: no gaps, two vendor confirmations due Friday.`, promoter: `${forEv(S.deliveries).filter(d => d.state === 'review').length} deliveries waiting for you; nothing late.`, social: `${mine(S.inbox).filter(m => m.state === 'new').length} new comments and messages; replies drafted for you.`, ads: `Pacing checked. ${mine(S.campaigns).filter(c => c.budget && c.spent / c.budget > S.gate.alert / 100).length} campaigns above ${S.gate.alert}% of budget.`, finance: `Spend this month ${money(S.gate.month)} of ${money(S.gate.cap)}.`, scout: `News checked: ${newsFor().length} stories could change an event; the rest is in News.` }[a.id];
   receipt(a.name, 'read', out, e.id); save(); toast(out); render(); });
 export const onChange = { 'ag-level': el => { S.agents[el.dataset.id] = el.value; receipt('You', 'write', `Set ${AGENTS.find(a => a.id === el.dataset.id).name} to “${LEVELS.find(l => l[0] === el.value)[1]}”`); save(); render(); } };
 
@@ -288,10 +294,68 @@ export function brainAnswer(q) {
   return { text: top.map((x, i) => x.best.x + ` [${i + 1}]`).join(' '), cites: top.map(x => x.d) };
 }
 function brain() {
-  return `<form class="row" data-form="brain"><label class="inp srch fl">${ic('search')}<input data-d="q" placeholder="Ask the documents: curfew, rider, deposit…" value="${esc(D.q)}" autocomplete="off"></label><button class="btn sm" type="submit">Ask</button><button class="btn sm" type="button" data-act="c-att" data-tip="Add contracts, riders, briefs">${ic('plus')}Add files</button></form>
+  const docs = allDocs(), v = D.bview;
+  const head = `<form class="row" data-form="brain"><label class="inp srch fl">${ic('search')}<input data-d="q" placeholder="Ask the documents: curfew, rider, deposit…" value="${esc(D.q)}" autocomplete="off"></label><button class="btn sm" type="submit">Ask</button><button class="btn sm" type="button" data-act="c-att" data-tip="Add contracts, riders, briefs">${ic('plus')}Add files</button></form>
   ${D.ans ? `<div class="ans"><p>${esc(D.ans.text)}</p>${D.ans.cites.map((d, i) => `<span class="cite">[${i + 1}] ${esc(d.title)}</span>`).join('')}</div>` : ''}
-  <h4>Documents</h4>${allDocs().map(d => `<div class="li"><span class="ico">${ic('file')}</span><span class="tx"><b>${esc(d.title)}</b><small>${esc(d.kind)}${d.ev ? ' · ' + esc(ev(d.ev)?.name || '') : ''}</small></span></div>`).join('')}`;
+  <div class="row bvh"><p class="muted sm fl">What the crew knows: every contract, rider, brief and file, read once and cited in every answer. ${docs.length} documents.</p><div class="tabs sm">${[['list', 'List'], ['map', 'Map']].map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-act="b-view" data-k="${k}">${l}</button>`).join('')}</div></div>`;
+  if (v === 'map') return head + brainMap(docs);
+  return head + `<h4>Documents</h4>${docs.map(d => `<button class="li" data-act="b-doc" data-id="${d.id}"><span class="ico">${ic('file')}</span><span class="tx"><b>${esc(d.title)}</b><small>${esc(d.kind)}${d.ev ? ' · ' + esc(ev(d.ev)?.name || '') : ''}</small></span>${ic('right')}</button>${D.doc === d.id ? docCard(d) : ''}`).join('')}`;
 }
+const docCard = d => `<div class="dcx"><p>${esc(d.text.slice(0, 260))}${d.text.length > 260 ? '…' : ''}</p><div class="row wrap"><button class="btn sm" data-q="What does ${esc(d.title)} say?">${ic('spark')}Ask the crew about it</button>${d.ev ? `<button class="btn sm" data-ev="${d.ev}">${ic('cal')}Open the event</button>` : ''}</div></div>`;
+// the Brain as a map: the workspace in the middle, its events around it, each event's documents around the event
+function brainMap(docs) {
+  const ph = innerWidth < 760, W = ph ? 380 : 680, H = ph ? 470 : 440, R1 = ph ? [92, 125] : [128, 112], R2 = ph ? [158, 200] : [236, 178], cut = ph ? 18 : 22, cx = W / 2, cy = H / 2, list = evs().filter(e => docs.some(d => d.ev === e.id)), loose = docs.filter(d => !d.ev || !list.some(e => e.id === d.ev));
+  const groups = [...list.map(e => ({ e, ds: docs.filter(d => d.ev === e.id) })), ...(loose.length ? [{ e: null, ds: loose }] : [])], n = groups.length || 1;
+  let lines = '', nodes = '';
+  groups.forEach((g, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n, ex = cx + Math.cos(a) * R1[0], ey = cy + Math.sin(a) * R1[1];
+    lines += `<line x1="${cx}" y1="${cy}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" class="l1"/>`;
+    g.ds.forEach((d, j) => {
+      const b = a + (j - (g.ds.length - 1) / 2) * Math.min(.5, 1.9 / n), dx = cx + Math.cos(b) * R2[0], dy = cy + Math.sin(b) * R2[1], on = D.doc === d.id;
+      lines += `<line x1="${ex.toFixed(1)}" y1="${ey.toFixed(1)}" x2="${dx.toFixed(1)}" y2="${dy.toFixed(1)}" class="l2${on ? ' on' : ''}"/>`;
+      nodes += `<g class="bn d${on ? ' on' : ''}" data-act="b-doc" data-id="${d.id}" transform="translate(${dx.toFixed(1)} ${dy.toFixed(1)})"><circle r="7"/>${!ph && Math.cos(b) > .35 ? '<text x="13" y="4" text-anchor="start">' : !ph && Math.cos(b) < -.35 ? '<text x="-13" y="4" text-anchor="end">' : `<text y="${dy > cy ? 21 : -13}" text-anchor="middle">`}${esc(d.title.length > cut ? d.title.slice(0, cut - 1) + '…' : d.title)}</text></g>`;
+    });
+    nodes += `<g class="bn e" ${g.e ? `data-ev="${g.e.id}"` : ''} transform="translate(${ex.toFixed(1)} ${ey.toFixed(1)})"><circle r="15"/><text y="4" text-anchor="middle" class="n">${g.ds.length}</text><text y="${Math.sin(a) > .5 ? 32 : -23}" text-anchor="middle" class="t">${esc(g.e ? g.e.name : 'Workspace files')}</text></g>`;
+  });
+  const d = docs.find(x => x.id === D.doc);
+  return `<div class="bmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of the documents the crew knows">${lines}${nodes}<g class="bn c" transform="translate(${cx} ${cy})"><circle r="34"/><text y="4" text-anchor="middle">${esc(ws().name)}</text></g></svg></div>
+  <p class="muted sm">Tap an event to open it, or a document to read what the crew knows from it.</p>${d ? `<h4>${esc(d.title)}</h4><p class="muted sm">${esc(d.kind)}${d.ev ? ' · ' + esc(ev(d.ev)?.name || '') : ''}</p>${docCard(d)}` : ''}`;
+}
+act('b-view', el => { D.bview = el.dataset.k; render(); });
+act('b-doc', el => { D.doc = D.doc === el.dataset.id ? null : el.dataset.id; render(); });
+
+/* ================================================================== News: Scout reads it all and only pings you when it could change an event */
+export const newsLevel = sc => sc >= 80 ? ['Urgent', 'bad'] : sc >= 60 ? ['Important', 'warn'] : ['For context', ''];
+export const newsFor = () => { const ids = new Set(evs().map(e => e.id)); return NEWS.filter(x => (!x.ev || ids.has(x.ev)) && !S.newsOff.includes(x.id) && x.score >= S.newsAt); };
+function news() {
+  const ids = new Set(evs().map(e => e.id)), all = NEWS.filter(x => !x.ev || ids.has(x.ev)), hot = newsFor(), list = D.newsAll ? all : hot;
+  const at = [[80, 'Only urgent'], [60, 'Important and up'], [0, 'Everything']];
+  return `<p class="muted sm">Scout reads the news around your events, cities, venues and platforms every 30 minutes. You hear about it only when it could change an event; the rest waits here.</p>
+  <div class="row wrap"><div class="tabs sm">${[[false, `Matters now · ${hot.length}`], [true, `Everything · ${all.length}`]].map(([k, l]) => `<button class="${D.newsAll === k ? 'on' : ''}" data-act="nw-all" data-k="${k ? 1 : ''}">${l}</button>`).join('')}</div><span class="fl"></span><label class="row sm muted">Ping me for <select class="inp sm" data-act-change="news-at" style="width:auto">${at.map(([v, l]) => opt(v, l, S.newsAt === v)).join('')}</select></label></div>
+  ${list.map(x => { const [l, c] = newsLevel(x.score), e = x.ev && ev(x.ev), off = S.newsOff.includes(x.id); return `<article class="nw${off ? ' off' : ''}"><div class="row">${chip(l, c)}<small class="muted fl">${esc(x.tag)} · ${esc(x.src)} · ${esc(x.t)}</small><b class="nsc" data-tip="How much it could change an event, out of 100">${x.score}</b></div>
+  <b class="nt">${esc(x.title)}</b><p class="sm">${e ? `<span class="acc2">${esc(e.name)}:</span> ` : ''}${esc(x.why)}</p>
+  <div class="row wrap"><button class="btn sm" data-q="${esc(x.q)}">${ic('spark')}Ask the crew</button>${e ? `<button class="btn sm" data-ev="${e.id}">${ic('cal')}Open the event</button>` : ''}<span class="fl"></span>${off ? '' : `<button class="btn sm" data-act="nw-off" data-id="${x.id}" data-tip="It stays in Everything">Got it</button>`}</div></article>`; }).join('') || `<div class="calm">${ic('check')}<b>Nothing that changes an event.</b><small>Scout keeps reading. See Everything for the rest.</small></div>`}
+  <span class="smp">Sample headlines for the demo</span>`;
+}
+act('nw-all', el => { D.newsAll = !!el.dataset.k; render(); });
+act('nw-off', el => { S.newsOff.push(el.dataset.id); save(); render(); toast('Got it. It stays in Everything.'); });
+
+/* ================================================================== Dashboard: the numbers across every event in the workspace */
+const fmtO = (v, u) => u === '%' ? Math.round(v * 100) + '%' : u === '$' ? money(v) : num(v);
+function dashboard() {
+  const list = evs(), live = list.filter(e => e.stage !== 'done'), camps = mine(S.campaigns), posts = mine(S.posts), dl = mine(S.deliveries), ib = mine(S.inbox);
+  const bud = live.reduce((a, e) => a + e.budget, 0), spent = live.reduce((a, e) => a + e.spent, 0), adB = camps.reduce((a, c) => a + c.budget, 0), adS = camps.reduce((a, c) => a + c.spent, 0);
+  const needs = mine(S.needs).filter(n => !n.state || n.state === 'open').length, reach = posts.reduce((a, p) => a + (p.reach || 0), 0);
+  const kpi = (l, v, s, o) => `<button class="kpi" ${o}><small>${esc(l)}</small><b>${v}</b><span>${s}</span></button>`;
+  const byCh = ['meta', 'tta'].map(c => { const cs = camps.filter(x => x.ch === c); return { c, n: c === 'meta' ? 'Meta ads' : 'TikTok ads', b: cs.reduce((a, x) => a + x.budget, 0), s: cs.reduce((a, x) => a + x.spent, 0), conv: cs.reduce((a, x) => a + x.conv, 0) }; }).filter(x => x.b);
+  const st = k => dl.filter(d => d.state === k).length;
+  return `<div class="kpis">${kpi('Events in motion', live.length, `${list.filter(e => e.health === 'warn').length} need a look`, 'data-open="today"')}${kpi('Event budgets used', Math.round(spent / (bud || 1) * 100) + '%', `${money(spent)} of ${money(bud)}`, 'data-open="budget"')}${kpi('Ad spend', money(adS), `${num(camps.reduce((a, c) => a + c.conv, 0))} results · ${Math.round(adS / (adB || 1) * 100)}% of budget`, 'data-open="ads"')}${kpi('Waiting on you', needs, needs ? 'approvals in Needs you' : 'all clear', 'data-open="needs"')}</div>
+  <h4>Every event</h4><div class="acc dt"><table><thead><tr><th>Event</th><th>Stage</th><th>Goal</th><th>Budget</th><th></th></tr></thead><tbody>${list.map(e => { const o = e.outcome, p = o ? o.now / o.target : 0; return `<tr data-ev="${e.id}"><td><b>${esc(e.name)}</b><small>${esc(e.city || '')} · ${day(e.date)}</small></td><td>${chip(e.stage === 'done' ? 'Wrapped' : e.stage === 'live' ? 'Live' : e.stage[0].toUpperCase() + e.stage.slice(1), e.health === 'warn' ? 'warn' : e.stage === 'live' ? 'good' : '')}</td><td>${o ? `<small>${esc(o.label)}: ${fmtO(o.now, o.unit)} of ${fmtO(o.target, o.unit)}</small>${bar(p, p >= 1 ? 'good' : '')}` : '<small class="muted">—</small>'}</td><td>${e.budget ? `<small>${money(e.spent)} of ${money(e.budget)}</small>${bar(e.spent / e.budget, e.spent / e.budget > .9 ? 'warn' : '')}` : '<small class="muted">Not set yet</small>'}</td><td>${ic('right')}</td></tr>`; }).join('')}</tbody></table></div>
+  <div class="dg2"><div><h4>Ads by channel</h4>${byCh.map(x => `<div class="line"><span>${esc(x.n)}</span><b>${money(x.s)} <small class="muted">of ${money(x.b)} · ${num(x.conv)} results</small></b></div>${bar(x.s / x.b, x.s / x.b > .9 ? 'warn' : '')}`).join('') || empty('No campaigns here.')}</div>
+  <div><h4>Content</h4><div class="line"><span>Deliveries to review</span><b>${st('review')}</b></div><div class="line"><span>Approved, ready to post</span><b>${st('approved')}</b></div><div class="line"><span>Posts scheduled</span><b>${posts.filter(p => p.state === 'scheduled').length}</b></div><div class="line"><span>Reach from posts</span><b>${num(reach)}</b></div><div class="line"><span>Unanswered messages</span><b>${ib.filter(m => m.state === 'new').length}</b></div></div></div>
+  <p class="muted sm">Live from the connected apps. Tap an event to open it, or a number to open its window.</p>`;
+}
+
 act('brain', () => { if (!D.q.trim()) return; D.ans = brainAnswer(D.q); render(); });
 
 /* ================================================================== Activity: receipts */
@@ -304,18 +368,81 @@ function activity() {
 act('ac-f', el => { D.actF = el.dataset.f; render(); });
 
 /* ================================================================== Settings */
+/* ================================================================== Settings: you, the team, look and feel, voice, limits, notices */
+const STABS = [['you', 'You'], ['team', 'Team and access'], ['look', 'Look and feel'], ['models', 'Models'], ['voice', 'Voice'], ['limits', 'Spend limits'], ['notify', 'Notifications']];
+const THEMES = [['glass', 'Glass', 'Frosted panels over a soft glow'], ['flat', 'Flat', 'Solid and quiet, like a chat app'], ['light', 'Light', 'Flat and bright, for daytime']];
+const BACKS = [['aurora', 'Glow'], ['none', 'Plain'], ['board', 'Changes with the board'], ['cycle', 'Changing photos'], ['bg-live', 'Show night'], ['bg-venues', 'Poolside'], ['bg-audience', 'Villa'], ['bg-crew', 'Light show'], ['bg-events', 'Gold'], ['bg-home', 'Chandeliers']];
+const CAPS = [['Connect apps', 'apps'], ['Manage the team', 'team'], ['Spend limits', 'limits'], ['Agents and schedules', 'agents'], ['Run posts, ads and inbox', 'operate'], ['Approve in Needs you', null], ['Brief RASA, review deliveries', null], ['Chat with the crew', null]];
+const lock = p => can(p) ? '' : ' disabled';
 function settings() {
-  const g = S.gate;
-  return `<h4>Spend limits</h4><div class="fs2"><label><small>Ask me before any spend above</small><select class="inp sm" data-act-change="g-above">${[0, 500, 1000, 5000, 10000].map(v => opt(v, v ? money(v) : 'Always ask', v === g.above)).join('')}</select></label>
-  <label><small>Monthly ad cap</small><select class="inp sm" data-act-change="g-cap">${[40000, 60000, 80000, 120000].map(v => opt(v, money(v), v === g.cap)).join('')}</select></label>
-  <label><small>Alert me at</small><select class="inp sm" data-act-change="g-alert">${[70, 80, 90].map(v => opt(v, v + '% of a budget', v === g.alert)).join('')}</select></label>
-  <label class="tg"><input type="checkbox" data-act-change="g-stop" ${g.stop ? 'checked' : ''}><span>Hard stop at the cap: nothing spends past it</span></label></div>
-  <h4>View</h4><label class="tg"><input type="checkbox" data-act-change="g-pro" ${S.pro ? 'checked' : ''}><span>Pro mode: show action classes, payloads and costs everywhere</span></label>
-  <h4>Workspace</h4><p class="muted sm">${esc(WORKSPACES.find(w => w.id === S.ws).name)} · demo workspace with sample data. Your changes stay in this browser.</p>
-  <div class="row wrap"><button class="btn sm" data-act="reset">${ic('undo')}Reset the demo</button><a class="btn sm" href="../studio/">${ic('arrow')}Open Studio 1</a></div>`;
+  const t = D.stab, u = me();
+  const tabs = `<div class="stabs">${STABS.map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-act="st-tab" data-k="${k}">${esc(l)}</button>`).join('')}</div>`;
+  let b = '';
+  if (t === 'you') b = `<div class="meh big">${avatar(u)}<span><b>${esc(u.name)}</b><small>${esc(u.title)}</small></span>${chip(ROLES[u.role][0], u.role === 'client' ? 'sky' : 'acc2')}</div>
+    <p class="muted sm">${esc(ROLES[u.role][1])}</p>
+    <h4>Workspaces you see</h4><div class="row wrap">${WORKSPACES.filter(w => u.ws.includes(w.id)).map(w => chip(w.name)).join('')}</div>
+    <h4>Your chats</h4><p class="muted sm">Each person has their own chats with the crew; nobody else reads them. What the crew does is shared: Needs you, Activity and the Brain belong to the workspace.</p>
+    <h4>Switch person (demo)</h4><p class="muted sm">See Studio the way each role does.</p><div class="ul">${S.team.map(x => `<button class="li${x.id === u.id ? ' on' : ''}" data-user="${x.id}">${avatar(x)}<span class="tx"><b>${esc(x.name)}</b><small>${ROLES[x.role][0]} · ${esc(x.title)}</small></span>${x.id === u.id ? chip('You', 'good') : ic('right')}</button>`).join('')}</div>
+    <h4>Demo</h4><div class="row wrap"><button class="btn sm" data-act="reset">${ic('undo')}Reset the demo</button><a class="btn sm" href="../studio/">${ic('arrow')}Open Studio 1</a></div>`;
+  if (t === 'team') b = `<p class="muted sm">Who uses Studio, and what each role may do. ${can('team') ? 'You can change roles and invite people.' : 'Only an owner or admin can change this.'}</p>
+    <div class="ul">${S.team.map(x => `<div class="li">${avatar(x)}<span class="tx"><b>${esc(x.name)}</b><small>${esc(x.title)} · ${x.ws.length === 3 ? 'All workspaces' : esc(WORKSPACES.filter(w => x.ws.includes(w.id)).map(w => w.name).join(', '))}</small></span>${x.role === 'owner' ? chip('Owner', 'acc2') : `<select class="inp sm" data-act-change="team-role" data-id="${x.id}" style="width:auto"${lock('team')}>${Object.entries(ROLES).filter(([k]) => k !== 'owner').map(([k, r]) => opt(k, r[0], x.role === k)).join('')}</select>${can('team') ? `<button class="ib" data-act="team-rm" data-id="${x.id}" aria-label="Remove ${esc(x.name)}" data-tip="Remove from the team">${ic('trash')}</button>` : ''}`}</div>`).join('')}</div>
+    ${can('team') ? `<form class="inv" data-form="team-add"><input class="inp sm" data-d="inv.name" placeholder="Name" value="${esc(D.inv.name)}"><input class="inp sm" data-d="inv.email" placeholder="Email" value="${esc(D.inv.email)}"><select class="inp sm" data-d="inv.role">${Object.entries(ROLES).filter(([k]) => k !== 'owner').map(([k, r]) => opt(k, r[0], D.inv.role === k)).join('')}</select><button class="btn sm go" type="submit">${ic('plus')}Invite</button></form>` : ''}
+    <h4>What each role can do</h4><div class="acc"><table><thead><tr><th></th>${Object.values(ROLES).map(r => `<th>${esc(r[0])}</th>`).join('')}</tr></thead><tbody>${CAPS.map(([l, p]) => `<tr><td>${esc(l)}</td>${Object.keys(ROLES).map(r => `<td>${!p || PERMS[p].includes(r) ? ic('check') : '<span class="muted">—</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <p class="muted sm">Clients only ever see their own workspace. Everything that posts, sends or spends still waits in Needs you, whoever asks for it.</p>`;
+  if (t === 'look') b = `<h4>Theme</h4><div class="themes">${THEMES.map(([k, l, d]) => `<button class="th-c${(S.theme || 'glass') === k ? ' on' : ''}" data-act="theme" data-k="${k}"><i class="sw sw-${k}"><b></b><b></b><b></b></i><b>${esc(l)}</b><small>${esc(d)}</small></button>`).join('')}</div>
+    <h4>Background</h4><div class="backs">${BACKS.map(([k, l]) => `<button class="bk${(S.bg || 'aurora') === k ? ' on' : ''}" data-act="bg" data-k="${k}">${/^bg-/.test(k) ? `<img src="../studio/img/${k}.webp" alt="">` : `<i class="bk-${k}"></i>`}<small>${esc(l)}</small></button>`).join('')}</div>
+    <p class="muted sm">Saved in this browser. “Changes with the board” picks a photo for each layout; “Changing photos” moves to the next one every 30 seconds.</p>`;
+  if (t === 'voice') { const c = vcfg(), n = natural();
+    b = `<p class="muted sm">How the crew sounds when it answers out loud, and how it hears you.</p>
+    <label class="fs1"><small>Voice (free, natural, runs on this device)</small><select class="inp sm" data-act-change="v-free">${[...FREE, ['off', 'Off: use this device’s own voice']].map(([k, l]) => opt(k, l, c.free === k)).join('')}</select></label>
+    <p class="muted sm">${n.state === 'ready' ? `${ic('check')} Ready on this device.` : n.state === 'loading' ? `Getting it ready, one time only: ${Math.round(n.progress * 100)}%.` : 'Downloads once (about 90 MB) the first time it speaks, then it’s instant.'}</p>
+    <label class="fs1"><small>I speak in</small><select class="inp sm" data-act-change="v-lang">${LANGS.map(([k, l]) => opt(k, l, c.lang === k)).join('')}</select></label>
+    <label class="tg"><input type="checkbox" data-act-change="v-aloud" ${c.aloud !== false ? 'checked' : ''}><span>Read the answer out loud when I ask with the mic</span></label>
+    <div class="row wrap"><button class="btn sm go" data-act="v-sample">${ic('play')}Play a sample</button><button class="btn sm" data-act="c-talk">${ic('wave')}Start a voice conversation</button></div>
+    <details class="pl"${c.key ? ' open' : ''}><summary>Studio voice with ElevenLabs (optional)</summary><form class="fs1" data-form="v-key"><input class="inp sm" type="password" id="vkey" autocomplete="off" placeholder="${c.key ? 'Key saved in this browser · paste a new one to replace it' : 'Paste your ElevenLabs API key'}"><select class="inp sm" id="vvoice">${VOICES.map(([k, l]) => opt(k, l, c.voice === k)).join('')}</select><div class="row wrap"><button class="btn sm" type="submit">Save</button>${c.key ? '<button class="btn sm" type="button" data-act="v-nokey">Remove the key</button>' : ''}</div><small class="muted">The key stays in this browser only.</small></form></details>`; }
+  if (t === 'models') { const on = S.models.filter(m => m.on), fit = { text: ['Reasoning', 'Fast', 'Vision'], vision: ['Vision'], voice: ['Voice'], listen: ['Listening'] };
+    b = `<p class="muted sm">The crew runs on more than one model. The Conductor reads each ask and hands it to an agent; each job runs on the model you pick here. Add a model once, then route any job to it.</p>
+    <div class="flow">${['You ask', 'Conductor', 'Agent', 'Needs you'].map((x, i) => `<span class="${i === 1 ? 'on' : ''}">${esc(x)}${i === 1 ? `<small>${esc(S.models.find(m => m.id === S.route.conductor)?.name || '')}</small>` : ''}</span>`).join(ic('right'))}</div>
+    <label class="tg"><input type="checkbox" data-act-change="smart" ${S.smart ? 'checked' : ''}${lock('agents')}><span>Smart routing: quick asks go to a fast model, plans and long documents to a reasoning one</span></label>
+    <h4>Who runs each job</h4><div class="jobs">${JOBS.map(([k, l, ty]) => `<label class="job"><span>${esc(l)}</span><select class="inp sm" data-act-change="route" data-j="${k}"${lock('agents')}>${on.filter(m => fit[ty].includes(m.kind)).map(m => opt(m.id, `${m.name} · ${m.by}`, S.route[k] === m.id)).join('')}</select></label>`).join('')}</div>
+    <h4>Models</h4><div class="ul">${S.models.map(m => `<div class="li"><span class="ico">${ic(m.kind === 'Voice' ? 'wave' : m.kind === 'Listening' ? 'mic' : m.kind === 'Vision' ? 'eye' : 'spark')}</span><span class="tx"><b>${esc(m.name)} <small class="muted">· ${esc(m.by)}</small></b><small>${esc(m.kind)} · ${esc(m.where)} · ${esc(m.note)}</small></span>${can('apps') ? `<label class="tg sw2"><input type="checkbox" data-act-change="m-on" data-id="${m.id}" ${m.on ? 'checked' : ''}><span>${m.on ? 'On' : 'Off'}</span></label>` : chip(m.on ? 'On' : 'Off', m.on ? 'good' : '')}</div>`).join('')}</div>
+    ${can('apps') ? (D.mAdd ? `<form class="mform" data-form="m-add"><select class="inp sm" id="mby">${['Anthropic', 'OpenAI', 'Google', 'Mistral', 'Meta, open weights', 'Your own endpoint'].map(x => opt(x, x)).join('')}</select><input class="inp sm" id="mname" placeholder="Model name"><select class="inp sm" id="mkind">${['Reasoning', 'Fast', 'Vision', 'Voice', 'Listening'].map(x => opt(x, x)).join('')}</select><input class="inp sm" type="password" id="mkey" placeholder="API key (stays with RASA, never shown again)" autocomplete="off"><div class="row"><button class="btn sm go" type="submit">${ic('plus')}Add the model</button><button class="btn sm" type="button" data-act="m-add-x">Cancel</button></div></form>` : `<button class="btn sm" data-act="m-add-o">${ic('plus')}Add a model</button>`) : `<p class="note">${ic('lock')}<span>Only an owner or admin adds models or keys. The team can route jobs.</span></p>`}
+    <p class="muted sm">Every answer says which agent wrote it; the receipt in Activity also says which model. Switching a model never changes what waits for your OK.</p>`; }
+  if (t === 'limits') { const g = S.gate;
+    b = `${can('limits') ? '' : `<p class="note">${ic('lock')}<span>Only an owner or admin can change the limits.</span></p>`}<div class="fs2"><label><small>Ask me before any spend above</small><select class="inp sm" data-act-change="g-above"${lock('limits')}>${[0, 500, 1000, 5000, 10000].map(v => opt(v, v ? money(v) : 'Always ask', v === g.above)).join('')}</select></label>
+    <label><small>Monthly ad cap</small><select class="inp sm" data-act-change="g-cap"${lock('limits')}>${[40000, 60000, 80000, 120000].map(v => opt(v, money(v), v === g.cap)).join('')}</select></label>
+    <label><small>Alert me at</small><select class="inp sm" data-act-change="g-alert"${lock('limits')}>${[70, 80, 90].map(v => opt(v, v + '% of a budget', v === g.alert)).join('')}</select></label>
+    <label class="tg"><input type="checkbox" data-act-change="g-stop" ${g.stop ? 'checked' : ''}${lock('limits')}><span>Hard stop at the cap: nothing spends past it</span></label></div>
+    <div class="line"><span>This month</span><b>${money(g.month)} of ${money(g.cap)}</b></div>${bar(g.month / g.cap, g.month / g.cap * 100 >= g.alert ? 'warn' : '')}`; }
+  if (t === 'notify') { const n = S.notify;
+    b = `<p class="muted sm">What pings you. Approvals always show in Needs you.</p>${[['needs', 'Something needs my approval'], ['spend', 'A budget passes the alert line'], ['daily', 'A summary every morning at 9:00'], ['wins', 'Wins: sell-outs, milestones, great posts'], ['push', 'On my phone too']].map(([k, l]) => `<label class="tg"><input type="checkbox" data-act-change="nt" data-k="${k}" ${n[k] ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}
+    <label class="fs1"><small>News that could change an event</small><select class="inp sm" data-act-change="news-at">${[[80, 'Only urgent'], [60, 'Important and up'], [0, 'Everything']].map(([v, l]) => opt(v, l, S.newsAt === v)).join('')}</select></label>
+    <h4>Connections</h4><p class="muted sm">${Object.values(S.apps).filter(v => v === 'live').length} apps connected. ${can('apps') ? 'Add or remove them in Apps.' : 'An owner or admin adds or removes them.'}</p><div class="row wrap"><button class="btn sm" data-open="apps">${ic('plug')}Open Apps</button></div>`; }
+  return tabs + `<div class="stb">${b}</div>`;
 }
+act('st-tab', el => { D.stab = el.dataset.k; render(); });
+act('theme', el => { S.theme = el.dataset.k; if (S.theme !== 'glass' && (S.bg || 'aurora') === 'aurora') S.bg = 'none'; if (S.theme === 'glass' && S.bg === 'none') S.bg = 'aurora'; save(); render(); toast(`Theme: ${THEMES.find(t => t[0] === S.theme)[1]}.`); });
+act('bg', el => { S.bg = el.dataset.k; save(); render(); });
+act('team-add', () => { const v = D.inv; if (!v.name.trim()) { toast('Add a name first.'); return; } S.team.push({ id: nid('u'), name: v.name.trim(), title: (v.email || 'Invited').trim(), role: v.role, ws: v.role === 'client' ? [S.ws === 'hq' ? 'rivian' : S.ws] : ['hq', 'rivian', 'aston'] }); receipt('You', 'write', `Invited ${v.name.trim()} as ${ROLES[v.role][0]}`); D.inv = { name: '', email: '', role: 'team' }; save(); render(); toast('Invited. They get an email to join.'); });
+act('open-models', () => { D.stab = 'models'; window.__os.openWin('settings'); render(); });
+act('m-add-o', () => { D.mAdd = true; render(); });
+act('m-add-x', () => { D.mAdd = false; render(); });
+act('m-add', () => { const name = document.getElementById('mname')?.value.trim(); if (!name) { toast('Add the model’s name.'); return; } const m = { id: nid('m'), name, by: document.getElementById('mby').value, kind: document.getElementById('mkind').value, where: 'Cloud', note: 'Added by ' + me().name, on: true }; S.models.push(m); receipt('You', 'write', `Added the model ${name} (${m.by})`); D.mAdd = false; save(); render(); toast(`${name} added. Route a job to it above.`); });
+act('team-rm', el => { const i = S.team.findIndex(u => u.id === el.dataset.id); if (i < 0 || S.team[i].role === 'owner' || S.team[i].id === S.user) { toast('You can’t remove yourself or the owner.'); return; } const x = S.team[i]; if (!confirm(`Remove ${x.name}? They lose access straight away; their past work stays in Activity.`)) return; S.team.splice(i, 1); receipt('You', 'write', `Removed ${x.name} from the team`); save(); render(); toast(`${x.name} removed.`); });
+act('v-sample', async () => { const c = vcfg(); if (!c.key && c.free !== 'off' && natural().state !== 'ready') { toast('Getting the natural voice ready, one time only…'); const t = setInterval(render, 1500); try { await prepare(); } catch (e) { toast('The natural voice couldn’t load here; using this device’s voice.'); } clearInterval(t); render(); } speakIt('Hi, I’m your RASA crew. Ask me anything about your events, and I’ll answer out loud.', toast); });
+act('v-key', () => { const c = vcfg(), k = document.getElementById('vkey')?.value.trim(); if (k) c.key = k; c.voice = document.getElementById('vvoice')?.value || c.voice; setVcfg(c); toast(c.key ? 'Saved. Answers use ElevenLabs.' : 'Saved.'); render(); });
+act('v-nokey', () => { const c = vcfg(); delete c.key; setVcfg(c); toast('Key removed. Answers use the free voice.'); render(); });
 Object.assign(onChange, {
   'g-above': el => { S.gate.above = +el.value; save(); render(); }, 'g-cap': el => { S.gate.cap = +el.value; save(); render(); },
   'g-alert': el => { S.gate.alert = +el.value; save(); render(); }, 'g-stop': el => { S.gate.stop = el.checked; save(); render(); },
-  'g-pro': el => { S.pro = el.checked; save(); render(); },
+  'team-role': el => { const x = S.team.find(u => u.id === el.dataset.id); x.role = el.value; if (el.value === 'client' && x.ws.length > 1) x.ws = [x.ws.find(w => w !== 'hq') || 'rivian']; if (el.value !== 'client') x.ws = ['hq', 'rivian', 'aston']; receipt('You', 'write', `Made ${x.name} ${ROLES[el.value][0]}`); save(); render(); },
+  'v-free': el => { const c = vcfg(); c.free = el.value; setVcfg(c); if (el.value !== 'off') prepare().catch(() => {}); render(); toast('Voice saved. Play a sample to hear it.'); },
+  'v-lang': el => { const c = vcfg(); c.lang = el.value; setVcfg(c); toast('Saved. The mic listens in ' + (LANGS.find(l => l[0] === el.value)?.[1] || 'your language') + '.'); },
+  'news-at': el => { S.newsAt = +el.value; save(); render(); toast(S.newsAt >= 80 ? 'You’ll hear only about urgent news.' : S.newsAt >= 60 ? 'You’ll hear about important and urgent news.' : 'You’ll hear about everything Scout finds.'); },
+  route: el => { S.route[el.dataset.j] = el.value; receipt('You', 'write', `Routed “${JOBS.find(j => j[0] === el.dataset.j)[1].split(':')[0]}” to ${S.models.find(m => m.id === el.value)?.name}`); save(); render(); },
+  smart: el => { S.smart = el.checked; save(); render(); },
+  'v-aloud': el => { const c = vcfg(); c.aloud = el.checked; setVcfg(c); },
+  'm-on': el => { const m = S.models.find(x => x.id === el.dataset.id); if (!el.checked && Object.values(S.route).includes(m.id)) { el.checked = true; toast(`${m.name} still runs a job. Route that job to another model first.`); return; } m.on = el.checked; save(); render(); },
+  nt: el => { S.notify[el.dataset.k] = el.checked; save(); toast('Saved.'); },
 });
+

@@ -1,15 +1,18 @@
 // RASA Studio shell: sign-in, the account's navigation, scenes, menus and every shared action. The agent panel lives in dock.js.
-import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=14';
-import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=14';
-import { parseBrief } from './agent.js?v=14';
-import { sync as dockSync, dockSave } from './dock.js?v=14';
-import { connect, disconnect } from './connectors.js?v=14';
-import { VENUES, AGENTS } from './data.js?v=14';
-import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=14';
-import { $, $$, esc, ic, toast, avatar } from './ui.js?v=14';
-import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=14';
-import { feed } from './parts.js?v=14';
-import './tips.js?v=14';
+import { S, save, log, ev, on, emit, nextId, reset, clock, audit } from './store.js?v=15';
+import { ROUTES, DIRS, planFor, liveScene } from './routes.js?v=15';
+import { parseBrief } from './agent.js?v=15';
+import { sync as dockSync, dockSave } from './dock.js?v=15';
+import { connect, disconnect } from './connectors.js?v=15';
+import { VENUES, AGENTS } from './data.js?v=15';
+import { ACCOUNTS, USERS, KINDS, NAV, TABS, DEMO, me, viewer, acct, acctId, kind, previewing, isHQ, signIn, signOut, preview, canWrite, sees, nameOf, prefs } from './accounts.js?v=15';
+import { $, $$, esc, ic, toast, avatar } from './ui.js?v=15';
+import { A, FORMS, setRefresh, wait, hooks } from './bus.js?v=15';
+import { feed } from './parts.js?v=15';
+import './tips.js?v=15';
+import { warm } from './speak.js?v=15';
+import { applyLook, onLook, pickBg } from './look.js?v=15';
+setTimeout(warm, 4000);
 
 const routes = () => ROUTES[kind()] || {};
 const offList = () => (S.cfg.off || {})[kind()] || [];
@@ -52,13 +55,16 @@ function shell(cur) {
 
 /* ---------- backdrop: two layers, crossfaded */
 let bgSrc = '';
-function setBg(src) {
+let sceneSrc = null;
+function setBg(scene) {
+  if (scene) sceneSrc = scene; const src = pickBg(sceneSrc);
   if (!src || src === bgSrc) return; bgSrc = src;
   const box = $('#bg'), ly = document.createElement('div'); ly.className = 'ly';
   const img = new Image(); img.alt = ''; img.decoding = 'async'; img.src = src; ly.appendChild(img); box.appendChild(ly);
   const show = () => { requestAnimationFrame(() => ly.classList.add('on')); setTimeout(() => { [...box.children].slice(0, -1).forEach(n => n.remove()); }, 1200); };
   img.decode ? img.decode().then(show, show) : (img.onload = show);
 }
+onLook(() => setBg()); applyLook();
 
 /* ---------- sign-in: in the product this is email link or SSO; the preview offers one demo account per kind */
 function gate() {
@@ -186,9 +192,9 @@ addEventListener('keydown', e => {
 
 /* ---------- actions */
 const inThread = (el, st) => { const ac = el.closest('#thread') && el.closest('.ac'); if (ac) { ac.innerHTML = `<span class="chip ${st === 'declined' ? '' : 'good'}"><i></i>${st === 'held' ? 'Held' : st === 'declined' ? 'Declined' : st === 'changes' ? 'Changes asked' : 'Approved'}</span>`; dockSave(); } };
-import { trail } from './accounts.js?v=14';
+import { trail } from './accounts.js?v=15';
 // actions that only read or move around stay available in preview; everything else is blocked there
-const SAFE = new Set(['ws', 'me-notes', 'dk-new', 'dk-hist', 'dk-load', 'dk-del', 'dk-close', 'ag-edit', 'ag-venue', 'shortcuts', 'search', 'notes', 'note-go', 'notes-read', 'pal-go', 'spot-noop', 'kb-dump', 'kb-export',  'spot', 'spot-next', 'spot-back', 'spot-end', 'kb-mic', 'tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
+const SAFE = new Set(['look-theme', 'look-bg', 'spot-play', 'spot-pause', 'ws', 'me-notes', 'dk-new', 'dk-hist', 'dk-load', 'dk-del', 'dk-close', 'ag-edit', 'ag-venue', 'shortcuts', 'search', 'notes', 'note-go', 'notes-read', 'pal-go', 'spot-noop', 'kb-dump', 'kb-export',  'spot', 'spot-next', 'spot-back', 'spot-end', 'kb-mic', 'tour-next', 'tour-back', 'tour-skip', 'source', 'file', 'cmd', 'ask', 'close', 'closego', 'me', 'pv', 'preview', 'exit-preview', 'switch', 'signout', 'menu-close', 'signin', 'sso', 'tab', 'filter']);
 Object.assign(A, {
   me: el => meMenu(el),
   ws: el => wsMenu(el),
@@ -245,7 +251,7 @@ document.addEventListener('submit', e => {
 });
 
 /* ---------- boot: show once fonts and the first picture are ready, so nothing jumps */
-import('./portals.js?v=14').then(() => import('./hq.js?v=14')).then(() => import('./custom.js?v=14')).then(() => import('./kit.js?v=14')).then(() => import('./tabulah.js?v=14')).then(() => import('./find.js?v=14')).then(() => import('./guide.js?v=14')).finally(() => {
+import('./portals.js?v=15').then(() => import('./hq.js?v=15')).then(() => import('./custom.js?v=15')).then(() => import('./kit.js?v=15')).then(() => import('./tabulah.js?v=15')).then(() => import('./find.js?v=15')).then(() => import('./guide.js?v=15')).finally(() => {
   render(false);
   const first = new Image(); first.src = 'img/bg-home.webp';
   let shown = false; const show = () => { if (shown) return; shown = true; document.documentElement.classList.remove('boot'); };

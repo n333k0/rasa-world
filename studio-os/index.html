@@ -12,12 +12,12 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/hanken-grotesk-latin.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/instrument-sans-latin.woff2">
 <link rel="stylesheet" href="../final/assets/fonts-web/fonts.css">
-<link rel="stylesheet" href="os.css?r=4">
-<link rel="modulepreload" href="js/os.js?v=4">
-<link rel="modulepreload" href="js/core.js?v=4">
-<link rel="modulepreload" href="js/data.js?v=4">
-<link rel="modulepreload" href="js/kinds.js?v=4">
-<link rel="modulepreload" href="js/conductor.js?v=4">
+<link rel="stylesheet" href="os.css?r=5">
+<link rel="modulepreload" href="js/os.js?v=5">
+<link rel="modulepreload" href="js/core.js?v=5">
+<link rel="modulepreload" href="js/data.js?v=5">
+<link rel="modulepreload" href="js/kinds.js?v=5">
+<link rel="modulepreload" href="js/conductor.js?v=5">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -74,15 +74,17 @@
   <button data-act="tray" data-tip="Posts, sends and spend waiting for your OK"><svg class="i"><use href="#i-bell"/></svg><span>Needs you</span><em class="ncount" hidden></em></button>
   <button data-view="chat" data-tip="The whole conversation with the Conductor"><svg class="i"><use href="#i-spark"/></svg><span>Chat</span></button>
   <i class="sep"></i>
-  <button data-act="tour" class="tourb" data-tip="A guided tour of every view and window. Press Play to watch it run"><svg class="i"><use href="#i-play"/></svg><span>Tour</span></button>
   <button data-open="guide" data-tip="The marketing loop, step by step"><svg class="i"><use href="#i-check"/></svg><span>Guide</span></button>
   <i class="sep"></i>
+  <button data-open="dashboard" data-tip="Every event’s numbers in one place"><svg class="i"><use href="#i-chart"/></svg><span>Dashboard</span></button>
+  <button data-open="news" data-tip="News that could change an event, read by Scout"><svg class="i"><use href="#i-globe"/></svg><span>News</span></button>
   <button data-open="apps" data-tip="Connected apps: socials, ads, selling, creative tools, team"><svg class="i"><use href="#i-plug"/></svg><span>Apps</span></button>
   <button data-open="agents" data-tip="The AI crew and how much each may do on its own"><svg class="i"><use href="#i-crew"/></svg><span>Agents</span></button>
   <button data-open="brain" data-tip="Answers from your documents, with the source"><svg class="i"><use href="#i-file"/></svg><span>Brain</span></button>
   <button data-open="activity" data-tip="A receipt for every action"><svg class="i"><use href="#i-shield"/></svg><span>Activity</span></button>
   <span class="fl"></span>
-  <button data-open="settings" data-tip="Spend limits and Simple or Pro"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></button>
+  <button id="meb" class="meb" data-act="me-menu" aria-label="You and your team"></button>
+  <button data-open="settings" data-tip="Team and access, look and feel, models, voice, limits"><svg class="i"><use href="#i-gear"/></svg><span>Settings</span></button>
 </aside>
 
 <header id="top">
@@ -94,16 +96,16 @@
   <span class="fl"></span>
   <button class="pill tourp" data-act="tour-play" data-tip="Watch a guided tour of everything"><svg class="i"><use href="#i-play"/></svg>Tour</button>
   <span class="demo" data-tip="Everything here is sample data">Demo</span>
-  <button id="pro" data-act="pro" class="pill" data-tip="Simple shows the essentials. Pro shows the class, payload and cost of every action"></button>
   <button class="ib" data-act="add-menu" aria-label="Open a window" data-tip="Open a window"><svg class="i"><use href="#i-plus"/></svg></button>
-  <button class="ib" data-act="share-all" aria-label="Share this board" data-tip="Share this board"><svg class="i"><use href="#i-globe"/></svg></button>
+  <button class="ib" data-act="share-all" aria-label="Share this board view" data-tip="Share this board view: the same windows, layout and event"><svg class="i"><use href="#i-globe"/></svg></button>
   <button class="ib bell" data-act="tray" aria-label="Needs you" data-tip="Needs you"><svg class="i"><use href="#i-bell"/></svg><em class="ncount" hidden></em></button>
 </header>
 
+<div id="sharedbar" hidden></div>
 <main id="space">
   <div id="strip"></div>
   <div id="plane"></div>
-  <section id="chatv"><div id="log"></div><aside id="wside"><small class="mono muted">Open windows</small><div id="wlist"></div></aside></section>
+  <section id="chatv"><div id="log"></div><aside id="wside"><div id="clist"></div><small class="mono muted">Open windows</small><div id="wlist"></div></aside></section>
   <div id="zoom"><button data-act="zoom-out" title="Zoom out">−</button><span id="zoomv">100%</span><button data-act="zoom-in" title="Zoom in">+</button><button data-act="fit" data-tip="Bring every window into view">Fit</button><button data-act="tidy" data-tip="Line the windows up again">Tidy</button></div>
 </main>
 
@@ -126,6 +128,6 @@
 
 <nav id="tabs" aria-label="Phone"><button data-view="chat"><svg class="i"><use href="#i-spark"/></svg><span>Chat</span></button><button data-view="list"><svg class="i"><use href="#i-grid"/></svg><span>Windows</span></button><button data-act="tray"><svg class="i"><use href="#i-bell"/></svg><span>Needs you</span><em class="ncount" hidden></em></button><button data-open="apps"><svg class="i"><use href="#i-plug"/></svg><span>Apps</span></button></nav>
 <div id="toasts" aria-live="polite"></div>
-<script type="module" src="js/os.js?v=4"></script>
+<script type="module" src="js/os.js?v=5"></script>
 </body>
 </html>

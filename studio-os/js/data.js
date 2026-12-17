@@ -1,6 +1,6 @@
 // Studio OS sample data. Events, venues and talent come from Studio 1 so both versions tell the same story;
 // everything marketing (apps, posts, campaigns, deliveries, inbox) lives here. All of it is labelled sample data.
-export { EVENTS, VENUES, TALENT, RUN, TODAY } from '../../studio/js/data.js?v=14';
+export { EVENTS, VENUES, TALENT, RUN, TODAY } from '../../studio/js/data.js?v=15';
 
 // a Studio 1 image path, seen from this folder
 export const im = p => !p ? '' : p.startsWith('img/') ? '../studio/' + p : p;
@@ -10,6 +10,24 @@ export const WORKSPACES = [
   { id: 'rivian', name: 'Rivian', sub: 'Client · Elevate', img: '../studio/img/ev-rivian.webp', client: 'rivian' },
   { id: 'aston', name: 'Aston Martin', sub: 'Client · Manifest', img: '../studio/img/ev-aston.webp', client: 'aston' },
 ];
+
+// the team: who uses Studio and what each role may do. Clients see only their own workspace.
+export const TEAM = [
+  { id: 'neeko', name: 'Neeko', title: 'Founder, RASA', role: 'owner', ws: ['hq', 'rivian', 'aston'], img: '../studio/img/host.webp' },
+  { id: 'jordan', name: 'Jordan Reyes', title: 'Executive producer, RASA', role: 'team', ws: ['hq', 'rivian', 'aston'] },
+  { id: 'sam', name: 'Sam Okafor', title: 'Social and partnerships, RASA', role: 'team', ws: ['hq', 'rivian', 'aston'] },
+  { id: 'lena', name: 'Lena Moreau', title: 'Finance, RASA', role: 'admin', ws: ['hq', 'rivian', 'aston'] },
+  { id: 'marcus', name: 'Marcus Lee', title: 'Experiential marketing, Rivian', role: 'client', ws: ['rivian'] },
+  { id: 'clara', name: 'Clara Weiss', title: 'Brand experience, Aston Martin', role: 'client', ws: ['aston'] },
+];
+export const ROLES = {
+  owner: ['Owner', 'Everything: apps, team, limits, every workspace.'],
+  admin: ['Admin', 'Everything except ownership: connects apps, manages the team and the spend limits.'],
+  team: ['RASA team', 'Runs the work in every client workspace: posts, ads, inbox, briefs and approvals. Can’t connect apps, change the team or the limits.'],
+  client: ['Client', 'Their own workspace only: briefs RASA, reviews deliveries, approves what posts, sends or spends, and talks to the crew.'],
+};
+// what each permission needs
+export const PERMS = { apps: ['owner', 'admin'], team: ['owner', 'admin'], limits: ['owner', 'admin'], agents: ['owner', 'admin', 'team'], operate: ['owner', 'admin', 'team'] };
 
 // the connected-apps hub. kind: what Studio may do with it (read, write, send, spend)
 export const APPS = [
@@ -100,6 +118,7 @@ export const AGENTS = [
   { id: 'social', name: 'Social', does: 'Schedules approved posts, drafts replies to comments and DMs', level: 'approve', icon: 'msg', every: 'Every 2 h · new comments and DMs', last: '14 min ago' },
   { id: 'ads', name: 'Ads', does: 'Pacing and budgets; pauses a campaign when cost per result runs high', level: 'approve', icon: 'chart', every: 'Every 6 h · pacing check', last: '2 h ago' },
   { id: 'finance', name: 'Finance', does: 'Vendor bills, deposits, spend against budget', level: 'suggest', icon: 'cash', every: 'Mondays 08:00 · spend digest', last: 'Mon 08:00' },
+  { id: 'scout', name: 'Scout', does: 'Reads the news around your events, cities, venues and platforms; pings you only when it could change an event', level: 'suggest', icon: 'globe', every: 'Every 30 min · news watch', last: '9 min ago' },
   { id: 'ophelia', name: 'Ophelia (Tabulah)', does: 'Guests, tickets, presales and guest messages. Lives in Tabulah; Studio hands these to her', level: 'external', icon: 'ticket', every: 'Runs in Tabulah', last: 'Linked' },
 ];
 export const LEVELS = [['suggest', 'Suggests only'], ['draft', 'Drafts for you'], ['approve', 'Acts after you approve'], ['auto', 'Acts alone under the limit']];
@@ -133,3 +152,31 @@ export const DOCS = [
 ];
 
 export const BUDGET_SPLIT = [['Venue', .22], ['Production and AV', .3], ['Talent', .12], ['Food and bar', .14], ['Marketing', .1], ['Staff and security', .07], ['Contingency', .05]];
+
+// the news Scout reads (sample headlines for the demo). score: how much it could change an event, 0-100
+export const NEWS = [
+  { id: 'nw1', ev: 'e5', tag: 'Weather', src: 'Weather service', t: '22 min ago', score: 92, title: 'Heavy rain forecast for the Bay Area, Dec 19–21', why: 'Nights of Wonder has an outdoor walk on all three nights. Rain plan and a guest message may be needed.', q: 'Make a rain plan for Nights of Wonder on Dec 19–21' },
+  { id: 'nw2', ev: 'e1', tag: 'Venue', src: 'Local news', t: '1 h ago', score: 84, title: 'Santa Monica to review late-night sound limits on the pier', why: 'R2 Launch Night’s run of show ends at 10:30 pm. A 10 pm limit would cut the last set.', q: 'What happens to R2 Launch Night if the pier sound limit moves to 10 pm?' },
+  { id: 'nw3', tag: 'Platform', src: 'Platform update', t: '3 h ago', score: 71, title: 'Meta narrows lookalike targeting for event ads from January', why: 'Three live campaigns use lookalikes (test drives, presale, last nights). Costs may rise.', q: 'Which of our campaigns use lookalikes, and what should we change before January?' },
+  { id: 'nw4', ev: 'e4', tag: 'Competition', src: 'Trade press', t: '5 h ago', score: 62, title: 'A rival luxury marque books a Beverly Hills preview the same week', why: 'Same guest list profile as the Vantage Preview on Jan 29. RSVPs may split.', q: 'Should we move up the Vantage Preview invitations?' },
+  { id: 'nw5', ev: 'e3', tag: 'City', src: 'Local news', t: 'Yesterday', score: 55, title: 'Miami Beach extends spring-break rules into mid-March', why: 'Delta One Lounge Night is March 14: permits, street closures and security may change.', q: 'Check the permits for Delta One Lounge Night against the spring-break rules' },
+  { id: 'nw6', ev: 'e2', tag: 'Culture', src: 'Music press', t: 'Yesterday', score: 44, title: 'Two LA festivals announce dates near Pier Play weekend', why: 'Pier Play is June 12. Worth watching ticket pace after the lineup drop.', q: 'How is Pier Play’s ticket pace against last year?' },
+  { id: 'nw7', tag: 'Industry', src: 'Trade survey', t: 'Mon', score: 30, title: 'Brands plan bigger experiential budgets for 2027', why: 'Good context for sponsor decks and new client pitches.', q: 'Add this to the sponsor deck talking points' },
+  { id: 'nw8', tag: 'Platform', src: 'Platform update', t: 'Mon', score: 22, title: 'TikTok adds event RSVP stickers to posts', why: 'A small win for invitations: worth a test on the next story set.', q: 'Brief a TikTok story set with the RSVP sticker' },
+];
+// the models the crew runs on. Admins add them (with a key, in Apps); the team routes each job to one
+export const MODELS = [
+  { id: 'claude', name: 'Claude', by: 'Anthropic', kind: 'Reasoning', where: 'Cloud', note: 'Plans, writing, long documents', on: true },
+  { id: 'claude-fast', name: 'Claude (fast)', by: 'Anthropic', kind: 'Fast', where: 'Cloud', note: 'Quick answers, replies, tagging', on: true },
+  { id: 'gemini', name: 'Gemini', by: 'Google', kind: 'Vision', where: 'Cloud', note: 'Reads photos, video and long PDFs', on: true },
+  { id: 'gpt', name: 'GPT', by: 'OpenAI', kind: 'Reasoning', where: 'Cloud', note: 'A second opinion on plans and copy', on: false },
+  { id: 'llama', name: 'Llama', by: 'Meta, open weights', kind: 'Fast', where: 'Your server', note: 'Private data that never leaves RASA', on: false },
+  { id: 'kokoro', name: 'Kokoro', by: 'Open source', kind: 'Voice', where: 'On device', note: 'The natural voice, free', on: true },
+  { id: 'whisper', name: 'Whisper', by: 'Open source', kind: 'Listening', where: 'On device', note: 'Turns speech into text', on: true },
+];
+export const JOBS = [
+  ['conductor', 'Conductor: reads each ask and hands it to the right agent', 'text', 'claude'], ['producer', 'Producer agent', 'text', 'claude'], ['promoter', 'Promoter agent', 'text', 'claude'],
+  ['social', 'Social agent: replies and captions', 'text', 'claude-fast'], ['ads', 'Ads agent', 'text', 'claude-fast'], ['finance', 'Finance agent', 'text', 'claude'],
+  ['scout', 'Scout: the news watch', 'text', 'claude-fast'], ['brain', 'Brain: answers from documents', 'text', 'claude'], ['vision', 'Reads photos and files', 'vision', 'gemini'],
+  ['voice', 'Speaks', 'voice', 'kokoro'], ['ears', 'Listens', 'listen', 'whisper'],
+];

@@ -1,12 +1,13 @@
 // Making Studio your own: personal settings, admin-only platform configuration, the event creator,
 // Drops, and the first-run tour. People configure the app here; the AI never does.
-import { S, save, log, ev, nextId } from './store.js?v=14';
-import { reg } from './routes.js?v=14';
-import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=14';
-import { MODULES, WIDGETS } from './world.js?v=14';
-import { act, form, refresh, hooks } from './bus.js?v=14';
-import { card, stat, feed } from './parts.js?v=14';
-import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=14';
+import { S, save, log, ev, nextId } from './store.js?v=15';
+import { reg } from './routes.js?v=15';
+import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=15';
+import { MODULES, WIDGETS } from './world.js?v=15';
+import { act, form, refresh, hooks } from './bus.js?v=15';
+import { card, stat, feed } from './parts.js?v=15';
+import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=15';
+import { THEMES, BACKS, look, setLook } from './look.js?v=15';
 
 const tg = (label, on, actName, attrs, small = '') => `<label class="row tg"><span><b>${label}</b>${small ? `<small>${small}</small>` : ''}</span><button type="button" class="sw ${on ? 'on' : ''}" data-act="${actName}" ${attrs} aria-label="${label}"></button></label>`;
 const ACCENTS = [['', 'Lavender', '#c3b2ff'], ['#8fd3ff', 'Sky', '#8fd3ff'], ['#c9f7e4', 'Mint', '#c9f7e4'], ['#ffd6a8', 'Peach', '#ffd6a8'], ['#ff9fd8', 'Pink', '#ff9fd8']];
@@ -19,16 +20,25 @@ reg(ALL, 'settings', {
   bg: 'img/bg-crew.webp', crumb: () => 'Settings',
   render() {
     const p = prefs(), k = kind(), W = WIDGETS[k] || [];
-    return `${head('Settings', 'Make Studio', 'your own.', 'Choose what your home shows, add your own shortcuts and decide how we reach you. These choices are yours alone.', `<button class="btn" data-act="tour">${ic('play')}Replay the tour</button>`)}
+    return `${head('Settings', 'Make Studio', 'your own.', 'Choose what your home shows, add your own shortcuts and decide how we reach you. These choices are yours alone.', `<button class="btn" data-act="spot-play">${ic('play')}Play the tour</button>`)}
     <div class="grid g3">
       ${card('Your home', W.map(([id, l]) => tg(l, !p.hide.includes(id), 'w-toggle', `data-id="${id}"`)).join(''), '', 1)}
       ${card('Your shortcuts', (p.links.length ? p.links.map((l, i) => `<div class="li"><span class="rb" style="width:32px;height:32px">${ic('globe')}</span><div class="tx"><b>${esc(l.label)}</b><small>${esc(l.url)}</small></div><button class="btn sm" data-act="link-del" data-i="${i}" aria-label="Remove">${ic('x')}</button></div>`).join('') : '<p class="muted" style="margin:0 0 4px">Add any link you open often: a drive folder, a brand site, a doc. It appears on your home.</p>') + `<form data-form="link" class="stack" style="margin-top:12px"><input class="inp" name="label" placeholder="Name, e.g. Brand guidelines" required><input class="inp" name="url" placeholder="Link" required><button class="btn" type="submit">${ic('plus')}Add shortcut</button></form>`, '', 2)}
       ${card('Look and alerts', `<span class="mono muted">Accent</span><div class="swatches">${ACCENTS.map(([v, n, c]) => `<button type="button" class="${(p.accent || '') === v ? 'on' : ''}" style="--c:${c}" data-act="accent" data-v="${v}" aria-label="${n}"></button>`).join('')}</div>${NOTIFS.map(([id, l]) => tg(l, p.notif[id], 'notif', `data-id="${id}"`)).join('')}`, '', 3)}
     </div>
+    <div data-look style="margin-top:14px">${card('Look and feel', lookCard(), '', 4)}</div>
     ${k === 'hq' ? platform() : `<div style="margin-top:14px">${card(`<span class="row">${ic('lock')}Managed by RASA</span>`, `<p class="muted" style="margin:0">${sents('Event types, the features your account has, approval limits and roles are set by your RASA team. Ask them in Messages to change any of these.')}</p>`, '', 4)}</div>`}
     <div style="margin-top:14px">${card('Studio on your phone', `<p class="muted" style="margin:0">${sents('On iPhone, open this page in Safari, tap Share, then Add to Home Screen. On Android, tap the menu, then Install app. Studio opens full screen like any other app.')}</p>`, '', 6)}</div>`;
   },
 });
+function lookCard() {
+  const l = look();
+  return `<p class="muted" style="margin:0 0 12px">${sents('Three themes and a background of your own. Saved in this browser; Studio OS offers the same.')}</p>
+  <div class="looks">${THEMES.map(([k, n, d]) => `<button type="button" class="lkc ${l.theme === k ? 'on' : ''}" data-act="look-theme" data-k="${k}"><span class="swt swt-${k}"><i></i><i></i><i></i></span><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+  <div class="bks">${BACKS.map(([k, n]) => `<button type="button" class="bk ${l.bg === k ? 'on' : ''}" data-act="look-bg" data-k="${k}">${/^bg-/.test(k) ? `<img src="img/${k}.webp" alt="" loading="lazy">` : `<i class="bk-${k}"></i>`}<small>${n}</small></button>`).join('')}</div>`;
+}
+act('look-theme', el => { const t = el.dataset.k, l = look(); setLook({ theme: t, ...(t !== 'glass' && l.bg === 'aurora' ? { bg: 'none' } : t === 'glass' && l.bg === 'none' ? { bg: 'aurora' } : {}) }); refresh(); toast(`Theme: ${THEMES.find(x => x[0] === t)[1]}.`); });
+act('look-bg', el => { setLook({ bg: el.dataset.k }); refresh(); });
 function platform() {
   const L = S.cfg.limits, off = S.cfg.off || {};
   const kinds = ['brand', 'agency', 'organizer', 'venue', 'supplier'];
