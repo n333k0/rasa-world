@@ -28,7 +28,9 @@ export const hasKey = () => !!vcfg().key;
 
 let audio = null, seq = 0, warned = false, waiters = [], srcs = [], ac = null, playingUntil = 0;
 const wake = () => waiters.splice(0).forEach(f => f());
-export function hush() { seq++; if (audio) { audio.pause(); audio.src = ''; audio = null; } srcs.splice(0).forEach(s => { try { s.onended = null; s.stop(); } catch {} }); playingUntil = 0; wake(); }
+const touring = () => typeof document !== 'undefined' && document.documentElement.classList.contains('touring');
+// hush(true) always stops; a plain hush() from the app is ignored while the tour is talking
+export function hush(force) { if (force !== true && touring()) return; seq++; if (audio) { audio.pause(); audio.src = ''; audio = null; } srcs.splice(0).forEach(s => { try { s.onended = null; s.stop(); } catch {} }); playingUntil = 0; wake(); }
 export const speaking = () => !!(audio && !audio.paused) || (ac && ac.currentTime < playingUntil);
 
 /* ---------- Kokoro, in a worker */
@@ -41,7 +43,7 @@ const tell = () => kfans.forEach(f => { try { f(natural()); } catch {} });
 export function prepare() {
   if (kstate === 'ready') return Promise.resolve();
   if (!w) {
-    try { w = new Worker(new URL('./tts-worker.js?v=17', import.meta.url), { type: 'module' }); } catch (e) { kstate = 'failed'; tell(); return Promise.reject(e); }
+    try { w = new Worker(new URL('./tts-worker.js?v=18', import.meta.url), { type: 'module' }); } catch (e) { kstate = 'failed'; tell(); return Promise.reject(e); }
     kstate = 'loading'; tell();
     w.onmessage = e => { const m = e.data;
       if (m.type === 'progress') { kprog = m.value; tell(); }
@@ -56,24 +58,39 @@ export function prepare() {
 // always have it installed: start downloading (or, after the first time, loading from the cache) as soon as the page settles
 export const warm = () => { if (kstate !== 'idle') return;
   // where the browser has no speech-to-text of its own (Brave), the listening model installs too
-  const ears = () => { if (navigator.brave || !(self.SpeechRecognition || self.webkitSpeechRecognition)) import('./stt.js?v=17').then(m => m.load()).catch(() => {}); };
+  const ears = () => { if (navigator.brave || !(self.SpeechRecognition || self.webkitSpeechRecognition)) import('./stt.js?v=18').then(m => m.load()).catch(() => {}); };
   const go = () => { prepare().catch(() => {}); setTimeout(ears, 1500); }; 'requestIdleCallback' in self ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 800); };
 export const wasReady = () => { try { return !!localStorage.getItem(READY); } catch { return false; } };
 const gen = (text, voice, speed) => new Promise((ok, no) => { const id = ++kid; kjobs.set(id, [ok, no]); w.postMessage({ type: 'say', id, text, voice, speed }); });
 const actx = () => { if (!ac) { const AC = self.AudioContext || self.webkitAudioContext; ac = new AC(); } if (ac.state === 'suspended') ac.resume().catch(() => {}); return ac; };
-async function kokoro(text, c, my) {
-  // sentences, joined into short phrases, generated one after another while the previous one plays
-  const bits = text.match(/[^.!?;:,]+[.!?;:,]*\s*/g) || [text], parts = [];
-  // the first phrase is short so the voice starts quickly; the rest is read in longer phrases
+// phones (Safari above all) only let sound play once a tap has switched it on: the first tap anywhere does it, silently
+export function unlock() { try { const c = actx(); const b = c.createBuffer(1, 1, 22050), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } catch {} }
+['pointerdown', 'touchend', 'keydown'].forEach(t => addEventListener(t, () => { if (!ac || ac.state !== 'running') unlock(); }, { capture: true, passive: true }));
+// sentences, joined into short phrases: the first is short so the voice starts quickly, the rest are longer
+const phrases = text => { const bits = text.match(/[^.!?;:,]+[.!?;:,]*\s*/g) || [text], parts = [];
   for (const b of bits) { const l = parts.length - 1; if (l < 0) parts.push(b); else if (l === 0 ? parts[0].length < 24 && parts[0].length + b.length < 60 : parts[l].length + b.length < 150) parts[l] += b; else parts.push(b); }
-  const ctx = actx(); let t = 0;
-  for (let i = 0; i < parts.length; i++) {
-    const a = await gen(parts[i].trim(), c.free, c.speed || 1); if (my !== seq) return;
-    const buf = ctx.createBuffer(1, a.audio.length, a.rate); buf.copyToChannel(a.audio, 0);
-    const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
-    t = Math.max(t, ctx.currentTime + .03); src.start(t); t += buf.duration; playingUntil = t; srcs.push(src);
-    if (i === parts.length - 1) src.onended = () => { if (my === seq) { srcs.length = 0; wake(); } };
-  }
+  return parts.map(x => x.trim()).filter(Boolean); };
+// generated audio, kept briefly so something prepared ahead plays at once
+const kcache = new Map(); let genBusy = false, preq = null;
+const audioFor = (p, c) => { const k = c.free + '|' + (c.speed || 1) + '|' + p; let j = kcache.get(k);
+  if (!j) { j = gen(p, c.free, c.speed || 1); kcache.set(k, j); j.catch(() => kcache.delete(k)); while (kcache.size > 40) kcache.delete(kcache.keys().next().value); }
+  return [j, k]; };
+async function runPre() { const q = preq; preq = null; if (!q || kstate !== 'ready') return;
+  for (const p of phrases(q.text)) { if (genBusy) return; try { await audioFor(p, q.c)[0]; } catch { return; } } }
+// get the next thing to say ready while the current one plays (the tour uses it for its next step)
+export function prefetch(text, o = {}) { const c = vcfg(); if (c.key || kstate !== 'ready') return; text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, o.max || 700); if (!text) return;
+  preq = { text, c: { ...c, ...(o.speed ? { speed: o.speed } : {}) } }; if (!genBusy) runPre(); }
+async function kokoro(text, c, my) {
+  const parts = phrases(text), ctx = actx(); let t = 0; genBusy = true;
+  try {
+    for (let i = 0; i < parts.length; i++) {
+      const [job, k] = audioFor(parts[i], c); const a = await job; kcache.delete(k); if (my !== seq) return;
+      const buf = ctx.createBuffer(1, a.audio.length, a.rate); buf.copyToChannel(a.audio, 0);
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+      t = Math.max(t, ctx.currentTime + .03); src.start(t); t += buf.duration; playingUntil = t; srcs.push(src);
+      if (i === parts.length - 1) src.onended = () => { if (my === seq) { srcs.length = 0; wake(); } };
+    }
+  } finally { genBusy = false; setTimeout(runPre, 0); }
 }
 
 async function eleven(text, c, my) {
@@ -91,7 +108,8 @@ let fin = Promise.resolve();
 export const done = () => fin;
 // speak plain text; returns how it was spoken. A reply that comes while the voice is still loading waits for it.
 export async function say(text, onNote, o = {}) {
-  hush(); const my = seq; text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, o.max || 700); if (!text) return null;
+  if (!o.tour && touring()) return null; // the tour is talking
+  hush(true); const my = seq; text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, o.max || 700); if (!text) return null;
   const c = { ...vcfg(), ...(o.speed ? { speed: o.speed } : {}) };
   let end; fin = new Promise(r => { end = r; waiters.push(r); });
   if (c.key) {
@@ -105,6 +123,6 @@ export async function say(text, onNote, o = {}) {
     try { await prepare(); } catch (e) { if (onNote) onNote('The voice couldn’t load on this browser, so replies stay on screen.'); end(); return null; }
     if (my !== seq) { end(); return null; }
   }
-  setTimeout(end, 30000 + text.length * 90); // a generous guess, in case the end is never reported
+  setTimeout(end, 90000 + text.length * 300); // a generous guess, in case the end is never reported (slow devices make long pauses)
   try { await kokoro(text, c, my); return 'free'; } catch (e) { end(); return null; }
 }

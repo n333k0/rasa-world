@@ -1,13 +1,13 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=7';
-import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=7';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=7';
-import { C, ask } from './conductor.js?v=7';
-import './tips.js?v=7';
-import { startTour, offerTour as offer } from './tour.js?v=7';
-import { hear, openTalk, plain } from '../../studio/js/talk.js?v=17';
-import { say as speak, hush, warm } from '../../studio/js/speak.js?v=17';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=8';
+import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=8';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=8';
+import { C, ask } from './conductor.js?v=8';
+import './tips.js?v=8';
+import { startTour, offerTour as offer } from './tour.js?v=8';
+import { hear, openTalk, plain } from '../../studio/js/talk.js?v=18';
+import { say as speak, hush, warm } from '../../studio/js/speak.js?v=18';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');

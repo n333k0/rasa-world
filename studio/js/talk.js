@@ -1,7 +1,7 @@
 // Talking with the crew, like a voice call: it listens, notices when you stop, answers out loud and listens again.
 // Used by Studio 1 (the agent panel) and Studio OS (the Conductor). It also gives both apps one microphone engine:
 // the browser's speech-to-text where it works, and Whisper on this device where it doesn't (Brave, Firefox).
-import { say, hush, done, speechLang, prepare, natural, onNatural, vcfg } from './speak.js?v=17';
+import { say, hush, done, speechLang, prepare, natural, onNatural, vcfg } from './speak.js?v=18';
 
 const SVG = {
   mic: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="6" y="2" width="4" height="7.5" rx="2"/><path d="M3.8 8a4.2 4.2 0 0 0 8.4 0M8 12.2V14"/></svg>',
@@ -43,7 +43,7 @@ const CSS = `
 `;
 const SR = () => self.SpeechRecognition || self.webkitSpeechRecognition;
 let sttMod = null;
-const stt = async () => sttMod || (sttMod = await import('./stt.js?v=17'));
+const stt = async () => sttMod || (sttMod = await import('./stt.js?v=18'));
 
 /* ------------------------------------------------------------------ the microphone engine
    hear({ auto, onWords, onLevel, onNote, onEnd }) starts listening and returns { stop(go) }.

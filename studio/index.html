@@ -18,31 +18,31 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/hanken-grotesk-latin.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="../final/assets/fonts-web/instrument-sans-latin.woff2">
 <link rel="stylesheet" href="../final/assets/fonts-web/fonts.css">
-<link rel="stylesheet" href="studio.css?r=17">
-<link rel="stylesheet" href="tour.css?r=17">
-<link rel="modulepreload" href="js/app.js?v=17">
-<link rel="modulepreload" href="js/store.js?v=17">
-<link rel="modulepreload" href="js/data.js?v=17">
-<link rel="modulepreload" href="js/world.js?v=17">
-<link rel="modulepreload" href="js/routes.js?v=17">
-<link rel="modulepreload" href="js/scenes.js?v=17">
-<link rel="modulepreload" href="js/parts.js?v=17">
-<link rel="modulepreload" href="js/bus.js?v=17">
-<link rel="modulepreload" href="js/ui.js?v=17">
-<link rel="modulepreload" href="js/accounts.js?v=17">
-<link rel="modulepreload" href="js/agent.js?v=17">
-<link rel="modulepreload" href="js/assist.js?v=17">
-<link rel="modulepreload" href="js/connectors.js?v=17">
-<link rel="modulepreload" href="js/portals.js?v=17">
-<link rel="modulepreload" href="js/hq.js?v=17">
-<link rel="modulepreload" href="js/custom.js?v=17">
-<link rel="modulepreload" href="js/kit.js?v=17">
-<link rel="modulepreload" href="js/crew.js?v=17">
-<link rel="modulepreload" href="js/dock.js?v=17">
-<link rel="modulepreload" href="js/voice.js?v=17">
-<link rel="modulepreload" href="js/speak.js?v=17">
-<link rel="modulepreload" href="js/tabulah.js?v=17">
-<link rel="modulepreload" href="js/find.js?v=17">
+<link rel="stylesheet" href="studio.css?r=18">
+<link rel="stylesheet" href="tour.css?r=18">
+<link rel="modulepreload" href="js/app.js?v=18">
+<link rel="modulepreload" href="js/store.js?v=18">
+<link rel="modulepreload" href="js/data.js?v=18">
+<link rel="modulepreload" href="js/world.js?v=18">
+<link rel="modulepreload" href="js/routes.js?v=18">
+<link rel="modulepreload" href="js/scenes.js?v=18">
+<link rel="modulepreload" href="js/parts.js?v=18">
+<link rel="modulepreload" href="js/bus.js?v=18">
+<link rel="modulepreload" href="js/ui.js?v=18">
+<link rel="modulepreload" href="js/accounts.js?v=18">
+<link rel="modulepreload" href="js/agent.js?v=18">
+<link rel="modulepreload" href="js/assist.js?v=18">
+<link rel="modulepreload" href="js/connectors.js?v=18">
+<link rel="modulepreload" href="js/portals.js?v=18">
+<link rel="modulepreload" href="js/hq.js?v=18">
+<link rel="modulepreload" href="js/custom.js?v=18">
+<link rel="modulepreload" href="js/kit.js?v=18">
+<link rel="modulepreload" href="js/crew.js?v=18">
+<link rel="modulepreload" href="js/dock.js?v=18">
+<link rel="modulepreload" href="js/voice.js?v=18">
+<link rel="modulepreload" href="js/speak.js?v=18">
+<link rel="modulepreload" href="js/tabulah.js?v=18">
+<link rel="modulepreload" href="js/find.js?v=18">
 <style>html.boot .shell,html.boot .tabbar{opacity:0}.shell,.tabbar{transition:opacity .45s ease}</style>
 <script>document.documentElement.classList.add('boot');try{var l=JSON.parse(localStorage.getItem('rasa-studio-look')||'{}'),h=document.documentElement;if(l.v!==2)l={theme:'flat',bg:'aurora'};h.dataset.theme=l.theme||'flat';h.dataset.bg=l.bg==='aurora'||l.bg==='none'?l.bg:'img'}catch(e){}</script>
 </head>
@@ -116,6 +116,7 @@
     <div class="mtop">
       <a class="brand" href="#/home" aria-label="RASA Studio home"><i class="rl" aria-label="RASA"></i><span>Studio</span></a>
       <span class="tsp" style="flex:1"></span>
+      <button class="tourbtn mt" type="button" data-act="spot-play" aria-label="Take the tour"><svg class="i"><use href="#i-play"/></svg><span>Tour</span></button>
       <button class="pvbtn" type="button" data-act="pv" hidden></button>
       <button class="ib" type="button" data-act="search" aria-label="Search"><svg class="i"><use href="#i-search"/></svg></button>
       <button class="ib" type="button" data-act="notes" aria-label="Notifications"><svg class="i"><use href="#i-bell"/></svg><i class="dot"></i></button>
@@ -145,6 +146,6 @@
 </aside>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
-<script type="module" src="js/app.js?v=17"></script>
+<script type="module" src="js/app.js?v=18"></script>
 </body>
 </html>

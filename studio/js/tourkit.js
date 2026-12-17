@@ -2,7 +2,8 @@
 // everything, a story, or "How do I…"), then a cursor walks the real app: it clicks, types and picks exactly as you would,
 // and the voice reads each step. Next/Back step by hand; Play runs on its own at the speed you pick. Esc or × ends it.
 // Each app gives it its steps, its tours, its "How do I" list and how to read and set the look (setupTour).
-import { say, hush, done, natural, onNatural, warm } from './speak.js?v=17';
+import { say, hush as hush0, done, natural, onNatural, warm, unlock, prefetch } from './speak.js?v=18';
+const hush = () => hush0(true);
 
 export const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 export const phone = () => innerWidth < 760;
@@ -17,6 +18,8 @@ const P = { get: (k, d) => { try { return localStorage.getItem('rasa-tour-' + k)
 const SPEEDS = [[0.75, 'Slow'], [1, 'Normal'], [1.5, 'Fast'], [2, 'Faster']];
 let sp = +P.get('speed', 1); if (!SPEEDS.some(x => x[0] === sp)) sp = 1;
 let voiceOn = P.get('voice', '1') === '1';
+// the Tour button pulses until a tour has been played once in this browser
+if (P.get('played', '0') !== '1') document.documentElement.classList.add('tour-new');
 
 /* ---------- timing: every wait follows the speed, and stops the moment you move on */
 export const STOP = Symbol('stop'); let tok = 0;
@@ -76,7 +79,7 @@ function ui() {
 const vstate = () => { const n = natural(); return n.state === 'ready' ? 'Bella · ready' : n.state === 'loading' ? (n.progress > .98 ? 'Getting the voice ready…' : `Installing the voice · ${Math.round(n.progress * 100)}%`) : n.state === 'failed' ? 'The voice couldn’t load here' : 'Bella'; };
 const seg = (name, list, on) => `<div class="tseg" role="group" aria-label="${name}">${list.map(([v, l]) => `<button data-tl${name}="${v}" class="${String(v) === String(on) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 function onClick(e) {
-  const t = e.target.closest('button, input'); if (!t) return;
+  const t = e.target.closest('button, input'); if (!t) return; unlock();
   const d = t.dataset;
   if (d.tltheme) { cfg.setTheme(d.tltheme); if (before) before.theme = d.tltheme; return launcher(); }
   if (d.tlvoice != null) { voiceOn = d.tlvoice === '1'; P.set('voice', voiceOn ? '1' : '0'); if (voiceOn) warm(); else hush(); return box.classList.contains('launch') ? launcher() : chrome(); }
@@ -87,19 +90,19 @@ function onClick(e) {
   if (a === 'x' || a === 'later') end();
   if (a === 'next') { stop(); show(i + 1); }
   if (a === 'back') { stop(); show(i - 1); }
-  if (a === 'play') playing ? stop() : play();
+  if (a === 'play') { if (playing) { stop(); hush(); } else play(); }
   if (a === 'menu') { stop(); launcher(); }
   if (a === 'spd') { const k = SPEEDS.findIndex(x => x[0] === sp); sp = SPEEDS[(k + 1) % SPEEDS.length][0]; P.set('speed', sp); chrome(); }
   if (a === 'vo') { voiceOn = !voiceOn; P.set('voice', voiceOn ? '1' : '0'); if (voiceOn) { warm(); speakStep(); } else hush(); chrome(); }
 }
 // the launcher: the look, the voice, the speed, and what to watch
-export function launcher() {
+export function launcher(greet) {
   const b = ui(); tok++; hush(); closeMenus(); b.classList.add('on', 'launch', 'none'); b.classList.remove('moving'); document.documentElement.classList.add('touring');
   b.querySelector('.tcur').classList.remove('on');
   const n = id => (cfg.tours[id] || cfg.how[id]).ids.filter(s => cfg.steps[s] && !(phone() && cfg.steps[s].skipPhone) && !(cfg.steps[s].only && !cfg.steps[s].only())).length + 1;
   b.querySelector('.tbub').innerHTML = `<button class="tx" data-t="x" aria-label="Close the tour">${ICON.x}</button>
   <div class="tl"><small class="tn">RASA Studio · Tour</small><b class="tt">${cfg.title || 'See everything RASA Studio does'}</b>
-  <p class="td">Watch it all, follow a story, or pick what you want to do: the cursor does it in the real app, step by step, and the voice explains each one.</p>
+  <p class="td">Watch it all, follow a story, or pick what you want to do. The cursor does it in the real app, step by step, and Bella explains each one out loud.</p>
   <div class="tset"><label>Look</label>${seg('theme', [['glass', 'Glass'], ['flat', 'Flat'], ['light', 'Light']], cfg.getTheme() || 'flat')}
   <label>Voice</label><div class="tvo">${seg('voice', [['1', 'On'], ['0', 'Off']], voiceOn ? '1' : '0')}<small class="vst">${vstate()}</small></div>
   <label>Speed</label>${seg('speed', SPEEDS, sp)}</div>
@@ -107,9 +110,11 @@ export function launcher() {
   <small class="tlh">How do I…</small><div class="tch how">${Object.entries(cfg.how).map(([k, x]) => `<button data-go="${k}">${x.name}</button>`).join('')}</div>
   <div class="tfoot"><label class="tauto"><input type="checkbox" id="tauto" ${P.get('auto', '1') === '1' ? 'checked' : ''}>Open this when Studio starts</label><span class="fl"></span><button class="btn sm" data-t="later">Not now</button><button class="btn sm go pri" data-go="all">▶ Play everything</button></div></div>`;
   place();
+  if (greet && voiceOn) say('Hi, I’m Bella. Pick a look and a speed, then press Play everything, and I’ll walk you through all of it.', null, { speed: 1, tour: true });
 }
 function begin(k) {
-  cur = k; const x = pack(k); cfg.onBegin?.(x);
+  cur = k; const x = pack(k); cfg.onBegin?.(x); unlock();
+  P.set('played', '1'); document.documentElement.classList.remove('tour-new');
   if (!before) before = cfg.snapshot();
   if (voiceOn) warm();
   frozen = null; frozen = { k, list: steps() };
@@ -128,7 +133,9 @@ function chrome() {
   if (voiceOn && natural().state !== 'ready') b.querySelector('.tdots').insertAdjacentHTML('afterend', `<small class="vst">${vstate()}</small>`);
 }
 const text = s => pack(cur).say?.[s.id] || (phone() && s.ph ? s.ph : s.d);
-const speakStep = () => { const s = steps()[i]; if (s && voiceOn) say(`${s.t}. ${text(s)}`, null, { speed: Math.min(1.25, Math.max(.9, .85 + sp * .2)), max: 900 }); };
+const vsp = () => Math.min(1.25, Math.max(.9, .85 + sp * .2)), line = s => `${s.t}. ${text(s)}`;
+// Bella reads the step, and gets the next one ready while she talks, so there's no pause between steps
+const speakStep = () => { const L = steps(), s = L[i]; if (!s || !voiceOn) return; say(line(s), null, { speed: vsp(), max: 900, tour: true }); if (L[i + 1]) prefetch(line(L[i + 1]), { speed: vsp(), max: 900 }); };
 async function show(n) {
   const L = steps(); if (n < 0) n = 0; if (n >= L.length) return end();
   const my = ++tok; i = n; const s = L[i], b = ui(); hush();
@@ -141,7 +148,7 @@ async function show(n) {
   if (my !== tok) return; place();
   if (!playing) return;
   const words = (s.t + ' ' + text(s)).split(/\s+/).length, read = Math.min(15000, Math.max(3800, 1600 + words * 250)) / sp;
-  const spoken = voiceOn && natural().state === 'ready' ? done() : null;
+  const spoken = !voiceOn ? null : natural().state === 'ready' ? done() : Promise.race([done(), new Promise(r => setTimeout(r, 25000))]);
   await Promise.all([new Promise(r => setTimeout(r, Math.max(400, read - (Date.now() - t0)))), spoken]);
   if (my === tok && playing) setTimeout(() => { if (my === tok && playing) show(i + 1); }, 450 / sp);
 }
@@ -174,7 +181,7 @@ function end() {
   try { sessionStorage.setItem(cfg.key + '-tour-seen', '1'); } catch {}
 }
 // Tour at the top: the launcher. A story or a "How do I" can also start straight away.
-export function startTour(k) { if (k) { ui(); begin(k); } else launcher(); }
+export function startTour(k) { if (k) { ui(); begin(k); } else launcher(true); }
 export const touring = () => !!box?.classList.contains('on');
 addEventListener('keydown', e => {
   if (!box?.classList.contains('on')) return; const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');

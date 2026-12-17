@@ -1,13 +1,13 @@
 // Making Studio your own: personal settings, admin-only platform configuration, the event creator,
 // Drops, and the first-run tour. People configure the app here; the AI never does.
-import { S, save, log, ev, nextId } from './store.js?v=17';
-import { reg } from './routes.js?v=17';
-import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=17';
-import { MODULES, WIDGETS } from './world.js?v=17';
-import { act, form, refresh, hooks } from './bus.js?v=17';
-import { card, stat, feed } from './parts.js?v=17';
-import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=17';
-import { THEMES, BACKS, look, setLook } from './look.js?v=17';
+import { S, save, log, ev, nextId } from './store.js?v=18';
+import { reg } from './routes.js?v=18';
+import { ACCOUNTS, KINDS, NAV, viewer, acct, acctId, kind, isHQ, previewing, trail, nameOf, prefs } from './accounts.js?v=18';
+import { MODULES, WIDGETS } from './world.js?v=18';
+import { act, form, refresh, hooks } from './bus.js?v=18';
+import { card, stat, feed } from './parts.js?v=18';
+import { esc, ic, money, num, day, head, chip, toast, sents, $, $$ } from './ui.js?v=18';
+import { THEMES, BACKS, look, setLook } from './look.js?v=18';
 
 const tg = (label, on, actName, attrs, small = '') => `<label class="row tg"><span><b>${label}</b>${small ? `<small>${small}</small>` : ''}</span><button type="button" class="sw ${on ? 'on' : ''}" data-act="${actName}" ${attrs} aria-label="${label}"></button></label>`;
 const ACCENTS = [['', 'Lavender', '#c3b2ff'], ['#8fd3ff', 'Sky', '#8fd3ff'], ['#c9f7e4', 'Mint', '#c9f7e4'], ['#ffd6a8', 'Peach', '#ffd6a8'], ['#ff9fd8', 'Pink', '#ff9fd8']];

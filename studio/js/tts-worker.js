@@ -1,7 +1,7 @@
 // The free natural voice: Kokoro runs here, in a worker, so the page stays smooth. Nothing leaves the device;
 // the model (about 90 MB) ships with Studio, on the same site (so no browser shield or network filter can block it),
 // and is cached by the browser after the first time. Hugging Face is only the fallback.
-import { KokoroTTS, env } from '../vendor/tts/kokoro.web.js?v=17';
+import { KokoroTTS, env } from '../vendor/tts/kokoro.web.js?v=18';
 env.wasmPaths = new URL('../vendor/stt/', import.meta.url).href;
 const tf = env.tf; tf.allowLocalModels = true; tf.allowRemoteModels = true;
 tf.localModelPath = new URL('../vendor/tts/models/', import.meta.url).href; tf.voicesUrl = new URL('../vendor/tts/voices/', import.meta.url).href;

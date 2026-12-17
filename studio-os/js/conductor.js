@@ -1,8 +1,8 @@
 // The Conductor: one bar for everything. Ask answers from your data with sources, Build arranges windows,
 // Do writes a plan with an action class on every step; read and write steps run, send and spend steps wait in Needs you.
-import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=7';
-import { CH, AGENTS } from './data.js?v=7';
-import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=7';
+import { S, save, nid, ev, cur, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=8';
+import { CH, AGENTS } from './data.js?v=8';
+import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=8';
 
 export const C = { mode: 'ask', plan: null, busy: false };
 const has = (t, ...w) => w.some(x => t.includes(x));
