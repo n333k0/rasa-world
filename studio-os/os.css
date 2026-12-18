@@ -272,7 +272,7 @@ button.note.gl{width:100%;text-align:left;cursor:pointer;margin:10px 0 4px}butto
 .meb{margin-top:auto;padding:6px 0!important}.meb .av{width:34px;height:34px;box-shadow:0 0 0 2px rgba(var(--accr),.5)}
 #rail .meb+button{margin-top:0}
 .mem{position:fixed;width:300px}.mem button{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;text-align:left}.mem button:hover{background:var(--on)}.mem button span{display:grid;min-width:0}.mem button b{font-weight:500;font-size:13.5px}.mem button small{font-size:11.5px;color:var(--c3)}.mem button>svg.i{width:30px;color:var(--acc)}
-.meh{display:flex;align-items:center;gap:12px;padding:6px 10px 10px;border-bottom:1px solid rgba(var(--w),.08);margin-bottom:2px}.meh>span:not(.chip){display:grid;flex:1;min-width:0}.meh b{font:600 15px/1.2 var(--display)}.meh small{font-size:12px;color:var(--c3)}
+.meh{display:flex;align-items:center;gap:12px;padding:6px 10px 10px;border-bottom:1px solid rgba(var(--w),.08);margin-bottom:2px}.meh>span:not(.chip):not(.av){display:grid;flex:1;min-width:0}.meh b{font:600 15px/1.2 var(--display)}.meh small{font-size:12px;color:var(--c3)}
 .meh.big{padding:4px 0 12px;border:0}.meh.big .av{width:46px;height:46px}
 #clist{margin-bottom:14px}#clist>.row{margin:0 4px 8px}#clist>.row .mono{margin:0}
 .cl{display:flex;align-items:center;gap:4px;padding:4px 4px 4px 0;border-radius:12px;margin-bottom:4px}.cl>button.fl{display:grid;text-align:left;padding:7px 10px;border-radius:10px;min-width:0}.cl b{font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cl small{font-size:11.5px;color:var(--c3)}
@@ -547,3 +547,12 @@ button.note.gl{width:100%;text-align:left;cursor:pointer;margin:10px 0 4px}butto
 .bell{position:relative}
 /* r14: phones work in list and focus, where layouts don't apply: the Layout pill steps aside */
 @media (max-width:760px){#top>.layp{display:none}}
+/* r15: the AI crew cards are wider, with the autonomy chip under the words, so nothing wraps to ten lines or gets cut */
+.tm.crew{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.tm.crew .tmc{align-items:flex-start;flex-wrap:wrap}.tm.crew .tmc .tx{flex:1 1 calc(100% - 56px)}.tm.crew .tmc>.chip{margin-left:46px}
+/* a deal's value never gets clipped: the next-step text gives way instead */
+.kcard .line b{flex:none;white-space:nowrap}
+/* r15: Timeline: each event's full name on its own line, the bar under it on a track that leaves room for the date */
+.tlm{left:0}.tln{margin-left:0}
+.tlr{height:48px}.tlr>small{top:5px;width:auto;max-width:100%}
+.tlr .tlb{top:27px;margin-left:0;max-width:none}.tlr em{top:24px;margin-left:8px}

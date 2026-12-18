@@ -1,13 +1,13 @@
 // Every scene of Studio. Each returns its HTML; mount() wires anything live and returns a cleanup.
-import { S, save, log, ev, emit, nextId, clock } from './store.js?v=24';
-import { flowCard, feedCard, setupPanel } from './parts.js?v=24';
-import { hooks } from './bus.js?v=24';
-import { voiceForm, hasKey } from './voice.js?v=24';
-import { scoped, isHQ } from './accounts.js?v=24';
-import { STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=24';
-import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=24';
-import { modelsCard } from './models.js?v=24';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=24';
+import { S, save, log, ev, emit, nextId, clock } from './store.js?v=25';
+import { flowCard, feedCard, setupPanel } from './parts.js?v=25';
+import { hooks } from './bus.js?v=25';
+import { voiceForm, hasKey } from './voice.js?v=25';
+import { scoped, isHQ } from './accounts.js?v=25';
+import { TODAY, STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=25';
+import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=25';
+import { modelsCard } from './models.js?v=25';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=25';
 
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const stageName = id => (STAGES.find(s => s[0] === id) || [0, id])[1];
@@ -18,9 +18,10 @@ const stateChip = s => ({ waiting: chip('Waiting', 'warn'), held: chip('Held, no
 const apRow = a => { const e = ev(a.ev); return `<div class="li ap"><img class="th" src="${e?.img || 'img/m-purple.webp'}" alt="" loading="lazy"><div class="tx"><b>${esc(a.title)}</b><small>${esc(e?.name || '')} · ${esc(a.detail)}</small></div><span class="ac">${a.state === 'waiting' ? `<button class="btn sm" data-act="decline" data-id="${a.id}">Not now</button><button class="btn sm go" data-act="approve" data-id="${a.id}">${ic('check')}Approve</button>` : stateChip(a.state)}</span></div>`; };
 const logRow = l => `<div class="li"><span class="rb" style="width:34px;height:34px">${ic(AG[l.who]?.icon || 'crew')}</span><div class="tx"><b style="white-space:normal">${esc(l.text)}</b><small>${esc(AG[l.who]?.name || 'Crew')} · ${esc(l.t)}</small></div></div>`;
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
-const WHO = { producer: 'Neeko', brand: 'Aston Martin team', partner: 'Rivian team' };
+const WHO = { producer: 'Ahmad', brand: 'Aston Martin team', partner: 'Rivian team' };
 const DN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const today = () => { const d = new Date(); return `${DN[d.getDay()]} · ${MN[d.getMonth()]} ${d.getDate()}`; };
+// the demo's own day (the data is set on Dec 16), so "72 days to go" and the header agree
+const today = () => { const d = new Date(TODAY + 'T12:00'); return `${DN[d.getDay()]} · ${MN[d.getMonth()]} ${d.getDate()}`; };
 // the composer on a page is a real input: type, talk or drop a file right here; the conversation opens in the agent panel beside the page
 const composer = (ph, sugs) => `<form class="comp rv inline" style="--i:1" autocomplete="off">${compBody(ph)}</form><div class="sugs rv" style="--i:2">${sugs.map(s => `<button class="chip" type="button" data-act="cmd" data-q="${esc(s)}">${ic('spark')}${esc(s)}</button>`).join('')}</div>`;
 
@@ -32,7 +33,7 @@ const home = {
     const live = ev('e5'), n = S.checkins.e5;
     const pipe = evs.filter(e => !['done'].includes(e.stage)).reduce((a, e) => a + (e.budget || 0), 0);
     const sugs = false ? ["What's left to approve for the Vantage Preview?", 'Show me the run of show', 'How are guest RSVPs going?'] : false ? ['How is the test-drive tier doing?', 'Show the leads that opted in', 'What does Pier Play look like?'] : ['Plan a launch for 300 VIPs in LA this April', "What's waiting for approval?", 'Invite Pier Play alumni to the summer pre-sale', 'How did Thrill City do?'];
-    return `${head(today(), greet() + ',', 'Neeko' + '.', true ? `${wait.length} approvals need you. Nights of Wonder is live tonight. The crew drafted ${S.log.length} things since yesterday.` : 'Everything about your event lives here. Ask anything, approve what is ready, see results as they happen.')}
+    return `${head(today(), greet() + ',', 'Ahmad.', true ? `${wait.length} approvals need you. Nights of Wonder is live tonight. The crew drafted ${S.log.length} things since yesterday.` : 'Everything about your event lives here. Ask anything, approve what is ready, see results as they happen.')}
     ${composer('Ask the crew to plan, invite, approve or report…', sugs)}
     <div class="grid g4 keep2 rv" style="--i:3;margin-top:22px">
       <div class="card stat"><div class="v">${true ? money(pipe) : evs.length}</div><div class="l">${true ? 'Pipeline in production' : 'Your events'}</div></div>

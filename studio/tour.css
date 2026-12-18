@@ -104,3 +104,7 @@ html.tour-new .tourbtn::before,html.tour-new .pill.tourp::before,html.tour-hint 
 /* r22: the close ×, the fold chevron and the seconds sit on one vertical line */
 #gtour .tmore{margin-right:-4px}
 #gtour .ttime{min-width:30px;margin-right:-6px;text-align:center}
+/* r25: a closed tour is gone, not just see-through: its hidden launcher used to catch taps (on phones it sat over the
+   folded "Ask the Conductor" bar, so tapping the bar started a tour) */
+#gtour:not(.on),#gtour:not(.on) *{pointer-events:none!important}
+#gtour:not(.on){visibility:hidden;transition:opacity .2s,visibility 0s .2s}

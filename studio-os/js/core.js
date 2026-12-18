@@ -1,7 +1,7 @@
 // State, helpers and the action registry. State lives in this browser only (localStorage), separate from Studio 1.
-import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS, TEAM, PERMS, MODELS, JOBS, im } from './data.js?v=14';
-import { piecesFor, postsFor } from '../../studio/js/adapt.js?v=24';
-import { SHOW } from './showcase.js?v=14';
+import { EVENTS, WORKSPACES, APPS, DELIVERIES, POSTS, CAMPAIGNS, INBOX, AGENTS, NEEDS, RECEIPTS, TEAM, PERMS, MODELS, JOBS, im } from './data.js?v=15';
+import { piecesFor, postsFor } from '../../studio/js/adapt.js?v=25';
+import { SHOW } from './showcase.js?v=15';
 
 const KEY = 'rasa-os-v1';
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -15,7 +15,7 @@ const fresh = () => ({
 });
 export let S;
 try { S = { ...fresh(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch { S = fresh(); }
-// one-time moves from older saves: the single chat becomes Neeko's first chat
+// one-time moves from older saves: the single chat becomes the owner's first chat
 if (Array.isArray(S.chat)) { if (S.chat.length) S.chats.neeko = [{ id: 'c0', title: (S.chat.find(m => m.who === 'me')?.html || 'Chat').replace(/<[^>]+>/g, '').slice(0, 60), at: Date.now(), msgs: S.chat }, ...(S.chats.neeko || [])]; delete S.chat; }
 delete S.pro;
 if (S.agents && !S.agents.scout) S.agents.scout = 'suggest';
@@ -34,8 +34,15 @@ if ((S.seedV || 0) < 13) { seed(S); S.seedV = 13; }
 if ((S.showV || 0) < 1) {
   S.chats.neeko = clone(SHOW.chats); S.chats.neeko.forEach((c, i) => { c.at = Date.now() - (i * 95 + 14) * 6e4; }); S.chatCur.neeko = SHOW.chats[0]?.id;
   for (const k of ['needs', 'briefs', 'deliveries', 'posts']) { const have = new Set(S[k].map(x => x.id)); S[k].unshift(...clone(SHOW[k]).filter(x => !have.has(x.id))); }
-  S.receipts.unshift(...clone(SHOW.receipts)); S.n = Math.max(S.n || 0, 90100); S.showV = 1;
+  S.receipts.unshift(...clone(SHOW.receipts)); S.n = Math.max(S.n || 0, 90100); S.showV = 2;
 }
+// re-recorded chats (new set times, no demo wording): saved demos get the new conversations and the needs they made
+if (S.showV < 2) { S.chats.neeko = clone(SHOW.chats); S.chats.neeko.forEach((c, i) => { c.at = Date.now() - (i * 95 + 14) * 6e4; }); S.chatCur.neeko = SHOW.chats[0]?.id;
+  for (const k of ['needs', 'briefs', 'deliveries']) for (const x of SHOW[k]) { const i = S[k].findIndex(y => y.id === x.id || (y.title && y.title === x.title && y.ev === x.ev)); if (i >= 0) S[k][i] = { ...clone(x), state: S[k][i].state }; else S[k].unshift(clone(x)); }
+  S.showV = 2; }
+// the owner is Ahmad (RASA's CEO and co-founder), with initials until there's a photo; saved demos follow
+if ((S.nameV || 0) < 1) { const o = (S.team || []).find(u => u.id === 'neeko'); if (o) { o.name = 'Ahmad Muhaisen'; o.title = 'CEO and Co-founder, RASA'; delete o.img; }
+  const j = JSON.stringify(S); if (j.includes('Neeko')) S = JSON.parse(j.replaceAll('Neeko', 'Ahmad')); S.nameV = 1; }
 export const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 export const reset = () => { localStorage.removeItem(KEY); location.reload(); };
 export const nid = p => p + (++S.n);

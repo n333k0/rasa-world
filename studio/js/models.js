@@ -1,9 +1,9 @@
 // Who does what: the model behind each job, smart routing and adding a model. The same story as Studio OS's
 // Settings, Models, told on the AI crew page. Sample data: the routing is stored, the models are not called from here.
-import { S, save } from './store.js?v=24';
-import { trail, isHQ } from './accounts.js?v=24';
-import { act, form, refresh } from './bus.js?v=24';
-import { esc, ic, chip, toast } from './ui.js?v=24';
+import { S, save } from './store.js?v=25';
+import { trail, isHQ } from './accounts.js?v=25';
+import { act, form, refresh } from './bus.js?v=25';
+import { esc, ic, chip, toast } from './ui.js?v=25';
 
 const BASE = [
   { id: 'claude', name: 'Claude', by: 'Anthropic', kind: 'Reasoning', where: 'Cloud', note: 'Plans, writing, long documents', on: true },
@@ -28,6 +28,8 @@ const ai = () => {
   return S.ai;
 };
 const name = id => ai().models.find(m => m.id === id)?.name || id;
+// after the list of models changes, the page keeps each job's own pick (the redraw used to show the newest model everywhere) and clears the add form
+const settle = () => requestAnimationFrame(() => { document.querySelectorAll('[data-ai=route]').forEach(s => { s.value = ai().route[s.dataset.j]; }); const f = document.querySelector('[data-form=ai-add]'); if (f) { f.reset(); f.querySelector('[name=n]').value = ''; } });
 
 export function modelsCard() {
   const a = ai(), on = a.models.filter(m => m.on), admin = isHQ();
@@ -52,10 +54,10 @@ act('ai-smart', () => { const a = ai(); a.smart = !a.smart; trail(`Smart routing
 act('ai-on', el => {
   const a = ai(), m = a.models.find(x => x.id === el.dataset.id); if (!m) return;
   if (m.on && Object.values(a.route).includes(m.id)) { toast(`${m.name} still runs a job. Route that job to another model first.`); return; }
-  m.on = !m.on; trail(`${m.on ? 'Turned on' : 'Turned off'} ${m.name}`); save(); toast(m.on ? `${m.name} is on. Route a job to it above.` : `${m.name} is off.`); refresh();
+  m.on = !m.on; trail(`${m.on ? 'Turned on' : 'Turned off'} ${m.name}`); save(); toast(m.on ? `${m.name} is on. Route a job to it above.` : `${m.name} is off.`); refresh(); settle();
 });
 form('ai-add', d => {
   const n = (d.n || '').trim(); if (!n) { toast('Add the model’s name.'); return; }
   const a = ai(), id = 'm' + Date.now().toString(36); a.models.push({ id, name: n, by: d.by, kind: d.k, where: d.by === 'Your own endpoint' ? 'Your server' : 'Cloud', note: 'Added by you', on: true });
-  trail(`Added the model ${n}`); save(); toast(`${n} is added. Pick it for a job above.`); refresh();
+  trail(`Added the model ${n}`); save(); toast(`${n} is added. Pick it for a job above.`); refresh(); settle();
 });

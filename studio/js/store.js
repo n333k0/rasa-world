@@ -1,8 +1,8 @@
 // One store for the whole app: the event record and everything around it.
 // Saved in the browser so a demo keeps its state; a real build swaps this for the Studio API.
-import * as D from './data.js?v=24';
-import * as W from './world.js?v=24';
-import { SHOW } from './showcase.js?v=24';
+import * as D from './data.js?v=25';
+import * as W from './world.js?v=25';
+import { SHOW } from './showcase.js?v=25';
 
 const KEY = 'rasa-studio-v3';
 const fresh = () => JSON.parse(JSON.stringify({
@@ -39,8 +39,17 @@ if ((S.showV || 0) < 1) {
   for (const [k, list] of Object.entries(SHOW.pre)) if (Array.isArray(S[k])) S[k].unshift(...cl(list));
   const made = new Set((SHOW.add.events || []).map(e => e.id));
   for (const k of ['promo', 'run', 'glist']) for (const [id, v] of Object.entries(SHOW.keys[k] || {})) if (made.has(id)) { S[k] = S[k] || {}; S[k][id] = cl(v); }
-  S.seq = Math.max(S.seq || 0, 9100); S.showV = 1;
+  S.seq = Math.max(S.seq || 0, 9100); S.showV = 2;
 }
+// version 2: the chats were re-recorded (Ahmad, the question answers), so saved demos get the new ones
+if (S.showV < 2) {
+  const cl = x => JSON.parse(JSON.stringify(x));
+  Object.entries(cl(SHOW.chats)).forEach(([k, l]) => { l.forEach((c, i) => { c.at = Date.now() - (i * 95 + 14) * 6e4; }); S.chats = S.chats || {}; S.chats[k] = l; }); S.chatCur = { ...(S.chatCur || {}), ...cl(SHOW.chatCur) };
+  for (const [k, list] of Object.entries(SHOW.add)) { S[k] = S[k] || []; const have = new Set(S[k].map(x => x.id)); S[k].unshift(...cl(list).filter(x => !have.has(x.id))); }
+  S.showV = 2;
+}
+// the founder account is Ahmad (RASA's CEO and co-founder): saved demos get the new name too
+if ((S.nameV || 0) < 1) { const j = JSON.stringify(S); if (j.includes('Neeko')) Object.assign(S, JSON.parse(j.replaceAll('"who":"Neeko"', '"who":"Ahmad Muhaisen"').replaceAll('Neeko', 'Ahmad'))); S.nameV = 1; }
 let t; export function save() { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 120); }
 export function reset() { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#/signin'; location.reload(); }
 
@@ -54,5 +63,8 @@ export function log(who, text, ev) { S.log.unshift({ t: clock(), who, text, ev }
 export const ev = id => S.events.find(e => e.id === id);
 // every meaningful action is written to the audit trail with the person and account behind it
 export function audit(who, acct, text) { S.audit.unshift([clock(), who, acct, text]); S.audit = S.audit.slice(0, 80); save(); }
+if ((S.seq || 0) < 9200) S.seq = 9200; // above the seeded showcase ids (e9101, a9102)
+// Rivian's ads are live (they are in Studio OS too), so Promote and the crew say so
+if (S.promo?.e1 && !S.promo.e1.ads) Object.assign(S.promo.e1, { ads: 'live', content: 'approved' });
 export const nextId = p => p + (++S.seq);
 export { clock };

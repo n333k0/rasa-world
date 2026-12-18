@@ -1,11 +1,11 @@
 // Ask, outside RASA HQ: the same Ask bar, but it only reads what this account can see,
 // answers from confirmed data, and never approves, pays or sends on anyone's behalf.
-import { S, save, ev, nextId, log } from './store.js?v=24';
-import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=24';
-import { parseBrief } from './agent.js?v=24';
-import { esc, money, num, pct, day, daysTo } from './ui.js?v=24';
-import { wait } from './bus.js?v=24';
-import { FLOWS, flowBtn, flowSay } from './parts.js?v=24';
+import { S, save, ev, nextId, log } from './store.js?v=25';
+import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=25';
+import { parseBrief } from './agent.js?v=25';
+import { esc, money, num, pct, day, daysTo } from './ui.js?v=25';
+import { wait } from './bus.js?v=25';
+import { FLOWS, flowBtn, flowSay } from './parts.js?v=25';
 
 const has = (t, ...w) => w.some(x => t.includes(x));
 const list = items => `<div class="stack" style="margin-top:8px">${items.join('')}</div>`;
@@ -98,7 +98,7 @@ function venue(t, ui) {
 function supplier(t, ui) {
   const os = S.offers.filter(o => o.acct === acctId());
   if (has(t, 'offer', 'open')) { const o = os.filter(x => x.state === 'sent'); return ui.say(o.length ? list(o.map(x => row(esc(x.what), `${esc(x.date)} · ${money(x.fee)} · ${esc(x.terms)}`))) : 'No open offers.', [['Open offers', '#/offers']]); }
-  if (has(t, 'load', 'call', 'when', 'time', 'arrive')) return ui.say(acctId() === 'sora' ? 'Feb 26 at Santa Monica Pier: arrive at 5:00 pm by the artist entrance on Ocean Ave, line check at 6:45, your set at 8:20 for 60 minutes.' : 'Feb 26 at Santa Monica Pier: load-in from 10 am at the south deck gate, closes at 4 pm. Strike by 2 am.', [['Open the call sheet', '#/schedule']]);
+  if (has(t, 'load', 'call', 'when', 'time', 'arrive')) return ui.say(acctId() === 'sora' ? 'Feb 26 at Santa Monica Pier: arrive at 5:00 pm by the artist entrance on Ocean Ave, line check at 6:45, the reveal at 8:00, your set at 9:30 for 60 minutes.' : 'Feb 26 at Santa Monica Pier: load-in from 10 am at the south deck gate, closes at 4 pm. Strike by 2 am.', [['Open the call sheet', '#/schedule']]);
   if (has(t, 'paid', 'pay', 'money', 'deposit')) return ui.say('Deposits are paid within 2 business days of signing. The balance follows 2 business days after the show.', [['Open payments', '#/payments']]);
   return ui.say('Ask about offers, call times, documents or payments.');
 }

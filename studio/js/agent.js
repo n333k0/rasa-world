@@ -1,12 +1,13 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
-import { isHQ } from './accounts.js?v=24';
-import { assist, JOURNEY, journey } from './assist.js?v=24';
-import { S, save, log, ev, nextId, emit } from './store.js?v=24';
-import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=24';
-import { adapters } from './connectors.js?v=24';
-import { smallTalk } from './talk.js?v=24';
-import { money, num, pct, day, esc } from './ui.js?v=24';
+import { isHQ, USERS, ACCOUNTS, canWrite } from './accounts.js?v=25';
+const canAct = () => isHQ() && canWrite();
+import { assist, JOURNEY, journey } from './assist.js?v=25';
+import { S, save, log, ev, nextId, emit } from './store.js?v=25';
+import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=25';
+import { adapters } from './connectors.js?v=25';
+import { smallTalk } from './talk.js?v=25';
+import { money, num, pct, day, esc } from './ui.js?v=25';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -75,7 +76,7 @@ export async function conduct(text, ui) {
     try { const r = await adapters.model.plan(text, { role: 'hq', events: S.events.map(e => ({ id: e.id, name: e.name, stage: e.stage })) }); if (r && r.reply) ui.say(esc(r.reply)); }
     catch (e) { ui.say(`The cloud model didn't answer (${esc(e.message)}), so the local crew is handling this.`); }
   }
-  if (!intent) return fallback(text, ui);
+  if (!intent || (intent.id === 'plan' && QUESTION.test(t.trim()) && !/\b(plan|create|build|throw|host|organi[sz]e)\b/.test(t))) return fallback(text, ui);
   const job = intent.make(text, t);
   if (job.intro) ui.say(job.intro);
   if (job.html) ui.say(job.html);
@@ -98,7 +99,67 @@ export async function conduct(text, ui) {
 // questions about where things stand are answered from the events, never turned into a new plan
 const STATUS = /\b(how('?s| is| are)\b.*\b(going|tracking|doing|looking|shaping up|performing|pacing)|status|where (are|do) we stand|catch me up|update me|update on|brief me on|state of)\b/;
 const evName = e => e.name.split(':')[0];
+// plain questions (when, who, what needs me, moving an event) are answered from the data; a question never creates an event
+export const QUESTION = /^\s*(what|which|who|whom|when|where|why|how|is|are|do|does|did|can|could|should|any|anything)\b/;
+function questions(t, ui, evs) {
+  const f = findEvent(t), e = f && evs.includes(f) ? f : null, conductor = { name: AG.conductor?.name || 'Conductor', icon: AG.conductor?.icon || 'crew' }, producer = { name: AG.producer.name, icon: AG.producer.icon };
+  const fmt = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), days = d => Math.round((Date.parse(d) - Date.parse('2026-12-16')) / 864e5);
+  // moving an event: what moves with it; the venue and talent have to say yes, so those wait for approval
+  if (e && /\b(move|push|reschedule|postpone|delay|bring forward|shift)\b/.test(t) && /\b(week|weeks|day|days|month|earlier|later|forward|back)\b/.test(t)) {
+    const nm = { a: 1, one: 1, two: 2, three: 3, four: 4 }, mw = t.match(/\b(a|one|two|three|four|\d+)\s+(week|day|month)s?\b/), n = mw ? (nm[mw[1]] || +mw[1]) : 1, unit = mw ? mw[2] : 'week';
+    const dd = n * (unit === 'week' ? 7 : unit === 'month' ? 30 : 1) * (/\b(earlier|forward|sooner)\b/.test(t) ? -1 : 1), nd = new Date(e.date + 'T12:00'); nd.setDate(nd.getDate() + dd); const to = nd.toISOString().slice(0, 10);
+    const v = VENUES.find(x => x.id === e.venue), tl = (e.talent || []).map(id => TALENT.find(x => x.id === id)?.name).filter(Boolean);
+    if (canAct()) { S.approvals.unshift({ id: nextId('a'), for: 'hq', ev: e.id, title: `Move the ${v?.name || 'venue'} hold to ${fmt(to)}`, detail: `${evName(e)} · from ${fmt(e.date)} · same terms`, who: 'RASA producer', state: 'waiting', kind: 'change' });
+      if (tl.length) S.approvals.unshift({ id: nextId('a'), for: 'hq', ev: e.id, title: `New date for ${tl.join(' and ')}`, detail: `${evName(e)} · ${fmt(e.date)} → ${fmt(to)} · same set and fee`, who: 'RASA producer', state: 'waiting', kind: 'change' });
+      log('producer', `Started moving ${evName(e)} to ${fmt(to)}: venue${tl.length ? ' and talent' : ''} asked`, e.id); save(); emit('data'); }
+    ui.say(`Moving <b>${esc(e.name)}</b> from ${fmt(e.date)} to ${fmt(to)}. The venue${tl.length ? ' and the talent' : ''} have to say yes first, so ${tl.length ? 'those requests wait' : 'that request waits'} for your approval:<ul><li>${esc(v?.name || 'The venue')}: move the hold, same terms</li>${tl.length ? `<li>${esc(tl.join(' and '))}: new date, same set and fee</li>` : ''}<li>Then the posts, the ads and the deadlines move with it</li></ul>The event shows the new date once the venue confirms.`,
+      [["What's waiting for approval?", 'ask'], ['Open the event', `#/event/${e.id}/overview`]], 'crew', false, producer);
+    return true;
+  }
+  // when is it
+  if (e && /\bwhen\b/.test(t) && !/\b(move|push|reschedule)\b/.test(t)) {
+    const v = VENUES.find(x => x.id === e.venue), d = days(e.date);
+    ui.say(`<b>${esc(e.name)}</b> is on ${fmt(e.date)}${e.end ? ` to ${fmt(e.end)}` : ''}${v ? ` at ${esc(v.name)}` : ''}, ${esc(e.city || '')}: ${e.stage === 'live' ? 'live now' : e.stage === 'done' ? 'wrapped' : `${d} days out`}.${e.next ? ` Next: ${esc(e.next)}.` : ''}`, [['Open the event', `#/event/${e.id}/overview`]], 'crew', false, producer);
+    return true;
+  }
+  // people: a client's contact, or who someone is
+  const who = Object.entries(USERS).find(([, u]) => t.includes(' ' + u.name.toLowerCase().split(' ')[0] + ' ') && u.name.split(' ').length > 1 && t.includes(u.name.toLowerCase().split(' ')[1]));
+  const acct = Object.entries(ACCOUNTS).find(([, a]) => a.kind !== 'hq' && t.includes(a.name.toLowerCase().split(' ')[0]));
+  if (/\bwho\b/.test(t) && (who || (acct && /\b(contact|point|person|lead|talk to|work with)\b/.test(t)))) {
+    if (who) { const [, u] = who, a = ACCOUNTS[u.acct]; ui.say(`<b>${esc(u.name)}</b> is ${esc(u.title)}${a && a.kind !== 'hq' ? ` at ${esc(a.name)}` : ' at RASA'}.`, null, 'crew', false, conductor); return true; }
+    const [aid, a] = acct, ppl = Object.values(USERS).filter(u => u.acct === aid), lead = USERS[a.lead];
+    ui.say(`At <b>${esc(a.name)}</b>: ${ppl.length ? ppl.map(u => `<b>${esc(u.name)}</b>, ${esc(u.title)}`).join('; ') : 'no one has a seat yet'}.${lead ? ` On RASA’s side it’s ${esc(lead.name)}, ${esc(lead.title)}.` : ''}`, null, 'crew', false, conductor);
+    return true;
+  }
+  // what needs me, and what's waiting on clients
+  if (/\b(need|needs) me\b|\bwaiting on (me|us)\b|\bwhat('?s| is) on my plate\b|\bwaiting for (my )?(approval|ok)\b|\bneeds? (my )?approval\b/.test(t) || /\bwaiting on (the )?clients?\b|\bclients? (still )?need to\b/.test(t)) {
+    const onClients = /clients?/.test(t), list = S.approvals.filter(a => a.state === 'waiting' && (onClients ? a.for !== 'hq' : a.for === 'hq'));
+    ui.say(list.length ? `${list.length} ${onClients ? 'decision' + (list.length === 1 ? ' is' : 's are') + ' waiting on clients' : (list.length === 1 ? 'decision needs' : 'decisions need') + ' you'}:<ul>${list.slice(0, 6).map(a => `<li><b>${esc(a.title)}</b>${onClients ? ` · ${esc(ACCOUNTS[a.for]?.name || '')}` : ''} <small>${esc(a.detail || '')}</small></li>`).join('')}</ul>${list.length > 6 ? `And ${list.length - 6} more. ` : ''}${onClients ? 'I can nudge them from Home.' : 'Approve them on Home or in the Inbox. I never approve on anyone’s behalf.'}`
+      : onClients ? 'Nothing is waiting on clients right now.' : 'Nothing needs you right now.', [[onClients ? 'Open Home' : 'Open the Inbox', onClients ? '#/home' : '#/inbox']], 'crew', false, conductor);
+    return true;
+  }
+  // sales
+  if (e && /\b(selling|sales|sold|tickets)\b/.test(t) && /\b(how|what|are|is)\b/.test(t)) {
+    const o = e.outcome || {};
+    ui.say(e.sold != null || /ticket/i.test(o.label || '') ? `<b>${esc(e.name)}</b>: ${num(e.sold ?? o.now ?? 0)} tickets sold${o.target ? ` of a ${num(o.target)} goal (${Math.round((e.sold ?? o.now ?? 0) / o.target * 100)}%)` : ''}, ${days(e.date)} days out. Tabulah runs the sales; Ophelia sends the next wave.` : `<b>${esc(e.name)}</b> isn’t ticketed: it’s by invitation, and RSVPs live in Tabulah.`, [['Open the event', `#/event/${e.id}/overview`]], 'crew', false, producer);
+    return true;
+  }
+  // spend across the events in motion
+  if (/\b(spend|spent|spending)\b/.test(t) && /\b(this month|so far|in total|overall|across|all events|we)\b/.test(t) && !e) {
+    const live = evs.filter(x => x.stage !== 'done' && x.budget), sp = live.reduce((a, x) => a + (x.spent || 0), 0), bu = live.reduce((a, x) => a + x.budget, 0);
+    ui.say(`Across the ${live.length} events in motion: ${money(sp)} committed of ${money(bu)}.<ul>${live.sort((a, b) => (b.spent || 0) - (a.spent || 0)).slice(0, 4).map(x => `<li>${esc(evName(x))}: ${money(x.spent || 0)} of ${money(x.budget)}</li>`).join('')}</ul>`, [['Open Finance', '#/finance']], 'crew', false, producer);
+    return true;
+  }
+  // margin on an event
+  if (e && /\b(margin|profit|make on|making on)\b/.test(t)) {
+    const own = e.client === 'hq';
+    ui.say(own ? `<b>${esc(e.name)}</b> is a RASA original: tickets, sponsors and the bar pay for it, against a ${money(e.budget)} budget with ${money(e.spent || 0)} committed. Finance has the full P&L.` : `<b>${esc(e.name)}</b> is a client event: the fee carries RASA’s 22% margin, about ${money(Math.round(e.budget / .78 * .22 / 1000) * 1000)} on a ${money(e.budget)} production budget.`, [['Open Finance', '#/finance']], 'crew', false, producer);
+    return true;
+  }
+  return false;
+}
 export function status(t, ui, evs = S.events) {
+  if (questions(t, ui, evs)) return true;
   const assetQ = /\b(assets?|pieces|cuts)\b/.test(t) && /\b(ready|approved|have|got|which|what)\b/.test(t) && !has(t, 'make', 'create', 'brief');
   if (!STATUS.test(t) && !assetQ) return false;
   if (!evs.length) return false;
@@ -113,7 +174,7 @@ export function status(t, ui, evs = S.events) {
   }
   if (has(t, ' ads', ' ad ', 'campaign')) {
     const live = evs.filter(x => x.stage !== 'done' && x.budget).slice(0, 4);
-    ui.say(`Ads are briefed to RASA’s team and run once you approve them. Where each one stands:<ul>${live.map(x => { const p = (S.promo || { e2: { ads: 'review' }, o1: { ads: 'approved' } })[x.id] || {}; return `<li><b>${esc(evName(x))}</b>: ${p.ads === 'live' ? 'live' : p.ads === 'approved' ? 'approved, going live' : p.ads === 'review' ? 'drafts waiting for your review' : p.ads === 'brief' ? 'with the team' : 'not briefed yet'}</li>`; }).join('')}</ul>Pacing and cost per result are in Insights once they run.`,
+    ui.say(`Ads are briefed to RASA’s team and run once you approve them. Where each one stands:<ul>${live.map(x => { const p = (S.promo || { e1: { ads: 'live' }, e2: { ads: 'review' }, o1: { ads: 'approved' } })[x.id] || {}; return `<li><b>${esc(evName(x))}</b>: ${p.ads === 'live' ? 'live' : p.ads === 'approved' ? 'approved, going live' : p.ads === 'review' ? 'drafts waiting for your review' : p.ads === 'brief' ? 'with the team' : 'not briefed yet'}</li>`; }).join('')}</ul>Pacing and cost per result are in Insights once they run.`,
       [['Open Promote', '#/promote'], ['Open Insights', '#/insights']], 'crew', false, promoter);
     return true;
   }

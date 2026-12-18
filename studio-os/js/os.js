@@ -1,15 +1,15 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=14';
-import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=14';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=14';
-import { C, ask } from './conductor.js?v=14';
-import './tips.js?v=14';
-import './more.js?v=14';
-import { notesHtml, unread } from './apps.js?v=14';
-import { startTour, offerTour as offer } from './tour.js?v=14';
-import { hear, openTalk, plain } from '../../studio/js/talk.js?v=24';
-import { say as speak, hush, warm } from '../../studio/js/speak.js?v=24';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=15';
+import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=15';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=15';
+import { C, ask } from './conductor.js?v=15';
+import './tips.js?v=15';
+import './more.js?v=15';
+import { notesHtml, unread } from './apps.js?v=15';
+import { startTour, offerTour as offer } from './tour.js?v=15';
+import { hear, openTalk, plain } from '../../studio/js/talk.js?v=25';
+import { say as speak, hush, warm } from '../../studio/js/speak.js?v=25';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');
@@ -240,7 +240,7 @@ addEventListener('keydown', e => {
   if (e.key === 'Escape' && dict) { dictStop(false); return; }
   if (e.key === 'Escape') { openTray(false); closeMenus(); $('#ans').hidden = true; hush(); }
 });
-function setView(v) { S.view = phone() && (v === 'space' || v === 'grid' || v === 'page') ? 'list' : v; if (v === 'focus' && !S.focus) S.focus = S.wins[0]?.id; save(); render(); if (v === 'chat') setTimeout(() => $('#cin').focus(), 50); }
+function setView(v) { closeMenus(); if (v === 'chat') $('#cond').classList.remove('min'); S.view = phone() && (v === 'space' || v === 'grid' || v === 'page') ? 'list' : v; if (v === 'focus' && !S.focus) S.focus = S.wins[0]?.id; save(); render(); if (v === 'chat') setTimeout(() => $('#cin').focus(), 50); }
 function winAct(a, id, btn) {
   const w = S.wins.find(x => x.id === id); if (!w) return;
   if (a === 'close') { S.wins = S.wins.filter(x => x.id !== id); if (S.focus === id) S.focus = S.wins[0]?.id; if (phone() && S.view === 'focus') S.view = 'list'; save(); render(); return; }
@@ -293,7 +293,7 @@ function commentMenu(k) {
 act('cmt', f => { const x = $('#cmtin').value.trim(); if (!x) return; const k = f.dataset.k, key = ckey(k); (S.comments[key] = S.comments[key] || []).push({ u: S.user, x, t: new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) }); save(); render(); const n = document.querySelector(`.win[data-k="${k}"]`); if (n) n.appendChild(commentMenu(k)); toast('Comment posted.'); });
 /* ---------- you and your team: switch person (demo), see your role */
 act('me-menu', el => { closeMenus(); const u = me(), m = document.createElement('div'); m.className = 'menu mem';
-  m.innerHTML = `<div class="meh">${avatar(u)}<span><b>${esc(u.name)}</b><small>${esc(u.title)} · ${ROLES[u.role][0]}</small></span></div><small class="mono muted">Switch person (demo)</small>` + S.team.filter(x => x.id !== u.id).map(x => `<button data-user="${x.id}">${avatar(x)}<span><b>${esc(x.name)}</b><small>${ROLES[x.role][0]} · ${esc(x.title.split(', ').pop())}</small></span></button>`).join('') + `<button data-open="settings">${ic('gear')}<span><b>Team and access</b><small>Who can do what</small></span></button>`;
+  m.innerHTML = `<div class="meh">${avatar(u)}<span><b>${esc(u.name)}</b><small>${esc(u.title)} · ${ROLES[u.role][0]}</small></span></div><small class="mono muted">Switch person</small>` + S.team.filter(x => x.id !== u.id).map(x => `<button data-user="${x.id}">${avatar(x)}<span><b>${esc(x.name)}</b><small>${ROLES[x.role][0]} · ${esc(x.title.split(', ').pop())}</small></span></button>`).join('') + `<button data-open="settings">${ic('gear')}<span><b>Team and access</b><small>Who can do what</small></span></button>`;
   document.body.appendChild(m); const r = el.getBoundingClientRect(); m.style.left = (r.right + 10) + 'px'; m.style.bottom = Math.max(12, innerHeight - r.bottom) + 'px'; });
 export function switchUser(id) { S.user = id; const u = me(); if (u.role === 'client') S.wins = S.wins.filter(w => !hidden(w.k)); if (!wsOk(S.ws)) { S.ws = u.ws[0]; S.ev = null; S.ev = cur()?.id; } S.shared = null; save(); render(); toast(`You’re ${u.name} now · ${ROLES[u.role][0]}${u.role === 'client' ? ': ' + ws().name + ' only' : ''}.`); }
 act('chat-new', () => { newChat(); save(); render(); $('#cin').focus(); });
@@ -428,4 +428,6 @@ openShared(); render();
 addEventListener('hashchange', () => { if (/^#(board|win)=/.test(location.hash)) { openShared(); render(); } });
 if (!S.ev) S.ev = cur()?.id;
 document.documentElement.classList.remove('boot');
+// on a phone the chat box starts folded to a slim bar, so the work fills the screen (the Chat tab opens it)
+if (phone() && S.view !== 'chat') $('#cond').classList.add('min');
 offer(); setTimeout(warm, 1200);

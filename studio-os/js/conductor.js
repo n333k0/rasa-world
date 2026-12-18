@@ -1,9 +1,10 @@
 // The Conductor: one bar for everything. Ask answers from your data with sources, Build arranges windows,
 // Do writes a plan with an action class on every step; read and write steps run, send and spend steps wait in Needs you.
-import { S, save, nid, ev, cur, evs, daysTo, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=14';
-import { CH, AGENTS, NEWS } from './data.js?v=14';
-import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=14';
-import { smallTalk } from '../../studio/js/talk.js?v=24';
+import { S, save, nid, ev, cur, evs, daysTo, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=15';
+import { CH, AGENTS, NEWS, VENUES, TALENT, WORKSPACES } from './data.js?v=15';
+import { pnl, spons, SSTAGES, ODDS } from './more.js?v=15';
+import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=15';
+import { smallTalk } from '../../studio/js/talk.js?v=25';
 
 export const C = { mode: 'ask', plan: null, busy: false, offer: null };
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -66,25 +67,83 @@ export function ask(q, files = []) {
   if (/(guide|how does (this|it) work|where do i start|what'?s next|next step|walk me through|show me how|^ help $| help me )/.test(t)) {
     window.__os.openWin('guide');
     const b = S.briefs.find(x => x.ev === e?.id && x.state !== 'delivered'), rv = S.deliveries.find(d => d.ev === e?.id && d.state === 'review');
-    const nx = b ? ['Get the draft back', `The ${esc(b.type.toLowerCase())} brief is with RASA’s team.`, 'Deliver the draft (demo)'] : rv ? ['Approve the draft', `${esc(rv.title)} is waiting in Deliveries.`, null] : ['Brief RASA’s creative team', 'Say what you need, for example a teaser video.', 'Make a teaser video for the launch'];
-    say(`I opened the <b>Demo guide</b>: the whole loop in ten steps.<br>Next on ${esc(e?.name || 'this event')}: <b>${nx[0]}</b>. ${nx[1]}${nx[2] ? `<div class="ca"><button class="btn sm" data-q="${esc(nx[2])}">${esc(nx[2])}</button></div>` : `<div class="ca"><button class="btn sm" data-open="deliveries">Open Deliveries</button></div>`}`);
+    const nx = b ? ['Get the draft back', `The ${esc(b.type.toLowerCase())} brief is with RASA’s team.`, 'Deliver the draft'] : rv ? ['Approve the draft', `${esc(rv.title)} is waiting in Deliveries.`, null] : ['Brief RASA’s creative team', 'Say what you need, for example a teaser video.', 'Make a teaser video for the launch'];
+    say(`I opened the <b>Guide</b>: the whole loop in ten steps.<br>Next on ${esc(e?.name || 'this event')}: <b>${nx[0]}</b>. ${nx[1]}${nx[2] ? `<div class="ca"><button class="btn sm" data-q="${esc(nx[2])}">${esc(nx[2])}</button></div>` : `<div class="ca"><button class="btn sm" data-open="deliveries">Open Deliveries</button></div>`}`);
     return done();
+  }
+  // questions are answered from the data, never turned into a plan
+  const isQ = /^\s*(what|which|who|how|when|where|is|are|do|does|did|can|could|any|anything|should)\b/i.test(q) || /\?\s*$/.test(q);
+  // what's ready (to post, to use): the approved pieces
+  if ((/\b(assets?|pieces|cuts|creative)\b/.test(t) || /\bready to (post|go|use|share|run)\b|\bcan (i|we) post\b|\bwhat('?s| is) ready\b/.test(t)) && /\b(ready|approved|have|got|which|what)\b/.test(t) && !has(t, 'make', 'create', 'brief')) {
+    const x = evMatch(t) || e, ok = S.deliveries.filter(a => a.ev === x.id && a.state === 'approved'), rv = S.deliveries.filter(a => a.ev === x.id && a.state === 'review'), sch = S.posts.filter(p => p.ev === x.id && p.state === 'scheduled').length;
+    say(`${by('promoter')}${ok.length ? `${ok.length} piece${ok.length === 1 ? '' : 's'} ready for ${esc(x.name)}:<ul>${ok.slice(0, 5).map(a => `<li>${esc(a.title)}${a.kind && !a.title.toLowerCase().includes(a.kind.toLowerCase()) ? ` <small>${esc(a.kind)}</small>` : ''}</li>`).join('')}</ul>` : `Nothing approved yet for ${esc(x.name)}.`}${rv.length ? ` ${rv.length} more ${rv.length === 1 ? 'is' : 'are'} waiting for your review.` : ''} Each one comes cut for Stories, the feed and YouTube.${sch ? ` ${sch} post${sch === 1 ? ' is' : 's are'} already scheduled.` : ''}<div class="ca"><button class="btn sm" data-open="assets">Open Assets</button>${ok.length ? `<button class="btn sm" data-q="Post the ${esc((ok[0].kind || 'asset').toLowerCase())} tomorrow">Post one tomorrow</button>` : ''}</div>`);
+    return done();
+  }
+  // who's on it: the people in the event's workspace, the client's side, and the crew
+  if (/\bwho('?s| is| are)?\b/.test(t) && /\b(team|working on|on it|running|in charge|contact|lead|producer|on the)\b/.test(t)) {
+    const x = evMatch(t) || e, wid = WORKSPACES.some(w => w.id === x.client) ? x.client : 'hq', ppl = S.team.filter(u => u.ws.includes(wid)), rasa = ppl.filter(u => u.role !== 'client'), cl = ppl.filter(u => u.role === 'client');
+    const crew = ['producer', 'promoter', 'social', 'ads'].map(id => AGENTS.find(a => a.id === id)?.name).filter(Boolean);
+    say(`${by('conductor')}On <b>${esc(x.name)}</b>:<ul><li>RASA: ${rasa.map(u => `<b>${esc(u.name)}</b> <small>${esc(u.title.split(',')[0])}</small>`).join(', ')}</li>${cl.length ? `<li>${esc(WORKSPACES.find(w => w.id === wid)?.name || 'Client')}: ${cl.map(u => `<b>${esc(u.name)}</b> <small>${esc(u.title.split(',')[0])}</small>`).join(', ')}</li>` : ''}<li>The crew: ${crew.map(esc).join(', ')}, with Ophelia on guests in Tabulah</li></ul><div class="ca"><button class="btn sm" data-open="team">Open Team</button></div>`);
+    return done();
+  }
+  // the weather: what Scout found for that event, and the plan if it matters
+  if (/\b(weather|rain|forecast|storm|heatwave|wind)\b/.test(t) && !/\b(make|draft|write)\b.*\bplan\b/.test(t)) {
+    const x = evMatch(t) || e, w = NEWS.find(n => n.ev === x.id && /weather/i.test(n.tag));
+    say(`${by('scout')}${w ? `<b>${esc(w.title)}.</b> ${esc(w.why)}<div class="ca"><button class="btn sm" data-q="${esc(w.q)}">Make the rain plan</button><button class="btn sm" data-open="news">Open News</button></div>` : `Nothing in the forecast touches ${esc(x.name)} right now. Scout checks it every morning and flags anything that would change the night.<div class="ca"><button class="btn sm" data-open="news">Open News</button></div>`}`);
+    return done();
+  }
+  // money: what an event makes
+  if (/\b(margin|profit|p&l|make on|making on|earn|net)\b/.test(t)) {
+    const x = evMatch(t) || e, p = pnl(x), top = [...p.cost].sort((a, b) => b[1] - a[1])[0];
+    say(`${by('producer')}<b>${esc(x.name)}</b>, ${p.own ? 'a RASA original' : 'a client event'}:<ul><li>Revenue, expected: <b>${money(p.R)}</b></li><li>Costs, planned: ${money(p.Cp)}, ${money(p.cost.reduce((a, c) => a + c[2], 0))} spent so far</li><li>Margin: <b>${p.R ? Math.round(p.M / p.R * 100) : 0}%</b> (${money(p.M)})</li></ul>The biggest line is ${esc(top[0])} at ${money(top[1])}. <span class="smp">Sample data</span><div class="ca"><button class="btn sm" data-open="finance">Open Finance</button><button class="btn sm" data-open="budget">Open Budget</button></div>`);
+    return done();
+  }
+  // sponsors: who to chase this week
+  if (/\bsponsor/.test(t) && /\b(chase|follow|next|who|which|priorit|focus|close|call)\b/.test(t)) {
+    const open = mine(spons()).filter(s => s.st > 0 && s.st < 4).sort((a, b) => b.val * ODDS[b.st] - a.val * ODDS[a.st]).slice(0, 3);
+    if (!open.length) { say(`${by('promoter')}No open sponsor deals right now.<div class="ca"><button class="btn sm" data-open="sponsors">Open Sponsors</button></div>`); return done(); }
+    const s0 = open[0];
+    say(`${by('promoter')}Chase these this week, biggest likely value first:<ul>${open.map(s => `<li><b>${esc(s.brand)}</b>, ${esc(s.tier.toLowerCase())} for ${esc(ev(s.ev)?.name.split(':')[0] || '')}: ${money(s.val)}, at ${esc(SSTAGES[s.st])}. <small>${esc(s.next)}</small></li>`).join('')}</ul>${esc(s0.brand)} first: it’s the closest to signing.<div class="ca"><button class="btn sm" data-q="Draft a follow-up to ${esc(s0.brand)}">Draft a follow-up to ${esc(s0.brand)}</button><button class="btn sm" data-open="sponsors">Open Sponsors</button></div>`);
+    return done();
+  }
+  { const m = q.match(/^draft (?:a )?follow.?up (?:email )?to ([a-z][\w' -]+?)[.!]*$/i), s = m && spons().find(x => x.brand.toLowerCase() === m[1].trim().toLowerCase());
+    if (s) { const x = ev(s.ev) || e;
+      return plan('promoter', `Here’s the follow-up to ${s.brand}. It goes out only after you approve it.`, [
+        ['read', 'Read the thread and the deck', `${SSTAGES[s.st]} · ${s.next}`], ['write', 'Draft the email', `${s.tier} for ${x.name}, ${money(s.val)}: the date, what they get, and one clear next step`], ['send', `Send it to ${s.brand}`, 'From your address, after you approve'],
+      ], () => { propose({ cls: 'send', ev: x.id, agent: 'promoter', title: `Follow-up to ${s.brand}`, payload: [['To', `${s.brand} partnerships`], ['About', `${s.tier}, ${x.name}`], ['Value', money(s.val)], ['Ask', 'A 20-minute call this week to lock the activation']], exp: 'in 2 days' }); receipt('Promoter', 'write', `Drafted a follow-up to ${s.brand}`, x.id); return ['needs', 'sponsors']; }); } }
+  // moving an event: what moves with it, and the parts that need a yes from someone outside
+  if (/\b(move|push|reschedule|postpone|delay|bring forward|shift)\b/.test(t) && (evMatch(t) || /\b(the (launch|event|night|preview|show))\b/.test(t)) && /\b(week|weeks|day|days|month|earlier|later|forward|back|to (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/.test(t)) {
+    const x = evMatch(t) || e, num_ = { a: 1, one: 1, two: 2, three: 3, four: 4 }, mw = t.match(/\b(a|one|two|three|four|\d+)\s+(week|day|month)s?\b/);
+    const n = mw ? (num_[mw[1]] || +mw[1]) : 1, unit = mw ? mw[2] : 'week', days = n * (unit === 'week' ? 7 : unit === 'month' ? 30 : 1) * (/\b(earlier|forward|sooner|up)\b/.test(t) ? -1 : 1);
+    const nd = new Date(x.date + 'T12:00'); nd.setDate(nd.getDate() + days); const to = nd.toISOString().slice(0, 10), fmt = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const v = VENUES.find(z => z.id === x.venue), tl = (x.talent || []).map(id => TALENT.find(z => z.id === id)?.name).filter(Boolean), ps = S.posts.filter(p => p.ev === x.id && p.state === 'scheduled'), cs = S.campaigns.filter(c => c.ev === x.id && c.state === 'live');
+    return plan('producer', `Moving ${x.name} from ${fmt(x.date)} to ${fmt(to)}. The venue and the talent have to say yes first, so those wait for you; the rest moves with it.`, [
+      ['read', `Check ${v?.name || 'the venue'} on ${fmt(to)}`, 'Hold calendar and the load-in window'],
+      ['send', `Ask ${v?.name || 'the venue'} to move the hold`, `${fmt(x.date)} → ${fmt(to)}, same terms`],
+      ...(tl.length ? [['send', tl.length > 1 ? `Tell the teams of ${tl.join(' and ')}` : `Tell ${tl[0]}’s team`, 'New date, same set and fee']] : []),
+      ['write', `Move ${ps.length} scheduled post${ps.length === 1 ? '' : 's'} and ${cs.length} ad flight${cs.length === 1 ? '' : 's'}`, `Everything shifts ${Math.abs(days)} days ${days > 0 ? 'later' : 'earlier'}`],
+      ['write', 'Shift the deadlines on the Work board', 'Run of show sign-off, rider, permits'],
+    ], () => { propose({ cls: 'send', ev: x.id, agent: 'producer', title: `Move the ${v?.name || 'venue'} hold to ${fmt(to)}`, payload: [['To', v?.name || 'The venue'], ['Change', `${fmt(x.date)} → ${fmt(to)}`], ['Then', `${x.name} moves on every window once they confirm`]], exp: 'in 2 days' });
+      if (tl.length) propose({ cls: 'send', ev: x.id, agent: 'producer', title: `New date for ${tl.join(' and ')}`, payload: [['To', tl.join(', ') + ' management'], ['Change', `${fmt(x.date)} → ${fmt(to)}`], ['Same', 'Set length and fee']], exp: 'in 2 days' });
+      ps.forEach(p => { const d = new Date(p.at); d.setDate(d.getDate() + days); p.at = d.toISOString().slice(0, 16); });
+      receipt('Producer', 'write', `Started moving ${x.name} to ${fmt(to)}: venue and talent asked, ${ps.length} post${ps.length === 1 ? "" : "s"} shifted`, x.id); return ['needs', 'calendar']; },
+      `Done. ${ps.length} post${ps.length === 1 ? '' : 's'} moved; the venue${tl.length ? ' and talent' : ''} request${tl.length ? 's are' : ' is'} waiting in <b>Needs you</b>. ${esc(x.name)} shows the new date everywhere once ${esc(v?.name || 'the venue')} confirms.<div class="ca"><button class="btn sm" data-act="tray">Open Needs you</button></div>`);
   }
   // demo: play RASA's side for the latest brief
   if (has(t, 'deliver', 'draft back', 'play rasa', 'rasa’s delivery', "rasa's delivery")) {
     const b = S.briefs.find(x => x.ev === e?.id && x.state !== 'delivered');
     if (!b) { say('No brief is waiting on RASA’s team for this event. Brief one first, for example: “Make a teaser video for the launch”.'); return done(); }
     A['b-deliver']({ dataset: { id: b.id } });
-    say(`${by('promoter')}Demo: RASA’s team delivered the ${esc(b.type.toLowerCase())}. In the live product they do this; you get a notification. It’s in <b>Deliveries</b> to approve or send back.<div class="ca"><button class="btn sm" data-open="deliveries">Open Deliveries</button></div>`);
+    say(`${by('promoter')}RASA’s team delivered the ${esc(b.type.toLowerCase())} (played here, so you can see their side; normally you get a notification when it lands). It’s in <b>Deliveries</b> to approve or send back.<div class="ca"><button class="btn sm" data-open="deliveries">Open Deliveries</button></div>`);
     return done();
   }
   // making creative: never generated here, always briefed to RASA's team
   if (has(t, 'make', 'create', 'design', 'generate', 'edit', 'shoot', 'film', 'cut ') && has(t, 'video', 'reel', 'poster', 'key art', 'creative', 'graphic', 'photo', 'website', ' site', 'content', 'thumbnail', 'story', 'stories', 'carousel', 'aftermovie', 'teaser')) {
     const type = has(t, 'site', 'website') ? 'Event site' : has(t, 'poster', 'key art', 'graphic') ? 'Key art' : has(t, 'story', 'stories') ? 'Story set' : has(t, 'carousel') ? 'Carousel' : has(t, 'photo', 'shoot') ? 'Photo and video crew' : 'Reel or video';
     return plan('promoter', `RASA’s creative team makes that. I’ll write the brief and send it to them; you approve what comes back.`, [
-      ['write', 'Write the brief', `${type} for ${e.name}: “${q}”`], ['write', 'Send it to RASA’s creative team', 'First draft in 3 working days'], ['read', 'Track it in Deliveries', 'You approve or ask for changes there. In the demo, say “deliver the draft” to play RASA’s side'],
+      ['write', 'Write the brief', `${type} for ${e.name}: “${q}”`], ['write', 'Send it to RASA’s creative team', 'First draft in 3 working days'], ['read', 'Track it in Deliveries', 'You approve or ask for changes there. Say “deliver the draft” to see RASA’s side'],
     ], () => { S.briefs.unshift({ id: nid('b'), ev: e.id, type, what: q, state: 'with' }); receipt('Promoter', 'write', `Briefed RASA’s creative team: ${type} for ${e.name}`, e.id); return ['creative', 'deliveries']; },
-      `Done. The brief is with RASA’s creative team, and the first draft lands in <b>Deliveries</b> in about 3 working days. In the demo, say “deliver the draft” to play their side.<div class="ca"><button class="btn sm" data-q="Deliver the draft">Deliver the draft</button><button class="btn sm" data-open="creative">Open the Creative desk</button></div>`);
+      `Done. The brief is with RASA’s creative team, and the first draft lands in <b>Deliveries</b> in about 3 working days. To see their side now, say “deliver the draft”.<div class="ca"><button class="btn sm" data-q="Deliver the draft">Deliver the draft</button><button class="btn sm" data-open="creative">Open the Creative desk</button></div>`);
   }
   // guests, tickets and guest messaging belong to Tabulah
   if (has(t, 'ticket price', 'presale', 'pre-sale', 'guest list', 'text blast', 'sms', 'email blast', 'newsletter', 'invite', 'rsvp', 'refund', 'waitlist', 'loyalty', 'check-in', 'check in')) {
@@ -125,7 +184,7 @@ export function ask(q, files = []) {
       ps = S.posts.filter(p => p.ev === x.id && p.state === 'scheduled'), nd = mine(S.needs).filter(n => n.ev === x.id && (!n.state || n.state === 'open')), o = x.outcome, cs = S.campaigns.filter(c => c.ev === x.id && c.state === 'live');
     const when = x.stage === 'done' ? 'wrapped' : x.stage === 'live' ? 'live tonight' : d > 0 ? `${d} day${d === 1 ? '' : 's'} out` : 'today';
     const pace = o && o.target ? Math.round(o.now / o.target * 100) : null;
-    const next = nd.length ? `${nd.length} thing${nd.length === 1 ? '' : 's'} need${nd.length === 1 ? 's' : ''} you first` : rv.length ? `${rv[0].title} is waiting for your review` : !ps.length && ok.length ? 'nothing is scheduled yet: I can post an approved piece' : 'nothing is blocked';
+    const next = nd.length ? `${nd.length === 1 ? 'one thing needs' : nd.length + ' things need'} you first: ${nd.slice(0, 3).map(n => n.title.replace(/\.$/, '')).join('; ')}${nd.length > 3 ? '; and more' : ''}` : rv.length ? `${rv[0].title} is waiting for your review` : !ps.length && ok.length ? 'nothing is scheduled yet: I can post an approved piece' : 'nothing is blocked';
     say(`${by('producer')}<b>${esc(x.name)}</b>, ${esc(x.city || '')}: ${when}, in the ${esc(x.stage)} stage.<ul>${o ? `<li>${esc(o.label)}: ${o.now ? `<b>${num(o.now)}</b> of ${num(o.target)}${pace != null && x.stage !== 'done' ? ` (${pace}%)` : ''}` : `goal ${num(o.target)}, counted from the first invites`}</li>` : ''}${x.budget ? `<li>Budget: ${x.spent ? `${money(x.spent)} of ${money(x.budget)} spent` : `${money(x.budget)}, nothing spent yet`}</li>` : ''}<li>${ok.length} asset${ok.length === 1 ? '' : 's'} ready${rv.length ? `, ${rv.length} in review` : ''}; ${ps.length} post${ps.length === 1 ? '' : 's'} scheduled${cs.length ? `; ${cs.length} ad${cs.length === 1 ? '' : 's'} live` : ''}</li></ul>Next: ${esc(next)}.<div class="ca">${nd.length ? '<button class="btn sm" data-act="tray">Open Needs you</button>' : ''}${x.id !== e?.id ? `<button class="btn sm" data-ev="${x.id}">Open the event</button>` : '<button class="btn sm" data-open="event">Open the event</button>'}</div>`);
     if (nd.length) C.offer = 'What needs me?'; return done();
   }
@@ -135,12 +194,6 @@ export function ask(q, files = []) {
     if (!cs.length) { say(`${by('ads')}No ads are live for ${esc(x.name)}.<div class="ca"><button class="btn sm" data-open="ads">Open Ads</button></div>`); return done(); }
     const sp = cs.reduce((n, c) => n + c.spent, 0), bu = cs.reduce((n, c) => n + c.budget, 0), b = cs[0], w = cs[cs.length - 1];
     say(`${by('ads')}${cs.length} ad${cs.length === 1 ? '' : 's'} live for ${esc(x.name)}: ${money(sp)} of ${money(bu)} spent.<ul>${cs.slice(0, 4).map(c => `<li>${esc(c.name)}: <b>$${c.cpa}</b> per result, ${money(c.spent)} of ${money(c.budget)}</li>`).join('')}</ul>${cs.length > 1 ? `${esc(b.name)} is the most efficient; ${esc(w.name)} costs ${Math.round(w.cpa / b.cpa * 10) / 10}× as much per result.` : ''}<div class="ca"><button class="btn sm" data-q="Raise the best ad by $3K">Raise the best by $3K</button>${cs.length > 1 ? '<button class="btn sm" data-q="Pause the worst ad">Pause the worst</button>' : ''}<button class="btn sm" data-open="ads">Open Ads</button></div>`);
-    return done();
-  }
-  // what's ready to use: approved pieces and their cuts
-  if (/\b(assets?|pieces|cuts|creative)\b/.test(t) && /\b(ready|approved|have|got|which|what)\b/.test(t) && !has(t, 'make', 'create', 'brief')) {
-    const x = evMatch(t) || e, ok = S.deliveries.filter(a => a.ev === x.id && a.state === 'approved'), rv = S.deliveries.filter(a => a.ev === x.id && a.state === 'review');
-    say(`${by('promoter')}${ok.length ? `${ok.length} piece${ok.length === 1 ? '' : 's'} ready for ${esc(x.name)}:<ul>${ok.slice(0, 5).map(a => `<li>${esc(a.title)}${a.kind && !a.title.toLowerCase().includes(a.kind.toLowerCase()) ? ` <small>${esc(a.kind)}</small>` : ''}</li>`).join('')}</ul>` : `Nothing approved yet for ${esc(x.name)}.`}${rv.length ? ` ${rv.length} more ${rv.length === 1 ? 'is' : 'are'} waiting for your review.` : ''} Each one comes cut for Stories, the feed and YouTube.<div class="ca"><button class="btn sm" data-open="assets">Open Assets</button>${ok.length ? `<button class="btn sm" data-q="Post the ${esc((ok[0].kind || 'asset').toLowerCase())} tomorrow">Post one tomorrow</button>` : ''}</div>`);
     return done();
   }
   // ask
@@ -163,10 +216,10 @@ function followUp(n) {
     ['write', 'Update the run of show', 'Doors 30 minutes earlier; the outdoor finale moves to the main hall'], ['spend', 'Book the rain tent', '$8.4K from the contingency line, held until Dec 18'],
     ['write', 'Hand the guest message to Ophelia', 'She sends “the walk is covered, bring a coat” from Tabulah, where the guest list lives'],
   ], () => { propose({ cls: 'spend', ev: x.id, agent: 'producer', title: 'Book the rain tent for ' + short, payload: [['What', 'Clear-span tent, plaza, Dec 19–21'], ['From', 'Contingency line'], ['Why', 'Heavy rain on all three nights']], cost: 8400, exp: 'Dec 18' }); receipt('Producer', 'write', `Rain plan for ${short}: walk under cover, doors 30 minutes earlier`, x.id); return ['run', 'needs']; });
-  if (n.id === 'nw2') return plan('producer', `At 10 pm, ${short} loses its last 30 minutes: the headline set runs 9:45 to 10:30. Moving the night up half an hour keeps it whole.`, [
-    ['read', 'Check the run of show', 'Headline set 9:45 to 10:30 pm; amplified sound after 10 would be cut'], ['write', 'Move the reveal and the set 30 minutes earlier', 'Reveal 7:30 pm, headline set 9:15 to 10:00 pm'],
+  if (n.id === 'nw2') return plan('producer', `At 10 pm, ${short} loses its last 30 minutes: the headline set runs 9:30 to 10:30. Moving the night up half an hour keeps it whole.`, [
+    ['read', 'Check the run of show', 'Headline set 9:30 to 10:30 pm; amplified sound after 10 would be cut'], ['write', 'Move the reveal and the set 30 minutes earlier', 'Reveal 7:30 pm, headline set 9:00 to 10:00 pm'],
     ['send', 'Send the new set time to the artist’s team', 'Same length, earlier start'],
-  ], () => { propose({ cls: 'send', ev: x.id, agent: 'producer', title: 'New set time for the headline act', payload: [['To', 'The artist’s management'], ['Change', '9:45 → 9:15 pm, same 45 minutes'], ['Why', 'Santa Monica may move the sound limit to 10 pm']], exp: 'in 3 days' }); receipt('Producer', 'write', `Moved ${short}’s reveal and headline set 30 minutes earlier`, x.id); return ['run', 'needs']; });
+  ], () => { propose({ cls: 'send', ev: x.id, agent: 'producer', title: 'New set time for the headline act', payload: [['To', 'The artist’s management'], ['Change', '9:30 → 9:00 pm, same 60 minutes'], ['Why', 'Santa Monica may move the sound limit to 10 pm']], exp: 'in 3 days' }); receipt('Producer', 'write', `Moved ${short}’s reveal and headline set 30 minutes earlier`, x.id); return ['run', 'needs']; });
   if (n.id === 'nw3') { const cs = S.campaigns.filter(c => /lookalike|alumni|last nights/i.test(c.name) && c.state === 'live');
     say(`${by('ads')}${cs.length} live campaign${cs.length === 1 ? '' : 's'} lean on lookalike audiences:<ul>${cs.map(c => `<li>${esc(c.name)}: $${c.cpa} per result, ${money(c.budget - c.spent)} left</li>`).join('')}</ul>From January those audiences get narrower, so expect cost per result to climb. My suggestion: move a third of each budget to interest and retargeting audiences now, while there’s still time to compare. Nothing changes until you approve it.<div class="ca"><button class="btn sm" data-open="ads">Open Ads</button></div>`);
     return done(); }

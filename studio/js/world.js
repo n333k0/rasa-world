@@ -107,7 +107,7 @@ export const VENUE_DOCS = [
 
 // Talent and vendors: offers, call sheets and payouts.
 export const OFFERS = [
-  { id: 'of1', acct: 'sora', ev: 'e1', what: 'Headline set, 60 min', fee: 35000, deposit: .5, date: 'Feb 26, 2027 · 8:20 pm', state: 'sent', terms: 'Rider covered up to $2K · 2 guest-list spots · travel not needed' },
+  { id: 'of1', acct: 'sora', ev: 'e1', what: 'Headline set, 60 min', fee: 35000, deposit: .5, date: 'Feb 26, 2027 · 9:30 pm', state: 'sent', terms: 'Rider covered up to $2K · 2 guest-list spots · travel not needed' },
   { id: 'of2', acct: 'sora', ev: 'e6', what: 'Thrill City 2026 closing set', fee: 30000, deposit: .5, date: 'Oct 24, 2026', state: 'paid', terms: 'Settled Oct 31' },
   { id: 'of3', acct: 'sora', ev: null, what: 'MONUMENTS: Paris, sunset set (hold)', fee: 40000, deposit: .5, date: 'Sep 18, 2027', state: 'hold', terms: 'Soft hold, no fee until confirmed' },
   { id: 'of4', acct: 'novaav', ev: 'e1', what: 'Sound, light and LED, pier', fee: 86000, deposit: .3, date: 'Feb 26, 2027', state: 'accepted', terms: 'Load-in 10 am to 4 pm · strike by 2 am' },
@@ -129,7 +129,7 @@ export const GUEST = {
 // Audit trail: every sign-in, preview, approval and change, with who did it.
 export const AUDIT = [
   ['10:12 am', 'Jordan Reyes', 'RASA HQ', 'Uploaded run of show v3 to Rivian R2 Launch Night'],
-  ['9:58 am', 'Neeko', 'RASA HQ', 'Previewed the Aston Martin portal (read-only)'],
+  ['9:58 am', 'Ahmad', 'RASA HQ', 'Previewed the Aston Martin portal (read-only)'],
   ['9:42 am', 'Producer agent', 'RASA HQ', 'Requested a first-option hold at Santa Monica Pier'],
   ['Yesterday', 'Clara Weiss', 'Aston Martin', 'Approved the Vantage reveal sequence v2'],
   ['Yesterday', 'Tessa Hale', 'Halo & Co.', 'Changed white-label domain to live.haloandco.com'],

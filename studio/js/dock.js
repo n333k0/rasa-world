@@ -1,15 +1,15 @@
 // The agent panel: always one tap away on the right (⌘J), it squeezes the page instead of covering it on wide screens
 // and goes full screen on phones. It keeps chats as sessions per person and account, starts a new one whenever you
 // ask from a page, takes files and photos, and listens like Claude: tap the mic once, see your voice as a wave, tap ✓.
-import { S, save } from './store.js?v=24';
-import { conduct } from './agent.js?v=24';
-import { crew, createDraft, draftCard } from './crew.js?v=24';
-import { AGENTS } from './data.js?v=24';
-import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=24';
-import { $, $$, esc, ic, toast, compBody } from './ui.js?v=24';
-import { A, refresh } from './bus.js?v=24';
-import { say as voiceSay, hush, speechLang } from './speak.js?v=24';
-import { openTalk, talking, plain } from './talk.js?v=24';
+import { S, save } from './store.js?v=25';
+import { conduct } from './agent.js?v=25';
+import { crew, createDraft, draftCard } from './crew.js?v=25';
+import { AGENTS } from './data.js?v=25';
+import { acct, acctId, kind, isHQ, viewer } from './accounts.js?v=25';
+import { $, $$, esc, ic, toast, compBody } from './ui.js?v=25';
+import { A, refresh } from './bus.js?v=25';
+import { say as voiceSay, hush, speechLang } from './speak.js?v=25';
+import { openTalk, talking, plain } from './talk.js?v=25';
 
 const dock = $('#dock'), thread = $('#thread'), dform = $('#cmdForm'), hist = $('#dkHist'), scrim = $('#scrim');
 dform.innerHTML = compBody('Ask, or tell the crew what to make…', '<span class="ctx" id="dkCtx"></span>');
@@ -253,7 +253,7 @@ async function listen(f) {
     if (self.MediaRecorder) try { rec = new MediaRecorder(stream); rec.ondataavailable = e => e.data.size && chunks.push(e.data); rec.start(); } catch (e) { rec = null; } // last resort: a voice note
     const hint = () => say_(gotWords ? 'Tap ✓ to send' : 'Listening… say it your way, then tap ✓');
     hint();
-    try { stt = await import('./stt.js?v=24'); } catch (e) { stt = null; return; }
+    try { stt = await import('./stt.js?v=25'); } catch (e) { stt = null; return; }
     stt.load(p => { if (live && !gotWords) p < 1 ? say_(`Listening… getting voice ready, one time only (${Math.round(p * 100)}%)`) : hint(); }).catch(() => {});
     // words while you talk: every couple of seconds, read back what was said so far
     tick = setInterval(async () => {

@@ -1,16 +1,16 @@
 // The creator's toolkit: who Studio serves and why, the tools each kind of account gets
 // (brain dump, budget builder, ROI, production map, sponsor portal, venue spaces, availability),
 // keyboard jumps, and the spotlight tour that walks a new person round the real screen.
-import { S, save, ev, nextId, log } from './store.js?v=24';
-import { reg, ROUTES } from './routes.js?v=24';
-import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=24';
-import { VENUES, TALENT } from './data.js?v=24';
-import { CALENDAR, WIDGETS } from './world.js?v=24';
-import { SCENES } from './scenes.js?v=24';
-import { parseBrief } from './agent.js?v=24';
-import { A, act, refresh, hooks } from './bus.js?v=24';
-import { card, stat } from './parts.js?v=24';
-import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, sheetAt, eatTap, $, $$ } from './ui.js?v=24';
+import { S, save, ev, nextId, log } from './store.js?v=25';
+import { reg, ROUTES } from './routes.js?v=25';
+import { ACCOUNTS, USERS, KINDS, NAV, DEMO, acct, acctId, kind, isHQ, trail, nameOf, viewer, scoped, previewing, canWrite } from './accounts.js?v=25';
+import { VENUES, TALENT } from './data.js?v=25';
+import { CALENDAR, WIDGETS } from './world.js?v=25';
+import { SCENES } from './scenes.js?v=25';
+import { parseBrief } from './agent.js?v=25';
+import { A, act, refresh, hooks } from './bus.js?v=25';
+import { card, stat } from './parts.js?v=25';
+import { esc, ic, money, num, pct, day, head, chip, bar, toast, sents, sheetAt, eatTap, $, $$ } from './ui.js?v=25';
 
 const K = () => (S.kit = S.kit || { budget: { guests: 300, city: 'Los Angeles', type: 'launch', nights: 1, level: 'signature' }, roi: { spend: 40000, guests: 2000, optin: 0.45, conv: 0.04, value: 180, reach: 900000 }, dump: '', prod: {}, avail: {} });
 const first = () => (viewer()?.name || '').split(' ')[0];
@@ -259,7 +259,7 @@ addEventListener('keydown', e => {
 
 /* ================================================================== The tour: the shared guided tour (tour.js), from Tour at the top,
    the account menu, Settings or search. It opens once per visit, after the welcome closes. */
-import { startTour, offerTour } from './tour.js?v=24';
+import { startTour, offerTour } from './tour.js?v=25';
 const visible = sel => $$(sel).find(n => { const r = n.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(n).visibility !== 'hidden'; });
 act('spot', () => startTour());
 act('spot-play', () => startTour());
@@ -269,7 +269,7 @@ offerTour(1400);
 { let was = !!S.session; addEventListener('hashchange', () => { const now = !!S.session; if (now && !was) offerTour(1200); was = now; }); }
 
 /* ================================================================== Search: a palette that jumps anywhere (like Remoto AIOS). Ask is the crew; search is places. */
-import { myApprovals, mine } from './accounts.js?v=24';
+import { myApprovals, mine } from './accounts.js?v=25';
 const box = (id, cls) => { let n = $('#' + id); if (!n) { n = document.createElement('div'); n.id = id; n.className = cls; document.body.appendChild(n); } return n; };
 function commands() {
   const k = kind(), off = (S.cfg.off || {})[k] || [], out = [];
@@ -331,8 +331,8 @@ function notes() {
   // the other kinds of notification, so the demo shows them all: deliveries, posts, milestones, alerts, deadlines, reports
   const SX = k === 'hq' ? [['sx-dl', 'eye', 'Delivered for review', 'Ana Ruiz sent Launch teaser reel v2 · Rivian R2 Launch Night', '#/assets/e1', '12 min'], ['sx-sp', 'alert', 'Spend alert', 'Ads reached 69% of this month’s cap: $41.2K of $60K', '#/insights', '1 h'],
       ['sx-sl', 'ticket', 'Sales milestone', 'Pier Play passed 3,400 tickets: 68% of the goal', '#/tabulah', '2 h'], ['sx-ag', 'crew', 'Agent finished', 'The Promoter briefed the story set for Pier Play to the motion team', '#/crew', '2 h'],
-      ['sx-nw', 'globe', 'News', 'Heavy rain forecast for the Bay Area, Dec 19–21. Nights of Wonder is indoors', '#/live', '3 h'], ['sx-dd', 'clock', 'Deadline', 'Run of show sign-off for Rivian R2 Launch Night is due Jan 12', '#/production', '5 h'],
-      ['sx-so', 'hand', 'Sponsor', 'Veuve Clicquot moved to Proposal for Pier Play: $120K', '#/partners', 'Yesterday'], ['sx-rp', 'chart', 'Report ready', 'The Thrill City 2026 recap is ready to send', '#/insights', 'Mon']]
+      ['sx-nw', 'globe', 'News', 'Heavy rain forecast for the Bay Area, Dec 19–21. Producer drafted a rain plan for the outdoor walk', '#/live', '3 h'], ['sx-dd', 'clock', 'Deadline', 'Run of show sign-off for Rivian R2 Launch Night is due Jan 12', '#/production', '5 h'],
+      ['sx-so', 'hand', 'Sponsor', 'Liquid Death moved to Proposal for Pier Play: $25K', '#/partners', 'Yesterday'], ['sx-rp', 'chart', 'Report ready', 'The Thrill City 2026 recap is ready to send', '#/insights', 'Mon']]
     : ['brand', 'agency'].includes(k) ? [['sx-dl', 'eye', 'From your RASA team', 'A new version is ready for your review', '#/review', '20 min'], ['sx-po', 'spark', 'Post went live', 'Save the date is out on Instagram: 20,100 people reached', '#/assets', '2 h'],
       ['sx-gu', 'users', 'Guests', '112 invite requests since yesterday’s invitation', '#/guests', '3 h'], ['sx-dd', 'clock', 'Reminder', 'Your sign-off on the run of show is due in 5 days', '#/approvals', 'Yesterday'], ['sx-rp', 'chart', 'Report ready', 'Your weekly results are in', '#/reports', 'Mon']] : [];
   SX.forEach(([id, i, t, s2, href, when]) => out.push({ id, i, t, s: s2, href, when }));

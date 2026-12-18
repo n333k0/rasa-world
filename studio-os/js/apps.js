@@ -1,11 +1,11 @@
 // More windows: Assets (every approved piece and its cuts), Events, the Work board, Team, Reports, Playbooks,
 // Audience, Timeline and Usage. Brought over from Founder OS and Remoto OS, worked out from the same state as the rest,
 // so a change in one window shows in all of them. Sample numbers are labelled “Sample data”.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, sample, toast, act, render, avatar, appOn } from './core.js?v=14';
-import { CH, AGENTS, TEAM, im } from './data.js?v=14';
-import { KINDS, D, propose } from './kinds.js?v=14';
-import { funnelOf } from './more.js?v=14';
-import { cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts } from '../../studio/js/adapt.js?v=24';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, sample, toast, act, render, avatar, appOn } from './core.js?v=15';
+import { CH, AGENTS, TEAM, im } from './data.js?v=15';
+import { KINDS, D, propose } from './kinds.js?v=15';
+import { funnelOf } from './more.js?v=15';
+import { cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts } from '../../studio/js/adapt.js?v=25';
 
 const open = (k, l) => `<button class="lnk" data-open="${k}">${esc(l)} ${ic('right')}</button>`;
 const empty = t => `<p class="empty">${esc(t)}</p>`;
@@ -108,7 +108,7 @@ function team() {
   const ps = people(), open_ = id => (S.tasks || []).filter(t => t.who === id && t.st < 3).length;
   return `<div class="sts">${stat(ps.filter(u => u.role !== 'client').length, 'RASA team')}${stat(ps.filter(u => u.role === 'client').length, 'client seats')}${stat(AGENTS.length, 'AI agents')}</div>
   <h4>People</h4><div class="tm">${ps.map(u => `<div class="tmc">${avatar(u)}<span class="tx"><b>${esc(u.name)}</b><small>${esc(u.title || '')}</small><small>${u.role === 'owner' ? 'Owner' : u.role === 'client' ? 'Client' : u.role === 'admin' ? 'Admin' : 'RASA team'} · ${u.ws.length} workspace${u.ws.length === 1 ? '' : 's'}${open_(u.id) ? ` · ${open_(u.id)} open tasks` : ''}</small></span></div>`).join('')}</div>
-  <h4>AI crew</h4><div class="tm">${AGENTS.map(a => `<div class="tmc"><span class="av avh agi">${ic(a.icon)}</span><span class="tx"><b>${esc(a.name)}</b><small>${esc(a.does)}</small><small>${esc(a.every)} · last ran ${esc(a.last)}</small></span>${chip({ suggest: 'Suggests', draft: 'Drafts', approve: 'Asks first', auto: 'Runs alone' }[S.agents[a.id]] || S.agents[a.id], S.agents[a.id] === 'auto' ? 'good' : 'sky')}</div>`).join('')}</div>
+  <h4>AI crew</h4><div class="tm crew">${AGENTS.map(a => `<div class="tmc"><span class="av avh agi">${ic(a.icon)}</span><span class="tx"><b>${esc(a.name)}</b><small>${esc(a.does)}</small><small>${esc(a.every)} · last ran ${esc(a.last)}</small></span>${chip({ suggest: 'Suggests', draft: 'Drafts', approve: 'Asks first', auto: 'Runs alone' }[S.agents[a.id]] || S.agents[a.id], S.agents[a.id] === 'auto' ? 'good' : 'sky')}</div>`).join('')}</div>
   <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-act="tm-invite">${ic('users')}Invite someone</button>${open('agents', 'What each agent may do')}${open('tasks', 'Work board')}</div>`;
 }
 
@@ -124,7 +124,7 @@ function reports() {
   ${r ? `<div class="rpt"><small class="muted">${sel.stage === 'done' ? 'Recap' : 'Weekly report'} · ${esc(sel.name)} · ${day(sel.date)}, ${esc(sel.city || '')}</small>
   <div class="sts">${o ? stat(num(o.now) + '<small> / ' + num(o.target) + '</small>', o.label) : ''}${stat(num(r.reach), 'reach from posts')}${stat(money(r.spend), 'ad spend')}${stat(num(r.conv), 'results from ads')}</div>
   <div class="line"><span>Approved pieces</span><b>${r.assets}</b></div><div class="line"><span>Posts</span><b>${r.posts}</b></div><div class="line"><span>Site visits</span><b>${num(r.f.steps[0][1])}</b></div><div class="line"><span>${r.f.ticketed ? 'Tickets' : 'RSVPs'}</span><b>${num(r.f.steps[3][1])}</b></div>
-  <p class="sm">${sel.stage === 'done' ? `${esc(short(sel))} wrapped with ${o ? num(o.now) + ' ' + esc(o.label.toLowerCase()) : 'its goal met'}. The recap carousel and aftermovie are approved and ready to post.` : `${esc(short(sel))} is ${STAGE[sel.stage]?.toLowerCase()}, ${daysTo(sel.date)} days out. ${o && o.target ? Math.round(o.now / o.target * 100) + '% of the goal so far.' : ''}`}</p></div>
+  <p class="sm">${sel.stage === 'done' ? `${esc(short(sel))} wrapped with ${o ? num(o.now) + ' ' + esc(o.label.toLowerCase()) : 'its goal met'}. The recap carousel and aftermovie are approved and ready to post.` : `${esc(short(sel))} is in the ${STAGE[sel.stage]?.toLowerCase() || sel.stage} stage, ${daysTo(sel.date)} days out. ${o && o.target ? Math.round(o.now / o.target * 100) + '% of the goal so far.' : ''}`}</p></div>
   <div class="row wrap"><button class="btn sm pri" data-act="rp-send" data-id="${sel.id}">${ic('arrow')}Send to the client</button><button class="btn sm" data-act="rp-dl" data-id="${sel.id}">${ic('down')}Download</button>${open('dashboard', 'Dashboard')}</div>` : empty('Pick an event.')}`;
 }
 act('rp-send', el => { const e = ev(el.dataset.id); if (!e) return; propose({ cls: 'send', ev: e.id, agent: 'producer', title: `Send the ${e.stage === 'done' ? 'recap' : 'weekly report'} for ${short(e)}`, payload: [['To', 'The client team, by email'], ['What', `${e.stage === 'done' ? 'Recap' : 'Weekly report'}: numbers, posts, ad results`], ['From', 'RASA Studio']], link: e.id, exp: 'in 1 day' });
@@ -169,11 +169,12 @@ function audience() {
 /* ================================================================== Timeline: every event on one line (the roadmap) */
 function timeline() {
   const list = evs().filter(e => e.stage !== 'done').sort((a, b) => a.date.localeCompare(b.date)), t0 = Date.parse('2026-12-01'), t1 = Date.parse('2027-10-01'), span = t1 - t0;
-  const x = iso => Math.max(0, Math.min(100, (Date.parse(iso) - t0) / span * 100)), months = Array.from({ length: 10 }, (_, i) => new Date(2026, 11 + i, 1));
+  // the track keeps the right 16% free for the show-day date, so nothing runs off the edge
+  const x = iso => Math.max(0, Math.min(100, (Date.parse(iso) - t0) / span * 100)) * .84, months = Array.from({ length: 10 }, (_, i) => new Date(2026, 11 + i, 1));
   const today = x('2026-12-16');
   return `<p class="muted sm">Every event in motion, from planning to show day. Tap one to open it.</p>
   <div class="tl"><div class="tlm">${months.map(m => `<span style="left:${x(m.toISOString())}%">${m.toLocaleDateString('en-US', { month: 'short' })}</span>`).join('')}</div>
-  ${list.map(e => { const start = new Date(Date.parse(e.date) - 70 * 864e5).toISOString(), a = x(start), b = x(e.date); return `<button class="tlr" data-ev="${e.id}"><small>${esc(short(e))}</small><span class="tlb" style="left:${a}%;width:${Math.max(2, b - a)}%;--c:${e.health === 'warn' ? '#ffb86b' : e.stage === 'live' ? '#7ee2a8' : '#a99bff'}"><i></i></span><em style="left:${b}%">${day(e.date)}</em></button>`; }).join('')}
+  ${list.map(e => { const start = new Date(Date.parse(e.date) - 70 * 864e5).toISOString(), a = x(start), b = x(e.date); return `<button class="tlr" data-ev="${e.id}"><small>${esc(e.name)}</small><span class="tlb" style="left:${a}%;width:${Math.max(2, b - a)}%;--c:${e.health === 'warn' ? '#ffb86b' : e.stage === 'live' ? '#7ee2a8' : '#a99bff'}"><i></i></span><em style="left:${b}%">${day(e.date)}</em></button>`; }).join('')}
   <i class="tln" style="left:${today}%"><b>Today</b></i></div>
   <div class="row wrap">${open('calendar', 'Calendar')}${open('events', 'All events')}</div>`;
 }
@@ -183,7 +184,7 @@ function usage() {
   const runs = AGENTS.map((a, i) => { const n = 40 + ((i * 37) % 90) + S.receipts.filter(r => r.who === a.name).length, tok = n * (a.id === 'brain' || a.id === 'producer' ? 5200 : 2100); return { a, n, tok, cost: tok / 1e6 * (a.id === 'social' || a.id === 'ads' || a.id === 'scout' ? 1 : 6) }; });
   const total = runs.reduce((s, r) => s + r.cost, 0), cap = 400;
   return `<div class="row wrap"><p class="muted sm fl">What the AI crew used this month, by agent. Staff only.</p>${sample()}</div>
-  <div class="sts">${stat(money(total), 'this month')}${stat(num(runs.reduce((s, r) => s + r.n, 0)), 'runs')}${stat(num(Math.round(runs.reduce((s, r) => s + r.tok, 0) / 1000)) + 'K', 'tokens')}</div>
+  <div class="sts">${stat(money(total), 'this month')}${stat(num(runs.reduce((s, r) => s + r.n, 0)), 'runs')}${(t => stat(t >= 1e6 ? (t / 1e6).toFixed(1) + 'M' : num(Math.round(t / 1000)) + 'K', 'tokens'))(runs.reduce((s, r) => s + r.tok, 0))}</div>
   <div class="line"><span>Monthly AI limit</span><b>${money(total)} of ${money(cap)}</b></div>${bar(total / cap)}
   <h4>By agent</h4>${runs.sort((a, b) => b.cost - a.cost).map(r => `<div class="line"><span>${esc(r.a.name)} <small class="muted">· ${num(r.n)} runs</small></span><b>$${r.cost.toFixed(2)}</b></div>${bar(r.cost / runs[0].cost)}`).join('')}
   <div class="row wrap" style="margin-top:12px">${open('settings', 'Models and limits in Settings')}</div>`;
@@ -206,14 +207,14 @@ Object.assign(KINDS, {
    milestones, news, agents that finished, deadlines, sponsors, reports. Each one opens where it happened. */
 const NOTES = [
   ['delivery', 'eye', 'Delivery', 'Ana Ruiz delivered Launch teaser reel v2 for your review', 'e1', 'data-open="deliveries"', '12 min'],
-  ['mention', 'msg', 'Mention', 'Sam Okafor: “@Neeko can we move the carousel to Friday, 5 pm?”', 'e1', 'data-open="social"', '34 min'],
+  ['mention', 'msg', 'Mention', 'Sam Okafor: “@Ahmad can we move the carousel to Friday, 5 pm?”', 'e1', 'data-open="social"', '34 min'],
   ['spend', 'alert', 'Spend alert', 'Ads reached 69% of this month’s cap: $41.2K of $60K', null, 'data-open="ads"', '1 h'],
-  ['sales', 'ticket', 'Sales milestone', 'Pier Play passed 3,400 tickets: 68% of the goal, 14 weeks out', 'e2', 'data-open="sales"', '2 h'],
-  ['agent', 'crew', 'Agent finished', 'Social drafted 3 replies to comments. They wait for you in Needs you', 'e1', 'data-act="tray-needs"', '2 h'],
-  ['news', 'globe', 'News', 'Scout: heavy rain forecast for the Bay Area, Dec 19–21. Nights of Wonder is indoors, nothing to change', 'e5', 'data-open="news"', '3 h'],
+  ['sales', 'ticket', 'Sales milestone', 'Pier Play passed 3,400 tickets: 68% of the goal, 25 weeks out', 'e2', 'data-open="sales"', '2 h'],
+  ['agent', 'crew', 'Agent finished', 'Social drafted a reply to Motor Trend on LinkedIn. It waits for you in Needs you', 'e1', 'data-act="tray-needs"', '2 h'],
+  ['news', 'globe', 'News', 'Scout: heavy rain forecast for the Bay Area, Dec 19–21. Producer drafted a rain plan for the outdoor walk', 'e5', 'data-open="news"', '3 h'],
   ['client', 'users', 'Client comment', 'Marcus Lee (Rivian) on Key art: “Can the R2 sit higher in frame?”', 'e1', 'data-open="assets"', '4 h'],
   ['deadline', 'clock', 'Deadline', 'Run of show sign-off for Rivian R2 Launch Night is due Jan 12', 'e1', 'data-open="run"', '5 h'],
-  ['sponsor', 'star', 'Sponsor', 'Veuve Clicquot moved to Proposal for Pier Play: $120K', 'e2', 'data-open="sponsors"', 'Yesterday'],
+  ['sponsor', 'star', 'Sponsor', 'Liquid Death moved to Proposal for Pier Play: $25K', 'e2', 'data-open="sponsors"', 'Yesterday'],
   ['guests', 'ticket', 'From Tabulah', 'Ophelia: 112 invite requests since yesterday’s Vantage invitation', 'e4', 'data-open="sales"', 'Yesterday'],
   ['budget', 'cash', 'Budget', 'Delta One Lounge Night production is 12% over its line. Producer suggests a smaller stage', 'e3', 'data-open="budget"', 'Yesterday'],
   ['report', 'file', 'Report ready', 'The Thrill City 2026 recap is ready to send to the client', 'e6', 'data-open="reports"', 'Mon'],

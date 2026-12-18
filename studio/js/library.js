@@ -1,14 +1,14 @@
 // Assets: every piece RASA's team made for an event, approved or in review, in every size it comes in.
 // The same layer as Studio OS's Assets window (shared cuts and sample pieces in adapt.js): post it, download it,
 // ask for another cut, or ask RASA for a new piece. Approving still happens in Creative review.
-import { S, save } from './store.js?v=24';
-import { reg } from './routes.js?v=24';
-import { kind, scoped, trail, me } from './accounts.js?v=24';
-import { act, form, refresh } from './bus.js?v=24';
-import { card } from './parts.js?v=24';
-import { pickedEv, evPick, demoTag } from './docs.js?v=24';
-import { esc, ic, head, chip, toast, day, num } from './ui.js?v=24';
-import { piecesFor, postsFor, cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts } from './adapt.js?v=24';
+import { S, save } from './store.js?v=25';
+import { reg } from './routes.js?v=25';
+import { kind, scoped, trail, me } from './accounts.js?v=25';
+import { act, form, refresh } from './bus.js?v=25';
+import { card } from './parts.js?v=25';
+import { pickedEv, evPick, demoTag } from './docs.js?v=25';
+import { esc, ic, head, chip, toast, day, num } from './ui.js?v=25';
+import { piecesFor, postsFor, cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts } from './adapt.js?v=25';
 
 const ST = { waiting: 'review', changes: 'changes', approved: 'approved' }, BACK = { review: 'waiting', changes: 'changes', approved: 'approved' };
 const CHN = { ig: 'Instagram', tt: 'TikTok', li: 'LinkedIn', x: 'X', yt: 'YouTube' };
@@ -45,7 +45,7 @@ const library = {
       <div class="tabs">${[['ready', `Ready to use · ${n('ready')}`], ['review', `In review · ${n('review')}`], ['all', `All · ${n('all')}`]].map(([k, l]) => `<button type="button" class="${tab === k ? 'on' : ''}" data-act="lib-tab" data-k="${k}">${l}</button>`).join('')}</div></div>
     ${types.length > 1 ? `<div class="row wrap rv" style="--i:2;gap:6px;margin-top:10px">${[['all', 'Every type'], ...types.map(t => [t, TYPE_NAMES[t]])].map(([k, l]) => `<button type="button" class="chip${type === k ? ' good' : ''}" data-act="lib-type" data-k="${k}">${esc(l)}</button>`).join('')}</div>` : ''}
     <div class="grid g3 libg" style="margin-top:14px">${shown.map((x, i) => `<a class="card pad0 rv libc" style="--i:${i + 2}" href="#/assets/${x.ev}/${x.id}"><div class="libi"><img src="${x.img}" alt="" loading="lazy">${stateChip(x)}</div>
-      <div style="padding:12px 14px 14px"><b>${esc(x.name)}</b><small>${esc(kindOf(x))} · v${x.v}${e ? '' : ' · ' + esc(S.events.find(v => v.id === x.ev)?.name.split(':')[0] || '')}</small><small>${ic('grid')}${cutsOf({ kind: kindOf(x), extra: x.extra }).length} cuts${(S.posts || []).filter(q => q.asset === x.id).length ? ` · in ${(S.posts || []).filter(q => q.asset === x.id).length} posts` : ''}</small></div></a>`).join('') || card('Assets', `<p class="muted" style="margin:0">${tab === 'ready' ? 'Nothing approved yet. Approve a piece in Creative review, or ask RASA for one.' : 'Nothing here.'}</p>`)}</div>
+      <div style="padding:12px 14px 14px"><b>${esc(x.name)}</b><small>${esc(kindOf(x))} · v${x.v}${e ? '' : ' · ' + esc(S.events.find(v => v.id === x.ev)?.name.split(':')[0] || '')}</small><small>${ic('grid')}${cutsOf({ kind: kindOf(x), extra: x.extra }).length} cuts${(S.posts || []).filter(q => q.asset === x.id).length ? (n => ` · in ${n} post${n === 1 ? '' : 's'}`)((S.posts || []).filter(q => q.asset === x.id).length) : ''}</small></div></a>`).join('') || card('Assets', `<p class="muted" style="margin:0">${tab === 'ready' ? 'Nothing approved yet. Approve a piece in Creative review, or ask RASA for one.' : 'Nothing here.'}</p>`)}</div>
     <div style="margin-top:14px">${card(`This week on your channels ${demoTag()}`, posts.length ? posts.map(q => { const x = S.assets.find(y => y.id === q.asset); return `<div class="li"><img class="th" src="${x?.img || ''}" alt="" loading="lazy"><div class="tx"><b style="white-space:normal">${esc(q.caption)}</b><small>${q.ch.map(c => CHN[c] || c).join(', ')} · ${esc(day(q.at.slice(0, 10)))}${x ? ' · ' + esc(x.name) : ''}</small></div>${q.state === 'posted' ? chip(q.reach ? num(q.reach) + ' reach' : 'Posted', 'good') : chip('Scheduled')}</div>`; }).join('') : '<p class="muted" style="margin:0">No posts this week.</p>', '', 3)}</div>`;
   },
 };

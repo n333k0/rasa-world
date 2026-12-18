@@ -4,13 +4,13 @@
 // The creative itself is made by RASA's team, not generated here: Studio takes the brief, then publishes, runs and tracks.
 // So Studio reads the few Tabulah numbers a producer plans around, links out for the rest, and hands work over:
 // an event made here is published to Tabulah as a listing, and an event started in Tabulah arrives here to be produced.
-import { S, save, ev, nextId, log } from './store.js?v=24';
-import { ROUTES, reg } from './routes.js?v=24';
-import { kind, acctId, scoped, trail, canWrite } from './accounts.js?v=24';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, toast } from './ui.js?v=24';
-import { card, stat, setupPanel } from './parts.js?v=24';
-import { act, form, refresh, wait, hooks } from './bus.js?v=24';
-import { sheet, closeSheet, demoTag, evPick, pickedEv } from './docs.js?v=24';
+import { S, save, ev, nextId, log } from './store.js?v=25';
+import { ROUTES, reg } from './routes.js?v=25';
+import { kind, acctId, scoped, trail, canWrite } from './accounts.js?v=25';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, toast } from './ui.js?v=25';
+import { card, stat, setupPanel } from './parts.js?v=25';
+import { act, form, refresh, wait, hooks } from './bus.js?v=25';
+import { sheet, closeSheet, demoTag, evPick, pickedEv } from './docs.js?v=25';
 
 export const TAB = 'https://n333k0.github.io/rasa-world/final/pages/tabulah.html';
 const out = (label, cls = 'btn sm') => `<a class="${cls}" href="${TAB}" target="_blank" rel="noopener">${label}</a>`;
@@ -48,7 +48,7 @@ act('tab-produce', el => {
 /* ------------------------------------------------------------------ Promote: what Tabulah does not make */
 const PARTS = [['site', 'Event site', 'globe'], ['ads', 'Ads', 'spark'], ['content', 'Content', 'camera']];
 const ST = { brief: ['With the RASA team', 'warn'], review: ['In review', 'sky'], approved: ['Approved', 'good'], live: ['Live', 'good'] };
-const seed = () => ({ e2: { site: 'live', ads: 'review', content: 'brief' }, e1: { site: 'review' }, o1: { site: 'live', ads: 'approved', content: 'review' }, e3: { site: 'brief' } });
+const seed = () => ({ e2: { site: 'live', ads: 'review', content: 'brief' }, e1: { site: 'review', ads: 'live', content: 'approved' }, o1: { site: 'live', ads: 'approved', content: 'review' }, e3: { site: 'brief' } });
 const promo = id => { S.promo = S.promo || seed(); return (S.promo[id] = S.promo[id] || {}); };
 const spend = e => Math.max(1500, Math.round((e.budget || e.guests * 60) * .06 / 500) * 500);
 const state = (e, k) => { const p = promo(e.id); if (p[k] === 'review') { const a = S.assets.find(x => x.pm === e.id + ':' + k); if (a && a.state === 'approved') p[k] = 'approved'; } return p[k]; };
@@ -63,7 +63,7 @@ const adsPreview = e => `<div class="pm-ads"><div class="pm-ad story"><img src="
   <div class="pm-ad feed"><img src="${e.hero || e.img}" alt="" loading="lazy"><span>${esc(e.name)}</span><em>Feed 1:1</em></div>
   <div class="pm-ad text"><b>${esc(e.name)} | ${esc(e.city)}</b><small>${esc(day(e.date, true))}. ${pub(e) ? 'Official tickets, all-in prices.' : 'By invitation. Request yours.'}</small><em>Search</em></div></div>
   <p class="muted pm-note">${ic('cash')}<span>Suggested spend <b>${money(spend(e))}</b> over 14 days. Tracking links come from Tabulah, so sales land in its reports.</span></p>`;
-const POSTS = e => { const d = Math.max(0, daysTo(e.date)); return [[28, 'Announce', 'Instagram · TikTok'], [21, 'Line-up reveal', 'Instagram'], [14, 'Behind the build', 'TikTok'], [10, 'Press kit', 'Press'], [7, pub(e) ? 'Last tickets' : 'Final invitations', 'Email · Tabulah sends'], [1, 'Tomorrow', 'Stories']].map(([b, t, c]) => [d >= b ? `${b} days before` : 'Ready now', t, c]); };
+const POSTS = e => { const d = Math.max(0, daysTo(e.date)); return [[28, 'Announce', 'Instagram · TikTok'], [21, 'Line-up reveal', 'Instagram'], [14, 'Behind the build', 'TikTok'], [10, 'Press kit', 'Press'], [7, pub(e) ? 'Last tickets' : 'Final invitations', 'Email · Tabulah sends'], [1, 'Tomorrow', 'Stories']].map(([b, t, c]) => [d >= b ? `${b} day${b === 1 ? "" : "s"} before` : 'Ready now', t, c]); };
 const contentPreview = e => `<div class="pm-posts">${POSTS(e).map(([w, t, c]) => `<div class="li"><div class="tx"><b>${t}</b><small>${w}</small></div>${chip(c, /Tabulah/.test(c) ? 'sky' : '')}</div>`).join('')}</div>`;
 
 function actions(e, k, s) {

@@ -18,7 +18,7 @@ export const BRANDS = {
 
 export const EVENTS = [
   { id: 'e1', client: 'rivian', model: 'Elevate', talent: ['t1', 't2'], vendors: ['novaav'], name: 'Rivian R2 Launch Night', brand: 'rivian', stage: 'produce', date: '2027-02-26', city: 'Los Angeles', venue: 'v1', format: 'Launch', guests: 600, budget: 420000, spent: 188000, img: 'img/ev-rivian.webp', hero: 'img/hx-rivian.webp',
-    outcome: { label: 'Test drives booked', target: 1200, now: 0, unit: '' }, health: 'good', next: 'Run of show sign-off · Jan 12' },
+    outcome: { label: 'Test drives booked', target: 1200, now: 651, unit: '' }, health: 'good', next: 'Run of show sign-off · Jan 12' },
   { id: 'e2', client: 'hq', model: 'RASA original', sponsors: ['rivian', 'nomad'], agencyClients: ['nomad'], talent: ['t3'], vendors: ['novaav'], name: 'Pier Play: Summer Edition', brand: 'rasa', stage: 'invite', date: '2027-06-12', city: 'Santa Monica', venue: 'v1', format: 'Festival', guests: 5000, budget: 610000, spent: 142000, img: 'img/ev-pierplay.webp', hero: 'img/hx-pierplay.webp',
     outcome: { label: 'Tickets sold', target: 5000, now: 3410, unit: '' }, sold: 3410, returning: 0.41, health: 'good', next: 'Pre-sale wave 2 · Jan 8' },
   { id: 'e3', client: 'delta', model: 'Elevate', talent: ['t3'], name: 'Delta One Lounge Night', brand: 'delta', stage: 'plan', date: '2027-03-14', city: 'Miami', venue: 'v8', format: 'VIP event', guests: 250, budget: 180000, spent: 9000, img: 'img/ev-delta.webp', hero: 'img/hx-delta.webp',
@@ -139,7 +139,7 @@ export const APPROVALS = [
 ];
 
 export const RUN = {
-  e1: [['5:00 pm', 'Crew call and sound check', 'Production'], ['6:30 pm', 'Doors and arrival drinks', 'Guest flow'], ['7:15 pm', 'Test-drive lane opens', 'Partner'], ['8:00 pm', 'Reveal: R2 on the pier', 'Show'], ['8:20 pm', 'Sora Vale headline set', 'Talent'], ['10:30 pm', 'Last test drives', 'Partner'], ['11:30 pm', 'Close', 'Production']],
+  e1: [['5:00 pm', 'Crew call and sound check', 'Production'], ['6:30 pm', 'Doors and arrival drinks', 'Guest flow'], ['7:15 pm', 'Test-drive lane opens', 'Partner'], ['8:00 pm', 'Reveal: R2 on the pier', 'Show'], ['8:30 pm', 'Dinner on the deck, test drives continue', 'Guest flow'], ['9:30 pm', 'Sora Vale headline set, to 10:30', 'Talent'], ['10:30 pm', 'Last test drives', 'Partner'], ['11:00 pm', 'Close: amplified sound ends', 'Production']],
   e5: [['6:00 pm', 'Doors for VIP', 'Guest flow'], ['7:00 pm', 'General admission', 'Guest flow'], ['7:45 pm', 'Wonder walk, floor 1', 'Show'], ['8:30 pm', 'Aerial set: Halo Aerial Collective', 'Talent'], ['9:15 pm', 'Sky lounge opens', 'Hospitality'], ['10:30 pm', 'Finale and light show', 'Show'], ['11:30 pm', 'Close', 'Production']],
 };
 

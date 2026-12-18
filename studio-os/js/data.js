@@ -1,19 +1,19 @@
 // Studio OS sample data. Events, venues and talent come from Studio 1 so both versions tell the same story;
 // everything marketing (apps, posts, campaigns, deliveries, inbox) lives here. All of it is labelled sample data.
-export { EVENTS, VENUES, TALENT, RUN, TODAY } from '../../studio/js/data.js?v=24';
+export { EVENTS, VENUES, TALENT, RUN, TODAY } from '../../studio/js/data.js?v=25';
 
 // a Studio 1 image path, seen from this folder
 export const im = p => !p ? '' : p.startsWith('img/') ? '../studio/' + p : p;
 
 export const WORKSPACES = [
-  { id: 'hq', name: 'RASA World', sub: 'RASA HQ', img: '../studio/img/host.webp', client: null },
+  { id: 'hq', name: 'RASA World', sub: 'RASA HQ', img: '../studio/img/m-purple.webp', client: null },
   { id: 'rivian', name: 'Rivian', sub: 'Client · Elevate', img: '../studio/img/ev-rivian.webp', client: 'rivian' },
   { id: 'aston', name: 'Aston Martin', sub: 'Client · Manifest', img: '../studio/img/ev-aston.webp', client: 'aston' },
 ];
 
 // the team: who uses Studio and what each role may do. Clients see only their own workspace.
 export const TEAM = [
-  { id: 'neeko', name: 'Neeko', title: 'Founder, RASA', role: 'owner', ws: ['hq', 'rivian', 'aston'], img: '../studio/img/host.webp' },
+  { id: 'neeko', name: 'Ahmad Muhaisen', title: 'CEO and Co-founder, RASA', role: 'owner', ws: ['hq', 'rivian', 'aston'] },
   { id: 'jordan', name: 'Jordan Reyes', title: 'Executive producer, RASA', role: 'team', ws: ['hq', 'rivian', 'aston'] },
   { id: 'sam', name: 'Sam Okafor', title: 'Social and partnerships, RASA', role: 'team', ws: ['hq', 'rivian', 'aston'] },
   { id: 'lena', name: 'Lena Moreau', title: 'Finance, RASA', role: 'admin', ws: ['hq', 'rivian', 'aston'] },
@@ -87,7 +87,7 @@ export const DELIVERIES = [
 export const POSTS = [
   { id: 'p1', ev: 'e1', ch: ['ig', 'tt'], asset: 'd3', caption: 'Drive it before anyone else. Feb 26, Santa Monica Pier. Test drives open now.', at: '2026-12-17T18:00', state: 'scheduled' },
   { id: 'p2', ev: 'e1', ch: ['li'], asset: 'd2', caption: 'R2 Launch Night: 600 guests, one pier, the first test drives in LA.', at: '2026-12-19T09:00', state: 'scheduled' },
-  { id: 'p3', ev: 'e1', ch: ['ig'], asset: 'd2', caption: 'Save the date. February 26.', at: '2026-12-14T19:00', state: 'posted', reach: 48200 },
+  { id: 'p3', ev: 'e1', ch: ['ig'], asset: 'd2', caption: 'Rivian R2 Launch Night. Save the date: February 26.', at: '2026-12-14T19:00', state: 'posted', reach: 48200 },
   { id: 'p4', ev: 'e2', ch: ['ig', 'tt'], asset: 'd5', caption: 'Pier Play is back. Summer Edition, June 12–13. Presale Friday.', at: '2026-12-18T17:00', state: 'scheduled' },
   { id: 'p5', ev: 'e2', ch: ['tt'], asset: 'd5', caption: 'POV: 5,000 people and one Ferris wheel.', at: '2026-12-12T20:00', state: 'posted', reach: 212000 },
   { id: 'p6', ev: 'e5', ch: ['ig'], asset: 'd8', caption: 'Floor 1 tonight. Nights of Wonder runs until Dec 27.', at: '2026-12-16T17:30', state: 'posted', reach: 31400 },
@@ -152,11 +152,19 @@ export const DOCS = [
 ];
 
 export const BUDGET_SPLIT = [['Venue', .22], ['Production and AV', .3], ['Talent', .12], ['Food and bar', .14], ['Marketing', .1], ['Staff and security', .07], ['Contingency', .05]];
+// one set of budget lines for every window (Budget, Finance, the Conductor): planned and spent per line, adding up to the event's own totals
+export function budgetLines(e) {
+  if (!e?.budget) return [];
+  const w = BUDGET_SPLIT.map(([, s], i) => s * [1.2, .95, .7, 1.05, .8, 1.1, .3][i]), tw = w.reduce((a, x) => a + x, 0);
+  const L = BUDGET_SPLIT.map(([l, s], i) => [l, Math.round(e.budget * s), Math.round((e.spent || 0) * w[i] / tw)]);
+  L.forEach(x => { x[2] = Math.min(x[2], x[1]); }); const gap = (e.spent || 0) - L.reduce((a, x) => a + x[2], 0); if (gap > 0) { const r = L.find(x => x[1] - x[2] >= gap); if (r) r[2] += gap; }
+  return L;
+}
 
 // the news Scout reads (sample headlines for the demo). score: how much it could change an event, 0-100
 export const NEWS = [
   { id: 'nw1', ev: 'e5', tag: 'Weather', src: 'Weather service', t: '22 min ago', score: 92, title: 'Heavy rain forecast for the Bay Area, Dec 19–21', why: 'Nights of Wonder has an outdoor walk on all three nights. Rain plan and a guest message may be needed.', q: 'Make a rain plan for Nights of Wonder on Dec 19–21' },
-  { id: 'nw2', ev: 'e1', tag: 'Venue', src: 'Local news', t: '1 h ago', score: 84, title: 'Santa Monica to review late-night sound limits on the pier', why: 'R2 Launch Night’s run of show ends at 10:30 pm. A 10 pm limit would cut the last set.', q: 'What happens to R2 Launch Night if the pier sound limit moves to 10 pm?' },
+  { id: 'nw2', ev: 'e1', tag: 'Venue', src: 'Local news', t: '1 h ago', score: 84, title: 'Santa Monica to review late-night sound limits on the pier', why: 'R2 Launch Night’s headline set runs until 10:30 pm. A 10 pm limit would cut its last 30 minutes.', q: 'What happens to R2 Launch Night if the pier sound limit moves to 10 pm?' },
   { id: 'nw3', tag: 'Platform', src: 'Platform update', t: '3 h ago', score: 71, title: 'Meta narrows lookalike targeting for event ads from January', why: 'Three live campaigns use lookalikes (test drives, presale, last nights). Costs may rise.', q: 'Which of our campaigns use lookalikes, and what should we change before January?' },
   { id: 'nw4', ev: 'e4', tag: 'Competition', src: 'Trade press', t: '5 h ago', score: 62, title: 'A rival luxury marque books a Beverly Hills preview the same week', why: 'Same guest list profile as the Vantage Preview on Jan 29. RSVPs may split.', q: 'Should we move up the Vantage Preview invitations?' },
   { id: 'nw5', ev: 'e3', tag: 'City', src: 'Local news', t: 'Yesterday', score: 55, title: 'Miami Beach extends spring-break rules into mid-March', why: 'Delta One Lounge Night is March 14: permits, street closures and security may change.', q: 'Check the permits for Delta One Lounge Night against the spring-break rules' },

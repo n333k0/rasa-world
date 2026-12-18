@@ -1,12 +1,12 @@
 // Documents you can open and read, not just a button that says they exist: the brief, the plan and budget,
 // the contract, invoices, files, the guest list, the invitation, the RSVP page and the results.
 // They are drawn from the event's own data, so what you read matches the numbers on the page. Sample content says so.
-import { S, save, ev, nextId, clock } from './store.js?v=24';
-import { me, nameOf, isHQ, acctId, kind, trail, canWrite } from './accounts.js?v=24';
-import { VENUES } from './data.js?v=24';
-import { MODULES } from './world.js?v=24';
-import { A, act, form, refresh } from './bus.js?v=24';
-import { $, esc, ic, money, num, day, daysTo, chip, toast, sents } from './ui.js?v=24';
+import { S, save, ev, nextId, clock } from './store.js?v=25';
+import { me, nameOf, isHQ, acctId, kind, trail, canWrite } from './accounts.js?v=25';
+import { VENUES } from './data.js?v=25';
+import { MODULES } from './world.js?v=25';
+import { A, act, form, refresh } from './bus.js?v=25';
+import { $, esc, ic, money, num, day, daysTo, chip, toast, sents } from './ui.js?v=25';
 
 /* ------------------------------------------------------------------ the sheet: one overlay for every document */
 export const demoTag = (t = 'Demo content') => `<span class="dtag">${ic('spark')}${esc(t)}</span>`;
@@ -229,6 +229,6 @@ act('inv-open', el => { const x = S.invoices.find(i => i.id === el.dataset.id); 
 act('file', el => { if (el.dataset.id) fileDoc(el.dataset.id); else toast('Demo: in the live product this downloads the file, and the download is logged.'); });
 
 /* ------------------------------------------------------------------ which event a page is about: chosen once, kept across pages */
-export const pickedEv = (list, want) => { S.ui = S.ui || {}; const id = want && list.some(e => e.id === want) ? want : S.ui.ev; return list.find(e => e.id === id) || list[0]; };
+export const pickedEv = (list, want) => { S.ui = S.ui || {}; const id = want && list.some(e => e.id === want) ? want : S.ui.ev; return list.find(e => e.id === id) || list.find(e => e.id === 'e1') || list.find(e => e.stage !== 'done') || list[0]; }; // with nothing picked, the flagship launch (it has the most to show)
 export const evPick = (list, cur, route) => list.length < 2 ? '' : `<label class="evpick rv"><span class="mono muted">Event</span><select data-pick="${route}" aria-label="Choose the event">${list.map(e => `<option value="${e.id}" ${e.id === cur?.id ? 'selected' : ''}>${esc(e.name)} · ${esc(day(e.date))}</option>`).join('')}</select>${ic('down')}</label>`;
 document.addEventListener('change', e2 => { const s = e2.target.closest?.('select[data-pick]'); if (!s) return; S.ui = S.ui || {}; S.ui.ev = s.value; save(); const r = s.dataset.pick; if (r === '-') refresh(); else location.hash = '#/' + r + '/' + s.value; });

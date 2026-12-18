@@ -1,11 +1,11 @@
 // The demo guide: the whole story of an event in order, with where to click for each step.
 // It reads the demo event's real state, so the steps tick themselves off as you go.
-import { S } from './store.js?v=24';
-import { reg } from './routes.js?v=24';
-import { kind, isHQ, scoped, acct } from './accounts.js?v=24';
-import { FLOWS, flowBtn } from './parts.js?v=24';
-import { esc, ic, head, chip } from './ui.js?v=24';
-import { evPick, pickedEv } from './docs.js?v=24';
+import { S } from './store.js?v=25';
+import { reg } from './routes.js?v=25';
+import { kind, isHQ, scoped, acct } from './accounts.js?v=25';
+import { FLOWS, flowBtn } from './parts.js?v=25';
+import { esc, ic, head, chip } from './ui.js?v=25';
+import { evPick, pickedEv } from './docs.js?v=25';
 
 // the event the guide follows: the one you picked (here or on any page), else the first one still in motion
 const flowEvs = () => scoped().filter(e => e.flow != null);
@@ -45,8 +45,8 @@ function render() {
   const also = (hq ? [['Ask Studio, or talk', '⌘J opens the agent. Try “What’s next on Rivian?”', 'spark'], ['Preview as a client', 'See exactly what they see, read-only.', 'eye'], ['Brain dump', 'Talk through an idea; it becomes a brief.', 'mic']]
     : [['Ask Studio, or talk', '⌘J opens the agent. Try “What’s next?” or “Approve the plan”.', 'spark'], ['Venues and Talent', 'Search and score against your event.', 'pin'], ['Approvals', 'Every decision in one place, on the record.', 'check']])
     .map(([t, d, i]) => `<div class="li"><span class="rb">${ic(i)}</span><div class="tx"><b>${t}</b><small style="white-space:normal">${d}</small></div></div>`).join('');
-  return `${head('Demo guide', 'From brief to results,', 'step by step.', hq ? 'The whole story from RASA’s side. Each step ticks itself off as you do it.' : `The whole story of an event on ${acct().name}. Each step ticks itself off as you do it; RASA’s steps can be played from the event page.`)}
+  return `${head('Guide', 'From brief to results,', 'step by step.', hq ? 'The whole story from RASA’s side. Each step ticks itself off as you do it.' : `The whole story of an event on ${acct().name}. Each step ticks itself off as you do it; RASA’s steps can be played from the event page.`)}
   <div class="grid g3"><section class="card span2 rv" style="--i:1"><div class="ch"><h3>${e ? esc(e.name) : 'Your first event'}</h3><span class="fl"></span>${e ? chip(e.flow >= 9 ? 'Done' : `Step ${FLOWS.ev.cur[e.flow] + 1} of 8`, e.flow >= 9 ? 'good' : 'sky') : chip('Not started')}</div>${e ? `<div class="row wrap gdpick">${evPick(flowEvs(), e, '-')}<a class="chip" href="#/event/${e.id}/setup">${ic('pen')}Rename or edit</a><button class="chip" data-act="ev-del-ask" data-id="${e.id}">${ic('trash')}Delete</button></div>` : ''}<div class="gds">${rows}</div></section>
   <section class="card rv" style="--i:2"><div class="ch"><h3>Also worth showing</h3></div>${also}<p class="muted" style="font-size:12.5px;margin:12px 0 0">Hover any button to see what it does. Reset the sample data from your avatar menu to start the demo again.</p></section></div>`;
 }
-reg(['brand', 'agency', 'hq'], 'guide', { bg: 'img/bg-home.webp', crumb: () => 'Demo guide', render });
+reg(['brand', 'agency', 'hq'], 'guide', { bg: 'img/bg-home.webp', crumb: () => 'Guide', render });

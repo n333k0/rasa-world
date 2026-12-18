@@ -2,13 +2,13 @@
 // itself: create an event from a sentence (and change it as you talk), open a page, line up an approval, price an
 // event, find venues, read the page you are on, or file what you attached. Everything that spends money, signs or
 // reaches a guest still waits for a person's tap. Returns true when it handled the message.
-import { S, save, nextId, log } from './store.js?v=24';
-import { NAV, ACCOUNTS, kind, acct, acctId, isHQ, canWrite, scoped, myApprovals, trail } from './accounts.js?v=24';
-import { VENUES, AGENTS } from './data.js?v=24';
-import { parseBrief, status } from './agent.js?v=24';
-import { JOURNEY, journey } from './assist.js?v=24';
-import { $, $$, esc, ic, money, num, day } from './ui.js?v=24';
-import { A, wait } from './bus.js?v=24';
+import { S, save, nextId, log } from './store.js?v=25';
+import { NAV, ACCOUNTS, kind, acct, acctId, isHQ, canWrite, scoped, myApprovals, trail } from './accounts.js?v=25';
+import { VENUES, AGENTS } from './data.js?v=25';
+import { parseBrief, status, QUESTION } from './agent.js?v=25';
+import { JOURNEY, journey } from './assist.js?v=25';
+import { $, $$, esc, ic, money, num, day } from './ui.js?v=25';
+import { A, wait } from './bus.js?v=25';
 
 const has = (t, ...w) => w.some(x => t.includes(x));
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
@@ -41,7 +41,7 @@ function venuesFor(city, guests) {
   return (fit.length ? fit : inCity.length ? inCity : VENUES.filter(v => v.cap >= guests)).slice(0, 3);
 }
 async function priced(d) {
-  const { estimate } = await import('./kit.js?v=24');
+  const { estimate } = await import('./kit.js?v=25');
   return estimate({ type: d.type, guests: d.guests, city: CITIES.includes(d.city) ? d.city : 'Los Angeles', nights: 1, level: 'signature' });
 }
 function draftCard(d) {
@@ -61,7 +61,7 @@ const followUps = d => [[`Make it ${d.guests >= 300 ? 150 : 400} guests`, 'ask']
 async function startDraft(text, t, ui, chat) {
   const k = kind(), b = brief(text), type = typeOf(t, k);
   const forWho = k === 'brand' ? acct().name : k === 'agency' ? (ACCOUNTS[acct().clients?.[0]]?.name || acct().name) : k === 'organizer' ? acct().name.split(' ')[0] : (b.brand || 'RASA');
-  const d = { type, guests: b.guests, city: b.city, date: b.date, outcome: b.outcome || (S.cfg.types.find(x => x.id === type) || {}).outcome || 'You decide', name: `${b.brand || forWho} ${typeName(type).split(' or ')[0]}` };
+  const d = { type, guests: b.guests, city: b.city, date: b.date, outcome: b.outcome || (S.cfg.types.find(x => x.id === type) || {}).outcome || 'You decide', name: !b.brand && forWho === 'RASA' ? `${typeName(type).split(' or ')[0]} in ${b.city || 'LA'}` : `${b.brand || forWho} ${typeName(type).split(' or ')[0]}` };
   const n = text.match(/\b(?:called|named|call it|name it)\s+["“']?([^"”'.,!?]{2,40})/i); if (n) d.name = n[1].trim();
   d.picks = venuesFor(d.city, d.guests).map(v => v.id); d.venue = d.picks[0] || null;
   const e = await priced(d); d.low = e.low; d.high = e.high; d.total = e.total;
@@ -195,7 +195,7 @@ async function promoteJob(t, ui) {
   const team = isHQ() ? 'your creative team' : 'RASA’s creative team';
   ui.say(`On it. I’ll brief ${ks.length === 3 ? 'the site, the ads and the content' : ks.map(k => ({ site: 'the site', ads: 'the ads', content: 'the content' })[k]).join(' and ')} for ${esc(e.name)} to ${team}. They make it; nothing is published or spent until you approve.`, null, 'crew', false, by('promoter'));
   const card = ui.plan([...ks.map(k => ({ agent: 'promoter', label: L[k], detail: D[k] })), { agent: 'creative', label: `Send to ${team}`, detail: 'Design, film and edit are made by people' }]);
-  const { briefPromo, promoState } = await import('./tabulah.js?v=24');
+  const { briefPromo, promoState } = await import('./tabulah.js?v=25');
   for (let i = 0; i < ks.length; i++) { card.set(i, 'run'); await wait(520); card.set(i, 'ok', 'Written from the event'); }
   const sent = canWrite() ? briefPromo(e, ks) : [];
   card.set(ks.length, 'ok', canWrite() ? (sent.length ? 'Sent · draft in 2 working days' : 'Already in progress') : 'Preview: nothing sent'); card.done();
@@ -221,7 +221,7 @@ export async function crew(text, ui, ctx = {}) {
   if (CREATORS.includes(k) && has(t, ...PROMO_WORDS) && !has(t, 'how much', 'cost')) { await promoteJob(t, ui); return true; }
   if (CREATORS.includes(k) && has(t, ...TAB_WORDS) && !has(t, 'how are', 'how is', 'how did', 'how many')) { handOff(ui); return true; }
   const creating = CREATORS.includes(k) && has(t, ...EVENT_WORDS) && has(t, ...DO_WORDS) && !has(t, 'report', 'recap', 'how did', 'how are', 'how is', 'sales', 'campaign', 'invite my', 'drop', 'sponsor', 'partner', 'cost', 'how much', 'approv', 'start a new brief');
-  if (creating) { await startDraft(text, t, ui, chat); return true; }
+  if (creating && !(QUESTION.test(t.trim()) && !/\b(plan|create|build|throw|host|organi[sz]e)\b/.test(t))) { await startDraft(text, t, ui, chat); return true; }
   if (k !== 'guest' && has(t, 'how much', 'what would it cost', 'what does it cost', 'price', 'estimate') && (/\d/.test(t) || TYPE.some(([w]) => t.includes(w)))) { await budgetQ(text, t, ui); return true; }
   if (k !== 'guest' && k !== 'venue' && has(t, 'venue', 'space for', 'location for', 'where could', 'where can we') && (/\d/.test(t) || CITIES.some(c => t.includes(c.toLowerCase())))) { venueQ(text, ui); return true; }
   if (has(t, 'this page', 'this screen', 'summari', 'what am i looking at', "what's here", 'whats here', 'explain this', 'what is this')) { ui.say(pageSummary(), null, 'crew', false, by('analyst')); return true; }

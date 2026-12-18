@@ -1,8 +1,8 @@
 // Pieces shared by RASA HQ and every portal.
-import { S, save } from './store.js?v=24';
-import { USERS, me, trail } from './accounts.js?v=24';
-import { form, refresh } from './bus.js?v=24';
-import { esc, ic, chip, money, num, day } from './ui.js?v=24';
+import { S, save } from './store.js?v=25';
+import { USERS, me, trail } from './accounts.js?v=25';
+import { form, refresh } from './bus.js?v=25';
+import { esc, ic, chip, money, num, day } from './ui.js?v=25';
 
 export const card = (t, body, cls = '', i = 2, extra = '') => `<section class="card rv ${cls}" style="--i:${i}"><div class="ch"><h3>${t}</h3><span class="fl"></span>${extra}</div>${body}</section>`;
 export const stat = (v, l, d = '', up = false) => `<div class="card stat"><div class="v">${v}</div><div class="l">${l}</div>${d ? `<div class="d ${up ? 'up' : ''}">${d}</div>` : ''}</div>`;
@@ -16,12 +16,12 @@ export const thread = (t, backHref) => { const mine = w => w === me()?.name || B
 form('reply', (d, f) => { const t = S.threads.find(x => x.id === f.dataset.id), n = me()?.name || 'You'; t.msgs.push([n, d.m, 'Just now']); t.last = d.m; t.who = n; t.when = 'Just now'; t.unread = 0; trail(`Wrote in ${t.title}`); save(); refresh(); });
 
 /* ---------- shared across portals: the activity feed, the brief-to-deposit flow, and event setup */
-import { ev, clock, nextId } from './store.js?v=24';
-import { isHQ, acctId, nameOf, canWrite } from './accounts.js?v=24';
-import { MODULES, COVERS } from './world.js?v=24';
-import { act } from './bus.js?v=24';
-import { toast } from './ui.js?v=24';
-import './docs.js?v=24';
+import { ev, clock, nextId } from './store.js?v=25';
+import { isHQ, acctId, nameOf, canWrite } from './accounts.js?v=25';
+import { MODULES, COVERS } from './world.js?v=25';
+import { act } from './bus.js?v=25';
+import { toast } from './ui.js?v=25';
+import './docs.js?v=25';
 
 export const feed = (evId, text) => { S.feed.unshift({ ev: evId, t: clock(), who: me()?.name || 'RASA', org: nameOf(acctId()), text }); S.feed = S.feed.slice(0, 150); save(); };
 export const feedCard = (e, i = 6) => { const f = S.feed.filter(x => x.ev === e.id).slice(0, 6); return f.length ? `<div style="margin-top:14px">${card('Activity', f.map(x => `<div class="li"><div class="tx"><b style="white-space:normal">${esc(x.text)}</b><small>${esc(x.who)} · ${esc(x.org)} · ${esc(x.t)}</small></div></div>`).join(''), '', i, chip('Everyone on this event sees this', 'sky'))}</div>` : ''; };
@@ -105,7 +105,7 @@ export const setupPanel = e => { const mods = e.mods || MODULES.map(m => m[0]);
   if (!owns(e)) return card('Customize', '<p class="muted" style="margin:0">Only the event’s owner and RASA can change its setup.</p>');
   return `<div class="grid g3">${card('What this event uses', MODULES.map(([id, l, d]) => `<label class="row tg"><span><b>${l}</b><small>${d}</small></span><button type="button" class="sw ${mods.includes(id) ? 'on' : ''}" data-act="evm" data-id="${e.id}" data-m="${id}" aria-label="${l}"></button></label>`).join('') + '<p class="muted" style="font-size:12.5px;margin:12px 0 0">Switch something off and its tab disappears for everyone on this event. Nothing is deleted.</p>', 'span2', 2)}
     ${card('Name and details', `<form data-form="ev-name" data-id="${e.id}" class="stack evform"><label><small class="muted">Name</small><input class="inp" name="n" value="${esc(e.name)}" required></label><div class="row"><label class="fl"><small class="muted">Date</small><input class="inp" type="date" name="d" value="${esc(e.date || '')}"></label><label class="fl"><small class="muted">Guests</small><input class="inp" type="number" min="1" name="g" value="${e.guests || ''}"></label></div><label><small class="muted">City</small><input class="inp" name="c" value="${esc(e.city || '')}"></label><button class="btn sm pri" type="submit">${ic('check')}Save</button></form><p class="mono muted" style="margin:16px 0 8px">Cover</p><div class="covers">${COVERS.map(c => `<button type="button" class="${(e.hero || e.img) === c ? 'on' : ''}" data-act="ev-cover" data-id="${e.id}" data-v="${c}"><img src="${c}" alt="" loading="lazy"></button>`).join('')}</div>`, '', 3)}</div>
-    <div style="margin-top:14px">${card('Delete this event', `<div class="row wrap" style="gap:12px"><p class="muted fl" style="margin:0;min-width:220px">${esc('Removes it, with its files, creative, approvals and activity, for everyone on it.')}</p><button class="btn danger" data-act="ev-del-ask" data-id="${e.id}">${ic('trash')}Delete the event</button></div>`, '', 4)}</div>`; };
+    ${isHQ() || /^e\d{3,}$/.test(e.id) ? `<div style="margin-top:14px">${card('Delete this event', `<div class="row wrap" style="gap:12px"><p class="muted fl" style="margin:0;min-width:220px">${esc('Removes it, with its files, creative, approvals and activity, for everyone on it.')}</p><button class="btn danger" data-act="ev-del-ask" data-id="${e.id}">${ic('trash')}Delete the event</button></div>`, '', 4)}</div>` : ''}`; };
 act('evm', el => { const e = ev(el.dataset.id); if (!owns(e)) return; e.mods = e.mods || MODULES.map(m => m[0]); const m = el.dataset.m; e.mods = e.mods.includes(m) ? e.mods.filter(x => x !== m) : [...e.mods, m]; trail(`Changed the setup of ${e.name}`); save(); refresh(); });
 act('ev-cover', el => { const e = ev(el.dataset.id); if (!owns(e)) return; e.hero = e.img = el.dataset.v; save(); refresh(); });
 form('ev-name', (d, f) => { const e = ev(f.dataset.id); if (!owns(e) || !d.n.trim()) return; e.name = d.n.trim(); if (d.d) e.date = d.d; if (d.c) e.city = d.c.trim(); if (+d.g > 0) e.guests = +d.g; trail(`Edited ${e.name}`); save(); toast('Saved. Every page shows the new details.'); refresh(); });

@@ -1,11 +1,11 @@
 // Studio's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio OS, in tourkit.js. The cursor walks the real pages: it opens them from the sidebar, types into the
 // composers, approves, previews a client's portal and changes the look, exactly as you would.
-import { S, save } from './store.js?v=24';
-import { A, refresh } from './bus.js?v=24';
-import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=24';
-import { look, setLook } from './look.js?v=24';
-import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=24';
+import { S, save } from './store.js?v=25';
+import { A, refresh } from './bus.js?v=25';
+import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=25';
+import { look, setLook } from './look.js?v=25';
+import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=25';
 
 // who is signed in (not whose portal is being previewed)
 const hq = () => ACCOUNTS[USERS[S.session?.user]?.acct]?.kind === 'hq';
@@ -56,6 +56,7 @@ const STEPS = {
   /* ----- Ask, the agent */
   ask: { ch: 'Ask', sel: '#dock|.top .askbtn', t: 'Ask Studio, your agent', d: 'Ask opens beside the page, or press ⌘J. It keeps your chats, and it stops before anything costs money or reaches a guest.', go: () => openAsk() },
   askq: { ch: 'Ask', sel: '#dock', t: 'Ask a question', d: 'In your own words. Here: “What needs my approval?”. The answer lists each one, with a button to open it.', go: () => askIt('What needs my approval?') },
+  askmore: { ch: 'Ask', sel: '#dock', t: 'Dates, people and money', d: 'Ask when something is, who someone is, how sales and spend look, or the margin. Here: “Who is our contact at Aston Martin?”. Say “move the Rivian launch a week later” and the venue and talent requests wait for your yes.', go: () => askIt('Who is our contact at Aston Martin?') },
   create: { ch: 'Ask', sel: '#dock', t: 'Create an event in a sentence', d: 'Say what you want: “Plan a launch for 300 VIPs in LA this April”. The crew drafts it with a budget range, venues that fit and a date.', go: () => askIt('Plan a launch for 300 VIPs in LA this April') },
   created: { ch: 'Ask', sel: '#dock', t: 'Pick a venue, then create it', d: 'Tap a venue to choose it, then Create the event. It lands in Events at the Brief stage, ready for the team.',
     go: async () => { const v = last('#thread [data-act=ag-venue]'); if (v) await tap(v, 700); const c = last('#thread [data-act=ag-create]'); if (c) await tap(c, 1600); } },
@@ -111,7 +112,7 @@ const STEPS = {
   connections: { ch: 'Setup', only: hq, sel: '.view .card', t: 'Connections', d: 'Calendar, mail, CRM, Slack, payments, ads and the models. Only an admin connects them, here, never through the chat.', set: () => go('connections'), go: async () => { const c = $$('.view [data-act=connect]').find(x => vis(x)); if (c) await tap(c, 1300); } },
   voice: { ch: 'Setup', only: hq, sel: '[data-act=voice-test]', t: 'The voice', d: 'Pick the voice, the language you speak and whether answers are read out loud. It installs by itself when Studio opens, then it’s instant.', go: () => scrollTo_('.view [data-act=voice-test]') },
   platform: { ch: 'Setup', only: hq, sel: '.view .card', t: 'Who Studio serves', d: 'Every kind of client, why they use Studio, and a button to see their portal.', set: () => go('platform') },
-  guide: { ch: 'Setup', only: hq, sel: '.view .card', t: 'The Demo guide', d: 'From brief to results in order, each step with a button that does it. Open it any time from the sidebar.', set: () => go('guide') },
+  guide: { ch: 'Setup', only: hq, sel: '.view .card', t: 'The guide', d: 'From brief to results in order, each step with a button that does it. Open it any time from the sidebar.', set: () => go('guide') },
 
   /* ----- as the client sees it */
   preview: { ch: 'Clients', only: hq, sel: '#pv|.top .pvbtn|.mtop .pvbtn|.view .sh', t: 'Preview as a client', d: 'Preview as opens any client’s portal exactly as they see it, read-only. Here: Rivian.', set: () => go('home'), go: () => asClient('rivian') },
@@ -137,7 +138,7 @@ const PORTAL = {
 Object.assign(STEPS, PORTAL);
 
 /* ================================================================== what to watch */
-const ALL = ['crew', 'models', 'route', 'addmodel', 'ask', 'askq', 'create', 'created', 'chats', 'tools', 'composer', 'needs', 'approve', 'nudge',
+const ALL = ['crew', 'models', 'route', 'addmodel', 'ask', 'askq', 'askmore', 'create', 'created', 'chats', 'tools', 'composer', 'needs', 'approve', 'nudge',
   'home', 'nav', 'ws', 'search', 'notes', 'me', 'phome', 'pevents', 'papprovals', 'inbox',
   'pipeline', 'clients', 'events', 'event', 'evtabs', 'calendar', 'dump', 'budget', 'production', 'creative', 'assets', 'cuts', 'promote', 'network', 'partners', 'tabulah', 'live', 'insights', 'finance',
   'access', 'connections', 'voice', 'platform', 'preview', 'portal', 'papprove', 'preview2', 'guide', 'look', 'background', 'home2', 'end'];
@@ -154,7 +155,7 @@ export const TOURS = {
 export const HOW = {
   create: { name: 'Create an event', intro: 'Ask in one sentence, pick a venue, create it. Then open it in Events.', ids: ['ask', 'create', 'created', 'events', 'event', 'end'] },
   dumphow: { name: 'Turn an idea into a brief', intro: 'Brain dump: say it messy, get a structured brief. Then price it in the budget builder.', ids: ['dump', 'budget', 'end'] },
-  askhow: { name: 'Ask the agent anything', intro: 'Ask opens beside the page: type, talk or add a file.', ids: ['ask', 'askq', 'tools', 'chats', 'end'] },
+  askhow: { name: 'Ask the agent anything', intro: 'Ask opens beside the page: type, talk or add a file.', ids: ['ask', 'askq', 'askmore', 'tools', 'chats', 'end'] },
   approvehow: { name: 'Approve what’s waiting', intro: 'Today and the inbox: approve, decline or nudge.', ids: ['needs', 'approve', 'nudge', 'inbox', 'end'] },
   eventhow: { name: 'Find everything about an event', intro: 'Events, then one event: run of show, budget, team, guests and approvals.', ids: ['events', 'event', 'evtabs', 'end'] },
   promotehow: { name: 'Promote an event', intro: 'Brief the site, ads and content; RASA makes them; you approve.', ids: ['promote', 'creative', 'end'] },
@@ -181,4 +182,4 @@ setupTour({ key: 'rasa-studio', steps: STEPS, tours: TOURS, how: HOW, title: 'Me
   restore: b => { setLook({ theme: b.theme, bg: b.bg }); if ((S.session?.preview || null) !== b.pv) { preview(b.pv); save(); } refresh(); } });
 export const startTour = k => start(k);
 // opens once per visit, after the welcome (if it's showing) is closed
-export function offerTour(delay = 900) { setTimeout(() => { if (!S.session || touring() || $('#tour')?.innerHTML.trim()) return; offer(0); }, delay); }
+export function offerTour(delay = 900) { const t0 = Date.now(); setTimeout(() => { if (!S.session || touring() || $('#tour')?.innerHTML.trim()) return; offer(0, t0); }, delay); }

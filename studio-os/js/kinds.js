@@ -1,8 +1,8 @@
 // Window kinds. Each renders its body from state; buttons carry data-act and are handled below.
 // Rule kept everywhere: Studio briefs, publishes and tracks. The creative itself is made by RASA's team.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render, me, can, avatar, ws } from './core.js?v=14';
-import { FREE, LANGS, VOICES, vcfg, setVcfg, say as speakIt, prepare, natural } from '../../studio/js/speak.js?v=24';
-import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, WORKSPACES, ROLES, PERMS, NEWS, MODELS, JOBS } from './data.js?v=14';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, cls, sample, appOn, toast, act, render, me, can, avatar, ws } from './core.js?v=15';
+import { FREE, LANGS, VOICES, vcfg, setVcfg, say as speakIt, prepare, natural } from '../../studio/js/speak.js?v=25';
+import { im, VENUES, TALENT, RUN, APPS, CH, AGENTS, LEVELS, DOCS, BUDGET_SPLIT, budgetLines, WORKSPACES, ROLES, PERMS, NEWS, MODELS, JOBS } from './data.js?v=15';
 
 export const D = { newsAll: false, mAdd: false, stab: 'you', bview: 'list', doc: null, inv: { name: '', email: '', role: 'team' }, cap: '', asset: null, chans: ['ig'], when: 'Tomorrow 9:00 am', btype: 'Reel or video', bwhat: '', q: '', ans: null, reply: {}, chg: {}, inboxF: 'all', actF: 'all', appQ: '', adsAll: false };
 const opt = (v, l, on) => `<option value="${esc(v)}"${on ? ' selected' : ''}>${esc(l || v)}</option>`;
@@ -37,7 +37,7 @@ export const KINDS = {
   news: { t: 'News', i: 'globe', w: 520, h: 600, body: news },
   dashboard: { t: 'Dashboard', i: 'chart', w: 760, h: 620, body: dashboard },
   settings: { t: 'Settings', i: 'gear', w: 520, h: 680, body: settings },
-  guide: { t: 'Demo guide', i: 'play', w: 480, h: 620, body: guide },
+  guide: { t: 'Guide', i: 'play', w: 480, h: 620, body: guide },
 };
 
 /* ================================================================== Today */
@@ -232,7 +232,7 @@ function sales() {
 function budget() {
   const e = cur(); if (!e?.budget) return empty('No budget set for this event yet. Ask the Conductor to draft one.');
   return `<div class="line big"><span>${money(e.spent)} spent</span><b>of ${money(e.budget)}</b></div>${bar(e.spent / e.budget)}
-  <div class="bl">${BUDGET_SPLIT.map(([l, s], i) => { const plan = e.budget * s, sp = Math.min(plan, e.spent * s * (0.7 + (i % 3) * 0.2)); return `<div class="br"><span>${l}</span><small>${money(sp)} / ${money(plan)}</small>${bar(sp / plan)}</div>`; }).join('')}</div>
+  <div class="bl">${budgetLines(e).map(([l, plan, sp]) => `<div class="br"><span>${l}</span><small>${money(sp)} / ${money(plan)}</small>${bar(sp / plan)}</div>`).join('')}</div>
   <small class="muted">Payments above ${money(S.gate.above)} wait for your approval. ${open('settings', 'Limits')}</small>`;
 }
 
@@ -334,7 +334,7 @@ function news() {
   return `<p class="muted sm">Scout reads the news around your events, cities, venues and platforms every 30 minutes. You hear about it only when it could change an event; the rest waits here.</p>
   <div class="row wrap"><div class="tabs sm">${[[false, `Matters now · ${hot.length}`], [true, `Everything · ${all.length}`]].map(([k, l]) => `<button class="${D.newsAll === k ? 'on' : ''}" data-act="nw-all" data-k="${k ? 1 : ''}">${l}</button>`).join('')}</div><span class="fl"></span><label class="row sm muted">Ping me for <select class="inp sm" data-act-change="news-at" style="width:auto">${at.map(([v, l]) => opt(v, l, S.newsAt === v)).join('')}</select></label></div>
   ${list.map(x => { const [l, c] = newsLevel(x.score), e = x.ev && ev(x.ev), off = S.newsOff.includes(x.id); return `<article class="nw${off ? ' off' : ''}"><div class="row">${chip(l, c)}<small class="muted fl">${esc(x.tag)} · ${esc(x.src)} · ${esc(x.t)}</small><b class="nsc" data-tip="How much it could change an event, out of 100">${x.score}</b></div>
-  <b class="nt">${esc(x.title)}</b><p class="sm">${e ? `<span class="acc2">${esc(e.name)}:</span> ` : ''}${esc(x.why)}</p>
+  <b class="nt">${esc(x.title)}</b><p class="sm">${e && !x.why.startsWith(e.name) ? `<span class="acc2">${esc(e.name)}:</span> ` : ''}${esc(x.why)}</p>
   <div class="row wrap"><button class="btn sm" data-q="${esc(x.q)}">${ic('spark')}Ask the crew</button>${e ? `<button class="btn sm" data-ev="${e.id}">${ic('cal')}Open the event</button>` : ''}<span class="fl"></span>${off ? '' : `<button class="btn sm" data-act="nw-off" data-id="${x.id}" data-tip="It stays in Everything">Got it</button>`}</div></article>`; }).join('') || `<div class="calm">${ic('check')}<b>Nothing that changes an event.</b><small>Scout keeps reading. See Everything for the rest.</small></div>`}
   <span class="smp">Sample headlines for the demo</span>`;
 }
@@ -383,8 +383,8 @@ function settings() {
     <p class="muted sm">${esc(ROLES[u.role][1])}</p>
     <h4>Workspaces you see</h4><div class="row wrap">${WORKSPACES.filter(w => u.ws.includes(w.id)).map(w => chip(w.name)).join('')}</div>
     <h4>Your chats</h4><p class="muted sm">Each person has their own chats with the crew; nobody else reads them. What the crew does is shared: Needs you, Activity and the Brain belong to the workspace.</p>
-    <h4>Switch person (demo)</h4><p class="muted sm">See Studio the way each role does.</p><div class="ul">${S.team.map(x => `<button class="li${x.id === u.id ? ' on' : ''}" data-user="${x.id}">${avatar(x)}<span class="tx"><b>${esc(x.name)}</b><small>${ROLES[x.role][0]} · ${esc(x.title)}</small></span>${x.id === u.id ? chip('You', 'good') : ic('right')}</button>`).join('')}</div>
-    <h4>Demo</h4><div class="row wrap"><button class="btn sm" data-act="reset">${ic('undo')}Reset the demo</button><a class="btn sm" href="../studio/">${ic('arrow')}Open Studio 1</a></div>`;
+    <h4>Switch person</h4><p class="muted sm">See Studio the way each role does.</p><div class="ul">${S.team.map(x => `<button class="li${x.id === u.id ? ' on' : ''}" data-user="${x.id}">${avatar(x)}<span class="tx"><b>${esc(x.name)}</b><small>${ROLES[x.role][0]} · ${esc(x.title)}</small></span>${x.id === u.id ? chip('You', 'good') : ic('right')}</button>`).join('')}</div>
+    <h4>Start over</h4><div class="row wrap"><button class="btn sm" data-act="reset">${ic('undo')}Reset the demo</button><a class="btn sm" href="../studio/">${ic('arrow')}Open Studio 1</a></div>`;
   if (t === 'team') b = `<p class="muted sm">Who uses Studio, and what each role may do. ${can('team') ? 'You can change roles and invite people.' : 'Only an owner or admin can change this.'}</p>
     <div class="ul">${S.team.map(x => `<div class="li">${avatar(x)}<span class="tx"><b>${esc(x.name)}</b><small>${esc(x.title)} · ${x.ws.length === 3 ? 'All workspaces' : esc(WORKSPACES.filter(w => x.ws.includes(w.id)).map(w => w.name).join(', '))}</small></span>${x.role === 'owner' ? chip('Owner', 'acc2') : `<select class="inp sm" data-act-change="team-role" data-id="${x.id}" style="width:auto"${lock('team')}>${Object.entries(ROLES).filter(([k]) => k !== 'owner').map(([k, r]) => opt(k, r[0], x.role === k)).join('')}</select>${can('team') ? `<button class="ib" data-act="team-rm" data-id="${x.id}" aria-label="Remove ${esc(x.name)}" data-tip="Remove from the team">${ic('trash')}</button>` : ''}`}</div>`).join('')}</div>
     ${can('team') ? `<form class="inv" data-form="team-add"><input class="inp sm" data-d="inv.name" placeholder="Name" value="${esc(D.inv.name)}"><input class="inp sm" data-d="inv.email" placeholder="Email" value="${esc(D.inv.email)}"><select class="inp sm" data-d="inv.role">${Object.entries(ROLES).filter(([k]) => k !== 'owner').map(([k, r]) => opt(k, r[0], D.inv.role === k)).join('')}</select><button class="btn sm go" type="submit">${ic('plus')}Invite</button></form>` : ''}

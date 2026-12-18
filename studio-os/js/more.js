@@ -1,9 +1,9 @@
 // More windows: Funnel, Sponsors, Finance, Goals and Calendar.
 // Sample numbers for the demo, worked out from each event so they stay consistent; the live product reads Tabulah, the ad
 // platforms and the site. Everything here is labelled “Sample data”.
-import { S, save, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, sample, toast, act, render } from './core.js?v=14';
-import { BUDGET_SPLIT } from './data.js?v=14';
-import { KINDS, D, propose } from './kinds.js?v=14';
+import { S, save, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, sample, toast, act, render } from './core.js?v=15';
+import { budgetLines } from './data.js?v=15';
+import { KINDS, D, propose } from './kinds.js?v=15';
 
 const open = (k, l) => `<button class="lnk" data-open="${k}">${esc(l)} ${ic('right')}</button>`;
 const empty = t => `<p class="empty">${esc(t)}</p>`;
@@ -81,7 +81,7 @@ act('fn-push', () => { const e = cur(), f = funnelOf(e); propose({ cls: 'send', 
 act('fn-save', () => { const e = cur(), f = funnelOf(e); propose({ cls: 'spend', ev: e.id, agent: 'ads', title: `Retarget ${num(f.cold)} people going cold · ${e.name}`, cost: 1500, payload: [['Audience', `${num(f.cold)} who visited or signed up, quiet 8 to 21 days`], ['Channels', 'Meta and TikTok'], ['Budget', '$1.5K over 7 days']] }); receipt('Conductor', 'write', `Proposed a retargeting ad for ${e.name}`, e.id); save(); toast('Proposed. Spend waits in Needs you.'); render(); });
 
 /* ================================================================== Sponsors: the pipeline */
-const SSTAGES = ['Prospect', 'Deck sent', 'Call', 'Proposal', 'Signed'], ODDS = [.1, .25, .4, .6, 1];
+export const SSTAGES = ['Prospect', 'Deck sent', 'Call', 'Proposal', 'Signed'], ODDS = [.1, .25, .4, .6, 1];
 const SPONS0 = [
   ['Nomad', 'e2', 'Presenting partner', 100000, 4, 'Activation plan due Jan 9'], ['Rivian', 'e2', 'Brand village', 40000, 4, 'Logo files received'],
   ['Liquid Death', 'e2', 'Bar partner', 25000, 3, 'Waiting on their legal'], ['Oura', 'e2', 'Wellness zone', 20000, 2, 'Call Thu 2pm'],
@@ -89,7 +89,7 @@ const SPONS0 = [
   ['Erewhon', 'e1', 'Food partner', 18000, 3, 'Menu tasting Jan 6'], ['Leica', 'e1', 'Photo booth', 12000, 1, 'Deck opened twice'],
   ['Aesop', 'e3', 'Amenity partner', 15000, 2, 'Samples on the way'], ['Dom Pérignon', 'e3', 'Champagne partner', 30000, 0, 'Researching'],
 ].map(([brand, ev, tier, val, st, next], i) => ({ id: 'sp' + i, brand, ev, tier, val, st, next }));
-const spons = () => (S.spons ||= JSON.parse(JSON.stringify(SPONS0)));
+export const spons = () => (S.spons ||= JSON.parse(JSON.stringify(SPONS0)));
 D.spAll = D.spAll ?? true;
 function sponsors() {
   const e = cur(), all = mine(spons()), list = D.spAll ? all : all.filter(s => s.ev === e?.id);
@@ -103,11 +103,12 @@ act('sp-all', el => { D.spAll = el.dataset.v === '1'; render(); });
 act('sp-move', el => { const s = spons().find(x => x.id === el.dataset.id); if (!s || s.st >= 4) return; s.st++; s.next = s.st === 4 ? 'Contract signed' : ['', 'Deck sent today', 'Call booked', 'Proposal sent today'][s.st]; receipt('You', 'write', `${s.brand} moved to ${SSTAGES[s.st]}`, s.ev); save(); toast(s.st === 4 ? `${s.brand} signed: ${money(s.val)} added to ${ev(s.ev)?.name || 'the event'}.` : `${s.brand} is at ${SSTAGES[s.st]}.`); render(); });
 
 /* ================================================================== Finance: profit and loss per event */
-function pnl(e) {
+export function pnl(e) {
   const f = funnelOf(e), sp = mine(spons()).filter(s => s.ev === e.id && s.st === 4).reduce((a, s) => a + s.val, 0);
   const own = e.client === 'hq' || e.model === 'RASA original';
-  const rev = own ? [['Tickets on Tabulah', f.steps[3][1] * f.price], ['Sponsorships signed', sp], ['Bar and merch', Math.round(f.steps[3][1] * (f.price ? 22 : 0))]] : [['Client fee, all in', e.budget], ['Sponsorships signed', sp]];
-  const cost = BUDGET_SPLIT.map(([l, s]) => [l, Math.round(e.budget * s * (own ? 1 : .78)), Math.round(e.spent * s * (own ? 1 : .78))]);
+  // costs are the event's budget lines (the same ones Budget shows); a client event's fee carries RASA's 22% margin on top
+  const rev = own ? [['Tickets on Tabulah', f.steps[3][1] * f.price], ['Sponsorships signed', sp], ['Bar and merch', Math.round(f.steps[3][1] * (f.price ? 22 : 0))]] : [['Client fee, all in', Math.round(e.budget / .78 / 1000) * 1000], ['Sponsorships signed', sp]];
+  const cost = budgetLines(e);
   const R = rev.reduce((a, x) => a + x[1], 0), Cp = cost.reduce((a, x) => a + x[1], 0);
   return { own, rev, cost, R, Cp, M: R - Cp };
 }
@@ -147,18 +148,23 @@ function calendar() {
   const start = new Date(TODAY); start.setDate(start.getDate() - ((start.getDay() + 6) % 7) + D.calOff * 14);
   const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(start); d.setDate(d.getDate() + i); return d; });
   const items = {}; const add = (k, x) => (items[k] ||= []).push(x);
-  mine(S.posts).forEach(p => add(p.at.slice(0, 10), { t: (p.caption || 'Post').length > 44 ? p.caption.slice(0, 42).trim() + '…' : (p.caption || 'Post'), k: p.state === 'posted' ? 'Posted' : p.state === 'scheduled' ? 'Scheduled post' : 'Draft post', c: p.state === 'posted' ? 'good' : '', o: 'social', time: p.at.slice(11, 16) }));
-  evs().forEach(e => add(e.date, { t: e.name, k: 'Event day', c: 'ev', o: 'event', ev: e.id }));
+  const clip = (s, n = 64) => s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s;
+  mine(S.posts).forEach(p => add(p.at.slice(0, 10), { t: clip(p.caption || 'Post'), k: p.state === 'posted' ? 'Posted' : p.state === 'scheduled' ? 'Scheduled post' : 'Draft post', c: p.state === 'posted' ? 'good' : '', o: 'social', time: p.at.slice(11, 16) }));
+  evs().forEach(e => { add(e.date, { t: e.name, k: e.end ? 'Opening night' : 'Event day', c: 'ev', o: 'event', ev: e.id });
+    // a run of nights shows on every day it's on
+    if (e.end) for (let d = new Date(e.date + 'T12:00'); dkey(d) < e.end;) { d.setDate(d.getDate() + 1); const k = dkey(d); if (k >= dkey(days[0]) && k <= dkey(days[13])) add(k, { t: e.name, k: k === e.end ? 'Closing night' : 'On tonight', c: 'ev', o: 'event', ev: e.id }); }
+    // deadlines on the event's road: its next milestone, when it has a date
+    const nx = (e.next || '').match(/^(.*) · ([A-Z][a-z]{2}) (\d{1,2})$/); if (nx) { const y = new Date(`${nx[2]} ${nx[3]}, ${TODAY.getFullYear()} 12:00`); if (y < TODAY) y.setFullYear(y.getFullYear() + 1); add(dkey(y), { t: `${nx[1]}: ${e.name}`, k: 'Deadline', c: 'warn', o: 'event', ev: e.id }); } });
   mine(S.deliveries || []).filter(d => d.state === 'review').forEach((d, i) => add(dkey(new Date(TODAY.getTime() + (i % 4 + 1) * 864e5)), { t: d.title || 'Delivery', k: 'Review due', c: 'warn', o: 'deliveries' }));
   mine(S.campaigns || []).filter(c => c.state === 'live').forEach((c, i) => add(dkey(new Date(TODAY.getTime() + (i % 5 + 3) * 864e5)), { t: c.name, k: 'Ad check-in', c: '', o: 'ads' }));
   const label = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   return `<div class="row wrap"><button class="btn sm" data-act="cal-go" data-v="-1" aria-label="Earlier"><span class="flip">${ic('right')}</span></button><b class="fl">${label(days[0])} to ${label(days[13])}</b><button class="btn sm" data-act="cal-go" data-v="0">Today</button><button class="btn sm" data-act="cal-go" data-v="1" aria-label="Later">${ic('right')}</button></div>
   <div class="cal">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<small>${d}</small>`).join('')}${days.map(d => { const k = dkey(d), it = items[k] || []; return `<button class="cd${k === dkey(TODAY) ? ' now' : ''}${it.length ? ' has' : ''}" data-act="cal-day" data-k="${k}"><span>${d.getDate()}</span><i>${it.slice(0, 4).map(x => `<em class="${x.c}"></em>`).join('')}</i></button>`; }).join('')}</div>
-  ${days.filter(d => items[dkey(d)]).map(d => `<h4 id="cal-${dkey(d)}">${label(d)}</h4>${items[dkey(d)].map(x => `<button class="li" ${x.ev ? `data-ev="${x.ev}"` : `data-open="${x.o}"`}><span class="tx"><b>${esc(x.t)}</b><small>${esc(x.k)}${x.time ? ' · ' + x.time : ''}</small></span>${ic('right')}</button>`).join('')}`).join('') || empty('Nothing planned in these two weeks.')}
+  ${days.filter(d => items[dkey(d)] && (D.calOff || dkey(d) >= dkey(TODAY) || dkey(d) === D.calDay)).map(d => `<h4 id="cal-${dkey(d)}">${label(d)}</h4>${items[dkey(d)].map(x => `<button class="li" ${x.ev ? `data-ev="${x.ev}"` : `data-open="${x.o}"`}><span class="tx"><b>${esc(x.t)}</b><small>${esc(x.k)}${x.time ? ' · ' + x.time : ''}</small></span>${ic('right')}</button>`).join('')}`).join('') || empty('Nothing planned in these two weeks.')}
   <div class="row wrap" style="margin-top:12px">${open('social', 'Plan a post')}${open('run', 'Run of show')}</div>`;
 }
 act('cal-go', el => { const v = +el.dataset.v; D.calOff = v ? D.calOff + v : 0; render(); });
-act('cal-day', el => { const h = document.getElementById('cal-' + el.dataset.k); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); else toast('Nothing planned that day.'); });
+act('cal-day', el => { if (!document.getElementById('cal-' + el.dataset.k)) { D.calDay = el.dataset.k; render(); } const h = document.getElementById('cal-' + el.dataset.k); if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' }); else toast('Nothing planned that day.'); });
 
 Object.assign(KINDS, {
   funnel: { t: 'Funnel', i: 'wave', w: 560, h: 640, body: funnel, sub: true },

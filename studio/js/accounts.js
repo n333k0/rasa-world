@@ -33,7 +33,7 @@ export const ACCOUNTS = {
 
 // People. Initials only, no photos of real people.
 export const USERS = {
-  u1: { name: 'Neeko', title: 'Founder', acct: 'hq', role: 'admin', img: 'img/host.webp' },
+  u1: { name: 'Ahmad Muhaisen', title: 'CEO and Co-founder', acct: 'hq', role: 'admin' },
   u2: { name: 'Jordan Reyes', title: 'Executive producer', acct: 'hq', role: 'producer' },
   u3: { name: 'Sam Okafor', title: 'Partnerships lead', acct: 'hq', role: 'partnerships' },
   u4: { name: 'Lena Moreau', title: 'Finance', acct: 'hq', role: 'finance' },
@@ -65,15 +65,15 @@ export const NAV = {
     ['Make', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['production', 'Production map', 'grid'], ['creative', 'Creative', 'spark'], ['assets', 'Assets', 'eye'], ['promote', 'Promote', 'wand'], ['network', 'Network', 'globe']]],
     ['Sell', [['partners', 'Sponsors', 'hand'], ['tabulah', 'On Tabulah', 'ticket']]],
     ['Run', [['live', 'Live', 'live'], ['insights', 'Insights', 'chart'], ['finance', 'Finance', 'cash']]],
-    ['System', [['guide', 'Demo guide', 'play'], ['platform', 'Who Studio serves', 'users'], ['crew', 'AI crew', 'crew'], ['access', 'Team and access', 'lock'], ['connections', 'Connections', 'plug'], ['settings', 'Settings', 'gear']]]],
+    ['System', [['guide', 'Guide', 'play'], ['platform', 'Who Studio serves', 'users'], ['crew', 'AI crew', 'crew'], ['access', 'Team and access', 'lock'], ['connections', 'Connections', 'plug'], ['settings', 'Settings', 'gear']]]],
   brand: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check']]],
     ['Plan', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star']]],
     ['Your events', [['review', 'Creative review', 'eye'], ['assets', 'Assets', 'spark'], ['promote', 'Promote', 'wand'], ['guests', 'Guests', 'users'], ['sponsorships', 'Sponsorships', 'hand'], ['reports', 'Reports', 'chart'], ['roi', 'ROI calculator', 'chart']]],
-    ['Account', [['guide', 'Demo guide', 'play'], ['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
+    ['Account', [['guide', 'Guide', 'play'], ['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   agency: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check']]],
     ['Plan', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star']]],
     ['Your clients', [['clients', 'Clients', 'users'], ['review', 'Creative review', 'eye'], ['assets', 'Assets', 'spark'], ['promote', 'Promote', 'wand'], ['guests', 'Guests', 'users'], ['reports', 'Reports', 'chart'], ['roi', 'ROI calculator', 'chart']]],
-    ['Account', [['guide', 'Demo guide', 'play'], ['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['whitelabel', 'White-label', 'wand'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
+    ['Account', [['guide', 'Guide', 'play'], ['files', 'Files', 'file'], ['messages', 'Messages', 'msg'], ['billing', 'Billing', 'cash'], ['whitelabel', 'White-label', 'wand'], ['team', 'Team', 'crew'], ['settings', 'Settings', 'gear']]]],
   organizer: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['create', 'Create an event', 'plus']]],
     ['Produce', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['production', 'Production map', 'grid'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star'], ['promote', 'Promote', 'wand'], ['assets', 'Assets', 'eye']]],
     ['Sell', [['tabulah', 'On Tabulah', 'ticket']]],
@@ -100,7 +100,7 @@ export const TABS = {
 };
 
 /* ---------- session: who is signed in and which account the screen speaks for */
-import { S, save } from './store.js?v=24';
+import { S, save } from './store.js?v=25';
 export const me = () => USERS[S.session?.user] || null;
 export const acctId = () => S.session?.preview || me()?.acct || null;
 export const acct = () => ACCOUNTS[acctId()] || null;
@@ -136,7 +136,7 @@ export function signIn(user) { S.session = { user, preview: null }; save(); }
 export function signOut() { S.session = null; save(); }
 export function preview(id) { if (!S.session) return; S.session.preview = id && id !== 'hq' ? id : null; save(); }
 // the audit trail line for anything a person does
-import { audit } from './store.js?v=24';
+import { audit } from './store.js?v=25';
 export const trail = text => audit(me()?.name || 'Someone', nameOf(acctId()), text);
 // whose eyes the screen is for: in a preview, the client's own lead person, never the RASA admin
 export const viewer = () => previewing() ? (Object.values(USERS).find(u => u.acct === acctId()) || me()) : me();

@@ -1,8 +1,8 @@
 // Studio OS's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio, in studio/js/tourkit.js.
-import { S, save, A, render } from './core.js?v=14';
-import { D, brainAnswer } from './kinds.js?v=14';
-import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=24';
+import { S, save, A, render } from './core.js?v=15';
+import { D, brainAnswer } from './kinds.js?v=15';
+import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=25';
 
 const os = () => window.__os;
 const closeMenus = () => $$('.menu').forEach(m => m.remove());
@@ -47,6 +47,7 @@ const STEPS = {
   chats: { ch: 'Chat', sel: '#clist', t: 'Start, switch or clear a chat', d: 'New starts a fresh chat; tap one to go back to it; the bin deletes it. You can also type “clear the chat”.', skipPhone: true, go: () => tap('#clist [data-act=chat-new]', 600) },
   modes: { ch: 'Chat', sel: '#modes', t: 'Ask, Build or Do', d: 'Ask answers questions. Build arranges windows. Do gives the crew a job. Or just type: it works out which.', go: async () => { for (const m of ['ask', 'build', 'do', 'ask']) await tap(`#modes [data-mode=${m}]`, 300); } },
   askq: { ch: 'Chat', sel: '#ans|#log', t: 'Ask anything', d: 'Type a question about your events, in your words. Here: “What needs me?”. The answer lists what waits for you, with a button to open it.', set: async () => { os().tray(false); closeMenus(); os().setView('chat'); await W(150); }, go: () => ask('What needs me?') },
+  askmore: { ch: 'Chat', sel: '#ans|#log', t: 'Dates, people and money', d: 'Ask who’s on the team, the margin, which sponsors to chase or the weather for show night. Here: “What’s our margin on R2 Launch Night?”. Say “move it a week later” and you get a plan: the venue and talent requests wait in Needs you.', set: async () => { os().tray(false); closeMenus(); os().setView('chat'); await W(150); }, go: () => ask('What’s our margin on R2 Launch Night?') },
   newsq: { ch: 'Chat', sel: '#ans|#log', t: 'Ask for the news', d: '“Any news?” brings the stories that could change your events, with a button to ask the crew for a plan.', go: () => ask('Any news I should know?') },
   doq: { ch: 'Chat', sel: '#ans|#log', t: 'Give the crew a job', d: 'Say what you want done. You get a plan first: read and write steps run straight away; anything that posts, sends or spends waits for you.', go: () => ask('Make a teaser video for the launch') },
   runplan: { ch: 'Chat', sel: '#ans|#log|#space', t: 'Run the plan', d: 'Run it, or say “run it”. Video and design are never generated here: the brief goes to RASA’s creative team.', go: async () => { const b = $$('#ans:not([hidden]) [data-act=plan-run], #log [data-act=plan-run]').filter(x => vis(x)).pop(); if (b) await tap(b, 1200); hideAns(); } },
@@ -121,7 +122,7 @@ const STEPS = {
   team: { ch: 'Setup', sel: win('settings'), t: 'Invite someone', d: 'Settings, Team and access. One: name. Two: email. Three: role. Four: Invite. They see only what their role allows.', set: () => setTab('team'),
     go: async () => { await type('[data-d="inv.name"]', 'Sofia Ruiz'); await type('[data-d="inv.email"]', 'sofia@rasa.world'); await choose('[data-d="inv.role"]', 'team'); await tap('.inv [type=submit]', 900); } },
   roles: { ch: 'Setup', sel: `${win('settings')} .acc`, t: 'Who can do what', d: 'Owner and Admin run everything. The RASA team works the events. A Client sees only their workspace: their events, deliveries to approve, and comments. Anything that posts, sends or spends still waits in Needs you.', go: () => glide(`${win('settings')} .acc`) },
-  asclient: { ch: 'Setup', sel: win('deliveries') + '|#wsb', phSel: win('deliveries'), t: 'As the client sees it', d: 'From your avatar, switch person (a demo button). Marcus, at Rivian, sees only Rivian: its events, its deliveries and comments. No apps, no limits, no other clients.', set: () => space(),
+  asclient: { ch: 'Setup', sel: win('deliveries') + '|#wsb', phSel: win('deliveries'), t: 'As the client sees it', d: 'From your avatar, tap Switch person. Marcus, at Rivian, sees only Rivian: its events, its deliveries and comments. No apps, no limits, no other clients.', set: () => space(),
     go: async () => { if (!phone()) { await tap('#meb', 900); if (!await tap('.mem [data-user=marcus]', 900)) asUser('marcus'); } else asUser('marcus'); await W(400); await focusOn('deliveries'); } },
   back: { ch: 'Setup', sel: '#wsb', phSel: '#tabs', t: 'Back as the owner', d: 'Switch back the same way, then pick RASA World again. Each person keeps their own chats.', set: () => space(),
     go: async () => { if (phone()) asUser('neeko'); else { await tap('#meb', 800); if (!await tap('.mem [data-user=neeko]', 600)) asUser('neeko'); } await W(300); if (S.ws !== 'hq') { if (!phone()) { await tap('#wsb', 700); await tap('.wsm [data-ws=hq]', 500); } if (S.ws !== 'hq') { S.ws = 'hq'; save(); render(); } } } },
@@ -138,12 +139,12 @@ const STEPS = {
   background: { ch: 'Look', sel: win('settings'), t: 'Backgrounds', d: 'The Glow, plain, a photo that changes with the board, changing photos, or one you pick: show night, poolside, a villa, a light show and more.', go: async () => { await tap('[data-act=bg][data-k=bg-live]', 1500); await tap('[data-act=bg][data-k=bg-crew]', 1500); await tap('[data-act=bg][data-k=aurora]', 700); } },
   notify: { ch: 'Look', sel: win('settings'), t: 'Notifications', d: 'Choose what reaches you: what needs you, spend alerts, the daily summary, wins, and how important news has to be.', set: () => setTab('notify'), go: () => glide(`${win('settings')} [data-act-change=nt]`) },
   you: { ch: 'Look', sel: win('settings'), t: 'You', d: 'Your role, your workspaces and your chats. Reset the demo here to start fresh.', set: () => setTab('you') },
-  guide: { ch: 'Look', sel: win('guide'), t: 'The Demo guide', d: 'The whole marketing loop in ten steps, each with a button that does it. Open it from the rail any time.', set: () => focusOn('guide') },
+  guide: { ch: 'Look', sel: win('guide'), t: 'The guide', d: 'The whole marketing loop in ten steps, each with a button that does it. Open it from the rail any time.', set: () => focusOn('guide') },
   end: { ch: 'End', sel: null, t: 'That’s RASA Studio', d: 'Take the tour again from Tour at the top, pick a story, or choose “How do I…” whenever you need a hand.', ph: 'Take it again from Tour any time.', set: async () => { restore(); await space('today'); } },
 };
 
 /* ================================================================== what to watch */
-const ALL = ['agents', 'models', 'route', 'addmodel', 'chat', 'chats', 'modes', 'doq', 'runplan', 'tray', 'needread', 'approve', 'decline', 'updates', 'askq', 'newsq', 'files', 'dictate', 'talkv', 'voiceset',
+const ALL = ['agents', 'models', 'route', 'addmodel', 'chat', 'chats', 'modes', 'doq', 'runplan', 'tray', 'needread', 'approve', 'decline', 'updates', 'askq', 'askmore', 'newsq', 'files', 'dictate', 'talkv', 'voiceset',
   'rail', 'ws', 'ev', 'layouts', 'views', 'space', 'zoom', 'grid', 'page', 'focus', 'add', 'wctl',
   'events', 'assets', 'cuts', 'tasks', 'timeline', 'creative', 'deliver', 'review', 'v2', 'approvecut', 'usepost', 'social', 'week', 'inbox', 'reply', 'hand', 'ads', 'raise', 'pause', 'budget', 'limits',
   'sales', 'runshow', 'venues', 'talent', 'news', 'newsping', 'dash', 'dashrow', 'brain', 'upload', 'brainmap', 'activity', 'apps', 'team', 'roles', 'asclient', 'back',
@@ -168,7 +169,7 @@ export const HOW = {
   assets: { name: 'Find an asset or a cut', intro: 'Assets: every approved piece by event, its cuts for each channel, and how to ask for another.', ids: ['assets', 'cuts', 'usepost', 'end'] },
   work: { name: 'See who’s doing what', intro: 'Events, the Work board and the Timeline: every event, every task and how they line up.', ids: ['events', 'tasks', 'timeline', 'end'] },
   ads: { name: 'Raise or pause an ad', intro: 'Ads: check pacing, raise a budget (it waits for you), approve it, or pause one.', ids: ['ads', 'raise', 'tray', 'approve', 'pause', 'end'] },
-  ask: { name: 'Ask the crew anything', intro: 'Chat: ask in your words, get the answer and a button to act on it.', ids: ['chat', 'modes', 'askq', 'newsq', 'end'] },
+  ask: { name: 'Ask the crew anything', intro: 'Chat: ask in your words, get the answer and a button to act on it.', ids: ['chat', 'modes', 'askq', 'askmore', 'newsq', 'end'] },
   job: { name: 'Give the crew a job', intro: 'Say what you want done, read the plan, run it, and approve what needs you.', ids: ['chat', 'doq', 'runplan', 'tray', 'approve', 'end'] },
   voice: { name: 'Talk to it by voice', intro: 'Dictate with the mic, or talk it through hands-free with the wave. Choose the voice in Settings.', ids: ['chat', 'dictate', 'talkv', 'voiceset', 'end'] },
   docs: { name: 'Find it in the documents', intro: 'Brain: ask in plain words, get the answer with its source, add documents, see the map.', ids: ['brain', 'upload', 'brainmap', 'files', 'end'] },
@@ -190,7 +191,7 @@ export const HOW = {
 setupTour({ key: 'rasa-os', steps: STEPS, tours: TOURS, how: HOW, title: 'Meet the AI crew that runs your events', closeMenus,
   find: 'The tour is always one tap away: Tour, at the top.', pops: '.menu',
   getTheme: () => S.theme, setTheme: t => { S.theme = t; save(); render(); },
-  onBegin: x => { if (x.ev) S.ev = x.ev; },
+  onBegin: x => { if (x.ev) S.ev = x.ev; document.getElementById('cond')?.classList.remove('min'); },
   snapshot: () => ({ theme: S.theme, bg: S.bg, user: S.user }),
   restore: b => { S.theme = b.theme; S.bg = b.bg; save(); if (S.user !== b.user) os().switchUser(b.user); else render(); } });
 export const startTour = (auto, k) => start(k);

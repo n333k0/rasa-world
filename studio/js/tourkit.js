@@ -2,8 +2,8 @@
 // everything, a story, or "How do I…"), then a cursor walks the real app: it clicks, types and picks exactly as you would,
 // and the voice reads each step. Next/Back step by hand; Play runs on its own at the speed you pick. Esc or × ends it.
 // Each app gives it its steps, its tours, its "How do I" list and how to read and set the look (setupTour).
-import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=24';
-import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=24';
+import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=25';
+import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=25';
 const hush = () => { hush0(true); stopClip(); };
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg>';
 
@@ -281,10 +281,10 @@ addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') { stop(); show(i + 1); } if (e.key === 'ArrowLeft') { stop(); show(i - 1); } if (e.key === ' ') { e.preventDefault(); playing ? stop() : play(); }
 }, true);
 // every new visit opens the launcher (unless switched off there, or ?tour=0)
-export function offerTour(delay = 600) {
+export function offerTour(delay = 600, since = Date.now()) {
   if (/[?&]tour=0/.test(location.search) || P.get('auto', '1') === '0') return;
   try { if (sessionStorage.getItem(cfg.key + '-tour-seen')) return; sessionStorage.setItem(cfg.key + '-tour-seen', '1'); } catch {}
   // it never jumps in front of someone who has started doing something (typing, tapping) since it was offered
-  const t0 = Date.now(); setTimeout(() => { if (touchedAt > t0 || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || document.querySelector('#docx')) return; launcher(); }, delay);
+  const t0 = since; setTimeout(() => { if (touchedAt > t0 || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') || document.querySelector('#docx')) return; launcher(); }, delay);
 }
 let touchedAt = 0; ['pointerdown', 'keydown'].forEach(t => addEventListener(t, () => { touchedAt = Date.now(); }, { capture: true, passive: true }));

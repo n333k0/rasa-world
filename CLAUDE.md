@@ -139,5 +139,9 @@ Example of the right shape:
   Small talk ("okay", "thanks") gets a person's answer and a next step; "yes/okay" accepts the offer just made.
 - Talk mode: the spoken greeting is short ("Hi, I'm listening.") with examples on screen, so the mic is open within ~2 s;
   replies show three dots until the voice starts, then the words appear as she speaks.
+- The owner account is Ahmad Muhaisen (CEO and Co-founder) in both apps, never "Founder" or Neeko.
+- A closed tour layer never catches taps (pointer-events off while it isn't open), and the auto tour offer is cancelled by any
+  tap made while it waits. Tapping the folded Conductor must open the composer, never the tour.
+- A question never creates anything (no event, no plan) unless it says create/plan; moving a date goes through approvals.
 - Test like the owner before reporting: the full flow script at 1440 and 390, the talk test in both apps, click audit,
   both tours stepped through, no console errors, and look at every screenshot.
