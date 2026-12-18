@@ -1,9 +1,9 @@
 // Who does what: the model behind each job, smart routing and adding a model. The same story as Studio OS's
 // Settings, Models, told on the AI crew page. Sample data: the routing is stored, the models are not called from here.
-import { S, save } from './store.js?v=25';
-import { trail, isHQ } from './accounts.js?v=25';
-import { act, form, refresh } from './bus.js?v=25';
-import { esc, ic, chip, toast } from './ui.js?v=25';
+import { S, save } from './store.js?v=26';
+import { trail, isHQ } from './accounts.js?v=26';
+import { act, form, refresh } from './bus.js?v=26';
+import { esc, ic, chip, toast } from './ui.js?v=26';
 
 const BASE = [
   { id: 'claude', name: 'Claude', by: 'Anthropic', kind: 'Reasoning', where: 'Cloud', note: 'Plans, writing, long documents', on: true },

@@ -481,7 +481,7 @@ button.note.gl{width:100%;text-align:left;cursor:pointer;margin:10px 0 4px}butto
 .acard b{font-weight:500;font-size:13px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.acard small{font-size:11.5px;color:var(--c3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acard .acuts{display:flex;align-items:center;gap:5px}.acard .acuts .i{width:12px;height:12px}
 .adet{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
-.adet .ahero{border-radius:16px;overflow:hidden;background:#111;box-shadow:var(--r)}.adet .ahero img{width:100%;max-height:min(42vh,320px);object-fit:contain;display:block}
+.adet .ahero{border-radius:16px;overflow:hidden;background:#111;box-shadow:var(--r)}.adet .ahero .avhero>img,.adet .ahero img{width:100%;max-height:min(42vh,320px);object-fit:contain;display:block}
 .adet h3{margin:0;font:400 20px/1.2 var(--display);letter-spacing:-.02em}.adet .ainfo .line:first-of-type{margin-top:10px}
 .acut{margin-top:4px}
 @media (max-width:620px){.adet{grid-template-columns:1fr}}

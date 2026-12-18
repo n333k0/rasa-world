@@ -1,10 +1,10 @@
 // The Conductor: one bar for everything. Ask answers from your data with sources, Build arranges windows,
 // Do writes a plan with an action class on every step; read and write steps run, send and spend steps wait in Needs you.
-import { S, save, nid, ev, cur, evs, daysTo, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=15';
-import { CH, AGENTS, NEWS, VENUES, TALENT, WORKSPACES } from './data.js?v=15';
-import { pnl, spons, SSTAGES, ODDS } from './more.js?v=15';
-import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=15';
-import { smallTalk } from '../../studio/js/talk.js?v=25';
+import { S, save, nid, ev, cur, evs, daysTo, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=16';
+import { CH, AGENTS, NEWS, VENUES, TALENT, WORKSPACES } from './data.js?v=16';
+import { pnl, spons, SSTAGES, ODDS } from './more.js?v=16';
+import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=16';
+import { smallTalk, closeTalk } from '../../studio/js/talk.js?v=26';
 
 export const C = { mode: 'ask', plan: null, busy: false, offer: null };
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -31,6 +31,10 @@ export function ask(q, files = []) {
   if (/^(new chat|new conversation|start over)$/i.test(q)) { newChat(); return done(); }
   if (/^(clear|erase|delete) (the |this )?(chat|conversation)$/i.test(q)) { session().msgs.length = 0; session().title = 'New chat'; toast('Chat cleared.'); return done(); }
   say(esc(q) + fchips(files), 'me'); C.plan = null; C.offer = null;
+  // “start the tour”, “start the complete tour”, “the launch week tour”: the chat starts it
+  const tq = !files.length && window.__tour?.match?.(q);
+  if (tq) { say(tq.k ? `Starting the ${esc(tq.name)} tour. Play reads it out; Next steps through it.` : 'Here are the tours: pick one, or a “How do I…”.'); done();
+    setTimeout(() => { closeTalk(); tq.k ? window.__tour.begin(tq.k) : window.__tour.launcher(); }, 700); return; }
   // small talk gets a person's answer, and a nudge toward what's actually waiting
   if (!files.length) { const n = mine(S.needs).filter(x => !x.state || x.state === 'open'), rv = forEv(S.deliveries).find(d => d.state === 'review');
     const next = n.length ? `${n.length} thing${n.length === 1 ? '' : 's'} need${n.length === 1 ? 's' : ''} you. Want to go through ${n.length === 1 ? 'it' : 'them'}?` : rv ? `${rv.title} is waiting for your review. Want to see it?` : '';
@@ -73,6 +77,11 @@ export function ask(q, files = []) {
   }
   // questions are answered from the data, never turned into a plan
   const isQ = /^\s*(what|which|who|how|when|where|is|are|do|does|did|can|could|any|anything|should)\b/i.test(q) || /\?\s*$/.test(q);
+  // “show me the teaser”, “play the Rivian reel”, “let me see the key art”: opens the piece in the viewer, every size
+  const pw = pieceWant(t);
+  if (pw) { const x = evMatch(t) || e, list = S.deliveries.filter(d => d.ev === x.id), d = list.filter(d => pw.test(d.title + ' ' + d.kind)).sort((p, q) => pw.score(q.title, q.state === 'approved') - pw.score(p.title, p.state === 'approved'))[0];
+    if (d) { say(`${by('promoter')}Here’s <b>${esc(d.title)}</b> for ${esc(x.name)}, in every size it comes in. Tap a size to see it in the frame of the place it runs.<div class="ca"><button class="btn sm" data-act="as-view" data-id="${d.id}">View it again</button></div>`); done(); setTimeout(() => A['as-view']?.({ dataset: { id: d.id } }), 350); return; }
+    if (list.length) { say(`${by('promoter')}There’s no piece like that for ${esc(x.name)} yet. What’s there: ${list.slice(0, 4).map(d => esc(d.title)).join(', ')}. Ask RASA’s team for a new one in the Creative desk.<div class="ca"><button class="btn sm" data-open="assets">Open Assets</button><button class="btn sm" data-open="creative">Creative desk</button></div>`); return done(); } }
   // what's ready (to post, to use): the approved pieces
   if ((/\b(assets?|pieces|cuts|creative)\b/.test(t) || /\bready to (post|go|use|share|run)\b|\bcan (i|we) post\b|\bwhat('?s| is) ready\b/.test(t)) && /\b(ready|approved|have|got|which|what)\b/.test(t) && !has(t, 'make', 'create', 'brief')) {
     const x = evMatch(t) || e, ok = S.deliveries.filter(a => a.ev === x.id && a.state === 'approved'), rv = S.deliveries.filter(a => a.ev === x.id && a.state === 'review'), sch = S.posts.filter(p => p.ev === x.id && p.state === 'scheduled').length;
@@ -247,6 +256,14 @@ function followUp(n) {
 const SKIP = new Set(['night', 'nights', 'launch', 'preview', 'opening', 'weekend', 'edition', 'summer', 'private', 'lounge', 'club', 'party', 'dinner', 'tour', 'the', 'and']);
 function evMatch(t) { const c = cur(), list = [c, ...evs().filter(x => x !== c)].filter(Boolean);
   return list.find(x => x.name.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 2 && !SKIP.has(w)).some(w => t.includes(' ' + w))); }
+// which piece someone wants to see, from their words (null when it isn't a request to see one)
+export function pieceWant(t) {
+  if (!/\b(show|open|play|view|see|watch|pull up|preview)\b/.test(t) || /\b(make|create|brief|new|draft|how (is|are|did))\b/.test(t)) return null;
+  const m = t.match(/\b(teaser|reel|video|film|aftermovie|key art|poster|carousel|story set|banner)\b/); if (!m) return null;
+  const w = m[1], re = /teaser|reel|video|film|aftermovie/.test(w) ? /reel|teaser|video|film|aftermovie/i : /key art|poster/.test(w) ? /key art|poster/i : /carousel/.test(w) ? /carousel/i : /stor/.test(w) ? /story/i : /banner/.test(w) ? /banner|key art/i : /./;
+  // the piece whose name has the very word wins, then an approved one
+  return { test: x => re.test(x), score: (name, ok) => (name.toLowerCase().includes(w) ? 2 : 0) + (ok ? 1 : 0) };
+}
 function done() { save(); render(); window.__os?.showAnswer(); }
 function plan(agent, intro, steps, run, after) {
   C.mode = 'do'; C.plan = { id: nid('pl'), agent, steps, run, after, state: 'ready' };

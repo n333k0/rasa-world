@@ -1,6 +1,6 @@
 // Studio OS sample data. Events, venues and talent come from Studio 1 so both versions tell the same story;
 // everything marketing (apps, posts, campaigns, deliveries, inbox) lives here. All of it is labelled sample data.
-export { EVENTS, VENUES, TALENT, RUN, TODAY } from '../../studio/js/data.js?v=25';
+export { EVENTS, VENUES, TALENT, RUN, TODAY } from '../../studio/js/data.js?v=26';
 
 // a Studio 1 image path, seen from this folder
 export const im = p => !p ? '' : p.startsWith('img/') ? '../studio/' + p : p;

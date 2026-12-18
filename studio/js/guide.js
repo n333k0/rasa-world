@@ -1,18 +1,18 @@
 // The demo guide: the whole story of an event in order, with where to click for each step.
 // It reads the demo event's real state, so the steps tick themselves off as you go.
-import { S } from './store.js?v=25';
-import { reg } from './routes.js?v=25';
-import { kind, isHQ, scoped, acct } from './accounts.js?v=25';
-import { FLOWS, flowBtn } from './parts.js?v=25';
-import { esc, ic, head, chip } from './ui.js?v=25';
-import { evPick, pickedEv } from './docs.js?v=25';
+import { S } from './store.js?v=26';
+import { reg } from './routes.js?v=26';
+import { kind, isHQ, scoped, acct } from './accounts.js?v=26';
+import { FLOWS, flowBtn } from './parts.js?v=26';
+import { esc, ic, head, chip } from './ui.js?v=26';
+import { evPick, pickedEv } from './docs.js?v=26';
 
 // the event the guide follows: the one you picked (here or on any page), else the first one still in motion
 const flowEvs = () => scoped().filter(e => e.flow != null);
 const demoEv = () => { const fl = flowEvs(), want = S.ui?.ev; return fl.find(e => e.id === want) || fl.find(e => e.flow < 9) || fl[0]; };
 // [title, what to do, done when the journey is past this flow index, where]
 const CLIENT = [
-  ['Create an event by talking', 'Open Ask Studio (⌘J) or press the mic, and describe it. Studio drafts the name, venue and budget; you check it and send it to RASA.', 0, e => e ? `<a class="btn sm" href="#/event/${e.id}/overview">${ic('cal')}Open ${esc(e.name)}</a>` : `<button class="btn sm go" data-act="ask" data-q="Create a launch for 300 guests in LA in April">${ic('spark')}Try: “Create a launch for 300 guests in LA in April”</button>`],
+  ['Create an event by talking', 'Open Ask Studio or press the mic, and describe it. Studio drafts the name, venue and budget; you check it and send it to RASA.', 0, e => e ? `<a class="btn sm" href="#/event/${e.id}/overview">${ic('cal')}Open ${esc(e.name)}</a>` : `<button class="btn sm go" data-act="ask" data-q="Create a launch for 300 guests in LA in April">${ic('spark')}Try: “Create a launch for 300 guests in LA in April”</button>`],
   ['Get the plan and budget', 'RASA turns the brief into a plan and one all-in price. In the demo, play RASA’s side from the event page.', 1],
   ['Approve the plan', 'Read it on the event page and approve. Nothing is booked before this.', 2],
   ['Sign the contract', 'One click on the event page. It locks the date and the venue hold.', 3],
@@ -42,8 +42,8 @@ function render() {
     const btn = st === 'now' && e && i > 0 && e.flow < 9 ? flowBtn(e) + `<a class="btn sm" href="#/event/${e.id}/overview">Open the event</a>` : '';
     return `<div class="gd ${st}"><i>${st === 'done' ? ic('check') : st === 'any' ? ic('spark') : i + 1}</i><div class="tx"><b>${esc(t)}</b><p>${esc(d)}</p>${st === 'any' ? '<small>Any time after the deposit</small>' : ''}<div class="row">${btn}${go ? go(e) : ''}</div></div></div>`;
   }).join('');
-  const also = (hq ? [['Ask Studio, or talk', '⌘J opens the agent. Try “What’s next on Rivian?”', 'spark'], ['Preview as a client', 'See exactly what they see, read-only.', 'eye'], ['Brain dump', 'Talk through an idea; it becomes a brief.', 'mic']]
-    : [['Ask Studio, or talk', '⌘J opens the agent. Try “What’s next?” or “Approve the plan”.', 'spark'], ['Venues and Talent', 'Search and score against your event.', 'pin'], ['Approvals', 'Every decision in one place, on the record.', 'check']])
+  const also = (hq ? [['Ask Studio, or talk', (innerWidth < 760 ? 'Ask opens the agent.' : '⌘J opens the agent.') + ' Try “What’s next on Rivian?”', 'spark'], ['Preview as a client', 'See exactly what they see, read-only.', 'eye'], ['Brain dump', 'Talk through an idea; it becomes a brief.', 'mic']]
+    : [['Ask Studio, or talk', (innerWidth < 760 ? 'Ask opens the agent.' : '⌘J opens the agent.') + ' Try “What’s next?” or “Approve the plan”.', 'spark'], ['Venues and Talent', 'Search and score against your event.', 'pin'], ['Approvals', 'Every decision in one place, on the record.', 'check']])
     .map(([t, d, i]) => `<div class="li"><span class="rb">${ic(i)}</span><div class="tx"><b>${t}</b><small style="white-space:normal">${d}</small></div></div>`).join('');
   return `${head('Guide', 'From brief to results,', 'step by step.', hq ? 'The whole story from RASA’s side. Each step ticks itself off as you do it.' : `The whole story of an event on ${acct().name}. Each step ticks itself off as you do it; RASA’s steps can be played from the event page.`)}
   <div class="grid g3"><section class="card span2 rv" style="--i:1"><div class="ch"><h3>${e ? esc(e.name) : 'Your first event'}</h3><span class="fl"></span>${e ? chip(e.flow >= 9 ? 'Done' : `Step ${FLOWS.ev.cur[e.flow] + 1} of 8`, e.flow >= 9 ? 'good' : 'sky') : chip('Not started')}</div>${e ? `<div class="row wrap gdpick">${evPick(flowEvs(), e, '-')}<a class="chip" href="#/event/${e.id}/setup">${ic('pen')}Rename or edit</a><button class="chip" data-act="ev-del-ask" data-id="${e.id}">${ic('trash')}Delete</button></div>` : ''}<div class="gds">${rows}</div></section>

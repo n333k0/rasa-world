@@ -1,11 +1,11 @@
 // More windows: Assets (every approved piece and its cuts), Events, the Work board, Team, Reports, Playbooks,
 // Audience, Timeline and Usage. Brought over from Founder OS and Remoto OS, worked out from the same state as the rest,
 // so a change in one window shows in all of them. Sample numbers are labelled “Sample data”.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, sample, toast, act, render, avatar, appOn } from './core.js?v=15';
-import { CH, AGENTS, TEAM, im } from './data.js?v=15';
-import { KINDS, D, propose } from './kinds.js?v=15';
-import { funnelOf } from './more.js?v=15';
-import { cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts } from '../../studio/js/adapt.js?v=25';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, sample, toast, act, render, avatar, appOn } from './core.js?v=16';
+import { CH, AGENTS, TEAM, im } from './data.js?v=16';
+import { KINDS, D, propose } from './kinds.js?v=16';
+import { funnelOf } from './more.js?v=16';
+import { cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts, viewHero, css as cutCss } from '../../studio/js/adapt.js?v=26';
 
 const open = (k, l) => `<button class="lnk" data-open="${k}">${esc(l)} ${ic('right')}</button>`;
 const empty = t => `<p class="empty">${esc(t)}</p>`;
@@ -27,11 +27,11 @@ function assets() {
   if (sel) return assetDetail(sel);
   const byTab = all.filter(d => D.aTab === 'all' || (D.aTab === 'ready' ? d.state === 'approved' : d.state !== 'approved'));
   const types = [...new Set(all.map(d => typeOf(d.kind)))], list = byTab.filter(d => D.aType === 'all' || typeOf(d.kind) === D.aType);
-  const n = k => all.filter(d => k === 'all' || (k === 'ready' ? d.state === 'approved' : d.state !== 'approved')).length;
+  cutCss(); const n = k => all.filter(d => k === 'all' || (k === 'ready' ? d.state === 'approved' : d.state !== 'approved')).length;
   return `<div class="row wrap">${tabs('as-tab', D.aTab, [['ready', `Ready to use · ${n('ready')}`], ['review', `In review · ${n('review')}`], ['all', `All · ${n('all')}`]])}<span class="fl"></span>
   <div class="tabs sm"><button class="${D.aAll ? '' : 'on'}" data-act="as-all" data-k="">This event</button><button class="${D.aAll ? 'on' : ''}" data-act="as-all" data-k="1">All events</button></div></div>
   ${types.length > 1 ? `<div class="chips2">${[['all', 'Every type'], ...types.map(t => [t, TYPE_NAMES[t]])].map(([k, l]) => `<button class="pchip${D.aType === k ? ' on' : ''}" data-act="as-type" data-k="${k}">${esc(l)}</button>`).join('')}</div>` : ''}
-  <div class="agrid">${list.map(d => { const [l, c] = stName(d), u = usedIn(d).length; return `<button class="acard" data-act="as-open" data-id="${d.id}"><span class="aimg"><img src="${d.img}" alt="" loading="lazy">${chip(l, c)}</span>
+  <div class="agrid">${list.map(d => { const [l, c] = stName(d), u = usedIn(d).length; return `<button class="acard" data-act="as-open" data-id="${d.id}"><span class="aimg"><img src="${d.img}" alt="" loading="lazy">${chip(l, c)}${typeOf(d.kind) === 'video' ? '<em class="cplay big"></em>' : ''}</span>
     <b>${esc(d.title)}</b><small>${esc(d.kind)} · v${d.v}${D.aAll ? ' · ' + esc(short(ev(d.ev))) : ''}</small><small class="acuts">${ic('grid')}${cutsOf(d).length} cuts${u ? ` · in ${u} post${u === 1 ? '' : 's'}` : ''}</small></button>`; }).join('')
     || empty(D.aTab === 'ready' ? `Nothing approved yet${D.aAll ? '' : ' for ' + (e?.name || 'this event')}. Approve a delivery, or ask RASA for a piece.` : 'Nothing here.')}</div>
   <div class="row wrap" style="margin-top:12px"><button class="btn sm" data-open="creative">${ic('wand')}Ask RASA for a new piece</button>${open('deliveries', 'Deliveries to review')}${open('social', 'Social calendar')}</div>`;
@@ -40,12 +40,14 @@ function assetDetail(d) {
   const e = ev(d.ev), [l, c] = stName(d), u = usedIn(d), cs = forEv(S.campaigns, e).filter(x => x.state === 'live'), have = cutsOf(d).map(x => x[1]), pend = d.pend || [];
   const more = moreCuts(d), slug = d.title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   const isVid = typeOf(d.kind) === 'video', dur = (d.kind.match(/\d+:\d+/) || [])[0];
+  const view = { title: d.title, sub: `${d.kind} · v${d.v} · ${e?.name || ''}`, handle: e?.brand && e.brand !== 'rasa' ? e.brand : 'rasa.world', caption: u[0]?.caption,
+    actions: d.state === 'approved' ? `<button class="btn sm pri" data-act="d-use" data-id="${d.id}">${ic('camera')}Use in a post</button><button class="btn sm" data-act="as-ad" data-id="${d.id}">${ic('chart')}Run it as an ad</button>` : `<button class="btn sm pri" data-open="deliveries">${ic('eye')}Review it in Deliveries</button>` };
   return `<div class="row"><button class="btn sm" data-act="as-back">${ic('undo')}All assets</button><span class="fl"></span>${chip(l, c)}</div>
-  <div class="adet"><div class="ahero"><img src="${d.img}" alt=""></div><div class="ainfo"><h3>${esc(d.title)}</h3><p class="muted sm">${esc(d.kind)} · ${esc(e?.name || '')}</p>
+  <div class="adet"><div class="ahero">${viewHero(d.img, d, view, { pending: pend })}</div><div class="ainfo"><h3>${esc(d.title)}</h3><p class="muted sm">${esc(d.kind)} · ${esc(e?.name || '')}</p>
     <div class="line"><span>Made by</span><b>${esc(d.by)}</b></div><div class="line"><span>Version</span><b>v${d.v}${d.state === 'approved' ? ', approved' : ''}</b></div>
     <div class="line"><span>Format</span><b>${isVid ? 'MP4, H.264' + (dur ? ' · ' + dur : '') : typeOf(d.kind) === 'deck' ? 'PDF and Keynote' : 'PNG and WebP, 4K master'}</b></div>
     <div class="line"><span>Rights</span><b>Paid and organic, until ${day(e?.date)}${e?.stage === 'done' ? ' + 90 days' : ''}</b></div></div></div>
-  <h4>Cuts <small class="muted">· every size it comes in, made by RASA’s team</small></h4>${cutTiles(d.img, d, { h: 104, pending: pend })}
+  <h4>Cuts <small class="muted">· every size it comes in, made by RASA’s team</small></h4>${cutTiles(d.img, d, { h: 104, pending: pend, view })}
   ${pend.length ? `<div class="row wrap"><small class="muted fl">${pend.join(', ')} being made by ${esc(d.by.split(',')[0])}, due in 2 working days.</small><button class="btn sm playb" data-act="as-cutdone" data-id="${d.id}" title="Demo only: RASA’s team delivers the cut">${ic('play')}Play the delivery</button></div>` : ''}
   ${d.state === 'approved' ? `<div class="row wrap acut"><select class="inp sm" data-d="aCut" style="width:auto">${more.map(r => `<option${D.aCut === r ? ' selected' : ''}>${r}</option>`).join('')}</select><button class="btn sm" data-act="as-cut" data-id="${d.id}" ${more.length ? '' : 'disabled'}>${ic('plus')}Ask for another cut</button></div>` : ''}
   <h4>Versions</h4>${Array.from({ length: d.v }, (_, i) => d.v - i).map(v => `<div class="li"><span class="tx"><b>v${v}${v === d.v ? ' · latest' : ''}</b><small>${v === d.v ? (d.state === 'approved' ? 'Approved by you' : d.state === 'changes' ? 'You asked for changes' : 'Waiting for your review') : 'Changes asked, replaced by v' + (v + 1)}</small></span><span class="mt">${v === d.v ? esc(d.due) : ''}</span></div>`).join('')}
@@ -58,6 +60,9 @@ act('as-all', el => { D.aAll = !!el.dataset.k; render(); });
 act('as-type', el => { D.aType = el.dataset.k; render(); });
 act('as-open', el => { D.aSel = el.dataset.id; D.aCut = ''; render(); });
 act('as-back', () => { D.aSel = null; render(); });
+// open a piece straight in the viewer (from the chat, or a notification): the Assets window shows it underneath
+act('as-view', el => { const d = S.deliveries.find(x => x.id === el.dataset.id); if (!d) return; D.aAll = true; D.aTab = 'all'; D.aSel = d.id; window.__os?.openWin('assets'); render();
+  setTimeout(() => document.querySelector('.win[data-k=assets] .avhero, #wins .avhero, .avhero')?.click(), 250); });
 act('as-cut', el => { const d = S.deliveries.find(x => x.id === el.dataset.id); if (!d) return; const m = moreCuts(d), r = m.includes(D.aCut) ? D.aCut : m[0]; if (!r) return;
   (d.pend = d.pend || []).push(r); S.briefs.unshift({ id: nid('b'), ev: d.ev, type: 'Extra cut', what: `${r} cut of ${d.title}`, state: 'with' });
   receipt('You', 'write', `Asked RASA’s team for a ${r} cut of ${d.title}`, d.ev); D.aCut = ''; save(); toast(`Asked ${d.by.split(',')[0]} for a ${r} cut. It lands here in 2 working days.`); render(); });

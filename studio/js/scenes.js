@@ -1,13 +1,13 @@
 // Every scene of Studio. Each returns its HTML; mount() wires anything live and returns a cleanup.
-import { S, save, log, ev, emit, nextId, clock } from './store.js?v=25';
-import { flowCard, feedCard, setupPanel } from './parts.js?v=25';
-import { hooks } from './bus.js?v=25';
-import { voiceForm, hasKey } from './voice.js?v=25';
-import { scoped, isHQ } from './accounts.js?v=25';
-import { TODAY, STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=25';
-import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=25';
-import { modelsCard } from './models.js?v=25';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=25';
+import { S, save, log, ev, emit, nextId, clock } from './store.js?v=26';
+import { flowCard, feedCard, setupPanel } from './parts.js?v=26';
+import { hooks } from './bus.js?v=26';
+import { voiceForm, hasKey } from './voice.js?v=26';
+import { scoped, isHQ } from './accounts.js?v=26';
+import { TODAY, STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=26';
+import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=26';
+import { modelsCard } from './models.js?v=26';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=26';
 
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const stageName = id => (STAGES.find(s => s[0] === id) || [0, id])[1];

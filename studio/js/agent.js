@@ -1,13 +1,13 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
-import { isHQ, USERS, ACCOUNTS, canWrite } from './accounts.js?v=25';
+import { isHQ, USERS, ACCOUNTS, canWrite } from './accounts.js?v=26';
 const canAct = () => isHQ() && canWrite();
-import { assist, JOURNEY, journey } from './assist.js?v=25';
-import { S, save, log, ev, nextId, emit } from './store.js?v=25';
-import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=25';
-import { adapters } from './connectors.js?v=25';
-import { smallTalk } from './talk.js?v=25';
-import { money, num, pct, day, esc } from './ui.js?v=25';
+import { assist, JOURNEY, journey } from './assist.js?v=26';
+import { S, save, log, ev, nextId, emit } from './store.js?v=26';
+import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=26';
+import { adapters } from './connectors.js?v=26';
+import { smallTalk } from './talk.js?v=26';
+import { money, num, pct, day, esc } from './ui.js?v=26';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -158,8 +158,24 @@ function questions(t, ui, evs) {
   }
   return false;
 }
+// which piece someone wants to see, from their words (null when it isn't a request to see one)
+export function pieceWant(t) {
+  if (!/\b(show|open|play|view|see|watch|pull up|preview)\b/.test(t) || /\b(make|create|brief|new|draft|how (is|are|did))\b/.test(t)) return null;
+  const m = t.match(/\b(teaser|reel|video|film|aftermovie|key art|poster|carousel|story set|banner)\b/); if (!m) return null;
+  const w = m[1], re = /teaser|reel|video|film|aftermovie/.test(w) ? /reel|teaser|video|film|aftermovie/i : /key art|poster/.test(w) ? /key art|poster/i : /carousel/.test(w) ? /carousel/i : /stor/.test(w) ? /story/i : /banner/.test(w) ? /banner|key art/i : /./;
+  // the piece whose name has the very word wins, then an approved one
+  return { test: x => re.test(x), score: (name, ok) => (name.toLowerCase().includes(w) ? 2 : 0) + (ok ? 1 : 0) };
+}
 export function status(t, ui, evs = S.events) {
   if (questions(t, ui, evs)) return true;
+  // “show me the teaser”, “play the Rivian reel”: opens the piece, and its viewer, every size
+  const pw = pieceWant(t);
+  if (pw && evs.length) { const f = findEvent(t), e = (f && evs.includes(f) ? f : null) || evs.find(x => x.id === 'e1') || evs[0], list = (S.assets || []).filter(a => a.ev === e.id);
+    const a = list.filter(a => pw.test(a.name + ' ' + (a.kind || '')))
+      .sort((p, q) => pw.score(q.name, q.state === 'approved') - pw.score(p.name, p.state === 'approved'))[0], promoter = { name: AG.promoter.name, icon: AG.promoter.icon };
+    if (a) { location.hash = `#/assets/${a.ev}/${a.id}`; setTimeout(() => document.querySelector('.view .avhero')?.click(), 650);
+      ui.say(`Here’s <b>${esc(a.name)}</b> for ${esc(evName(e))}, in every size it comes in. Tap a size to see it in the frame of the place it runs.`, [['Open it again', `#/assets/${a.ev}/${a.id}`]], 'crew', false, promoter); return true; }
+    if (list.length) { ui.say(`There’s no piece like that for ${esc(evName(e))} yet. What’s there: ${list.slice(0, 4).map(a => esc(a.name)).join(', ')}.`, [['Open Assets', `#/assets/${e.id}`], ['Brief a new piece', '#/creative']], 'crew', false, promoter); return true; } }
   const assetQ = /\b(assets?|pieces|cuts)\b/.test(t) && /\b(ready|approved|have|got|which|what)\b/.test(t) && !has(t, 'make', 'create', 'brief');
   if (!STATUS.test(t) && !assetQ) return false;
   if (!evs.length) return false;

@@ -108,3 +108,7 @@ html.tour-new .tourbtn::before,html.tour-new .pill.tourp::before,html.tour-hint 
    folded "Ask the Conductor" bar, so tapping the bar started a tour) */
 #gtour:not(.on),#gtour:not(.on) *{pointer-events:none!important}
 #gtour:not(.on){visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+
+/* r26: phones and tablets have no keyboard shortcuts, so no key hints (⌘K, ⌘J, Enter, Esc) */
+@media (hover:none) and (pointer:coarse){kbd,.dk-kb,.avkeys,.mi.kb,.pal-list kbd{display:none!important}}
+@media (max-width:759px){kbd,.dk-kb,.avkeys{display:none!important}}

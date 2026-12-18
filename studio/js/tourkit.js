@@ -2,8 +2,9 @@
 // everything, a story, or "How do I…"), then a cursor walks the real app: it clicks, types and picks exactly as you would,
 // and the voice reads each step. Next/Back step by hand; Play runs on its own at the speed you pick. Esc or × ends it.
 // Each app gives it its steps, its tours, its "How do I" list and how to read and set the look (setupTour).
-import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=25';
-import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=25';
+import { say, hush as hush0, done, natural, onNatural, warm, unlock } from './speak.js?v=26';
+import { playLine, stopClip, unlockClip, warmLine, pauseClip, resumeClip, clipPos } from './clips.js?v=26';
+import { closeViewer } from './adapt.js?v=26';
 const hush = () => { hush0(true); stopClip(); };
 const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg>', PAUSE = '<svg viewBox="0 0 24 24"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.4z"/></svg>';
 
@@ -15,7 +16,27 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const inView = e => { const r = vis(e); return r && r.top >= (phone() ? 60 : 0) && r.top < innerHeight * .8; };
 export const pick = sel => !sel ? null : typeof sel !== 'string' ? sel : sel.split('|').map(x => { const all = $$(x.trim()).filter(e => vis(e)); return all.find(inView) || all[0]; }).find(Boolean) || $(sel.split('|')[0].trim());
 let cfg = null;
-export function setupTour(c) { cfg = c; window.__tour = { launcher, begin: k => { ui(); begin(k); }, show: n => show(n), steps, end, cfg, setSpeed: v => { sp = v; } }; }
+export function setupTour(c) { cfg = c; window.__tour = { launcher, begin: k => { ui(); begin(k); }, show: n => show(n), steps, end, cfg, setSpeed: v => { sp = v; }, match: tourAsk }; }
+// “start the tour”, “start the complete tour”, “show me the launch week tour”, “tours”: the chat can start any tour.
+// Returns { k, name } (k null opens the launcher to choose), or null when the words aren't about the tour.
+const norm = x => ' ' + String(x).toLowerCase().replace(/[“”"’'.,!?;:()…]/g, ' ').replace(/\s+/g, ' ') + ' ';
+export function tourAsk(text) {
+  const t = norm(text);
+  const about = /\b(tour|tours|walk ?through|show me around|guided)\b/.test(t);
+  if (!about) return null;
+  // “tour” can be part of an event name: only a request to start, take or see one counts
+  const bare = /^ (the |a )?(complete |full |whole |entire |guided )?(tour|tours|walk ?through)( please)? $/.test(t);
+  const verb = /\b(start|begin|restart|take|give|run|play|open|launch|show|watch|see|do|resume|walk me|want|need|pick|choose|let'?s|lets)\b[^]*\b(tour|tours|walk ?through|around)\b/.test(t);
+  const list = /\b(which|what|other|more) tours\b|\btour options\b|\blist (the |all )?tours\b/.test(t);
+  if (list) return { k: null, name: 'the tours' };
+  const wants = bare || (verb && !/\b(how (are|is|did|many|much)|sales|tickets|sold|selling|budget|dates?|when)\b/.test(t));
+  if (!wants) return null;
+  if (/\b(which|what|list|pick|choose|options|other|all the) tours?\b|\btours\b(?! of)/.test(t) && !/\b(complete|full|whole|entire|everything)\b/.test(t)) return { k: null, name: 'the tours' };
+  const all = [...Object.entries(cfg.tours || {}), ...Object.entries(cfg.how || {})];
+  const hit = all.filter(([k]) => k !== 'all').map(([k, x]) => [k, x.name]).sort((a, b) => b[1].length - a[1].length).find(([, n]) => t.includes(norm(n).trim()));
+  if (hit && !/\b(complete|full|whole|entire)\b/.test(t)) return { k: hit[0], name: hit[1] };
+  return { k: 'all', name: 'complete' };
+}
 
 /* ---------- preferences, kept in this browser */
 const P = { get: (k, d) => { try { return localStorage.getItem('rasa-tour-' + k) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('rasa-tour-' + k, v); } catch {} } };
@@ -173,7 +194,7 @@ function speakStep() {
 }
 async function show(n) {
   const L = steps(); if (n < 0) n = 0; if (n >= L.length) { end(); return hint(); }
-  const my = ++tok; i = n; const s = L[i], b = ui(); hush();
+  const my = ++tok; i = n; const s = L[i], b = ui(); hush(); if (!s.keepView) closeViewer();
   // a menu the last step opened closes as the next one begins
   if (cfg.pops && $$(cfg.pops).some(m => vis(m) && !box?.contains(m))) closeMenus();
   b.classList.add('on', 'moving'); b.classList.remove('launch'); document.documentElement.classList.add('touring');
@@ -267,7 +288,7 @@ function hint() {
   clearTimeout(hint.t); hint.t = setTimeout(() => { t.classList.remove('on'); document.documentElement.classList.remove('tour-hint'); }, 4200);
 }
 function end() {
-  tok++; stop(); hush(); restore(); closeMenus(); manual = null;
+  tok++; stop(); hush(); closeViewer(); restore(); closeMenus(); manual = null;
   box?.classList.remove('on', 'launch'); box?.querySelector('.tcur')?.classList.remove('on'); document.documentElement.classList.remove('touring');
   try { sessionStorage.setItem(cfg.key + '-tour-seen', '1'); } catch {}
 }

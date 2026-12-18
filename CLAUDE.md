@@ -143,5 +143,9 @@ Example of the right shape:
 - A closed tour layer never catches taps (pointer-events off while it isn't open), and the auto tour offer is cancelled by any
   tap made while it waits. Tapping the folded Conductor must open the composer, never the tour.
 - A question never creates anything (no event, no plan) unless it says create/plan; moving a date goes through approvals.
+- The chat starts tours: “start tour”, “start the complete tour”, a tour by name, “which tours” (shared `tourAsk` in tourkit.js).
+- Assets can always be seen: tap a piece or any cut to open the shared viewer (adapt.js `openViewer`), every size in the frame
+  of the place it runs (story on a phone, feed post, player, browser, print), videos play; “show me the teaser” opens it.
+- Phones and tablets never show keyboard hints (⌘K, ⌘J, Enter, Esc, 1 to 9): hide `kbd` on touch and word hints as taps.
 - Test like the owner before reporting: the full flow script at 1440 and 390, the talk test in both apps, click audit,
   both tours stepped through, no console errors, and look at every screenshot.

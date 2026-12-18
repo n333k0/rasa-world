@@ -15,9 +15,9 @@ const RUNS = [['u1', [
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/studio/?tour=0'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('rasa-tour-voice', '0'); }); await p.reload(); await p.waitForTimeout(1500);
-  const before = await p.evaluate(async () => { const st = await import('./js/store.js?v=25'); window.__S = st.S; st.S.seq = 9100; /* showcase ids stay below the 9200 floor in store.js */ st.S.chats = {}; return JSON.parse(JSON.stringify(st.S)); });
+  const before = await p.evaluate(async () => { const st = await import('./js/store.js?v=26'); window.__S = st.S; st.S.seq = 9100; /* showcase ids stay below the 9200 floor in store.js */ st.S.chats = {}; return JSON.parse(JSON.stringify(st.S)); });
   for (const [who, convs] of RUNS) {
-    await p.evaluate(async w => { const a = await import('./js/accounts.js?v=25'); a.signIn(w); window.__S.onboarded = { ...(window.__S.onboarded || {}), [w]: true }; location.hash = '#/home'; }, who); await p.waitForTimeout(2000);
+    await p.evaluate(async w => { const a = await import('./js/accounts.js?v=26'); a.signIn(w); window.__S.onboarded = { ...(window.__S.onboarded || {}), [w]: true }; location.hash = '#/home'; }, who); await p.waitForTimeout(2000);
     await p.evaluate(() => { const t = document.querySelector('#tour'); if (t) t.innerHTML = ''; document.querySelector('#gtour [data-t=x]')?.click(); });
     for (const c of convs) {
       if (!(await p.evaluate(() => document.querySelector('#dock')?.classList.contains('on')))) await p.click('.top .askbtn');

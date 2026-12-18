@@ -1,11 +1,11 @@
 // Studio's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio OS, in tourkit.js. The cursor walks the real pages: it opens them from the sidebar, types into the
 // composers, approves, previews a client's portal and changes the look, exactly as you would.
-import { S, save } from './store.js?v=25';
-import { A, refresh } from './bus.js?v=25';
-import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=25';
-import { look, setLook } from './look.js?v=25';
-import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=25';
+import { S, save } from './store.js?v=26';
+import { A, refresh } from './bus.js?v=26';
+import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=26';
+import { look, setLook } from './look.js?v=26';
+import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=26';
 
 // who is signed in (not whose portal is being previewed)
 const hq = () => ACCOUNTS[USERS[S.session?.user]?.acct]?.kind === 'hq';
@@ -54,7 +54,7 @@ const STEPS = {
   me: { ch: 'Basics', sel: '.top .mebtn|.mtop .mebtn', t: 'You', d: 'Your profile, notifications, keyboard shortcuts, this tour, and switching account.', go: async () => { closeMenus(); await tap('.top .mebtn|.mtop .mebtn', 900); } },
 
   /* ----- Ask, the agent */
-  ask: { ch: 'Ask', sel: '#dock|.top .askbtn', t: 'Ask Studio, your agent', d: 'Ask opens beside the page, or press ⌘J. It keeps your chats, and it stops before anything costs money or reaches a guest.', go: () => openAsk() },
+  ask: { ch: 'Ask', sel: '#dock|.top .askbtn', t: 'Ask Studio, your agent', d: 'Ask opens beside the page, or press ⌘J. It keeps your chats, and it stops before anything costs money or reaches a guest.', ph: 'Ask opens over the page. It keeps your chats, and it stops before anything costs money or reaches a guest.', go: () => openAsk() },
   askq: { ch: 'Ask', sel: '#dock', t: 'Ask a question', d: 'In your own words. Here: “What needs my approval?”. The answer lists each one, with a button to open it.', go: () => askIt('What needs my approval?') },
   askmore: { ch: 'Ask', sel: '#dock', t: 'Dates, people and money', d: 'Ask when something is, who someone is, how sales and spend look, or the margin. Here: “Who is our contact at Aston Martin?”. Say “move the Rivian launch a week later” and the venue and talent requests wait for your yes.', go: () => askIt('Who is our contact at Aston Martin?') },
   create: { ch: 'Ask', sel: '#dock', t: 'Create an event in a sentence', d: 'Say what you want: “Plan a launch for 300 VIPs in LA this April”. The crew drafts it with a budget range, venues that fit and a date.', go: () => askIt('Plan a launch for 300 VIPs in LA this April') },
@@ -91,6 +91,7 @@ const STEPS = {
     go: async () => { await tap('.view [data-act=pm-brief][data-k=ads]', 1500); await glide('.view [data-act=pm-approve]'); } },
   assets: { ch: 'Make', only: hq, sel: '.view .libg|.view', t: 'Assets, ready to use', d: 'Every video, still and deck RASA’s team delivered, event by event. Ready, In review or All, filtered by type, with this week’s posts below.', set: () => go('assets'), go: () => glide('.view .libc') },
   cuts: { ch: 'Make', only: hq, sel: '.view', t: 'A cut for every channel', d: 'Open a piece to see its cuts: 9:16 for Stories, 1:1 for the feed, 16:9 for YouTube. Ask for another cut and the team makes it, then schedule it as a post.', go: async () => { await tap('.view .libc', 1100); top(); await W(200); await glide('.view [data-form=lib-cut] select'); await glide('.view [data-form=lib-post] textarea|.view [data-form=lib-post] input'); } },
+  viewer: { ch: 'Make', only: hq, keepView: true, sel: '#aview .avnav.next|#aview .avst|.view', phSel: '#aview .avst', t: 'See it in every size', d: 'Tap the piece or any cut to see it big, in the frame of the place it runs: a story on a phone, a feed post, a player, the site. Step through every size; videos play. Use it in a post from here.', go: async () => { await tap('.view .avhero', 1300); await tap('#aview .avnav.next', 1300); await tap('#aview .avnav.next', 1300); }, ph: 'Tap the piece or any cut to see it big, in the frame of the place it runs: a story on a phone, a feed post, a player. Swipe through every size; videos play.' },
   network: { ch: 'Make', only: hq, sel: '.view .card', t: 'The network', d: 'Six hundred venues and the people behind them, with fit scores and open dates. A hold waits for your approval.', set: () => go('network') },
 
   /* ----- selling */
@@ -140,13 +141,13 @@ Object.assign(STEPS, PORTAL);
 /* ================================================================== what to watch */
 const ALL = ['crew', 'models', 'route', 'addmodel', 'ask', 'askq', 'askmore', 'create', 'created', 'chats', 'tools', 'composer', 'needs', 'approve', 'nudge',
   'home', 'nav', 'ws', 'search', 'notes', 'me', 'phome', 'pevents', 'papprovals', 'inbox',
-  'pipeline', 'clients', 'events', 'event', 'evtabs', 'calendar', 'dump', 'budget', 'production', 'creative', 'assets', 'cuts', 'promote', 'network', 'partners', 'tabulah', 'live', 'insights', 'finance',
+  'pipeline', 'clients', 'events', 'event', 'evtabs', 'calendar', 'dump', 'budget', 'production', 'creative', 'assets', 'cuts', 'viewer', 'promote', 'network', 'partners', 'tabulah', 'live', 'insights', 'finance',
   'access', 'connections', 'voice', 'platform', 'preview', 'portal', 'papprove', 'preview2', 'guide', 'look', 'background', 'home2', 'end'];
 export const TOURS = {
   all: { name: 'Everything', ids: ALL, intro: 'RASA Studio is a workspace run by AI agents. You say what you want; the crew plans it, does the work, and asks before anything spends, signs or reaches a guest. First the crew, then everything they run.' },
   crewtour: { name: 'Meet the AI crew', intro: 'Who does what: the agents, the model behind each job, and how one sentence becomes an event.', ids: ['crew', 'models', 'route', 'addmodel', 'ask', 'create', 'created', 'needs', 'approve', 'end'] },
   brief: { name: 'Idea to event', intro: 'An idea becomes an event: a brain dump, a budget, the agent drafts it, and it lands in Events.', ids: ['dump', 'budget', 'ask', 'create', 'created', 'events', 'event', 'evtabs', 'end'] },
-  launch: { name: 'Launch week', intro: 'Rivian’s launch: creative, the cuts for every channel, promotion, sponsors and what needs RASA’s yes.', ids: ['creative', 'assets', 'cuts', 'promote', 'partners', 'needs', 'approve', 'nudge', 'end'] },
+  launch: { name: 'Launch week', intro: 'Rivian’s launch: creative, the cuts for every channel, promotion, sponsors and what needs RASA’s yes.', ids: ['creative', 'assets', 'cuts', 'viewer', 'promote', 'partners', 'needs', 'approve', 'nudge', 'end'] },
   showday: { name: 'Show night', intro: 'Nights of Wonder is live tonight: the run of show, an incident, and the numbers from Tabulah.', ids: ['live', 'tabulah', 'needs', 'approve', 'end'] },
   client: { name: 'The client’s view', intro: 'What Rivian sees in their own portal, and what they approve.', ids: ['preview', 'portal', 'papprove', 'preview2', 'end'] },
   money: { name: 'Money and results', intro: 'Pipeline, the calendar, finance and the report that proves it worked.', ids: ['pipeline', 'calendar', 'finance', 'insights', 'end'] },
@@ -168,7 +169,7 @@ export const HOW = {
   connecthow: { name: 'Connect a tool', intro: 'Connections: admins connect calendar, mail, payments and ads here.', ids: ['connections', 'end'] },
   crewhow: { name: 'Set how far the crew goes', intro: 'The AI crew: suggest, draft or act, agent by agent.', ids: ['crew', 'end'] },
   modelhow: { name: 'Choose the AI models', intro: 'The AI crew page: who does what, the model for each job, smart routing, and adding a model.', ids: ['models', 'route', 'addmodel', 'end'] },
-  assethow: { name: 'Find an asset or a cut', intro: 'Assets: every piece by event, its cuts for each channel, and how to ask for another.', ids: ['assets', 'cuts', 'end'] },
+  assethow: { name: 'Find an asset or a cut', intro: 'Assets: every piece by event, its cuts for each channel, and how to ask for another.', ids: ['assets', 'cuts', 'viewer', 'end'] },
   voicehow: { name: 'Talk to it by voice', intro: 'The mic, the hands-free conversation and the voice settings.', ids: ['ask', 'tools', 'voice', 'end'] },
   findhow: { name: 'Find anything fast', intro: 'Search, the bell with every kind of update, and the sidebar.', ids: ['search', 'notes', 'nav', 'end'] },
   lookhow: { name: 'Change the look', intro: 'Settings, Look and feel: Glass, Flat or Light, and the background.', ids: ['look', 'background', 'home2', 'end'] },

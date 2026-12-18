@@ -1,13 +1,13 @@
 // RASA HQ: the admin side. Everything here is only ever seen by RASA's own team.
-import { S, save, log, ev, nextId } from './store.js?v=25';
-import { reg, ROUTES } from './routes.js?v=25';
-import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=25';
-import { DEAL_STAGES, CALENDAR } from './world.js?v=25';
-import { VENDORS, AGENTS } from './data.js?v=25';
-import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=25';
-import { act, refresh } from './bus.js?v=25';
-import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=25';
-import { card, stat, invChip, thread, flowCard } from './parts.js?v=25';
+import { S, save, log, ev, nextId } from './store.js?v=26';
+import { reg, ROUTES } from './routes.js?v=26';
+import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=26';
+import { DEAL_STAGES, CALENDAR } from './world.js?v=26';
+import { VENDORS, AGENTS } from './data.js?v=26';
+import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=26';
+import { act, refresh } from './bus.js?v=26';
+import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=26';
+import { card, stat, invChip, thread, flowCard } from './parts.js?v=26';
 
 const H = 'hq';
 const acctRow = id => { const a = ACCOUNTS[id]; return `<a class="li" href="#/clients/${id}"><img class="th" src="${a.img}" alt="" loading="lazy"><div class="tx"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></div>${ic('right')}</a>`; };
@@ -31,7 +31,7 @@ reg(H, 'home', {
       ['cash', overdue.length ? `${overdue.length} invoice overdue` : 'No overdue invoices', overdue.length ? `${overdue[0].id}, ${ACCOUNTS[overdue[0].acct].name}, ${money(overdue[0].amt)}. A reminder is drafted.` : 'Everything is on time.', '#/finance', 'Open Finance'],
     ];
     return `${head(today(), greet() + ',', 'Ahmad.', `${mine.length === 1 ? 'One decision needs' : mine.length + ' decisions need'} RASA. ${onClients.length === 1 ? 'One is' : onClients.length + ' are'} waiting on clients. Nights of Wonder is live tonight.`)}
-    ${composer('Ask the crew to plan, sell, invite or report…', ['Plan a launch for 300 VIPs in LA this April', 'Which Pier Play packages are still open?', "What's waiting on clients?"])}
+    ${composer(innerWidth < 760 ? 'Ask the crew anything…' : 'Ask the crew to plan, sell, invite or report…', ['Plan a launch for 300 VIPs in LA this April', 'Which Pier Play packages are still open?', "What's waiting on clients?"])}
     <div class="grid g4 keep2 rv" data-w="stats" style="--i:3;margin-top:22px">${stat(money(weighted), 'Weighted pipeline', `${S.deals.filter(d => d.stage !== 'won').length} open deals`)}${stat(money(booked), 'Booked for 2027', '+18% vs this time last year', true)}${stat(pct(sold / total), 'Sponsorship sold', `${sold} of ${total} packages`)}${stat('38%', 'Guests who come back', '+4 pts year on year', true)}</div>
     <div class="grid g3" style="margin-top:14px">
       ${card('Today’s brief', `<div class="stack">${brief.map(([icn, t, d, h, l]) => `<a class="li" href="${h}"><span class="rb" style="width:36px;height:36px">${ic(icn)}</span><div class="tx"><b style="white-space:normal">${esc(t)}</b><small style="white-space:normal">${esc(d)}</small></div><span class="chip">${esc(l)}</span></a>`).join('')}</div><p class="muted" style="margin:14px 2px 0;font-size:13px">That’s everything for today. The crew watches the rest.</p>`, 'span2" data-w="brief', 4)}

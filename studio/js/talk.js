@@ -1,8 +1,8 @@
 // Talking with the crew, like a voice call: it listens, notices when you stop, answers out loud and listens again.
 // Used by Studio 1 (the agent panel) and Studio OS (the Conductor). It also gives both apps one microphone engine:
 // the browser's speech-to-text where it works, and Whisper on this device where it doesn't (Brave, Firefox).
-import { say, hush as hush0, done, speechLang, prepare, natural, onNatural, vcfg, speaking, unlock } from './speak.js?v=25';
-import { playLine, stopClip, unlockClip, clipPlaying } from './clips.js?v=25';
+import { say, hush as hush0, done, speechLang, prepare, natural, onNatural, vcfg, speaking, unlock } from './speak.js?v=26';
+import { playLine, stopClip, unlockClip, clipPlaying } from './clips.js?v=26';
 const touringNow = () => document.documentElement.classList.contains('touring');
 const hush = f => { hush0(f); if (!touringNow()) stopClip(); };
 
@@ -63,7 +63,7 @@ const CSS = `
 `;
 const SR = () => self.SpeechRecognition || self.webkitSpeechRecognition;
 let sttMod = null;
-const stt = async () => sttMod || (sttMod = await import('./stt.js?v=25'));
+const stt = async () => sttMod || (sttMod = await import('./stt.js?v=26'));
 
 /* ------------------------------------------------------------------ the microphone engine
    hear({ auto, onWords, onLevel, onNote, onEnd }) starts listening and returns { stop(go) }.
@@ -192,6 +192,8 @@ export function plain(html) {
 let T = null;
 export const talking = () => !!T;
 // greet is said out loud and kept short, so the microphone opens in a second; try is an on-screen example, never spoken
+// phones and tablets have no Enter or Esc to press: the hints say tap instead
+const touch = () => matchMedia('(hover: none) and (pointer: coarse)').matches || innerWidth < 760;
 export function openTalk({ title = 'Talking with your crew', ask, greet = 'Hi, I’m listening.', try: ex = '' }) {
   if (T) return; hush();
   if (!document.getElementById('talk-css')) { const s = document.createElement('style'); s.id = 'talk-css'; s.textContent = CSS; document.head.appendChild(s); }
@@ -201,7 +203,7 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'Hi, I
   <div class="tk-st" aria-live="polite"></div>
   <div class="tk-log" aria-live="polite"></div>
   <div class="tk-bar"><button class="tk-b" type="button" data-tk="mute" aria-label="Mute the microphone">${SVG.mic}</button><form><textarea rows="1" placeholder="Listening… or type" aria-label="What you say, or type"></textarea><button class="tk-b sm" type="submit" aria-label="Send">${SVG.up}</button></form><button class="tk-b end" type="button" data-tk="end" aria-label="End the conversation">${SVG.x}</button></div>
-  <div class="tk-hint">Your words appear in the box as you speak · <kbd>Enter</kbd> sends · say “stop” to end · <kbd>Esc</kbd> closes</div>
+  <div class="tk-hint">${touch() ? 'Your words appear in the box as you speak · a pause or the arrow sends · say “stop” or tap End to finish' : 'Your words appear in the box as you speak · <kbd>Enter</kbd> sends · say “stop” to end · <kbd>Esc</kbd> closes'}</div>
   <div class="tk-slow">Demo: the voice runs inside your browser, so it can take a few seconds to answer. The live product answers in real time.</div>`;
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
   const $ = s => el.querySelector(s), orb = $('.orb'), st = $('.tk-st'), log = $('.tk-log'), mute = $('[data-tk=mute]'), box = $('textarea'), form = $('form');
@@ -264,7 +266,7 @@ export function openTalk({ title = 'Talking with your crew', ask, greet = 'Hi, I
   box.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
   // typing takes over from the microphone until you send
   box.addEventListener('input', e => { grow(); if (!e.isTrusted) return; typing = !!box.value.trim(); form.classList.remove('live');
-    if (ctl) { ctl.stop(false); ctl = null; lvl(0); } if (typing) state('type', 'Typing… Enter sends.'); else if (!muted) listen(); });
+    if (ctl) { ctl.stop(false); ctl = null; lvl(0); } if (typing) state('type', touch() ? 'Typing… tap the arrow to send.' : 'Typing… Enter sends.'); else if (!muted) listen(); });
   T = { el, handle, close };
   window.__talk = T; // lets the demo tests speak without a microphone
   // Bella says it out loud: her recording when there is one (the greeting always has one, so it starts at once on any phone),

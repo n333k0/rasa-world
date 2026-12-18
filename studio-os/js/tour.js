@@ -1,8 +1,8 @@
 // Studio OS's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio, in studio/js/tourkit.js.
-import { S, save, A, render } from './core.js?v=15';
-import { D, brainAnswer } from './kinds.js?v=15';
-import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=25';
+import { S, save, A, render } from './core.js?v=16';
+import { D, brainAnswer } from './kinds.js?v=16';
+import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=26';
 
 const os = () => window.__os;
 const closeMenus = () => $$('.menu').forEach(m => m.remove());
@@ -60,6 +60,7 @@ const STEPS = {
   events: { ch: 'Events and assets', sel: win('events'), t: 'Every event at a glance', d: 'Each event with its stage, assets ready, posts scheduled, what needs you and how close it is to its goal. Tap one and every window follows it.', set: () => focusOn('events'), go: () => glide(`${win('events')} .evr`) },
   assets: { ch: 'Events and assets', sel: win('assets'), t: 'Assets, ready to use', d: 'Every video, still and deck RASA’s team delivered, event by event. Ready, In review or All, and filter by type.', set: async () => { D.aSel = null; await focusOn('assets'); }, go: () => glide(`${win('assets')} .acard`) },
   cuts: { ch: 'Events and assets', sel: win('assets'), t: 'A cut for every channel', d: 'Open a piece to see its cuts: 9:16 for Stories, 1:1 for the feed, 16:9 for YouTube. Ask for another cut and the team makes it; then use it in a post or run it as an ad.', go: async () => { await tap(`${win('assets')} .acard`, 900); await glide(`${win('assets')} [data-act=as-cut]`); await glide(`${win('assets')} [data-act=d-use]`); } },
+  viewer: { ch: 'Events and assets', keepView: true, sel: '#aview .avnav.next|#aview .avst|' + win('assets'), phSel: '#aview .avst', t: 'See it in every size', d: 'Tap the piece or any cut to see it big, in the frame of the place it runs: a story on a phone, a feed post, a player, the site. Step through every size; videos play. Use it in a post or run it as an ad from here.', go: async () => { await tap(`${win('assets')} .avhero`, 1300); await tap('#aview .avnav.next', 1300); await tap('#aview .avnav.next', 1300); }, ph: 'Tap the piece or any cut to see it big, in the frame of the place it runs: a story on a phone, a feed post, a player. Swipe through every size; videos play.' },
   tasks: { ch: 'Events and assets', sel: win('tasks'), t: 'The Work board', d: 'What the crew and the team are doing, in four columns. Briefs, reviews and approvals land here by themselves; add a card or move one along.', set: () => focusOn('tasks'), go: () => glide(`${win('tasks')} [data-act=tk-move]`) },
   timeline: { ch: 'Events and assets', sel: win('timeline'), t: 'The timeline', d: 'Every event on one line, from brief to show night, with today marked. The quickest way to see what overlaps.', set: () => focusOn('timeline') },
   /* ----- making content with RASA's team */
@@ -146,13 +147,13 @@ const STEPS = {
 /* ================================================================== what to watch */
 const ALL = ['agents', 'models', 'route', 'addmodel', 'chat', 'chats', 'modes', 'doq', 'runplan', 'tray', 'needread', 'approve', 'decline', 'updates', 'askq', 'askmore', 'newsq', 'files', 'dictate', 'talkv', 'voiceset',
   'rail', 'ws', 'ev', 'layouts', 'views', 'space', 'zoom', 'grid', 'page', 'focus', 'add', 'wctl',
-  'events', 'assets', 'cuts', 'tasks', 'timeline', 'creative', 'deliver', 'review', 'v2', 'approvecut', 'usepost', 'social', 'week', 'inbox', 'reply', 'hand', 'ads', 'raise', 'pause', 'budget', 'limits',
+  'events', 'assets', 'cuts', 'viewer', 'tasks', 'timeline', 'creative', 'deliver', 'review', 'v2', 'approvecut', 'usepost', 'social', 'week', 'inbox', 'reply', 'hand', 'ads', 'raise', 'pause', 'budget', 'limits',
   'sales', 'runshow', 'venues', 'talent', 'news', 'newsping', 'dash', 'dashrow', 'brain', 'upload', 'brainmap', 'activity', 'apps', 'team', 'roles', 'asclient', 'back',
   'share', 'comments', 'look', 'background', 'notify', 'you', 'guide', 'end'];
 export const TOURS = {
   all: { name: 'Everything', ids: ALL, intro: 'RASA Studio is a workspace run by AI agents. You say what you want; the crew plans it, does the work, and asks before anything posts, sends or spends. First the crew, then everything they run.' },
   crew: { name: 'Meet the AI crew', intro: 'Who does what: the agents, the model behind each job, and how a job goes from one sentence to done.', ids: ['agents', 'models', 'route', 'addmodel', 'doq', 'runplan', 'tray', 'approve', 'activity', 'end'] },
-  launch: { name: 'Launch week', ev: 'e1', intro: 'Launch week for the Rivian R2: brief a teaser, approve it, cut it for every channel, post it and push the ads.', ids: ['ev', 'doq', 'runplan', 'deliver', 'review', 'v2', 'approvecut', 'assets', 'cuts', 'usepost', 'social', 'week', 'ads', 'raise', 'tray', 'approve', 'end'] },
+  launch: { name: 'Launch week', ev: 'e1', intro: 'Launch week for the Rivian R2: brief a teaser, approve it, cut it for every channel, post it and push the ads.', ids: ['ev', 'doq', 'runplan', 'deliver', 'review', 'v2', 'approvecut', 'assets', 'cuts', 'viewer', 'usepost', 'social', 'week', 'ads', 'raise', 'tray', 'approve', 'end'] },
   showday: { name: 'Show night', ev: 'e5', intro: 'Nights of Wonder is live in San Francisco tonight. Weather, the run of show, guests and approvals.', ids: ['ev', 'news', 'newsping', 'runshow', 'inbox', 'reply', 'hand', 'tray', 'approve', 'activity', 'end'],
     say: { news: 'Scout spotted heavy rain for Dec 19 to 21. It pinged you because the walk is outdoors; one tap asks the crew for a rain plan.' } },
   client: { name: 'Client approvals', ev: 'e1', intro: 'What Marcus at Rivian sees, and how he approves and comments.', ids: ['asclient', 'review', 'approvecut', 'comments', 'back', 'share', 'end'] },
@@ -166,7 +167,7 @@ export const HOW = {
   post: { name: 'Post or schedule', intro: 'Social: an approved asset, the channels, the caption, the time. Then it’s on the week.', ids: ['usepost', 'social', 'week', 'end'] },
   reply: { name: 'Reply to comments and DMs', intro: 'The social inbox: filter, draft a reply, send it, and hand guest questions to Tabulah.', ids: ['inbox', 'reply', 'hand', 'end'] },
   needs: { name: 'Approve what’s waiting', intro: 'Needs you: read exactly what will happen, then approve or decline. Updates holds everything else.', ids: ['tray', 'needread', 'approve', 'decline', 'updates', 'end'] },
-  assets: { name: 'Find an asset or a cut', intro: 'Assets: every approved piece by event, its cuts for each channel, and how to ask for another.', ids: ['assets', 'cuts', 'usepost', 'end'] },
+  assets: { name: 'Find an asset or a cut', intro: 'Assets: every approved piece by event, its cuts for each channel, and how to ask for another.', ids: ['assets', 'cuts', 'viewer', 'usepost', 'end'] },
   work: { name: 'See who’s doing what', intro: 'Events, the Work board and the Timeline: every event, every task and how they line up.', ids: ['events', 'tasks', 'timeline', 'end'] },
   ads: { name: 'Raise or pause an ad', intro: 'Ads: check pacing, raise a budget (it waits for you), approve it, or pause one.', ids: ['ads', 'raise', 'tray', 'approve', 'pause', 'end'] },
   ask: { name: 'Ask the crew anything', intro: 'Chat: ask in your words, get the answer and a button to act on it.', ids: ['chat', 'modes', 'askq', 'askmore', 'newsq', 'end'] },

@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => { const b = await chromium.launch(); const all = new Set();
   for (const app of ['studio-os', 'studio']) { const s = await b.newPage();
     await s.goto(`http://localhost:8765/${app}/?tour=0`); await s.waitForTimeout(1200);
-    if (app === 'studio') { await s.evaluate(async () => { const a = await import('./js/accounts.js?v=25'); a.signIn('u1'); location.hash = '#/home'; }); await s.waitForTimeout(1500); }
+    if (app === 'studio') { await s.evaluate(async () => { const a = await import('./js/accounts.js?v=26'); a.signIn('u1'); location.hash = '#/home'; }); await s.waitForTimeout(1500); }
     const L = await s.evaluate(() => { const c = window.__tour.cfg, out = [];
       const clean = x => String(x || '').replace(/\s+/g, ' ').trim();
       for (const st of Object.values(c.steps)) { if (!st.t) continue; out.push(clean(`${st.t}. ${st.d}`)); if (st.ph) out.push(clean(`${st.t}. ${st.ph}`)); }

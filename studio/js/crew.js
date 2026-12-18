@@ -2,13 +2,14 @@
 // itself: create an event from a sentence (and change it as you talk), open a page, line up an approval, price an
 // event, find venues, read the page you are on, or file what you attached. Everything that spends money, signs or
 // reaches a guest still waits for a person's tap. Returns true when it handled the message.
-import { S, save, nextId, log } from './store.js?v=25';
-import { NAV, ACCOUNTS, kind, acct, acctId, isHQ, canWrite, scoped, myApprovals, trail } from './accounts.js?v=25';
-import { VENUES, AGENTS } from './data.js?v=25';
-import { parseBrief, status, QUESTION } from './agent.js?v=25';
-import { JOURNEY, journey } from './assist.js?v=25';
-import { $, $$, esc, ic, money, num, day } from './ui.js?v=25';
-import { A, wait } from './bus.js?v=25';
+import { S, save, nextId, log } from './store.js?v=26';
+import { NAV, ACCOUNTS, kind, acct, acctId, isHQ, canWrite, scoped, myApprovals, trail } from './accounts.js?v=26';
+import { VENUES, AGENTS } from './data.js?v=26';
+import { parseBrief, status, QUESTION } from './agent.js?v=26';
+import { JOURNEY, journey } from './assist.js?v=26';
+import { $, $$, esc, ic, money, num, day } from './ui.js?v=26';
+import { A, wait } from './bus.js?v=26';
+import { closeTalk } from './talk.js?v=26';
 
 const has = (t, ...w) => w.some(x => t.includes(x));
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
@@ -41,7 +42,7 @@ function venuesFor(city, guests) {
   return (fit.length ? fit : inCity.length ? inCity : VENUES.filter(v => v.cap >= guests)).slice(0, 3);
 }
 async function priced(d) {
-  const { estimate } = await import('./kit.js?v=25');
+  const { estimate } = await import('./kit.js?v=26');
   return estimate({ type: d.type, guests: d.guests, city: CITIES.includes(d.city) ? d.city : 'Los Angeles', nights: 1, level: 'signature' });
 }
 function draftCard(d) {
@@ -195,7 +196,7 @@ async function promoteJob(t, ui) {
   const team = isHQ() ? 'your creative team' : 'RASA’s creative team';
   ui.say(`On it. I’ll brief ${ks.length === 3 ? 'the site, the ads and the content' : ks.map(k => ({ site: 'the site', ads: 'the ads', content: 'the content' })[k]).join(' and ')} for ${esc(e.name)} to ${team}. They make it; nothing is published or spent until you approve.`, null, 'crew', false, by('promoter'));
   const card = ui.plan([...ks.map(k => ({ agent: 'promoter', label: L[k], detail: D[k] })), { agent: 'creative', label: `Send to ${team}`, detail: 'Design, film and edit are made by people' }]);
-  const { briefPromo, promoState } = await import('./tabulah.js?v=25');
+  const { briefPromo, promoState } = await import('./tabulah.js?v=26');
   for (let i = 0; i < ks.length; i++) { card.set(i, 'run'); await wait(520); card.set(i, 'ok', 'Written from the event'); }
   const sent = canWrite() ? briefPromo(e, ks) : [];
   card.set(ks.length, 'ok', canWrite() ? (sent.length ? 'Sent · draft in 2 working days' : 'Already in progress') : 'Preview: nothing sent'); card.done();
@@ -212,6 +213,10 @@ export async function crew(text, ui, ctx = {}) {
   const filed = !!ctx.files?.length;
   if (filed) { await wait(250); fileThem(ctx.files, t, ui); if (!text.trim()) return true; }
   if (!text.trim()) return true;
+  // “start the tour”, “start the complete tour”, “the launch week tour”: the chat starts it
+  const tq = !filed && window.__tour?.match?.(text);
+  if (tq) { ui.say(tq.k ? `Starting the ${esc(tq.name)} tour. Play reads it out; Next steps through it.` : 'Here are the tours: pick one, or a “How do I…”.', null, 'crew', true, by('conductor'));
+    setTimeout(() => { closeTalk(); document.querySelector('#dock [data-act=dk-close]')?.click(); tq.k ? window.__tour.begin(tq.k) : window.__tour.launcher(); }, 700); return true; }
   if (CONFIG.test(text)) return false; // the conductor explains what the AI may not change
   await wait(260);
   if (/\b(what can you do|what do you do|how do you work|help me use|what are you)\b/.test(t) || t.trim() === 'help') { help(ui); return true; }
