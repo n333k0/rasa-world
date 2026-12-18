@@ -1,11 +1,11 @@
 // More windows: Assets (every approved piece and its cuts), Events, the Work board, Team, Reports, Playbooks,
 // Audience, Timeline and Usage. Brought over from Founder OS and Remoto OS, worked out from the same state as the rest,
 // so a change in one window shows in all of them. Sample numbers are labelled “Sample data”.
-import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, sample, toast, act, render, avatar, appOn } from './core.js?v=16';
-import { CH, AGENTS, TEAM, im } from './data.js?v=16';
-import { KINDS, D, propose } from './kinds.js?v=16';
-import { funnelOf } from './more.js?v=16';
-import { cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts, viewHero, css as cutCss } from '../../studio/js/adapt.js?v=26';
+import { S, save, nid, ev, evs, cur, mine, forEv, receipt, esc, ic, money, num, chip, bar, day, daysTo, sample, toast, act, render, avatar, appOn } from './core.js?v=17';
+import { CH, AGENTS, TEAM, im } from './data.js?v=17';
+import { KINDS, D, propose } from './kinds.js?v=17';
+import { funnelOf } from './more.js?v=17';
+import { cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts, viewHero, css as cutCss } from '../../studio/js/adapt.js?v=27';
 
 const open = (k, l) => `<button class="lnk" data-open="${k}">${esc(l)} ${ic('right')}</button>`;
 const empty = t => `<p class="empty">${esc(t)}</p>`;

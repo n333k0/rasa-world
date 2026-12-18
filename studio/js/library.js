@@ -1,14 +1,14 @@
 // Assets: every piece RASA's team made for an event, approved or in review, in every size it comes in.
 // The same layer as Studio OS's Assets window (shared cuts and sample pieces in adapt.js): post it, download it,
 // ask for another cut, or ask RASA for a new piece. Approving still happens in Creative review.
-import { S, save } from './store.js?v=26';
-import { reg } from './routes.js?v=26';
-import { kind, scoped, trail, me } from './accounts.js?v=26';
-import { act, form, refresh } from './bus.js?v=26';
-import { card } from './parts.js?v=26';
-import { pickedEv, evPick, demoTag } from './docs.js?v=26';
-import { esc, ic, head, chip, toast, day, num } from './ui.js?v=26';
-import { piecesFor, postsFor, cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts, viewHero, css as cutCss } from './adapt.js?v=26';
+import { S, save } from './store.js?v=27';
+import { reg } from './routes.js?v=27';
+import { kind, scoped, trail, me } from './accounts.js?v=27';
+import { act, form, refresh } from './bus.js?v=27';
+import { card } from './parts.js?v=27';
+import { pickedEv, evPick, demoTag } from './docs.js?v=27';
+import { esc, ic, head, chip, toast, day, num } from './ui.js?v=27';
+import { piecesFor, postsFor, cutsOf, cutTiles, typeOf, TYPE_NAMES, moreCuts, viewHero, css as cutCss } from './adapt.js?v=27';
 
 const ST = { waiting: 'review', changes: 'changes', approved: 'approved' }, BACK = { review: 'waiting', changes: 'changes', approved: 'approved' };
 const CHN = { ig: 'Instagram', tt: 'TikTok', li: 'LinkedIn', x: 'X', yt: 'YouTube' };

@@ -1,8 +1,8 @@
 // One store for the whole app: the event record and everything around it.
 // Saved in the browser so a demo keeps its state; a real build swaps this for the Studio API.
-import * as D from './data.js?v=26';
-import * as W from './world.js?v=26';
-import { SHOW } from './showcase.js?v=26';
+import * as D from './data.js?v=27';
+import * as W from './world.js?v=27';
+import { SHOW } from './showcase.js?v=27';
 
 const KEY = 'rasa-studio-v3';
 const fresh = () => JSON.parse(JSON.stringify({
@@ -50,6 +50,13 @@ if (S.showV < 2) {
 }
 // the founder account is Ahmad (RASA's CEO and co-founder): saved demos get the new name too
 if ((S.nameV || 0) < 1) { const j = JSON.stringify(S); if (j.includes('Neeko')) Object.assign(S, JSON.parse(j.replaceAll('"who":"Neeko"', '"who":"Ahmad Muhaisen"').replaceAll('Neeko', 'Ahmad'))); S.nameV = 1; }
+// version 1 of the numbers: one source for guests, money and the venue hold, so every page agrees
+if ((S.numV || 0) < 1) {
+  D.EVENTS.forEach(n => { const e = S.events.find(x => x.id === n.id); if (e) ['share', 'rev', 'sponsorRev'].forEach(k => { if (n[k] != null) e[k] = n[k]; }); });
+  const a = S.approvals.find(x => x.id === 'a2'), n = D.APPROVALS.find(x => x.id === 'a2'); if (a && a.state === 'held') Object.assign(a, { state: n.state, detail: n.detail });
+  const l = S.log.find(x => /^Held Santa Monica Pier for Feb 26/.test(x.text)); if (l) l.text = D.LOG.find(x => /Feb 26/.test(x.text))?.text || l.text;
+  S.numV = 1;
+}
 let t; export function save() { clearTimeout(t); t = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 120); }
 export function reset() { try { localStorage.removeItem(KEY); } catch (e) {} location.hash = '#/signin'; location.reload(); }
 

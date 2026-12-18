@@ -1,13 +1,13 @@
 // RASA HQ: the admin side. Everything here is only ever seen by RASA's own team.
-import { S, save, log, ev, nextId } from './store.js?v=26';
-import { reg, ROUTES } from './routes.js?v=26';
-import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=26';
-import { DEAL_STAGES, CALENDAR } from './world.js?v=26';
-import { VENDORS, AGENTS } from './data.js?v=26';
-import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=26';
-import { act, refresh } from './bus.js?v=26';
-import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=26';
-import { card, stat, invChip, thread, flowCard } from './parts.js?v=26';
+import { S, save, log, ev, nextId } from './store.js?v=27';
+import { reg, ROUTES } from './routes.js?v=27';
+import { ACCOUNTS, USERS, KINDS, ROLES, trail, isHQ } from './accounts.js?v=27';
+import { DEAL_STAGES, CALENDAR } from './world.js?v=27';
+import { VENDORS, AGENTS, pnl, PLAN_MARGIN } from './data.js?v=27';
+import { evCard, apRow, logRow, stateChip, composer, today, greet, stageName } from './scenes.js?v=27';
+import { act, refresh } from './bus.js?v=27';
+import { esc, ic, money, num, pct, head, chip, bar, ring, toast, sents, avatar } from './ui.js?v=27';
+import { card, stat, invChip, thread, flowCard } from './parts.js?v=27';
 
 const H = 'hq';
 const acctRow = id => { const a = ACCOUNTS[id]; return `<a class="li" href="#/clients/${id}"><img class="th" src="${a.img}" alt="" loading="lazy"><div class="tx"><b>${esc(a.name)}</b><small>${esc(a.sub)}</small></div>${ic('right')}</a>`; };
@@ -143,12 +143,12 @@ reg(H, 'finance', {
   bg: 'img/bg-insights.webp', crumb: () => 'Finance',
   render() {
     const I = S.invoices, sum = f => I.filter(f).reduce((a, x) => a + x.amt, 0);
-    const margins = [['Rivian R2 Launch Night', .34], ['Pier Play: Summer Edition', .41], ['Delta One Lounge Night', .29], ['Nights of Wonder', .22], ['Thrill City 2026', .38]];
+    const margins = ['e1', 'e2', 'e3', 'e5', 'e6'].map(id => ev(id)).filter(Boolean).map(e => { const p = pnl(e); return p.margin != null ? [e.name, p.margin, 'actual'] : [e.name, PLAN_MARGIN[e.id] ?? .3, 'planned']; });
     return `${head('Money · sample data', 'Cash in, cash out,', 'margin per night.', 'Invoices to clients, payouts to talent and vendors, the venue’s share. Anything that sends money waits for a person.')}
     <div class="grid g4 keep2 rv" style="--i:1;margin-bottom:14px">${stat(money(sum(x => x.state === 'paid')), 'Collected')}${stat(money(sum(x => ['open', 'scheduled'].includes(x.state))), 'Coming in')}${stat(money(sum(x => x.state === 'overdue')), 'Overdue', '1 invoice, reminder drafted')}${stat(money(sum(x => x.state === 'draft')), 'Drafts to send')}</div>
     <div class="grid g3">
       ${card('Invoices', I.map(x => `<div class="li"><img class="th" src="${ACCOUNTS[x.acct].img}" alt="" loading="lazy"><div class="tx"><b>${esc(x.id)} · ${esc(ACCOUNTS[x.acct].name)}</b><small>${esc(x.what)} · due ${esc(x.due)}</small></div><span class="ac"><span class="muted" style="font-size:13px;align-self:center">${money(x.amt)}</span>${x.state === 'draft' ? `<button class="btn sm go" data-act="send-inv" data-id="${x.id}">Send</button>` : x.state === 'overdue' ? `<button class="btn sm" data-act="remind-inv" data-id="${x.id}">Remind</button>` : invChip(x.state)}</span></div>`).join(''), 'span2', 2)}
-      ${card('Gross margin by event', margins.map(([n, m]) => `<div style="margin:12px 0"><div class="row" style="font-size:13.5px"><span class="fl">${n}</span><span class="muted">${pct(m)}</span></div><div style="margin-top:6px">${bar(m / .5, m < .25 ? 'warn' : 'holo')}</div></div>`).join('') + `<p class="muted" style="font-size:12.5px;margin:12px 0 0">Venue share owed: Santa Monica Pier ${money(73200)} after Pier Play.</p>`, '', 3)}
+      ${card('Gross margin by event', margins.map(([n, m, k]) => `<div style="margin:12px 0"><div class="row" style="font-size:13.5px"><span class="fl">${esc(n)}</span><span class="muted">${pct(m)} ${k}</span></div><div style="margin-top:6px">${bar(m / .5, m < .25 ? 'warn' : 'holo')}</div></div>`).join('') + `<p class="muted" style="font-size:12.5px;margin:12px 0 0">Venue share owed: Santa Monica Pier ${money(73200)} after Pier Play.</p>`, '', 3)}
     </div>`;
   },
 });

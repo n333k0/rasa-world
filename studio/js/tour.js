@@ -1,11 +1,11 @@
 // Studio's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio OS, in tourkit.js. The cursor walks the real pages: it opens them from the sidebar, types into the
 // composers, approves, previews a client's portal and changes the look, exactly as you would.
-import { S, save } from './store.js?v=26';
-import { A, refresh } from './bus.js?v=26';
-import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=26';
-import { look, setLook } from './look.js?v=26';
-import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=26';
+import { S, save } from './store.js?v=27';
+import { A, refresh } from './bus.js?v=27';
+import { previewing, preview, USERS, ACCOUNTS } from './accounts.js?v=27';
+import { look, setLook } from './look.js?v=27';
+import { setupTour, startTour as start, offerTour as offer, touring, restore, W, glide, tap, type, vis, phone, $, $$ } from './tourkit.js?v=27';
 
 // who is signed in (not whose portal is being previewed)
 const hq = () => ACCOUNTS[USERS[S.session?.user]?.acct]?.kind === 'hq';
@@ -102,6 +102,8 @@ const STEPS = {
   live: { ch: 'Run', only: hq, sel: '.view .card', t: 'Live, show night', d: 'Tonight minute by minute: the run of show, the door and the crew. Log an incident in a tap and the producer picks it up.', set: () => go('live'), go: () => tap('.view [data-act=incident]', 900) },
   insights: { ch: 'Run', only: hq, sel: '.view .card', t: 'Insights', d: 'Did it do what the brief asked? Results against goals, returning guests, partner outcomes. Share the report with the client.', set: () => go('insights'), go: () => glide('.view [data-act=share-report]') },
   finance: { ch: 'Run', only: hq, sel: '.view .card', t: 'Finance', d: 'Cash in, cash out and margin per night. Send an invoice, or have the crew draft a reminder.', set: () => go('finance'), go: async () => { await tap('.view [data-act=send-inv]', 900); await glide('.view [data-act=remind-inv]'); } },
+  mbrief: { ch: 'Run', only: hq, sel: '.view .card', t: 'The Monday brief', d: 'Every Monday at 7:00 the crew writes your week on one page: cash, margin, pipeline, the shows, what slipped and what needs you. Read it out, email it or ask about it.', ph: 'Your week on one page, every Monday at 7:00.', set: () => go('brief'), go: async () => { await glide('.view [data-act=mb-read]'); await glide('.view [data-act=mb-mail]'); } },
+  closeout: { ch: 'Run', only: hq, sel: '.view .card', t: 'The close-out pack', d: 'When a show ends, the crew packs the proof: the goal against target, the best posts, press, what each sponsor got back and the final invoice. One tap sends it to the client.', ph: 'The proof a show worked, packed and sent in one tap.', set: () => go('closeout'), go: () => glide('.view [data-act=co-send]') },
 
   /* ----- the crew and the setup */
   crew: { ch: 'The crew', only: hq, sel: '.view .card', t: 'Your AI crew', d: 'Studio is run by agents, each with its own job: Conductor, Strategist, Creative director, Producer, Promoter, Partnerships, Analyst. Set how far each goes on its own: suggest, draft, or act within limits.', set: () => go('crew'),
@@ -109,6 +111,8 @@ const STEPS = {
   models: { ch: 'The crew', only: hq, sel: '#models', t: 'Who does what', d: 'You talk to the Conductor. It hands each ask to the right agent, and each job runs on the model you choose: a reasoning model for plans, a fast one for replies, a vision model for photos.', set: async () => { if (here() !== 'crew') await go('crew'); await scrollTo_('#models'); }, go: () => glide('#models .mflow') },
   route: { ch: 'The crew', only: hq, sel: '#models', t: 'The model for each job', d: 'Every job gets its own model, the voice and listening included. Smart routing sends easy work to the quickest model and saves the big ones for hard calls.', go: async () => { await glide('#models [data-ai=route]'); await glide('#models [data-act=ai-smart]'); } },
   addmodel: { ch: 'The crew', only: hq, sel: '#models', t: 'Bring any model', d: 'Add a model by name and maker, then route a job to it. Only admins can, and keys live in Connections, never in the chat.', go: async () => { await scrollTo_('#models .madd'); await glide('#models .madd input'); await glide('#models .madd .btn'); } },
+  livemodel: { ch: 'The crew', only: hq, sel: '#models', t: 'Plug in the real model', d: 'Off by default: the scripted crew answers everything. Paste the Conductor’s address and questions off the script go to a real model, with only what this account can see. The key stays on the server.', ph: 'Paste an address and off-script questions go to a real model.', go: async () => { await scrollTo_('#models [data-form=model]'); await glide('#models [data-form=model] input'); } },
+  runs: { ch: 'The crew', only: hq, sel: '.view .card', t: 'Watch the crew work', d: 'Crew at work: every run today, which agent, which model, how long and what it cost. Open one to see each step, or replay it.', ph: 'Every run: the agent, the model, the time and the cost.', set: () => go('runs'), go: async () => { await tap('.view .cwh', 900); await glide('.view [data-cwrep]'); } },
   access: { ch: 'Setup', only: hq, sel: '.view .card', t: 'Team and access', d: 'Who can see what: admins, producers, partnerships and finance at RASA, and approvers, editors and viewers at each client. Invite in a tap.', set: () => go('access'), go: () => tap('.view [data-act=invite]', 900) },
   connections: { ch: 'Setup', only: hq, sel: '.view .card', t: 'Connections', d: 'Calendar, mail, CRM, Slack, payments, ads and the models. Only an admin connects them, here, never through the chat.', set: () => go('connections'), go: async () => { const c = $$('.view [data-act=connect]').find(x => vis(x)); if (c) await tap(c, 1300); } },
   voice: { ch: 'Setup', only: hq, sel: '[data-act=voice-test]', t: 'The voice', d: 'Pick the voice, the language you speak and whether answers are read out loud. It installs by itself when Studio opens, then it’s instant.', go: () => scrollTo_('.view [data-act=voice-test]') },
@@ -139,19 +143,19 @@ const PORTAL = {
 Object.assign(STEPS, PORTAL);
 
 /* ================================================================== what to watch */
-const ALL = ['crew', 'models', 'route', 'addmodel', 'ask', 'askq', 'askmore', 'create', 'created', 'chats', 'tools', 'composer', 'needs', 'approve', 'nudge',
+const ALL = ['crew', 'models', 'route', 'addmodel', 'livemodel', 'runs', 'ask', 'askq', 'askmore', 'create', 'created', 'chats', 'tools', 'composer', 'needs', 'approve', 'nudge',
   'home', 'nav', 'ws', 'search', 'notes', 'me', 'phome', 'pevents', 'papprovals', 'inbox',
-  'pipeline', 'clients', 'events', 'event', 'evtabs', 'calendar', 'dump', 'budget', 'production', 'creative', 'assets', 'cuts', 'viewer', 'promote', 'network', 'partners', 'tabulah', 'live', 'insights', 'finance',
+  'mbrief', 'pipeline', 'clients', 'events', 'event', 'evtabs', 'calendar', 'dump', 'budget', 'production', 'creative', 'assets', 'cuts', 'viewer', 'promote', 'network', 'partners', 'tabulah', 'live', 'insights', 'closeout', 'finance',
   'access', 'connections', 'voice', 'platform', 'preview', 'portal', 'papprove', 'preview2', 'guide', 'look', 'background', 'home2', 'end'];
 export const TOURS = {
   all: { name: 'Everything', ids: ALL, intro: 'RASA Studio is a workspace run by AI agents. You say what you want; the crew plans it, does the work, and asks before anything spends, signs or reaches a guest. First the crew, then everything they run.' },
-  crewtour: { name: 'Meet the AI crew', intro: 'Who does what: the agents, the model behind each job, and how one sentence becomes an event.', ids: ['crew', 'models', 'route', 'addmodel', 'ask', 'create', 'created', 'needs', 'approve', 'end'] },
+  crewtour: { name: 'Meet the AI crew', intro: 'Who does what: the agents, the model behind each job, and how one sentence becomes an event.', ids: ['crew', 'models', 'route', 'addmodel', 'runs', 'ask', 'create', 'created', 'needs', 'approve', 'end'] },
   brief: { name: 'Idea to event', intro: 'An idea becomes an event: a brain dump, a budget, the agent drafts it, and it lands in Events.', ids: ['dump', 'budget', 'ask', 'create', 'created', 'events', 'event', 'evtabs', 'end'] },
   launch: { name: 'Launch week', intro: 'Rivian’s launch: creative, the cuts for every channel, promotion, sponsors and what needs RASA’s yes.', ids: ['creative', 'assets', 'cuts', 'viewer', 'promote', 'partners', 'needs', 'approve', 'nudge', 'end'] },
   showday: { name: 'Show night', intro: 'Nights of Wonder is live tonight: the run of show, an incident, and the numbers from Tabulah.', ids: ['live', 'tabulah', 'needs', 'approve', 'end'] },
   client: { name: 'The client’s view', intro: 'What Rivian sees in their own portal, and what they approve.', ids: ['preview', 'portal', 'papprove', 'preview2', 'end'] },
-  money: { name: 'Money and results', intro: 'Pipeline, the calendar, finance and the report that proves it worked.', ids: ['pipeline', 'calendar', 'finance', 'insights', 'end'] },
-  setup: { name: 'Set up the studio', intro: 'For admins: the crew and its models, people and access, connections, the voice and the look.', ids: ['crew', 'models', 'route', 'addmodel', 'access', 'connections', 'voice', 'look', 'background', 'home2', 'end'] },
+  money: { name: 'Money and results', intro: 'The Monday brief, the pipeline, finance, and the close-out pack that proves a show worked.', ids: ['mbrief', 'pipeline', 'calendar', 'finance', 'insights', 'closeout', 'end'] },
+  setup: { name: 'Set up the studio', intro: 'For admins: the crew and its models, people and access, connections, the voice and the look.', ids: ['crew', 'models', 'route', 'addmodel', 'livemodel', 'access', 'connections', 'voice', 'look', 'background', 'home2', 'end'] },
 };
 export const HOW = {
   create: { name: 'Create an event', intro: 'Ask in one sentence, pick a venue, create it. Then open it in Events.', ids: ['ask', 'create', 'created', 'events', 'event', 'end'] },
@@ -168,7 +172,10 @@ export const HOW = {
   invitehow: { name: 'Invite someone', intro: 'Team and access: who can see what, and an invite in one tap.', ids: ['access', 'end'] },
   connecthow: { name: 'Connect a tool', intro: 'Connections: admins connect calendar, mail, payments and ads here.', ids: ['connections', 'end'] },
   crewhow: { name: 'Set how far the crew goes', intro: 'The AI crew: suggest, draft or act, agent by agent.', ids: ['crew', 'end'] },
-  modelhow: { name: 'Choose the AI models', intro: 'The AI crew page: who does what, the model for each job, smart routing, and adding a model.', ids: ['models', 'route', 'addmodel', 'end'] },
+  modelhow: { name: 'Choose the AI models', intro: 'The AI crew page: who does what, the model for each job, smart routing, adding a model and plugging in the real one.', ids: ['models', 'route', 'addmodel', 'livemodel', 'end'] },
+  runshow: { name: 'See what the crew did', intro: 'Crew at work: every run, step by step, with the model and the cost.', ids: ['runs', 'end'] },
+  briefhow: { name: 'Read the Monday brief', intro: 'Your week on one page: read it out, email it or ask about it.', ids: ['mbrief', 'end'] },
+  closehow: { name: 'Close out a show', intro: 'The close-out pack: results, posts, press, sponsors and the final invoice, sent to the client.', ids: ['closeout', 'end'] },
   assethow: { name: 'Find an asset or a cut', intro: 'Assets: every piece by event, its cuts for each channel, and how to ask for another.', ids: ['assets', 'cuts', 'viewer', 'end'] },
   voicehow: { name: 'Talk to it by voice', intro: 'The mic, the hands-free conversation and the voice settings.', ids: ['ask', 'tools', 'voice', 'end'] },
   findhow: { name: 'Find anything fast', intro: 'Search, the bell with every kind of update, and the sidebar.', ids: ['search', 'notes', 'nav', 'end'] },

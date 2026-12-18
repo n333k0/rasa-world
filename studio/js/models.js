@@ -1,9 +1,10 @@
 // Who does what: the model behind each job, smart routing and adding a model. The same story as Studio OS's
 // Settings, Models, told on the AI crew page. Sample data: the routing is stored, the models are not called from here.
-import { S, save } from './store.js?v=26';
-import { trail, isHQ } from './accounts.js?v=26';
-import { act, form, refresh } from './bus.js?v=26';
-import { esc, ic, chip, toast } from './ui.js?v=26';
+import { S, save } from './store.js?v=27';
+import { trail, isHQ } from './accounts.js?v=27';
+import { act, form, refresh } from './bus.js?v=27';
+import { esc, ic, chip, toast } from './ui.js?v=27';
+import { liveTest } from './livemodel.js?v=27';
 
 const BASE = [
   { id: 'claude', name: 'Claude', by: 'Anthropic', kind: 'Reasoning', where: 'Cloud', note: 'Plans, writing, long documents', on: true },
@@ -28,6 +29,8 @@ const ai = () => {
   return S.ai;
 };
 const name = id => ai().models.find(m => m.id === id)?.name || id;
+// the model a job runs on right now (the AI crew page sets it)
+export const modelFor = job => name(ai().route[job] || ai().route.conductor);
 // after the list of models changes, the page keeps each job's own pick (the redraw used to show the newest model everywhere) and clears the add form
 const settle = () => requestAnimationFrame(() => { document.querySelectorAll('[data-ai=route]').forEach(s => { s.value = ai().route[s.dataset.j]; }); const f = document.querySelector('[data-form=ai-add]'); if (f) { f.reset(); f.querySelector('[name=n]').value = ''; } });
 
@@ -42,6 +45,10 @@ export function modelsCard() {
     <h4 class="mh">The models</h4><div class="mlist">${a.models.map(m => `<button type="button" class="mm ${m.on ? 'on' : ''}" data-act="ai-on" data-id="${m.id}"${admin ? '' : ' disabled'}><b>${esc(m.name)}</b><small>${esc(m.by)} · ${esc(m.kind)} · ${esc(m.where)}</small><em>${esc(m.note)}</em><span class="sw ${m.on ? 'on' : ''}"></span></button>`).join('')}</div>
     ${admin ? `<form class="row wrap madd" data-form="ai-add"><input class="inp" name="n" placeholder="Model name, e.g. Mistral Large" autocomplete="off"><select class="inp" name="by">${['Anthropic', 'OpenAI', 'Google', 'Mistral', 'Meta, open weights', 'Your own endpoint'].map(x => opt(x, x)).join('')}</select><select class="inp" name="k">${['Reasoning', 'Fast', 'Vision'].map(x => opt(x, x)).join('')}</select><button class="btn">${ic('plus')}Add model</button></form>
     <p class="muted" style="font-size:12px;margin:8px 0 0">Only admins add models or change routing. Keys live in Connections, never in the chat.</p>` : ''}
+    ${admin ? `<h4 class="mh">Live model <small style="font-weight:400;opacity:.6">beta · off until you connect one</small></h4>
+    <p class="muted" style="margin:0 0 10px;font-size:13px;text-wrap:balance">Questions the crew can’t answer from its own rules go to a real model, with what this account can see. The key stays on RASA’s server (the Worker in tools/conductor-worker); if it doesn’t answer in 9 seconds, the crew answers as before.</p>
+    <form class="row wrap" data-form="model"><input class="inp fl" name="url" placeholder="https://rasa-conductor.your-team.workers.dev" value="${esc(S.cfg.modelUrl || '')}" autocomplete="off" style="min-width:220px"><button class="btn" type="submit">${S.cfg.modelUrl ? 'Save' : 'Connect'}</button>${S.cfg.modelUrl ? `<button class="btn" type="button" data-act="live-test">${ic('check')}Test</button>` : ''}</form>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">${S.cfg.modelUrl ? 'On: the Conductor asks the live model first for anything off-script. Clear the address to turn it off.' : 'Off: every answer comes from the scripted crew.'}</p>` : ''}
   </section>`;
 }
 
@@ -50,6 +57,7 @@ document.addEventListener('change', e => {
   const a = ai(), job = JOBS.find(j => j[0] === el.dataset.j); a.route[el.dataset.j] = el.value;
   trail(`Routed ${job[1].split(':')[0]} to ${name(el.value)}`); save(); toast(`${job[1].split(':')[0]} now runs on ${name(el.value)}.`); refresh();
 });
+act('live-test', async () => { toast('Asking the live model…'); try { const r = await liveTest(S.cfg.modelUrl); toast(r ? 'Connected. It said: ' + r.slice(0, 120) : 'It answered, but with nothing.'); } catch (e) { toast('No answer: ' + e.message + '. The crew keeps answering.'); } });
 act('ai-smart', () => { const a = ai(); a.smart = !a.smart; trail(`Smart routing ${a.smart ? 'on' : 'off'}`); save(); toast(a.smart ? 'Smart routing is on: easy asks go to the quickest model.' : 'Smart routing is off: every job uses the model you picked.'); refresh(); });
 act('ai-on', el => {
   const a = ai(), m = a.models.find(x => x.id === el.dataset.id); if (!m) return;

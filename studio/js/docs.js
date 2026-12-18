@@ -1,12 +1,12 @@
 // Documents you can open and read, not just a button that says they exist: the brief, the plan and budget,
 // the contract, invoices, files, the guest list, the invitation, the RSVP page and the results.
 // They are drawn from the event's own data, so what you read matches the numbers on the page. Sample content says so.
-import { S, save, ev, nextId, clock } from './store.js?v=26';
-import { me, nameOf, isHQ, acctId, kind, trail, canWrite } from './accounts.js?v=26';
-import { VENUES } from './data.js?v=26';
-import { MODULES } from './world.js?v=26';
-import { A, act, form, refresh } from './bus.js?v=26';
-import { $, esc, ic, money, num, day, daysTo, chip, toast, sents } from './ui.js?v=26';
+import { S, save, ev, nextId, clock } from './store.js?v=27';
+import { me, nameOf, isHQ, acctId, kind, trail, canWrite } from './accounts.js?v=27';
+import { VENUES, rsvpOf, invitedOf } from './data.js?v=27';
+import { MODULES } from './world.js?v=27';
+import { A, act, form, refresh } from './bus.js?v=27';
+import { $, esc, ic, money, num, day, daysTo, chip, toast, sents } from './ui.js?v=27';
 
 /* ------------------------------------------------------------------ the sheet: one overlay for every document */
 export const demoTag = (t = 'Demo content') => `<span class="dtag">${ic('spark')}${esc(t)}</span>`;
@@ -134,9 +134,9 @@ export function resultsDoc(e) {
   const o = e.outcome || { label: 'Outcome', target: 100, now: 0 }, done = e.stage === 'done', sample = !done && e.stage !== 'live';
   const now = sample ? Math.round(o.target * 1.08) : o.now, f = v => o.unit === '%' ? Math.round(v * 100) + '%' : num(v);
   const body = `<div class="row wrap" style="gap:8px;margin-bottom:14px">${sample ? demoTag('Sample: what your report will look like') : chip(done ? 'Final' : 'Live, updating', done ? 'good' : 'bad')}</div>
-    ${kv([[o.label, f(now)], ['Target', f(o.target)], ['Guests', num(sample ? Math.round(e.guests * .93) : e.sold || e.guests)], ['Guest NPS', e.nps || 71]])}
+    ${kv([[o.label, f(now)], ['Target', f(o.target)], ['Guests', num(sample ? Math.round(rsvpOf(e) * .93) : e.sold || rsvpOf(e))], ['Guest NPS', e.nps || 71]])}
     ${sec('The outcome', `<p>${esc(o.label)}: <b>${f(now)}</b> against a target of ${f(o.target)}${now >= o.target ? ', beaten.' : '.'} Source: Tabulah check-ins and ${esc(client(e))}’s own records, matched by ticket ID.</p>`)}
-    ${sec('Guests', `<p>${num(Math.round(e.guests * 2.2))} invited, ${num(e.guests)} said yes, ${num(Math.round(e.guests * .93))} checked in. ${num(Math.round(e.guests * .41))} opted in to ${esc(client(e))} by name.</p>`)}
+    ${sec('Guests', `<p>${num(invitedOf(e))} invited, ${num(rsvpOf(e))} said yes, ${num(Math.round(rsvpOf(e) * .93))} checked in. ${num(Math.round(rsvpOf(e) * .41))} opted in to ${esc(client(e))} by name.</p>`)}
     ${sec('Press and social', `<p>${num(Math.max(8, Math.round(e.guests / 25)))} press and creator posts, ${num(e.guests * 1400)} impressions, every link attached.</p>`)}
     ${sec('Money', `<p>${money(planBudget(e).total)} all in, on budget. Cost per guest ${money(planBudget(e).total / Math.max(1, e.guests))}.</p>`)}`;
   sheet({ eyebrow: 'Results report', title: esc(e.name), body, wide: true, foot: `<button class="btn" data-act="share-link">${ic('globe')}Copy a private link</button>` });
@@ -173,7 +173,7 @@ export function guestDoc(e, filter = gf) {
     <div class="row wrap"><label class="btn sm">${ic('file')}Upload a CSV<input type="file" accept=".csv,.txt" hidden data-gcsv="${e.id}"></label><button class="btn sm" data-act="g-paste" data-id="${e.id}">${ic('plus')}Paste emails</button><button class="btn sm" data-act="g-export" data-id="${e.id}">${ic('file')}Export</button><button class="btn sm" data-act="doc-open" data-d="invite" data-id="${e.id}">${ic('msg')}Draft the invitation</button></div></div>
     <div class="row wrap gtabs">${tabs}</div>
     <div class="glist">${L.map((g, i) => `<div class="li"><span class="avi avh">${esc(g.n.split(' ').map(w => w[0]).join(''))}</span><div class="tx"><b>${esc(g.n)}${g.vip ? ' <span class="chip acc2" style="margin-left:4px">VIP</span>' : ''}</b><small>${esc(g.org)} · ${esc(g.m)} · ${esc(g.src)}</small></div>${chip(ST.find(s => s[0] === g.st)[1], ST.find(s => s[0] === g.st)[2])}<button class="rb gx" data-act="g-del" data-id="${e.id}" data-i="${all.indexOf(g)}" aria-label="Remove ${esc(g.n)}">${ic('x')}</button></div>`).join('') || '<p class="muted">Nobody here yet.</p>'}</div>`;
-  const s = sheet({ eyebrow: 'Guest list · ' + num(all.length) + ' people', title: esc(e.name), body, wide: true });
+  const s = sheet({ eyebrow: 'Guest list · ' + num(all.length) + ' shown of ' + num(Math.max(all.length, Math.min(e.guests, rsvpOf(e)))) + ' who said yes', title: esc(e.name), body, wide: true });
   s.querySelector('[data-gcsv]')?.addEventListener('change', ev2 => { const file = ev2.target.files?.[0]; if (!file) return; file.text().then(t => addMany(e, t)); });
 }
 const addMany = (e, text) => { const L = guestsOf(e); let n = 0;

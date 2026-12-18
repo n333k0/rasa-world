@@ -1,13 +1,14 @@
 // The Conductor: turns one sentence into a visible plan, hands each step to a specialist,
 // and stops at a gate before anything spends money, signs or reaches a guest.
-import { isHQ, USERS, ACCOUNTS, canWrite } from './accounts.js?v=26';
+import { isHQ, USERS, ACCOUNTS, canWrite } from './accounts.js?v=27';
 const canAct = () => isHQ() && canWrite();
-import { assist, JOURNEY, journey } from './assist.js?v=26';
-import { S, save, log, ev, nextId, emit } from './store.js?v=26';
-import { VENUES, TALENT, SEGMENTS, AGENTS } from './data.js?v=26';
-import { adapters } from './connectors.js?v=26';
-import { smallTalk } from './talk.js?v=26';
-import { money, num, pct, day, esc } from './ui.js?v=26';
+import { assist, JOURNEY, journey } from './assist.js?v=27';
+import { S, save, log, ev, nextId, emit } from './store.js?v=27';
+import { VENUES, TALENT, SEGMENTS, AGENTS, pnl, PLAN_MARGIN } from './data.js?v=27';
+import { adapters } from './connectors.js?v=27';
+import { trimEvent } from './livemodel.js?v=27';
+import { smallTalk } from './talk.js?v=27';
+import { money, num, pct, day, esc } from './ui.js?v=27';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -71,12 +72,14 @@ export async function conduct(text, ui) {
   if (status(t, ui)) return;
   if (JOURNEY.test(t) && journey(t, S.events, ui)) return;
   const intent = INTENTS.find(i => i.test(t));
-  // a configured cloud model gets the first word; the local crew still does the work it can verify
-  if (adapters.model.configured()) {
-    try { const r = await adapters.model.plan(text, { role: 'hq', events: S.events.map(e => ({ id: e.id, name: e.name, stage: e.stage })) }); if (r && r.reply) ui.say(esc(r.reply)); }
-    catch (e) { ui.say(`The cloud model didn't answer (${esc(e.message)}), so the local crew is handling this.`); }
+  if (!intent || (intent.id === 'plan' && QUESTION.test(t.trim()) && !/\b(plan|create|build|throw|host|organi[sz]e)\b/.test(t))) {
+    // what the scripted crew can't answer goes to the live model, when RASA has connected one (AI crew, Live model)
+    if (adapters.model.configured()) {
+      try { const r = await adapters.model.plan(text, { role: 'hq', events: S.events.filter(e => !e.org).map(trimEvent), waiting: S.approvals.filter(a => a.state === 'waiting').map(a => `${a.title}: ${a.detail}`) }); if (r && r.reply) return ui.say(`${esc(r.reply)}<small class="lmtag" style="display:block;margin-top:6px;opacity:.6;font-size:11.5px">Answered by the live model</small>`); }
+      catch (e) { ui.say(`The live model didn’t answer (${esc(e.message)}), so the scripted crew is answering.`); }
+    }
+    return fallback(text, ui);
   }
-  if (!intent || (intent.id === 'plan' && QUESTION.test(t.trim()) && !/\b(plan|create|build|throw|host|organi[sz]e)\b/.test(t))) return fallback(text, ui);
   const job = intent.make(text, t);
   if (job.intro) ui.say(job.intro);
   if (job.html) ui.say(job.html);
@@ -152,8 +155,10 @@ function questions(t, ui, evs) {
   }
   // margin on an event
   if (e && /\b(margin|profit|make on|making on)\b/.test(t)) {
-    const own = e.client === 'hq';
-    ui.say(own ? `<b>${esc(e.name)}</b> is a RASA original: tickets, sponsors and the bar pay for it, against a ${money(e.budget)} budget with ${money(e.spent || 0)} committed. Finance has the full P&L.` : `<b>${esc(e.name)}</b> is a client event: the fee carries RASA’s 22% margin, about ${money(Math.round(e.budget / .78 * .22 / 1000) * 1000)} on a ${money(e.budget)} production budget.`, [['Open Finance', '#/finance']], 'crew', false, producer);
+    const own = e.client === 'hq', p = pnl(e), m = PLAN_MARGIN[e.id] ?? .22;
+    ui.say(p.margin != null ? `<b>${esc(e.name)}</b>: ${money(p.rev)} in, ${money(p.cost)} out (spend plus the venue’s share), so ${pct(p.margin)} margin, ${money(p.profit)} profit. The same numbers are in Finance and on Tabulah.`
+      : own ? `<b>${esc(e.name)}</b> is a RASA original that isn’t selling yet: the plan carries a ${pct(m)} margin on a ${money(e.budget)} budget, ${money(e.spent || 0)} committed so far.`
+      : `<b>${esc(e.name)}</b> is a client event: the fee carries a ${pct(m)} margin, about ${money(Math.round(e.budget / (1 - m) * m / 1000) * 1000)} on a ${money(e.budget)} production budget.`, [['Open Finance', '#/finance']], 'crew', false, producer);
     return true;
   }
   return false;

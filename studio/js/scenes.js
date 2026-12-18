@@ -1,13 +1,13 @@
 // Every scene of Studio. Each returns its HTML; mount() wires anything live and returns a cleanup.
-import { S, save, log, ev, emit, nextId, clock } from './store.js?v=26';
-import { flowCard, feedCard, setupPanel } from './parts.js?v=26';
-import { hooks } from './bus.js?v=26';
-import { voiceForm, hasKey } from './voice.js?v=26';
-import { scoped, isHQ } from './accounts.js?v=26';
-import { TODAY, STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST } from './data.js?v=26';
-import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=26';
-import { modelsCard } from './models.js?v=26';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=26';
+import { S, save, log, ev, emit, nextId, clock } from './store.js?v=27';
+import { flowCard, feedCard, setupPanel } from './parts.js?v=27';
+import { hooks } from './bus.js?v=27';
+import { voiceForm, hasKey } from './voice.js?v=27';
+import { scoped, isHQ } from './accounts.js?v=27';
+import { TODAY, STAGES, BRANDS, VENUES, TALENT, SEGMENTS, VENDORS, AGENTS, FIRST, LAST, rsvpOf, invitedOf, vendorsOf } from './data.js?v=27';
+import { REGISTRY, MCP_TOOLS, adapters } from './connectors.js?v=27';
+import { modelsCard } from './models.js?v=27';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, ring, spark, bars, toast, title, compBody } from './ui.js?v=27';
 
 const AG = Object.fromEntries(AGENTS.map(a => [a.id, a]));
 const stageName = id => (STAGES.find(s => s[0] === id) || [0, id])[1];
@@ -124,7 +124,7 @@ const room = {
       body = `<div class="grid g3">
         <section class="card span2 rv" style="--i:2"><div class="ch"><span class="mono muted">The outcome this event must prove</span></div><div class="row" style="gap:18px;flex-wrap:wrap">${ring(Math.min(1, prog), o.unit === '%' ? pct(o.now) : num(o.now), o.unit === '%' ? 'now' : 'so far')}<div class="fl" style="min-width:200px"><h3 style="font:300 30px/1.1 var(--display);letter-spacing:-.03em">${esc(o.label)}</h3><p class="muted" style="margin:8px 0 0">Target ${o.unit === '%' ? pct(o.target) : o.unit === '$' ? money(o.target) : num(o.target)}. Measured in Tabulah, confirmed where a partner is involved.</p></div></div></section>
         <section class="card rv" style="--i:3"><div class="grid g2 keep2" style="gap:16px"><div class="stat"><div class="v">${d > 0 ? d : e.stage === 'live' ? 'Now' : 'Done'}</div><div class="l">${d > 0 ? 'days to go' : 'event status'}</div></div><div class="stat"><div class="v">${e.budget ? pct(e.spent / e.budget) : '—'}</div><div class="l">of budget committed</div></div><div class="stat"><div class="v">${money(e.budget || 0)}</div><div class="l">budget</div></div><div class="stat"><div class="v">${num(e.sold || e.guests)}</div><div class="l">${e.sold ? 'tickets sold' : 'guests planned'}</div></div></div></section>
-        <section class="card rv" style="--i:4"><div class="ch"><h3>Next milestones</h3></div>${['Concept locked', 'Scope approved', 'Venue booked', 'Talent signed', 'Listed on Tabulah', 'Event day'].map((m, i) => { const done = i < ({ brief: 0, plan: 1, approve: 1, produce: 3, invite: 5, live: 6, done: 6 }[e.stage] || 0); return `<div class="step ${done ? 'ok' : ''}"><span class="ic">${ic(done ? 'check' : 'clock')}</span><div><b>${m}</b></div><span></span></div>`; }).join('')}</section>
+        <section class="card rv" style="--i:4"><div class="ch"><h3>Next milestones</h3></div>${['Concept locked', 'Scope approved', 'Venue booked', 'Talent signed', 'Listed on Tabulah', 'Event day'].map((m, i) => { const held = i === 2 && S.approvals.some(a => a.ev === e.id && a.kind === 'venue' && a.state === 'waiting'), done = !held && i < ({ brief: 0, plan: 1, approve: 1, produce: 3, invite: 5, live: 6, done: 6 }[e.stage] || 0); return `<div class="step ${done ? 'ok' : ''}"><span class="ic">${ic(done ? 'check' : 'clock')}</span><div><b>${held ? 'Venue: first option held, waiting for the venue' : m}</b></div><span></span></div>`; }).join('')}</section>
         <section class="card span2 rv working" style="--i:5"><span class="beam"></span><div class="ch"><h3>The crew suggests</h3><span class="fl"></span>${chip('Needs your OK', 'warn')}</div>
           <div class="li"><span class="rb">${ic('wand')}</span><div class="tx"><b>Brief the event site, the ads and the content</b><small>Promoter agent · your creative team makes them</small></div><a class="btn sm" href="#/promote/${e.id}">Open</a></div>
           <div class="li"><span class="rb">${ic('hand')}</span><div class="tx"><b>Add a partner tier sold on an outcome</b><small>Partnerships agent · forecast ${num(e.guests * .4)} actions</small></div><a class="btn sm" href="#/partners">Build</a></div>
@@ -133,21 +133,21 @@ const room = {
       </div>`;
     } else if (tab === 'run') {
       const run = S.run[e.id] || [['TBD', 'The producer agent drafts this once the venue is held', 'Production']];
-      const nowI = e.stage === 'live' ? 3 : -1;
+      const nowI = e.stage === 'live' ? nowIdx(run) : -1;
       body = `<div class="grid g3"><section class="card span2 rv" style="--i:2"><div class="ch"><h3>Run of show</h3><span class="fl"></span>${chip(run.length + ' moments')}</div><div class="ros">${run.map((r, i) => `<div class="ri ${i === nowI ? 'now' : i < nowI ? 'past' : ''}"><time>${esc(r[0])}</time><div><b>${esc(r[1])}</b><small>${esc(r[2])}</small></div>${i === nowI ? chip('Now', 'bad') : ''}</div>`).join('')}</div>
         <form class="row" data-form="run" data-id="${e.id}" style="margin-top:14px;flex-wrap:wrap"><input class="inp" name="t" placeholder="9:00 pm" style="max-width:110px" required><input class="inp fl" name="w" placeholder="Add a moment" required style="min-width:160px"><button class="btn" type="submit">${ic('plus')}Add</button></form></section>
         <section class="card rv working" style="--i:3"><span class="beam"></span><div class="ch"><h3>Producer agent</h3></div><p class="muted" style="margin:0 0 12px">${sents('Checks timing against the venue curfew, crew calls and talent riders. Flags gaps longer than 10 minutes.')}</p><div class="li"><span class="rb">${ic('alert')}</span><div class="tx"><b>15-minute gap after doors</b><small>Suggest a welcome moment at 7:00 pm</small></div></div><div class="li"><span class="rb">${ic('check')}</span><div class="tx"><b>Curfew 11:59 pm respected</b><small>Venue rules, checked</small></div></div></section></div>`;
     } else if (tab === 'budget') {
       const cats = [['Venue and permits', .22], ['Production and AV', .28], ['Talent', .14], ['Hospitality', .17], ['Staffing', .08], ['Content', .06], ['Contingency', .05]];
-      body = `<div class="grid g3"><section class="card span2 rv" style="--i:2"><div class="ch"><h3>Budget</h3><span class="fl"></span><span class="n">${money(e.spent || 0)} committed of ${money(e.budget || 0)}</span></div><div class="row wrap" style="margin:-4px 0 14px;gap:8px"><button class="chip" data-act="doc-open" data-d="plan" data-id="${e.id}">${ic('file')}Plan and budget</button><button class="chip" data-act="doc-open" data-d="contract" data-id="${e.id}">${ic('file')}Contract</button><button class="chip" data-act="doc-open" data-d="brief" data-id="${e.id}">${ic('file')}The brief</button></div>${bar(e.budget ? e.spent / e.budget : 0, 'holo')}<div style="margin-top:16px">${cats.map(([n, f], i) => { const amt = e.budget * f, used = Math.min(1, (e.spent / (e.budget || 1)) * (1.4 - i * .12)); return `<div style="margin:12px 0"><div class="row" style="font-size:13.5px"><span class="fl">${n}</span><span class="muted">${money(amt * used)} of ${money(amt)}</span></div><div style="margin-top:6px">${bar(used, used > .95 ? 'warn' : '')}</div></div>`; }).join('')}</div></section>
-        <section class="card rv" style="--i:3"><div class="ch"><h3>Vendors</h3></div>${VENDORS.map(v => `<div class="li"><div class="tx"><b>${esc(v.name)}</b><small>${esc(v.role)}</small></div><div style="text-align:right"><b style="font-size:13px">${money(v.amt)}</b>${stateChip(v.state === 'Booked' ? 'booked' : v.state === 'Held' ? 'held' : 'draft')}</div></div>`).join('')}</section></div>`;
+      body = `<div class="grid g3"><section class="card span2 rv" style="--i:2"><div class="ch"><h3>Budget</h3><span class="fl"></span><span class="n">${money(e.spent || 0)} committed of ${money(e.budget || 0)}</span></div><div class="row wrap" style="margin:-4px 0 14px;gap:8px"><button class="chip" data-act="doc-open" data-d="plan" data-id="${e.id}">${ic('file')}Plan and budget</button><button class="chip" data-act="doc-open" data-d="contract" data-id="${e.id}">${ic('file')}Contract</button><button class="chip" data-act="doc-open" data-d="brief" data-id="${e.id}">${ic('file')}The brief</button></div>${bar(e.budget ? e.spent / e.budget : 0, 'holo')}<div style="margin-top:16px">${(() => { const raw = cats.map(([, f], i) => e.budget * f * Math.min(1, (e.spent / (e.budget || 1)) * (1.4 - i * .12))), k = (e.spent || 0) / (raw.reduce((a, x) => a + x, 0) || 1); return cats.map(([n, f], i) => { const amt = e.budget * f, used = Math.min(1, raw[i] * k / (amt || 1)); return `<div style="margin:12px 0"><div class="row" style="font-size:13.5px"><span class="fl">${n}</span><span class="muted">${money(amt * used)} of ${money(amt)}</span></div><div style="margin-top:6px">${bar(used, used > .95 ? 'warn' : '')}</div></div>`; }).join(''); })()}</div></section>
+        <section class="card rv" style="--i:3"><div class="ch"><h3>Vendors</h3><span class="fl"></span><span class="n">${money(vendorsOf(e).filter(v => v.state === 'Booked').reduce((a, v) => a + v.amt, 0))} booked</span></div>${vendorsOf(e).map(v => `<div class="li"><div class="tx"><b>${esc(v.name)}</b><small>${esc(v.role)}</small></div><div style="text-align:right"><b style="font-size:13px">${money(v.amt)}</b>${stateChip(v.state === 'Booked' ? 'booked' : v.state === 'Held' ? 'held' : 'draft')}</div></div>`).join('')}</section></div>`;
     } else if (tab === 'team') {
       body = `<div class="grid g3"><section class="card rv" style="--i:2"><div class="ch"><h3>RASA team</h3></div>${[['Executive producer', 'Owns the outcome'], ['Creative director', 'Concept and look'], ['Production lead', 'Vendors, site, safety'], ['Guest experience lead', 'Tabulah, door, VIPs']].map(r => `<div class="li"><span class="avh">${r[0][0]}</span><div class="tx"><b>${r[0]}</b><small>${r[1]}</small></div></div>`).join('')}</section>
         <section class="card rv" style="--i:3"><div class="ch"><h3>Talent</h3><span class="fl"></span><a class="chip" href="#/talent">Roster</a></div>${TALENT.slice(0, 3).map(t => `<div class="li"><img class="th" src="${t.img}" alt="" loading="lazy"><div class="tx"><b>${esc(t.name)}</b><small>${esc(t.role)} · ${money(t.fee)}</small></div>${chip(t.match + ' match', 'acc2')}</div>`).join('')}</section>
         <section class="card rv" style="--i:4"><div class="ch"><h3>Agents on this event</h3></div>${['producer', 'audience', 'partners', 'analyst'].map(a => `<div class="li"><span class="rb">${ic(AG[a].icon)}</span><div class="tx"><b>${AG[a].name}</b><small>${esc(AG[a].role)}</small></div>${chip(({ suggest: 'Suggests', draft: 'Drafts', act: 'Acts within limits' })[S.agents[a]], 'sky')}</div>`).join('')}</section></div>`;
     } else if (tab === 'guests') {
-      const g = e.guests, sold = e.sold || Math.round(g * .1);
-      const f = [['Invited', Math.round(g * 2.6)], ['Opened', Math.round(g * 1.7)], ['RSVP or ticket', Math.min(g, sold)], ['Checked in', e.stage === 'live' ? S.checkins.e5 : e.stage === 'done' ? Math.round(g * .93) : 0]];
+      const g = e.guests, sold = rsvpOf(e);
+      const f = [['Invited', invitedOf(e)], ['Opened', Math.round(invitedOf(e) * .65)], ['RSVP or ticket', Math.min(g, sold)], ['Checked in', e.stage === 'live' ? S.checkins.e5 : e.stage === 'done' ? Math.round(g * .93) : 0]];
       body = `<div class="grid g3"><section class="card span2 rv" style="--i:2"><div class="ch"><h3>Guest funnel</h3><span class="fl"></span>${chip('Tabulah', 'sky')}</div><div class="fn">${f.map(r => `<div class="fr"><span>${r[0]}</span><div class="bx" style="--w:${Math.max(1, r[1] / f[0][1] * 100)}%"></div><em>${num(r[1])}</em></div>`).join('')}</div></section>
         <section class="card rv" style="--i:3"><div class="ch"><h3>Segments invited</h3></div>${SEGMENTS.slice(0, 3).map(s => `<div class="li"><div class="tx"><b>${esc(s.name)}</b><small>${num(s.size)} people · ${pct(s.ret)} return</small></div></div>`).join('')}<div class="stack" style="margin-top:12px"><button class="btn" data-act="doc-open" data-d="guests" data-id="${e.id}">${ic('users')}Open the guest list</button><button class="btn" data-act="doc-open" data-d="invite" data-id="${e.id}">${ic('msg')}Draft the invitation</button><a class="btn" href="#/tabulah">${ic('plug')}On Tabulah</a></div></section></div>`;
     } else {
@@ -247,15 +247,22 @@ const partners = {
 };
 
 /* ------------------------------------------------------------------ Live */
+// the Live page runs on show time: the clock starts at 8:35 pm (the night of the show) and ticks in real time, and Now and Next follow it
+const T0 = Date.now(), SHOW0 = 20 * 60 + 35;
+const showMin = () => SHOW0 + Math.floor((Date.now() - T0) / 6e4);
+const hm = m => { m = ((m % 1440) + 1440) % 1440; let h = Math.floor(m / 60); const ap = h < 12 ? 'am' : 'pm'; h = h % 12 || 12; return `${h}:${String(m % 60).padStart(2, '0')} ${ap}`; };
+const toMin = x => { const m = /(\d+):(\d+)\s*(am|pm)/i.exec(x || ''); if (!m) return -1; let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12; return h * 60 + +m[2]; };
+export const nowIdx = run => { const t = showMin(); let k = -1; (run || []).forEach((r, i) => { const m = toMin(r[0]); if (m >= 0 && m <= t) k = i; }); return k; };
+const rosRows = run => { const ni = nowIdx(run); return run.map((r, i) => `<div class="ri ${i === ni ? 'now' : i < ni ? 'past' : ''}"><time>${esc(r[0])}</time><div><b>${esc(r[1])}</b><small>${esc(r[2])}</small></div>${i === ni ? chip('Now', 'bad') : i === ni + 1 ? chip('Next') : ''}</div>`).join(''); };
 const live = {
   bg: 'img/bg-live.webp', crumb: () => 'Live · Nights of Wonder',
   render() {
     const e = ev('e5'), n = S.checkins.e5, run = S.run.e5;
     return `${head('Live · Transamerica Pyramid · tonight', 'Nights of', 'Wonder.', 'The run of show, the floor and anything that needs a person. Check-ins stream in from Tabulah’s door app.', `<a class="btn" href="#/tabulah">${ic('plug')}Door runs on Tabulah</a>`)}
     <div class="grid g3">
-      <section class="card rv" style="--i:1"><div class="ch"><span class="st live"><i></i>Doors open</span><span class="fl"></span><span class="n" id="lvClock">${clock()}</span></div><div class="row" style="gap:18px">${ring(n / e.guests, num(n), 'checked in').replace('class="ring ', 'id="lvRing" class="ring ')}<div class="fl"><div class="stat"><div class="v" id="lvPct">${pct(n / e.guests)}</div><div class="l">of ${num(e.guests)} capacity</div></div><div class="stat" style="margin-top:12px"><div class="v" style="font-size:24px" id="lvVip">${Math.round(n * .06)}</div><div class="l">VIP arrivals</div></div></div></div></section>
+      <section class="card rv" style="--i:1"><div class="ch"><span class="st live"><i></i>Doors open</span><span class="fl"></span><span class="n" title="Show time. The demo clock starts at 8:35 pm on show night."><small style="opacity:.6;font-weight:400;margin-right:6px">Show time</small><b id="lvClock">${hm(showMin())}</b></span></div><div class="row" style="gap:18px">${ring(n / e.guests, num(n), 'checked in').replace('class="ring ', 'id="lvRing" class="ring ')}<div class="fl"><div class="stat"><div class="v" id="lvPct">${pct(n / e.guests)}</div><div class="l">of ${num(e.guests)} capacity</div></div><div class="stat" style="margin-top:12px"><div class="v" style="font-size:24px" id="lvVip">${Math.round(n * .06)}</div><div class="l">VIP arrivals</div></div></div></div></section>
       <section class="card span2 rv" style="--i:2"><div class="ch"><h3>Arrivals per 15 minutes</h3><span class="fl"></span>${chip('Tabulah door app', 'sky')}</div><div id="lvChart">${bars([['6:00', 40], ['6:15', 62], ['6:30', 88], ['6:45', 120], ['7:00', 166], ['7:15', 142], ['7:30', 124]], { w: 600, h: 120 })}</div></section>
-      <section class="card span2 rv" style="--i:3"><div class="ch"><h3>Run of show</h3><span class="fl"></span>${chip('On time', 'good')}</div><div class="ros">${run.map((r, i) => `<div class="ri ${i === 3 ? 'now' : i < 3 ? 'past' : ''}"><time>${esc(r[0])}</time><div><b>${esc(r[1])}</b><small>${esc(r[2])}</small></div>${i === 3 ? chip('Now', 'bad') : i === 4 ? chip('Next') : ''}</div>`).join('')}</div></section>
+      <section class="card span2 rv" style="--i:3"><div class="ch"><h3>Run of show</h3><span class="fl"></span>${chip('On time', 'good')}</div><div class="ros" id="lvRos">${rosRows(run)}</div></section>
       <section class="card rv" style="--i:4"><div class="ch"><h3>Floor</h3><span class="fl"></span><button class="chip" data-act="incident">${ic('plus')}Report</button></div><div id="lvInc">${S.incidents.map(x => `<div class="li"><span class="rb">${ic(x.ok ? 'check' : 'alert')}</span><div class="tx"><b style="white-space:normal">${esc(x.text)}</b><small>${esc(x.t)}</small></div></div>`).join('')}</div><div class="li"><span class="rb">${ic('hand')}</span><div class="tx"><b>Partner lounge: 64 sign-ups</b><small>Confirmed by partner at close</small></div></div></section>
     </div>
     <section class="card rv" style="--i:5;margin-top:14px"><div class="ch"><h3>Just arrived</h3><span class="fl"></span>${chip('From Tabulah', 'sky')}</div><div id="lvFeed" class="grid g3" style="gap:8px"></div></section>`;
@@ -269,11 +276,11 @@ const live = {
       const pc = root.querySelector('#lvPct'); if (pc) pc.textContent = pct(p);
       const vp = root.querySelector('#lvVip'); if (vp) vp.textContent = Math.round(n * .06);
       if (feed && !quiet) { const nm = FIRST.at(Math.floor(Math.random() * FIRST.length)) + ' ' + LAST.at(Math.floor(Math.random() * LAST.length)).slice(0, 1) + '.', vip = Math.random() < .12, back = Math.random() < .36;
-        const el = document.createElement('div'); el.className = 'li rv'; el.innerHTML = `<span class="avh">${nm[0]}</span><div class="tx"><b>${esc(nm)}</b><small>${clock()} · ${vip ? 'VIP' : 'General'}${back ? ' · came back' : ''}</small></div>${back ? chip('Returning', 'good') : ''}`;
+        const el = document.createElement('div'); el.className = 'li rv'; el.innerHTML = `<span class="avh">${nm[0]}</span><div class="tx"><b>${esc(nm)}</b><small>${hm(showMin())} · ${vip ? 'VIP' : 'General'}${back ? ' · came back' : ''}</small></div>${back ? chip('Returning', 'good') : ''}`;
         feed.prepend(el); while (feed.children.length > 6) feed.lastChild.remove(); }
     };
     for (let i = 0; i < 6; i++) arrive(0);
-    const t = setInterval(() => { if (document.hidden) return; arrive(1 + Math.floor(Math.random() * 3)); const c = root.querySelector('#lvClock'); if (c) c.textContent = clock(); }, 1800);
+    const t = setInterval(() => { if (document.hidden) return; arrive(1 + Math.floor(Math.random() * 3)); const c = root.querySelector('#lvClock'); if (c) c.textContent = hm(showMin()); const ro = root.querySelector('#lvRos'), ni = nowIdx(S.run.e5); if (ro && ro.dataset.ni !== String(ni)) { ro.dataset.ni = ni; ro.innerHTML = rosRows(S.run.e5); } }, 1800);
     live._arrive = arrive;
     return () => clearInterval(t);
   },

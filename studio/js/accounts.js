@@ -64,8 +64,8 @@ export const NAV = {
     ['Clients and events', [['clients', 'Clients', 'users'], ['events', 'Events', 'cal'], ['calendar', '2027 calendar', 'ticket']]],
     ['Make', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['production', 'Production map', 'grid'], ['creative', 'Creative', 'spark'], ['assets', 'Assets', 'eye'], ['promote', 'Promote', 'wand'], ['network', 'Network', 'globe']]],
     ['Sell', [['partners', 'Sponsors', 'hand'], ['tabulah', 'On Tabulah', 'ticket']]],
-    ['Run', [['live', 'Live', 'live'], ['insights', 'Insights', 'chart'], ['finance', 'Finance', 'cash']]],
-    ['System', [['guide', 'Guide', 'play'], ['platform', 'Who Studio serves', 'users'], ['crew', 'AI crew', 'crew'], ['access', 'Team and access', 'lock'], ['connections', 'Connections', 'plug'], ['settings', 'Settings', 'gear']]]],
+    ['Run', [['brief', 'Monday brief', 'file'], ['live', 'Live', 'live'], ['insights', 'Insights', 'chart'], ['finance', 'Finance', 'cash'], ['closeout', 'Close-out', 'check']]],
+    ['System', [['guide', 'Guide', 'play'], ['platform', 'Who Studio serves', 'users'], ['crew', 'AI crew', 'crew'], ['runs', 'Crew at work', 'wave'], ['access', 'Team and access', 'lock'], ['connections', 'Connections', 'plug'], ['settings', 'Settings', 'gear']]]],
   brand: [[null, [['home', 'Home', 'home'], ['events', 'Events', 'cal'], ['approvals', 'Approvals', 'check']]],
     ['Plan', [['dump', 'Brain dump', 'mic'], ['budget', 'Budget builder', 'cash'], ['venues', 'Venues', 'pin'], ['talent', 'Talent', 'star']]],
     ['Your events', [['review', 'Creative review', 'eye'], ['assets', 'Assets', 'spark'], ['promote', 'Promote', 'wand'], ['guests', 'Guests', 'users'], ['sponsorships', 'Sponsorships', 'hand'], ['reports', 'Reports', 'chart'], ['roi', 'ROI calculator', 'chart']]],
@@ -100,7 +100,7 @@ export const TABS = {
 };
 
 /* ---------- session: who is signed in and which account the screen speaks for */
-import { S, save } from './store.js?v=26';
+import { S, save } from './store.js?v=27';
 export const me = () => USERS[S.session?.user] || null;
 export const acctId = () => S.session?.preview || me()?.acct || null;
 export const acct = () => ACCOUNTS[acctId()] || null;
@@ -136,7 +136,7 @@ export function signIn(user) { S.session = { user, preview: null }; save(); }
 export function signOut() { S.session = null; save(); }
 export function preview(id) { if (!S.session) return; S.session.preview = id && id !== 'hq' ? id : null; save(); }
 // the audit trail line for anything a person does
-import { audit } from './store.js?v=26';
+import { audit } from './store.js?v=27';
 export const trail = text => audit(me()?.name || 'Someone', nameOf(acctId()), text);
 // whose eyes the screen is for: in a preview, the client's own lead person, never the RASA admin
 export const viewer = () => previewing() ? (Object.values(USERS).find(u => u.acct === acctId()) || me()) : me();

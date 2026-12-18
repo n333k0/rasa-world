@@ -13,11 +13,11 @@ fs.writeFileSync('/home/user/rasa-world/studio-os/js/showcase.js', 'export const
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/studio-os/?tour=0'); await p.evaluate(() => { localStorage.clear(); localStorage.setItem('rasa-tour-voice', '0'); }); await p.reload(); await p.waitForTimeout(1500);
   await p.evaluate(() => { document.querySelector('#gtour [data-t=x]')?.click(); });
-  const core = await p.evaluate(async () => { const c = await import('./js/core.js?v=16'); window.__S = c.S; return true; });
+  const core = await p.evaluate(async () => { const c = await import('./js/core.js?v=17'); window.__S = c.S; return true; });
   const before = await p.evaluate(() => { const S = window.__S; S.n = Math.max(S.n, 90000); S.chats.neeko = []; return JSON.parse(JSON.stringify({ needs: S.needs.map(x => x.id), briefs: S.briefs.map(x => x.id), deliveries: S.deliveries.map(x => x.id), posts: S.posts.map(x => x.id), receipts: S.receipts.length })); });
   for (const c of CONVS) {
     await p.evaluate(() => document.querySelector('#views [data-view=chat]')?.click()); await p.waitForTimeout(300);
-    await p.evaluate(async () => { const c = await import('./js/core.js?v=16'); c.newChat(); }); await p.waitForTimeout(200);
+    await p.evaluate(async () => { const c = await import('./js/core.js?v=17'); c.newChat(); }); await p.waitForTimeout(200);
     for (const q of c) { await p.fill('#cin', q); await p.click('#cform .send'); await p.waitForTimeout(1800); }
   }
   const out = await p.evaluate(b => { const S = window.__S, nw = k => S[k].filter(x => !b[k].includes(x.id));

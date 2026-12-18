@@ -1,8 +1,9 @@
 // Connectors: one adapter per outside service, all with the same shape.
 // Each has a mock twin so the prototype runs on sample data; a real build sets an endpoint per connector
 // on the Studio API (keys never live in the browser).
-import { S, save, log, emit } from './store.js?v=26';
-import { CONNECTORS, SEGMENTS } from './data.js?v=26';
+import { S, save, log, emit } from './store.js?v=27';
+import { CONNECTORS, SEGMENTS } from './data.js?v=27';
+import { liveAsk } from './livemodel.js?v=27';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 
@@ -17,14 +18,10 @@ export const adapters = {
   },
   calendar: { async hold(title, date) { await wait(300); return { id: 'cal-' + Date.now(), title, date, state: 'tentative' }; } },
   mail: { async draft(to, subject, body) { await wait(300); return { to, subject, body, state: 'draft' }; } },
-  // Cloud model through a server-side proxy the team controls. POST {prompt, context} -> {reply, steps:[{agent,label}]}
+  // The live model, through the Worker in tools/conductor-worker (it holds the key). POST {question, snapshot} -> {reply}
   model: {
     configured: () => !!S.cfg.modelUrl,
-    async plan(prompt, context) {
-      const r = await fetch(S.cfg.modelUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ prompt, context }) });
-      if (!r.ok) throw new Error('Model proxy answered ' + r.status);
-      return r.json();
-    },
+    async plan(prompt, context) { return { reply: await liveAsk(S.cfg.modelUrl, prompt, context) }; },
   },
   // The browser's own model (Chrome's Prompt API on desktop). Progressive: absent everywhere else.
   local: {

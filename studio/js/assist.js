@@ -1,11 +1,12 @@
 // Ask, outside RASA HQ: the same Ask bar, but it only reads what this account can see,
 // answers from confirmed data, and never approves, pays or sends on anyone's behalf.
-import { S, save, ev, nextId, log } from './store.js?v=26';
-import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=26';
-import { parseBrief } from './agent.js?v=26';
-import { esc, money, num, pct, day, daysTo } from './ui.js?v=26';
-import { wait } from './bus.js?v=26';
-import { FLOWS, flowBtn, flowSay } from './parts.js?v=26';
+import { rsvpOf, invitedOf, BRANDS } from './data.js?v=27';
+import { S, save, ev, nextId, log } from './store.js?v=27';
+import { ACCOUNTS, acct, acctId, kind, scoped, myApprovals, mine, me, trail, nameOf, canWrite } from './accounts.js?v=27';
+import { parseBrief } from './agent.js?v=27';
+import { esc, money, num, pct, day, daysTo } from './ui.js?v=27';
+import { wait } from './bus.js?v=27';
+import { FLOWS, flowBtn, flowSay } from './parts.js?v=27';
 
 const has = (t, ...w) => w.some(x => t.includes(x));
 const list = items => `<div class="stack" style="margin-top:8px">${items.join('')}</div>`;
@@ -16,6 +17,10 @@ export async function assist(text, ui) {
   const t = ' ' + text.toLowerCase() + ' ', k = kind();
   await wait(350);
   if (k === 'guest') return guest(t, ui);
+  // what this account can't see, said plainly: other clients' events, and RASA's own costs and margins
+  const mineEv = scoped(), other = Object.entries(BRANDS).find(([id, b]) => id !== 'rasa' && b.name.length > 3 && t.includes(' ' + b.name.toLowerCase()) && id !== acctId() && !(acct().clients || []).includes(id) && !mineEv.some(e => e.brand === id || e.client === id || (e.sponsors || []).includes(id)));
+  if (other) return ui.say(`I can only see ${esc(acct().name)}’s events and what RASA shares with you, so I can’t see anything about ${esc(other[1].name)}. Ask about your own events, approvals, invoices or guests.`);
+  if (/\b(margin|markup|mark-up|rasa'?s (cost|profit|fee split)|other (clients|brands)|who else)\b/.test(t)) return ui.say(`That’s RASA’s side, so I can’t see it. I see ${esc(acct().name)}’s events, approvals, invoices and guests. Your RASA team can talk about pricing in Messages.`);
   if (k === 'venue') return venue(t, ui);
   if (k === 'supplier') return supplier(t, ui);
   if (k === 'organizer') return organizer(text, t, ui);
@@ -59,8 +64,8 @@ async function client(text, t, ui) {
   }
   if (has(t, 'rsvp', 'guest', 'invite', 'list')) {
     const e = evs.find(x => x.stage !== 'done') || evs[0]; if (!e) return ui.say(NOPE);
-    const yes = Math.round(e.guests * (['invite', 'live'].includes(e.stage) ? .72 : .1));
-    return ui.say(`${esc(e.name)}: ${num(Math.round(e.guests * 2.2))} invited, ${num(yes)} said yes, ${num(Math.round(e.guests * .18))} on the waitlist.`, [['Open guests', `#/event/${e.id}/guests`]]);
+    const yes = Math.min(e.guests, rsvpOf(e));
+    return ui.say(`${esc(e.name)}: ${num(invitedOf(e))} invited, ${num(yes)} said yes, ${num(Math.round(e.guests * .18))} on the waitlist.`, [['Open guests', `#/event/${e.id}/guests`]]);
   }
   if (has(t, 'invoice', 'bill', 'pay', 'owe', 'cost', 'budget')) {
     const I = mine(S.invoices).filter(x => x.state !== 'draft'), open = I.filter(x => ['open', 'overdue'].includes(x.state));

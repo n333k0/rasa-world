@@ -1,11 +1,11 @@
 // The demo guide: the whole story of an event in order, with where to click for each step.
 // It reads the demo event's real state, so the steps tick themselves off as you go.
-import { S } from './store.js?v=26';
-import { reg } from './routes.js?v=26';
-import { kind, isHQ, scoped, acct } from './accounts.js?v=26';
-import { FLOWS, flowBtn } from './parts.js?v=26';
-import { esc, ic, head, chip } from './ui.js?v=26';
-import { evPick, pickedEv } from './docs.js?v=26';
+import { S } from './store.js?v=27';
+import { reg } from './routes.js?v=27';
+import { kind, isHQ, scoped, acct } from './accounts.js?v=27';
+import { FLOWS, flowBtn } from './parts.js?v=27';
+import { esc, ic, head, chip } from './ui.js?v=27';
+import { evPick, pickedEv } from './docs.js?v=27';
 
 // the event the guide follows: the one you picked (here or on any page), else the first one still in motion
 const flowEvs = () => scoped().filter(e => e.flow != null);

@@ -1,15 +1,16 @@
 // Studio OS shell: a canvas of windows (drag, resize, pan, zoom), four views (Space, Grid, Focus, Chat),
 // phase layouts, the Conductor bar at the bottom and the Needs-you tray. On phones: Chat plus a list of windows.
-import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=16';
-import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=16';
-import { KINDS, D, needCard, onChange } from './kinds.js?v=16';
-import { C, ask } from './conductor.js?v=16';
-import './tips.js?v=16';
-import './more.js?v=16';
-import { notesHtml, unread } from './apps.js?v=16';
-import { startTour, offerTour as offer } from './tour.js?v=16';
-import { hear, openTalk, plain } from '../../studio/js/talk.js?v=26';
-import { say as speak, hush, warm } from '../../studio/js/speak.js?v=26';
+import { S, save, reset, ev, evs, cur, ws, mine, esc, ic, money, cls, toast, A, act, setRender, me, can, wsOk, msgs, session, newChat, avatar } from './core.js?v=17';
+import { WORKSPACES, im, TEAM, ROLES } from './data.js?v=17';
+import { KINDS, D, needCard, onChange } from './kinds.js?v=17';
+import { C, ask } from './conductor.js?v=17';
+import './tips.js?v=17';
+import './more.js?v=17';
+import './ops.js?v=17';
+import { notesHtml, unread } from './apps.js?v=17';
+import { startTour, offerTour as offer } from './tour.js?v=17';
+import { hear, openTalk, plain } from '../../studio/js/talk.js?v=27';
+import { say as speak, hush, warm } from '../../studio/js/speak.js?v=27';
 
 const $ = s => document.querySelector(s);
 const space = $('#space'), plane = $('#plane');
@@ -23,7 +24,7 @@ export const LAYOUTS = {
   produce: { name: 'Produce', k: ['event', 'tasks', 'run', 'deliveries', 'assets', 'needs'] },
   marketing: { name: 'Marketing', k: ['funnel', 'assets', 'social', 'ads', 'audience', 'inbox'] },
   showday: { name: 'Show day', k: ['run', 'sales', 'inbox', 'needs', 'activity'] },
-  wrap: { name: 'Wrap', k: ['reports', 'dashboard', 'funnel', 'finance', 'assets'] },
+  wrap: { name: 'Wrap', k: ['closeout', 'reports', 'dashboard', 'funnel', 'finance', 'assets'] },
 };
 
 /* ================================================================== windows */
@@ -48,7 +49,7 @@ function slot(w) {
   return spots.find(p => !hit(p.x, p.y)) || { x: 0, y: S.wins.reduce((m, x) => Math.max(m, x.y + x.h), 0) + GAP };
 }
 function layout(name) { S.layout = name; S.cam.z = 1; S.wins = S.saved[name] ? JSON.parse(JSON.stringify(S.saved[name])) : arrange(LAYOUTS[name].k.filter(k => !hidden(k)).map(mk)); S.cam = { x: 24, y: 24, z: 1 }; if (S.view === 'focus') S.focus = S.wins[0]?.id; save(); render(); }
-const STAFF = ['apps', 'agents', 'dashboard', 'news', 'budget', 'guide', 'finance', 'sponsors', 'usage'];
+const STAFF = ['apps', 'agents', 'dashboard', 'news', 'budget', 'guide', 'finance', 'sponsors', 'usage', 'runs', 'brief', 'closeout'];
 const hidden = k => me().role === 'client' && STAFF.includes(k);
 function openWin(k, quiet) {
   if (hidden(k)) { toast('That’s run by RASA’s team. Ask in the chat if you need something from it.'); return; }
@@ -98,7 +99,7 @@ function wins() {
 }
 /* Grid view as a bento board: each block is as tall as what's in it (up to a cap, then it scrolls), wide windows take
    two columns when there's room, and the board packs the gaps, so it reflows whenever a window opens, closes or grows. */
-const BGAP = 16, BIG = new Set(['social', 'dashboard', 'apps', 'sponsors', 'funnel']), TALL = new Set(['today', 'needs', 'creative', 'deliveries', 'event', 'settings', 'guide', 'news', 'brain']);
+const BGAP = 16, BIG = new Set(['social', 'dashboard', 'apps', 'sponsors', 'funnel', 'brief', 'closeout']), TALL = new Set(['today', 'needs', 'creative', 'deliveries', 'event', 'settings', 'guide', 'news', 'brain', 'runs']);
 function bento() {
   if (S.view !== 'grid') return;
   const ns = [...plane.querySelectorAll('.win')]; if (!ns.length) return;
@@ -313,7 +314,7 @@ function closeMenus() { document.querySelectorAll('.menu').forEach(m => m.remove
 act('ws-menu', el => { closeMenus(); const m = document.createElement('div'); m.className = 'menu wsm'; m.innerHTML = `<small class="mono muted">Workspaces</small>` + WORKSPACES.filter(w => wsOk(w.id)).map(w => `<button data-ws="${w.id}" class="${w.id === S.ws ? 'on' : ''}"><img src="${w.img}" alt=""><span><b>${esc(w.name)}</b><small>${esc(w.sub)}</small></span></button>`).join(''); el.parentElement.appendChild(m); });
 // the + menu, in sections, so forty windows stay findable
 const GROUPS = [['Events', ['today', 'events', 'event', 'timeline', 'calendar', 'run', 'venues', 'talent']], ['Content', ['assets', 'creative', 'deliveries', 'social', 'inbox']], ['Growth', ['funnel', 'ads', 'audience', 'sales', 'sponsors']],
-  ['Money and results', ['budget', 'finance', 'dashboard', 'reports', 'goals']], ['Team and work', ['needs', 'tasks', 'team', 'playbooks', 'activity']], ['System', ['brain', 'agents', 'apps', 'news', 'usage', 'guide', 'settings']]];
+  ['Money and results', ['brief', 'budget', 'finance', 'dashboard', 'reports', 'goals', 'closeout']], ['Team and work', ['needs', 'tasks', 'team', 'playbooks', 'activity']], ['System', ['brain', 'agents', 'runs', 'apps', 'news', 'usage', 'guide', 'settings']]];
 act('add-menu', el => { closeMenus(); const m = document.createElement('div'); m.className = 'menu addm'; m.id = 'addm'; const seen = new Set(GROUPS.flatMap(g => g[1]));
   const groups = [...GROUPS, ['More', Object.keys(KINDS).filter(k => !seen.has(k))]];
   m.innerHTML = `<small class="mono muted">Open a window</small>` + groups.map(([g, ks]) => { const list = ks.filter(k => KINDS[k] && !hidden(k)); return list.length ? `<h6>${esc(g)}</h6><div class="ag3">${list.map(k => `<button data-open="${k}">${ic(KINDS[k].i)}<span>${esc(KINDS[k].t)}</span></button>`).join('')}</div>` : ''; }).join(''); document.body.appendChild(m); });

@@ -1,8 +1,8 @@
 // Studio OS's tour: its steps, stories and "How do I" walkthroughs. The engine (launcher, cursor, voice, speed) is shared
 // with Studio, in studio/js/tourkit.js.
-import { S, save, A, render } from './core.js?v=16';
-import { D, brainAnswer } from './kinds.js?v=16';
-import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=26';
+import { S, save, A, render } from './core.js?v=17';
+import { D, brainAnswer } from './kinds.js?v=17';
+import { setupTour, launcher, startTour as start, offerTour as offer, restore, W, glide, tap, type, choose, vis, pick, phone, $, $$ } from '../../studio/js/tourkit.js?v=27';
 
 const os = () => window.__os;
 const closeMenus = () => $$('.menu').forEach(m => m.remove());
@@ -105,6 +105,8 @@ const STEPS = {
   /* ----- knowing what's going on */
   news: { ch: 'Knowing', sel: win('news'), t: 'News that matters', d: 'Scout reads the news around your events, cities, venues and platforms. You only hear about what could change an event, like rain on a show night.', set: () => focusOn('news'), go: () => glide(`${win('news')} .nw`) },
   newsping: { ch: 'Knowing', sel: win('news'), t: 'How loud the news is', d: '“Ping me for”: only urgent, important and up, or everything. Ask the crew turns a story into a plan; Got it clears it.', go: async () => { await choose(`${win('news')} [data-act-change=news-at]`, 80); await choose(`${win('news')} [data-act-change=news-at]`, 60); } },
+  mbrief: { ch: 'Knowing', sel: win('brief'), t: 'The Monday brief', d: 'Every Monday at 7:00 the crew writes your week on one page: cash, margin, pipeline, the shows, what slipped and what needs you. Read it out, email it or ask about it.', ph: 'Your week on one page, every Monday at 7:00.', set: () => focusOn('brief'), go: async () => { await glide(`${win('brief')} [data-act=mb-read]`); await glide(`${win('brief')} [data-act=mb-mail]`); } },
+  closeout: { ch: 'Knowing', sel: win('closeout'), t: 'The close-out pack', d: 'When a show ends, the crew packs the proof: the goal against target, the best posts, press, what each sponsor got back and the final invoice. One tap sends it to the client.', ph: 'The proof a show worked, packed and sent in one tap.', set: () => focusOn('closeout'), go: () => glide(`${win('closeout')} [data-act=co-send]`) },
   dash: { ch: 'Knowing', sel: win('dashboard'), t: 'Dashboard', d: 'Every event’s numbers on one screen: goals, budgets, ad spend, content, and what waits on you. Each number opens its window.', set: () => focusOn('dashboard'), go: () => glide(`${win('dashboard')} .kpi`) },
   dashrow: { ch: 'Knowing', sel: win('event'), t: 'Open any event', d: 'Tap an event in the table to open it: date, place, guests, the stage it’s in and what’s next.', go: async () => { await tap(`${win('dashboard')} tr[data-ev]`, 700); const w = S.wins.find(x => x.k === 'event'); if (w) { S.focus = w.id; os().setView('focus'); render(); } await W(300); } },
   brain: { ch: 'Knowing', sel: win('brain'), t: 'Brain: ask the documents', d: 'One: open Brain. Two: ask in plain words. Three: the answer comes with its source. Here it finds the curfew in the pier contract.', set: async () => { D.bview = 'list'; D.ans = null; await focusOn('brain'); },
@@ -118,6 +120,8 @@ const STEPS = {
   models: { ch: 'The crew', sel: win('settings'), t: 'Who does what', d: 'You talk to one Conductor. It hands each ask to the right agent, and each job runs on the model you choose: a reasoning model for plans, a fast one for replies, a vision model for photos.', set: () => setTab('models'), go: () => glide(`${win('settings')} .flow`) },
   route: { ch: 'The crew', sel: win('settings'), t: 'The model for each job', d: 'Plans, replies, ads, news, photos, the voice and listening each get their own model. Smart routing sends easy work to the quickest model and saves the big ones for hard calls.', go: async () => { await glide(`${win('settings')} [data-act-change=route]`); await glide(`${win('settings')} [data-act-change=smart]`); } },
   addmodel: { ch: 'The crew', sel: win('settings'), t: 'Bring any model', d: 'Add model: its name, who makes it and what it’s for, then route a job to it. Owners and admins only.', go: async () => { if (!await tap(`${win('settings')} [data-act=m-add-o]`, 900)) return; await glide('#mname'); await tap(`${win('settings')} [data-act=m-add-x]`, 300); } },
+  livemodel: { ch: 'The crew', sel: win('settings'), t: 'Plug in the real model', d: 'Off by default: the scripted crew answers everything. Paste the Conductor’s address and questions off the script go to a real model, with your events as context. The key stays on the server.', ph: 'Paste an address and off-script questions go to a real model.', set: () => setTab('models'), go: async () => { const f = $(`${win('settings')} [data-form=live-save]`); f?.scrollIntoView({ block: 'center', behavior: 'smooth' }); await glide('#liveurl'); } },
+  crewrun: { ch: 'The crew', sel: win('runs'), t: 'Watch the crew work', d: 'Crew at work: every run today, which agent, which model, how long and what it cost. Open one to see each step, or replay it.', ph: 'Every run: the agent, the model, the time and the cost.', set: () => focusOn('runs'), go: async () => { await tap(`${win('runs')} .cwh`, 900); await glide(`${win('runs')} [data-cwrep]`); } },
   apps: { ch: 'Setup', sel: win('apps'), t: 'Connect an app', d: 'One: open Apps. Two: search or scroll. Three: Connect, and see the permissions. Only owners and admins can, and never through the chat, so nobody breaks a live connection.', set: () => focusOn('apps'),
     go: async () => { await type(`${win('apps')} [data-d=appQ]`, 'slack'); await W(300); const b = $(`${win('apps')} .app:not(.on) [data-act=app]`); if (b) await tap(b, 900); const q = $(`${win('apps')} [data-d=appQ]`); if (q) { q.value = ''; q.dispatchEvent(new Event('input', { bubbles: true })); } } },
   team: { ch: 'Setup', sel: win('settings'), t: 'Invite someone', d: 'Settings, Team and access. One: name. Two: email. Three: role. Four: Invite. They see only what their role allows.', set: () => setTab('team'),
@@ -145,21 +149,21 @@ const STEPS = {
 };
 
 /* ================================================================== what to watch */
-const ALL = ['agents', 'models', 'route', 'addmodel', 'chat', 'chats', 'modes', 'doq', 'runplan', 'tray', 'needread', 'approve', 'decline', 'updates', 'askq', 'askmore', 'newsq', 'files', 'dictate', 'talkv', 'voiceset',
+const ALL = ['agents', 'models', 'route', 'addmodel', 'livemodel', 'crewrun', 'chat', 'chats', 'modes', 'doq', 'runplan', 'tray', 'needread', 'approve', 'decline', 'updates', 'askq', 'askmore', 'newsq', 'files', 'dictate', 'talkv', 'voiceset',
   'rail', 'ws', 'ev', 'layouts', 'views', 'space', 'zoom', 'grid', 'page', 'focus', 'add', 'wctl',
   'events', 'assets', 'cuts', 'viewer', 'tasks', 'timeline', 'creative', 'deliver', 'review', 'v2', 'approvecut', 'usepost', 'social', 'week', 'inbox', 'reply', 'hand', 'ads', 'raise', 'pause', 'budget', 'limits',
-  'sales', 'runshow', 'venues', 'talent', 'news', 'newsping', 'dash', 'dashrow', 'brain', 'upload', 'brainmap', 'activity', 'apps', 'team', 'roles', 'asclient', 'back',
+  'sales', 'runshow', 'venues', 'talent', 'news', 'newsping', 'mbrief', 'dash', 'dashrow', 'closeout', 'brain', 'upload', 'brainmap', 'activity', 'apps', 'team', 'roles', 'asclient', 'back',
   'share', 'comments', 'look', 'background', 'notify', 'you', 'guide', 'end'];
 export const TOURS = {
   all: { name: 'Everything', ids: ALL, intro: 'RASA Studio is a workspace run by AI agents. You say what you want; the crew plans it, does the work, and asks before anything posts, sends or spends. First the crew, then everything they run.' },
-  crew: { name: 'Meet the AI crew', intro: 'Who does what: the agents, the model behind each job, and how a job goes from one sentence to done.', ids: ['agents', 'models', 'route', 'addmodel', 'doq', 'runplan', 'tray', 'approve', 'activity', 'end'] },
+  crew: { name: 'Meet the AI crew', intro: 'Who does what: the agents, the model behind each job, and how a job goes from one sentence to done.', ids: ['agents', 'models', 'route', 'addmodel', 'crewrun', 'doq', 'runplan', 'tray', 'approve', 'activity', 'end'] },
   launch: { name: 'Launch week', ev: 'e1', intro: 'Launch week for the Rivian R2: brief a teaser, approve it, cut it for every channel, post it and push the ads.', ids: ['ev', 'doq', 'runplan', 'deliver', 'review', 'v2', 'approvecut', 'assets', 'cuts', 'viewer', 'usepost', 'social', 'week', 'ads', 'raise', 'tray', 'approve', 'end'] },
   showday: { name: 'Show night', ev: 'e5', intro: 'Nights of Wonder is live in San Francisco tonight. Weather, the run of show, guests and approvals.', ids: ['ev', 'news', 'newsping', 'runshow', 'inbox', 'reply', 'hand', 'tray', 'approve', 'activity', 'end'],
     say: { news: 'Scout spotted heavy rain for Dec 19 to 21. It pinged you because the walk is outdoors; one tap asks the crew for a rain plan.' } },
   client: { name: 'Client approvals', ev: 'e1', intro: 'What Marcus at Rivian sees, and how he approves and comments.', ids: ['asclient', 'review', 'approvecut', 'comments', 'back', 'share', 'end'] },
-  monday: { name: 'Monday numbers', intro: 'Monday morning, before the team call: every event’s numbers, the ads, the news and the crew.', ids: ['events', 'dash', 'dashrow', 'ads', 'budget', 'news', 'agents', 'models', 'end'] },
-  wrap: { name: 'Wrap and report', ev: 'e6', intro: 'Thrill City is wrapped: the numbers, the documents, the receipts, and a board for the sponsor.', ids: ['dash', 'brain', 'brainmap', 'activity', 'share', 'end'] },
-  setup: { name: 'Set up the studio', intro: 'For owners and admins: people, apps, agents, models, limits and the look.', ids: ['team', 'roles', 'apps', 'agents', 'models', 'route', 'addmodel', 'limits', 'notify', 'voiceset', 'look', 'background', 'end'] },
+  monday: { name: 'Monday numbers', intro: 'Monday morning, before the team call: the brief, every event’s numbers, the ads, the news and the crew.', ids: ['mbrief', 'events', 'dash', 'dashrow', 'ads', 'budget', 'news', 'agents', 'models', 'end'] },
+  wrap: { name: 'Wrap and report', ev: 'e6', intro: 'Thrill City is wrapped: the close-out pack, the numbers, the documents, the receipts, and a board for the sponsor.', ids: ['closeout', 'dash', 'brain', 'brainmap', 'activity', 'share', 'end'] },
+  setup: { name: 'Set up the studio', intro: 'For owners and admins: people, apps, agents, models, limits and the look.', ids: ['team', 'roles', 'apps', 'agents', 'models', 'route', 'addmodel', 'livemodel', 'limits', 'notify', 'voiceset', 'look', 'background', 'end'] },
 };
 export const HOW = {
   brief: { name: 'Brief a video or design', intro: 'One: Creative desk. Two: pick what you need. Three: say what it’s for. Four: send it. Then review the draft in Deliveries.', ids: ['creative', 'deliver', 'review', 'v2', 'approvecut', 'end'] },
@@ -180,7 +184,10 @@ export const HOW = {
   share: { name: 'Share with a client', intro: 'Share a board or a window, comment on it, and see what the client sees.', ids: ['share', 'comments', 'asclient', 'back', 'end'] },
   invite: { name: 'Invite someone and set access', intro: 'Settings, Team and access: invite, pick the role, and check who can do what.', ids: ['team', 'roles', 'asclient', 'back', 'end'] },
   connect: { name: 'Connect Instagram or any app', intro: 'Apps: search, connect, see the permissions. Owners and admins only, never through the chat.', ids: ['apps', 'week', 'end'] },
-  models: { name: 'Choose the AI models', intro: 'Settings, Models: who does what, the model for each job, smart routing, and adding a model.', ids: ['models', 'route', 'addmodel', 'end'] },
+  models: { name: 'Choose the AI models', intro: 'Settings, Models: who does what, the model for each job, smart routing, adding a model and plugging in the real one.', ids: ['models', 'route', 'addmodel', 'livemodel', 'end'] },
+  crewruns: { name: 'See what the crew did', intro: 'Crew at work: every run, step by step, with the model and the cost.', ids: ['crewrun', 'end'] },
+  mondayhow: { name: 'Read the Monday brief', intro: 'Your week on one page: read it out, email it or ask about it.', ids: ['mbrief', 'end'] },
+  closehow: { name: 'Close out a show', intro: 'The close-out pack: results, posts, press, sponsors and the final invoice, sent to the client.', ids: ['closeout', 'end'] },
   limits: { name: 'Set spend limits', intro: 'Settings, Spend limits, and the Budget window.', ids: ['limits', 'budget', 'end'] },
   showday: { name: 'Run show night', intro: 'The news, the run of show, the call sheet, guest messages and approvals.', ids: ['news', 'runshow', 'inbox', 'hand', 'tray', 'end'], ev: 'e5' },
   book: { name: 'Book a venue or talent', intro: 'Venues scored for your event, talent with fees, and the approvals they wait for.', ids: ['venues', 'talent', 'tray', 'end'] },

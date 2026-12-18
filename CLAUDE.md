@@ -149,3 +149,7 @@ Example of the right shape:
 - Phones and tablets never show keyboard hints (⌘K, ⌘J, Enter, Esc, 1 to 9): hide `kbd` on touch and word hints as taps.
 - Test like the owner before reporting: the full flow script at 1440 and 390, the talk test in both apps, click audit,
   both tours stepped through, no console errors, and look at every screenshot.
+- Client-facing views (portals, the close-out pack, anything "sent to the client") never show RASA's margin, costs on RASA's
+  side or another client's work. One source of truth for event numbers: data.js helpers (`pnl`, `rsvpOf`, `vendorsOf`).
+- The live model (Settings, Models) stays off by default; the API key lives only on the Worker (`tools/conductor-worker`),
+  never in the browser. Scripted answers stay the instant path and the fallback.

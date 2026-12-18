@@ -25,9 +25,9 @@ export const EVENTS = [
     outcome: { label: 'Premium card sign-ups', target: 400, now: 0, unit: '' }, health: 'warn', next: 'Pick a creative direction · Dec 19' },
   { id: 'e4', client: 'aston', model: 'Manifest', talent: ['t5'], vendors: ['novaav'], name: 'Aston Martin Vantage Preview', brand: 'aston', stage: 'approve', date: '2027-01-29', city: 'Beverly Hills', venue: 'v5', format: 'VIP event', guests: 150, budget: 240000, spent: 0, img: 'img/ev-aston.webp', hero: 'img/hx-aston.webp',
     outcome: { label: 'Private viewings booked', target: 60, now: 0, unit: '' }, health: 'warn', next: 'Scope and budget approval · Dec 18' },
-  { id: 'e5', client: 'hq', model: 'RASA original', talent: ['t2'], name: 'Nights of Wonder', brand: 'rasa', stage: 'live', date: '2026-12-10', end: '2026-12-27', city: 'San Francisco', venue: 'v3', format: 'Ticketed event', guests: 1200, budget: 520000, spent: 486000, img: 'img/ev-transamerica.webp', hero: 'img/hx-transamerica.webp',
+  { id: 'e5', client: 'hq', model: 'RASA original', talent: ['t2'], name: 'Nights of Wonder', brand: 'rasa', stage: 'live', date: '2026-12-10', end: '2026-12-27', city: 'San Francisco', venue: 'v3', format: 'Ticketed event', guests: 1200, budget: 520000, spent: 486000, share: .5, img: 'img/ev-transamerica.webp', hero: 'img/hx-transamerica.webp',
     outcome: { label: 'Guests tonight', target: 1200, now: 742, unit: '' }, sold: 18240, returning: 0.36, health: 'good', next: 'Tonight · doors 7:00 pm' },
-  { id: 'e6', client: 'hq', model: 'RASA original', sponsors: ['aston', 'rivian'], talent: ['t1', 't4'], vendors: ['novaav'], name: 'Thrill City 2026', brand: 'rasa', stage: 'done', date: '2026-10-24', city: 'Los Angeles', venue: 'v2', format: 'Festival', guests: 9800, budget: 1250000, spent: 1180000, img: 'img/ev-thrillcity.webp', hero: 'img/hx-thrillcity.webp',
+  { id: 'e6', client: 'hq', model: 'RASA original', sponsors: ['aston', 'rivian'], talent: ['t1', 't4'], vendors: ['novaav'], name: 'Thrill City 2026', brand: 'rasa', stage: 'done', date: '2026-10-24', city: 'Los Angeles', venue: 'v2', format: 'Festival', guests: 9800, budget: 1250000, spent: 1180000, rev: 1903000, sponsorRev: 981800, img: 'img/ev-thrillcity.webp', hero: 'img/hx-thrillcity.webp',
     outcome: { label: 'Returning guests', target: 0.35, now: 0.38, unit: '%' }, sold: 9800, returning: 0.38, nps: 71, health: 'done', next: 'Report shared · Nov 6' },
   { id: 'e7', client: 'hq', model: 'RASA original', name: 'MONUMENTS: Paris 2027', brand: 'rasa', stage: 'brief', date: '2027-09-18', city: 'Paris', venue: null, format: 'Landmark', guests: 900, budget: 0, spent: 0, img: 'img/ev-eiffel.webp', hero: 'img/hx-eiffel.webp',
     outcome: { label: 'Partner revenue', target: 750000, now: 0, unit: '$' }, health: 'good', next: 'Partner shortlist · Jan 15' },
@@ -111,6 +111,25 @@ export const SEGMENTS = [
   { id: 's6', name: 'Car enthusiasts, opted in', size: 1870, ret: 0.33, city: 'Los Angeles', note: 'Answered the test-drive question' },
 ];
 
+// One source for the numbers several pages show, so Guests, Tabulah, the portals, Finance and the Conductor agree.
+const RSVP = { produce: .62, invite: .7 };
+export const rsvpOf = e => e.rsvp ?? e.sold ?? Math.round((e.guests || 0) * (RSVP[e.stage] ?? (['live', 'done'].includes(e.stage) ? 1 : .1)));
+export const invitedOf = e => Math.round((e.guests || 0) * 2.2);
+// money in (tickets on Tabulah, plus sponsors where there are any), the cost (spend plus the venue's share), and the margin
+export const pnl = e => {
+  const rev = e.rev ?? (e.sold ? e.sold * (e.org ? 48 : 94) : 0), share = Math.round(rev * (e.share || 0)), cost = (e.spent || 0) + share;
+  // a margin is only real once the event has run (live or done); before that, the plan's margin stands
+  return { rev, tickets: rev - (e.sponsorRev || 0), sponsors: e.sponsorRev || 0, share, cost, profit: rev - cost, margin: rev && ['live', 'done'].includes(e.stage) ? (rev - cost) / rev : null };
+};
+// margins from the signed plans, for events that haven't sold yet
+export const PLAN_MARGIN = { e1: .34, e2: .41, e3: .29 };
+// the vendors on an event: booked lines only once the money is committed, and the rest of the committed spend as talent and content
+export function vendorsOf(e) {
+  const booked = VENDORS.filter(v => v.state === 'Booked').reduce((a, v) => a + v.amt, 0), spent = e.spent || 0;
+  if (spent < booked) return VENDORS.map(v => v.state === 'Booked' ? { ...v, state: 'Quote in' } : v);
+  return [...VENDORS.slice(0, 2), { name: 'Talent and content', role: 'Fees and deposits, signed', state: 'Booked', amt: spent - booked }, ...VENDORS.slice(2)];
+}
+
 export const VENDORS = [
   { name: 'Nova AV', role: 'Sound, light, LED', state: 'Booked', amt: 86000 },
   { name: 'Salt & Ember', role: 'Catering, 600 covers', state: 'Quote in', amt: 54000 },
@@ -121,7 +140,7 @@ export const VENDORS = [
 
 export const APPROVALS = [
   { id: 'a1', for: 'aston', ev: 'e4', title: 'Scope and budget', detail: '$240K · 150 guests · Jan 29', who: 'Aston Martin', state: 'waiting', kind: 'scope' },
-  { id: 'a2', for: 'pier', ev: 'e1', title: 'Venue hold: Santa Monica Pier', detail: 'Feb 26 · held until Dec 22', who: 'RASA producer', state: 'held', kind: 'venue' },
+  { id: 'a2', for: 'pier', ev: 'e1', title: 'Venue hold: Santa Monica Pier', detail: 'Feb 26 · first option requested, answer by Dec 22', who: 'RASA producer', state: 'waiting', kind: 'venue' },
   { id: 'a3', for: 'delta', ev: 'e3', title: 'Creative direction', detail: 'Three directions ready to choose from', who: 'Delta', state: 'waiting', kind: 'creative' },
   { id: 'a4', for: 'rivian', ev: 'e2', title: 'Partner tier: Test-drive pass', detail: 'Rivian confirms outcome tracking', who: 'Rivian', state: 'waiting', kind: 'partner' },
   { id: 'a5', for: 'hq', ev: 'e1', title: 'Talent offer: Sora Vale', detail: '$35K · headline set 60 min', who: 'RASA producer', state: 'waiting', kind: 'talent' },
@@ -172,7 +191,7 @@ export const CONNECTORS = [
 ];
 
 export const LOG = [
-  { t: '9:42 am', who: 'producer', text: 'Held Santa Monica Pier for Feb 26 (expires Dec 22)', ev: 'e1' },
+  { t: '9:42 am', who: 'producer', text: 'Asked Santa Monica Pier for a first-option hold on Feb 26 (answer by Dec 22)', ev: 'e1' },
   { t: '9:10 am', who: 'promoter', text: 'Briefed the Pier Play ad set to the creative team: 3 formats', ev: 'e2' },
   { t: '8:55 am', who: 'analyst', text: 'Nights of Wonder: 742 of 1,200 checked in last night', ev: 'e5' },
   { t: '8:31 am', who: 'creative', text: 'Three directions ready for Delta One Lounge Night', ev: 'e3' },

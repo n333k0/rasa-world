@@ -1,10 +1,11 @@
 // The Conductor: one bar for everything. Ask answers from your data with sources, Build arranges windows,
 // Do writes a plan with an action class on every step; read and write steps run, send and spend steps wait in Needs you.
-import { S, save, nid, ev, cur, evs, daysTo, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=16';
-import { CH, AGENTS, NEWS, VENUES, TALENT, WORKSPACES } from './data.js?v=16';
-import { pnl, spons, SSTAGES, ODDS } from './more.js?v=16';
-import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=16';
-import { smallTalk, closeTalk } from '../../studio/js/talk.js?v=26';
+import { S, save, nid, ev, cur, evs, daysTo, mine, forEv, receipt, esc, ic, money, num, cls, toast, act, A, render, msgs, session, newChat, can, me } from './core.js?v=17';
+import { CH, AGENTS, NEWS, VENUES, TALENT, WORKSPACES } from './data.js?v=17';
+import { pnl, spons, SSTAGES, ODDS } from './more.js?v=17';
+import { KINDS, propose, brainAnswer, newsFor, newsLevel } from './kinds.js?v=17';
+import { smallTalk, closeTalk } from '../../studio/js/talk.js?v=27';
+import { liveAsk, trimEvent } from '../../studio/js/livemodel.js?v=27';
 
 export const C = { mode: 'ask', plan: null, busy: false, offer: null };
 const has = (t, ...w) => w.some(x => t.includes(x));
@@ -213,7 +214,13 @@ export function ask(q, files = []) {
   if (has(t, 'tickets', 'sold', 'sales', 'revenue')) { say(`${esc(e.name)}: ${e.sold != null ? `<b>${num(e.sold)}</b> tickets sold on Tabulah.` : 'no ticket sales: this one is by invitation, and RSVPs live in Tabulah.'} <span class="smp">Sample data</span><div class="ca"><button class="btn sm" data-open="sales">Open On Tabulah</button></div>`); return done(); }
   if (has(t, 'budget', 'spent', 'spend', 'pacing', 'cost')) { const cs = forEv(S.campaigns); say(`${esc(e.name)}: ${e.budget ? `${money(e.spent)} of ${money(e.budget)} spent overall.` : 'no budget set yet.'}${cs.length ? ` Ads: ${money(cs.reduce((n, c) => n + c.spent, 0))} of ${money(cs.reduce((n, c) => n + c.budget, 0))}, best cost per result $${Math.min(...cs.filter(c => c.cpa).map(c => c.cpa))}.` : ''} This month: ${money(S.gate.month)} of your ${money(S.gate.cap)} ad cap.<div class="ca"><button class="btn sm" data-open="ads">Open Ads</button><button class="btn sm" data-open="budget">Open Budget</button></div>`); return done(); }
   const b = brainAnswer(q);
-  if (b.cites.length) { say(`${esc(b.text)}<div class="cites">${b.cites.map((d, i) => `<span class="cite">[${i + 1}] ${esc(d.title)}</span>`).join('')}</div>`, 'crew'); return done(); }
+  if (b.cites.length && !(S.live?.on && S.live.url && b.score < 5)) { say(`${esc(b.text)}<div class="cites">${b.cites.map((d, i) => `<span class="cite">[${i + 1}] ${esc(d.title)}</span>`).join('')}</div>`, 'crew'); return done(); }
+  if (S.live?.on && S.live.url && !files.length) {
+    const snap = { events: evs().map(trimEvent), needs: mine(S.needs).filter(x => !x.state || x.state === 'open').map(x => x.title), today: '2026-12-16' };
+    liveAsk(S.live.url, q, snap).then(r => { if (!r) throw new Error('empty reply'); say(`${esc(r)}<div class="ca"><span class="chip">Answered by the live model</span></div>`); done(); })
+      .catch(err => { say(`The live model didn’t answer (${esc(err.message || 'no reply')}), so the crew is answering. I can post approved pieces, brief RASA’s creative team, move ad budgets, reply to comments, open any window and answer from your documents.`); done(); });
+    return done();
+  }
   say(`I’m not sure what to do with that yet. I can post approved pieces, brief RASA’s creative team, move ad budgets, reply to comments, open any window and answer from your documents. Try one:<div class="ca">${['Post the carousel tomorrow', 'What needs me?', 'Raise the best ad by $3K', 'Set up the marketing board', 'What time is the curfew?'].map(s => `<button class="btn sm" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>`);
   return done();
 }

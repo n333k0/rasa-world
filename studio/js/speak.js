@@ -43,7 +43,7 @@ const tell = () => kfans.forEach(f => { try { f(natural()); } catch {} });
 export function prepare() {
   if (kstate === 'ready') return Promise.resolve();
   if (!w) {
-    try { w = new Worker(new URL('./tts-worker.js?v=26', import.meta.url), { type: 'module' }); } catch (e) { kstate = 'failed'; tell(); return Promise.reject(e); }
+    try { w = new Worker(new URL('./tts-worker.js?v=27', import.meta.url), { type: 'module' }); } catch (e) { kstate = 'failed'; tell(); return Promise.reject(e); }
     kstate = 'loading'; tell();
     w.onmessage = e => { const m = e.data;
       if (m.type === 'progress') { kprog = m.value; tell(); }
@@ -58,7 +58,7 @@ export function prepare() {
 // always have it installed: start downloading (or, after the first time, loading from the cache) as soon as the page settles
 export const warm = () => { if (kstate !== 'idle') return;
   // where the browser has no speech-to-text of its own (Brave), the listening model installs too
-  const ears = () => { if (navigator.brave || !(self.SpeechRecognition || self.webkitSpeechRecognition)) import('./stt.js?v=26').then(m => m.load()).catch(() => {}); };
+  const ears = () => { if (navigator.brave || !(self.SpeechRecognition || self.webkitSpeechRecognition)) import('./stt.js?v=27').then(m => m.load()).catch(() => {}); };
   const go = () => { prepare().catch(() => {}); setTimeout(ears, 1500); }; 'requestIdleCallback' in self ? requestIdleCallback(go, { timeout: 3000 }) : setTimeout(go, 800); };
 export const wasReady = () => { try { return !!localStorage.getItem(READY); } catch { return false; } };
 const gen = (text, voice, speed) => new Promise((ok, no) => { const id = ++kid; kjobs.set(id, [ok, no]); w.postMessage({ type: 'say', id, text, voice, speed }); });

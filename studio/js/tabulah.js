@@ -4,13 +4,14 @@
 // The creative itself is made by RASA's team, not generated here: Studio takes the brief, then publishes, runs and tracks.
 // So Studio reads the few Tabulah numbers a producer plans around, links out for the rest, and hands work over:
 // an event made here is published to Tabulah as a listing, and an event started in Tabulah arrives here to be produced.
-import { S, save, ev, nextId, log } from './store.js?v=26';
-import { ROUTES, reg } from './routes.js?v=26';
-import { kind, acctId, scoped, trail, canWrite } from './accounts.js?v=26';
-import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, toast } from './ui.js?v=26';
-import { card, stat, setupPanel } from './parts.js?v=26';
-import { act, form, refresh, wait, hooks } from './bus.js?v=26';
-import { sheet, closeSheet, demoTag, evPick, pickedEv } from './docs.js?v=26';
+import { rsvpOf, pnl } from './data.js?v=27';
+import { S, save, ev, nextId, log } from './store.js?v=27';
+import { ROUTES, reg } from './routes.js?v=27';
+import { kind, acctId, scoped, trail, canWrite } from './accounts.js?v=27';
+import { esc, ic, money, num, pct, day, daysTo, sents, head, chip, bar, toast } from './ui.js?v=27';
+import { card, stat, setupPanel } from './parts.js?v=27';
+import { act, form, refresh, wait, hooks } from './bus.js?v=27';
+import { sheet, closeSheet, demoTag, evPick, pickedEv } from './docs.js?v=27';
 
 export const TAB = 'https://n333k0.github.io/rasa-world/final/pages/tabulah.html';
 const out = (label, cls = 'btn sm') => `<a class="${cls}" href="${TAB}" target="_blank" rel="noopener">${label}</a>`;
@@ -18,14 +19,14 @@ const out = (label, cls = 'btn sm') => `<a class="${cls}" href="${TAB}" target="
 /* ------------------------------------------------------------------ the listing: one event, two halves */
 export const listed = e => e.tab ?? (!!e.org || e.src === 'tabulah' || !['brief', 'plan'].includes(e.stage));
 const pub = e => !!e.org || e.sold != null || /festival|ticket|series|party|night|takeover/i.test(e.format || '');
-const rev = e => e.rev ?? (e.sold ? e.sold * (e.org ? 48 : 94) : 0);
+const rev = e => pnl(e).rev;
 const upcoming = () => scoped().filter(e => e.stage !== 'done');
 
 // the card every event room carries: is it on Tabulah yet, and what came back
 export function tabCard(e, i = 4) {
   const on = listed(e), sold = e.sold || 0;
   const body = on
-    ? `<div class="li"><span class="rb">${ic('ticket')}</span><div class="tx"><b>${pub(e) ? `${num(sold)} of ${num(e.guests)} sold` : `${num(Math.round(e.guests * .62))} of ${num(e.guests)} replied`}</b><small>${pub(e) ? 'Tiers, tables and payouts' : 'Invitations and RSVPs'} are managed in Tabulah</small></div>${out('Open')}</div>`
+    ? `<div class="li"><span class="rb">${ic('ticket')}</span><div class="tx"><b>${pub(e) ? `${num(sold)} of ${num(e.guests)} sold` : `${num(Math.min(e.guests, rsvpOf(e)))} of ${num(e.guests)} said yes`}</b><small>${pub(e) ? 'Tiers, tables and payouts' : 'Invitations and RSVPs'} are managed in Tabulah</small></div>${out('Open')}</div>`
     : `<p class="muted" style="margin:0 0 12px">${sents('Not on Tabulah yet. Publishing creates the listing there as a draft, with this name, date, city and capacity. Tickets and the guest list are set up in Tabulah.')}</p><button class="btn pri" data-act="tab-publish" data-id="${e.id}">${ic('plug')}Publish to Tabulah</button>`;
   return `<section class="card rv" data-w="tab" style="--i:${i}"><div class="ch"><h3>On Tabulah</h3><span class="fl"></span>${chip(on ? (e.tab === true && !sold ? 'Listed, draft' : 'Listed') : 'Not listed', on ? 'good' : '')}</div>${body}</section>`;
 }
@@ -166,7 +167,7 @@ const RUNS = hq => [
 const tabulah = {
   bg: 'img/bg-audience.webp', crumb: () => 'On Tabulah',
   render() {
-    const hq = kind() === 'hq', evs = scoped(), s = evs.find(e => e.sold) || evs[0], sold = evs.filter(e => e.sold && e.spent);
+    const hq = kind() === 'hq', evs = scoped(), s = evs.find(e => e.sold) || evs[0], sold = evs.filter(e => e.sold && e.spent && pnl(e).margin != null);
     const stats = hq ? `${stat('214K', 'Guest profiles')}${stat('38%', 'Come back to another edition', '+4 pts year on year', true)}${stat('$94', 'Average order')}${stat(num(evs.filter(listed).length), 'Events listed')}`
       : `${stat(num(s?.sold || 0), 'Tickets sold', '+46 today', true)}${stat(money(rev(s || {})), 'Gross sales')}${stat(pct(s?.returning || 0), 'Returning guests')}${stat(num(212), 'On the waitlist')}`;
     return `${head('Sold on Tabulah', 'Tickets and guests', 'live in Tabulah.', 'Studio reads the numbers a producer plans around and links out for the rest. It never sells a ticket, messages a guest or scans a door.', out(`${ic('plug')}Open Tabulah`, 'btn pri'))}
@@ -176,7 +177,7 @@ const tabulah = {
       ${card('Ask Ophelia', `<p class="muted" style="margin:0 0 12px">${sents('Sales forecasts, segments and who to message are Ophelia’s job, inside Tabulah. Ask Studio’s crew about those and it sends you to her.')}</p>${out(`${ic('spark')}Open Ophelia`, 'btn')}<p class="mono muted" style="margin:18px 0 8px">Studio adds</p>${[['Production', '#/production'], ['Budget and costs', '#/budget'], ['Site, ads and content', '#/promote']].map(([t, h]) => `<a class="li er" href="${h}"><div class="tx"><b>${t}</b></div>${ic('right')}</a>`).join('')}`, '', 3)}
     </div>
     <div class="grid g3" style="margin-top:14px">
-      ${card('Profit per event', sold.length ? sold.slice(0, 4).map(e => { const r = rev(e), pr = r - e.spent; return `<div class="pk"><div class="fl"><b>${esc(e.name)}</b><small>${money(r)} in on Tabulah · ${money(e.spent)} spent in Studio</small></div><span class="n" style="color:${pr < 0 ? '#ffb3c1' : 'var(--good)'}">${pr < 0 ? '−' : ''}${money(Math.abs(pr))}</span></div>`; }).join('') + `<p class="muted" style="font-size:12.5px;margin:12px 0 0">${sents('Tabulah knows what came in. Studio knows what it cost. Only together do you see the profit.')}</p>` : '<p class="muted" style="margin:0">Appears once an event has sales and costs.</p>', 'span2', 4)}
+      ${card('Profit per event', sold.length ? sold.slice(0, 4).map(e => { const p = pnl(e), pr = p.profit; return `<div class="pk"><div class="fl"><b>${esc(e.name)}</b><small>${money(p.tickets)} in on Tabulah${p.sponsors ? ` · ${money(p.sponsors)} from sponsors` : ''} · ${money(e.spent)} spent in Studio${p.share ? ` · ${money(p.share)} venue share` : ''}</small></div><span class="n" style="color:${pr < 0 ? '#ffb3c1' : 'var(--good)'}">${pr < 0 ? '−' : '+'}${money(Math.abs(pr))}<small style="display:block;font-size:11px;opacity:.7;text-align:right">${pct(p.margin)} margin</small></span></div>`; }).join('') + `<p class="muted" style="font-size:12.5px;margin:12px 0 0">${sents('Tabulah knows what came in. Studio knows what it cost. Only together do you see the profit.')}</p>` : '<p class="muted" style="margin:0">Appears once an event has sales and costs.</p>', 'span2', 4)}
       ${card('Your listings', evs.filter(e => e.stage !== 'done').slice(0, 5).map(e => `<a class="li er" href="#/event/${e.id}${hq ? '/overview' : ''}"><div class="tx"><b>${esc(e.name)}</b><small>${esc(where(e))}</small></div>${chip(listed(e) ? 'Listed' : 'Not listed', listed(e) ? 'good' : '')}</a>`).join(''), '', 5)}
     </div>`;
   },
