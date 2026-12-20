@@ -27,9 +27,23 @@ lineup are not confirmed, so the page says "On sale soon" / "Lineup drops soon" 
 ## Flyers (flyers/index.html, exported to flyers/out/)
 Four named layouts: Original, Comet, In Colour, Depth. Backgrounds: 3 GPT Image scenes (prism silhouette, POV loop,
 crowd) + renders of the live park (?shot=1&night=…&nologo&p=…). Logo is the 3D render (?shot=logo); type in code.
-The other 7 GPT Image prompts did not run (ElevenLabs free-tier daily limit; Higgsfield out of credits).
+Seven more backgrounds were generated on 2026-12-19 with Figma's image tool (gpt-image-2.5-flare, Neeko team, file "Thrill City flyer backgrounds"):
+double-exposure rider, galaxy rider, two friends, cowboy on the crest, aerial park, lotus on the track, prism scream (flyers/bg/gen-*.jpg).
+That model drew some of them as illustration rather than photo (friends, double, scream, galaxy); ChatGPT's own images are more photographic.
 
 ## Tools
 - tools/shot.mjs: headless Chrome screenshots at any ride progress (`?shot=ui` keeps the UI, `?shot=1` hides it,
   `?shot=logo` transparent PNG of the logo).
 - tools/renders.sh: renders flyer backgrounds and the ticket card images.
+
+## v2 and v3 (2026-12-19)
+- v2/ (floating island, warm neon logo) and v3/ (full scale in the valley, chrome logo) share one engine: v2/js/park.js,
+  configured by window.TC = { mode, night, logo } in each index.html. Gold Rush is the default night, with more glow.
+- The park is the real Six Flags Magic Mountain: outline, footpaths and every coaster footprint come from OpenStreetMap
+  (v2/js/osm.js, ODbL), placed by v2/js/parkmap.js. The entrance is at the north; hills rise to Samurai Summit in the south.
+  Heights follow each ride's stats (Goliath 235 ft, Tatsu 170 ft, Riddler 156 ft...), loops are spliced in where the rides
+  have them; the Superman/Lex Luthor tower, the red Sky Tower on the summit, the gate and the Grand Carousel are modelled.
+- You ride Viper (Arrow looper, 188 ft, loops and corkscrews) on its real site along the south edge.
+- Colours marked (?) in parkmap.js could not be verified (Viper, Full Throttle, Wonder Woman, Revolution).
+- The look: sky shader with an eclipse ring and lit cloud banks, far ridges (v3), multisampled render, bloom, and a film pass
+  (halation, chromatic fringe, grain, vignette) in v2/js/look.js.

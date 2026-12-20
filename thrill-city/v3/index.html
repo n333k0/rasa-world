@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-night="gold">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrill City · RASA × Six Flags Magic Mountain</title>
+<meta name="description" content="Once a year RASA holds the keys to Six Flags Magic Mountain. March 22, 8PM to 3AM. 21+.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../v2/css/site.css?r=1">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="loader" aria-hidden="true">
+  <div class="ld-mark">THRILL <span>CITY</span></div>
+  <div class="ld-track"><i></i></div>
+  <div class="ld-num"><b>000</b> / 100</div>
+  <div class="ld-note">The gates open in the dark</div>
+</div>
+
+<canvas id="gl" aria-label="Six Flags Magic Mountain in its valley at night, with its coasters lit up. Move the pointer to turn the island, scroll to ride."></canvas>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="bar">
+  <a class="bar-brand" href="#top">THRILL CITY</a>
+  <div class="bar-mid"><span class="bar-tag">RASA × Six Flags Magic Mountain</span><div class="ticks" aria-hidden="true"></div></div>
+  <a class="bar-cta" href="#tickets">Get tickets <span>↗</span></a>
+</header>
+
+<nav class="index" aria-label="Chapters">
+  <div class="index-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="index-now"><b>00</b> / <span>Entry</span></div>
+  <ol class="index-list"></ol>
+</nav>
+
+<button class="music" type="button" aria-pressed="false">
+  <span class="music-t">Ride with<br>the music</span>
+  <span class="music-b"><svg viewBox="0 0 24 24" width="14" height="14"><path class="ic-play" d="M8 5v14l11-7z" fill="currentColor"/><g class="ic-bars" fill="currentColor"><rect x="5" y="9" width="2.4" height="6"/><rect x="10.8" y="5" width="2.4" height="14"/><rect x="16.6" y="8" width="2.4" height="8"/></g></svg></span>
+</button>
+
+<main id="top">
+  <section id="ride" aria-label="The ride">
+    <!-- chapter overlays (fixed, shown by scroll) -->
+    <div class="ch ch-intro" data-ch="intro">
+      <h1 class="hero-h"><span class="ln"><span>Every thrill</span></span> <span class="ln"><span>begins in the dark</span></span></h1>
+      <a class="scroll-cue" href="#climb-anchor"><span class="cue-ring"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span>Scroll to ride</a>
+      <p class="sr">Move the pointer to turn the island, or use the Left and Right Arrow keys. Press Home to center it. Scroll to ride the coaster through the park.</p>
+    </div>
+
+    <div class="ch ch-left" data-ch="climb">
+      <p class="eyebrow"><span class="ln"><span>01 / The climb</span></span></p>
+      <h2><span class="ln"><span>The slow part</span></span> <span class="ln"><span>is <em class="acc">the best part</em></span></span></h2>
+      <p class="body"><span class="ln"><span>One click at a time, the lift pulls you</span></span> <span class="ln"><span>over the valley. Up top the bass finds you</span></span> <span class="ln"><span>before the wind does.</span></span></p>
+    </div>
+
+    <div class="ch ch-right" data-ch="drop">
+      <p class="eyebrow"><span class="ln"><span>02 / The drop</span></span></p>
+      <h2><span class="ln"><span>Gravity works</span></span> <span class="ln"><span><em class="acc">the night shift</em></span></span></h2>
+      <p class="body"><span class="ln"><span>From 8PM to 3AM the coasters run, the stages</span></span> <span class="ln"><span>play and the park belongs to whoever stayed.</span></span></p>
+      <dl class="spec"><div><dt>Doors</dt><dd>8PM</dd></div><div><dt>Last ride</dt><dd>3AM</dd></div><div><dt>Age</dt><dd>21+</dd></div></dl>
+    </div>
+
+    <div class="ch ch-center" data-ch="loop">
+      <p class="eyebrow"><span class="ln"><span>03 / The loop</span></span></p>
+      <h2><span class="ln"><span>Upside down,</span></span> <span class="ln"><span><em class="acc">right on time</em></span></span></h2>
+      <p class="body"><span class="ln"><span>Three stages across Six Flags Magic Mountain,</span></span> <span class="ln"><span>wired between the coasters. Lineup drops soon.</span></span></p>
+    </div>
+
+    <div class="ch ch-left ch-night" data-ch="night">
+      <p class="eyebrow"><span class="ln"><span>04 / The night</span></span></p>
+      <h2><span class="ln"><span>Pick the sky</span></span> <span class="ln"><span><em class="acc">you ride under</em></span></span></h2>
+      <p class="body"><span class="ln"><span>Same park, four lights. Choose one and</span></span> <span class="ln"><span>the whole valley changes with you.</span></span></p>
+    </div>
+    <aside class="nights" data-ch="night" aria-label="Pick your night">
+      <p class="nights-h">Night <b>01 / 04</b></p>
+      <div class="nights-list"></div>
+      <div class="nights-sel"><span>Selected night</span><b>Neon Jungle</b></div>
+    </aside>
+
+    <div class="ch ch-park" data-ch="park">
+      <p class="eyebrow"><span class="ln"><span>05 / The park</span></span></p>
+      <h2><span class="ln"><span>The whole park,</span></span> <span class="ln"><span><em class="acc">after hours</em></span></span></h2>
+      <p class="body"><span class="ln"><span>Once a year RASA holds the keys to Magic Mountain.</span></span> <span class="ln"><span>Rides, three stages, one night.</span></span></p>
+      <a class="btn" href="#tickets">Get tickets <span>↗</span></a>
+    </div>
+    <div class="stage-labels" aria-hidden="true">
+      <div class="stage-l" data-s="s1"><i></i>Stage 01</div>
+      <div class="stage-l" data-s="s2"><i></i>Stage 02</div>
+      <div class="stage-l" data-s="s3"><i></i>Stage 03</div>
+    </div>
+    <span id="climb-anchor" class="anchor"></span>
+  </section>
+
+  <section id="tickets" class="store" aria-label="Tickets">
+    <div class="store-head">
+      <div class="store-title">
+        <p class="mono">Edition 03 / one night only</p>
+        <h2>Welcome to <br>Thrill City</h2>
+      </div>
+      <p class="store-copy mono">Once a year RASA holds the keys to the park. Ride after dark, dance between the coasters and stay until the lights come up.</p>
+      <dl class="store-stats mono">
+        <div><dt>Date</dt><dd>03.22</dd></div>
+        <div><dt>Hours</dt><dd>8PM–3AM</dd></div>
+        <div><dt>Stages</dt><dd>03</dd></div>
+        <div><dt>Age</dt><dd>21+</dd></div>
+      </dl>
+    </div>
+    <div class="store-grid"></div>
+    <footer class="store-foot mono">
+      <span>Thrill City © RASA × Six Flags Magic Mountain</span>
+      <span>Valencia, CA / 8PM–3AM / 21+</span>
+      <span class="versions">Versions: <a href="../">v1</a> · <a href="../v2/">v2</a> · <a href="../v3/" aria-current="page">v3</a></span>
+      <a href="#tickets">Get tickets ↗</a>
+    </footer>
+  </section>
+</main>
+
+<noscript><p class="nojs">Thrill City: March 22, 8PM–3AM, Six Flags Magic Mountain. 21+. Turn on JavaScript to ride the park.</p></noscript>
+<script src="../vendor/lenis.min.js"></script>
+<script>window.TC = { mode: 'valley', night: 'gold', logo: 'chrome' };</script>
+<script type="module" src="../v2/js/app.js?r=1"></script>
+</body>
+</html>

@@ -190,3 +190,5 @@ html[data-ch="park"] .stage-labels { opacity: 1; }
 @media (max-width: 560px) { .store-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .ln > span, .grain, .cue-ring { animation: none !important; transition: none !important; transform: none !important; } }
 html.shot { background: transparent; } html.shot body { background: transparent; }
+
+.versions a { text-decoration: underline; text-underline-offset: 3px; opacity: .6; } .versions a[aria-current] { opacity: 1; text-decoration: none; }
