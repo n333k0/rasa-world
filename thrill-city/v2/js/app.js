@@ -1,4 +1,4 @@
-import { start, setProgress, onFrame, CHAPTERS, PALETTES, setPalette, stageScreen, state } from './park.js?r=1';
+import { start, setProgress, onFrame, CHAPTERS, PALETTES, setPalette, stageScreen, state } from './park.js?r=2';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -64,7 +64,7 @@ function pick(k) {
   $('.nights-sel b').textContent = PALETTES[k].name;
   $('.nights-h b').textContent = `0${Object.keys(PALETTES).indexOf(k) + 1} / 04`;
 }
-pick(new URLSearchParams(location.search).get('night') || (window.TC && window.TC.night) || 'gold');
+pick(new URLSearchParams(location.search).get('night') || (window.TC && window.TC.night) || 'jungle');
 
 // ---------- store grid ----------
 const CARDS = [

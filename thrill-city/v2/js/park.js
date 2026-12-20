@@ -32,7 +32,7 @@ function fbm(x, y) { let s = 0, a = 0.5; for (let i = 0; i < 5; i++) { s += a * 
 // ---------- nights ----------
 export const PALETTES = {
   gold: { name: 'Gold Rush', top: '#040209', mid: '#1a0818', hor: '#b8461a', glow: '#ff9a3c', cloud: '#4a1a26', fog: '#1a0a12', accent: '#ffc861', neon: '#ff5f9e', lamp: '#ffcf86', ground: '#140b0c', ground2: '#3b2414', lit: '#ff9b4a', eclipse: 1 },
-  jungle: { name: 'Neon Jungle', top: '#020822', mid: '#0a3f8a', hor: '#2fd6e6', glow: '#8af4ff', cloud: '#123e6e', fog: '#082848', accent: '#ff3d9e', neon: '#ff3fd0', lamp: '#a8f6ff', ground: '#06191c', ground2: '#124a42', lit: '#2fd6e6', eclipse: 0 },
+  jungle: { name: 'Neon Jungle', top: '#01040f', mid: '#05183a', hor: '#0e7f96', glow: '#3fe6f2', cloud: '#0c2a4a', fog: '#04121e', accent: '#ff3d9e', neon: '#ff3fd0', lamp: '#a8f6ff', ground: '#05141a', ground2: '#0f3a36', lit: '#2fd6e6', eclipse: 1 },
   uv: { name: 'Ultraviolet', top: '#06010e', mid: '#2e0860', hor: '#cf47ff', glow: '#ff7af0', cloud: '#3a1060', fog: '#180630', accent: '#ff2bd6', neon: '#5d8bff', lamp: '#ffb6f6', ground: '#0d0619', ground2: '#2a1048', lit: '#cf47ff', eclipse: 1 },
   moon: { name: 'Moonrise', top: '#01030b', mid: '#122148', hor: '#8fb4ff', glow: '#dfe9ff', cloud: '#1e2e55', fog: '#0c1530', accent: '#cfe0ff', neon: '#9fc0ff', lamp: '#ffffff', ground: '#0a0f1c', ground2: '#1b2a46', lit: '#8fb4ff', eclipse: 0 },
 };
