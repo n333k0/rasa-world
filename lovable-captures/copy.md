@@ -119,3 +119,248 @@ Stats: COUNTRIES 35 (Guests' countries of origin) · FORMAT Invite-only (Private
 
 ### Venue partners
 A has no separate venue-partner list. The venues it names are: Santa Monica Pier, Pier 70 San Francisco, Eiffel Tower (Gustave Eiffel Room), Transamerica Pyramid (AMA restaurant, Pyramid Sky Bar), Cove Beach Dubai, Finca Delica Ibiza, plus Six Flags and Mountain View (Google) from case studies already in final/.
+
+## press/ (Project A, press coverage)
+
+Captured 2026-12-24. Preview: https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/#nights-of-wonder
+
+Project A has no standalone press page or anchor. Press appears in two places, both captured here:
+1. **Nights of Wonder** (#nights-of-wonder, case study 08 of 18): the main press section. A logo strip on the page, and the full version in the dialog opened by the **Learn more** button.
+2. **WHEN Justice** (#when-press, case study 03 of 18): two broadcast segments.
+
+Copy is in its source casing; "(shown in capitals)" means the page uppercases it with CSS.
+
+### 1a. Logo strip on the page
+
+Order: standing line, row of 7 outlet boxes, Learn more button.
+
+- Line: Nights of Wonder: Pyramid of Light was the #2 most-covered holiday market in San Francisco this season.
+- Outlets, in order. Each box is a link that opens the article in a new tab: San Francisco Chronicle, SFist, SF Examiner, Hoodline, Mission Local (logos), Secret San Francisco, SF Travel (plain text, no logo file).
+- Button: Learn more
+- Layout: 7 equal columns in one row at 1440, outlined boxes. At 390, 2 columns, with SF Travel full width on the last row. Not a carousel.
+
+| File | Label / caption | Alt text | Size | Source |
+|---|---|---|---|---|
+| 01-san-francisco-chronicle-logo.svg | San Francisco Chronicle, links to row 01 below | San Francisco Chronicle logo | 893x106 (SVG) | https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/326e9ef1-8db7-4b49-ac6b-67ce54014fd4/sf-chronicle-wordmark.svg |
+| 02-sfist-logo.png | SFist, links to row 05 | SFist logo | 760x246 | https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/b7a17f4a-5a88-47da-9ab5-faeb5e814f6e/sfist-wordmark.png |
+| 03-sf-examiner-logo.png | SF Examiner, links to row 07 | SF Examiner logo | 1041x360 | https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/d4a4aaef-6e4e-404b-94db-c538977c9a19/sf-examiner-wordmark.png |
+| 04-hoodline-logo.svg | Hoodline, links to row 03 | Hoodline logo | 163x29 (SVG) | https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/5bb61f73-bfe5-4378-bb00-e92713a2d26b/hoodline-wordmark.svg |
+| 05-mission-local-logo.png | Mission Local, links to row 04 | Mission Local logo | 1024x221 | https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/c8a107fc-f55e-47c0-9dd5-35d13c04a438/mission-local-wordmark.png |
+
+Text-only boxes: Secret San Francisco links to row 08, SF Travel links to row 11.
+
+### 1b. Full press section (inside the Learn more dialog)
+
+Order: eyebrow, big number with a date note on the right, two stats, footnote, standing line, the same 7 outlet boxes, "See all 29 links" toggle.
+
+- Eyebrow (shown in capitals): Marketing & Destination Awareness
+- Heading: **47\*** Press Placements
+- Date note: **Preliminary results** / November 1 - December 18, 2026 / Figures subject to update.
+- Stats (labels shown in capitals): Earned Placements 33 · Calendar Listings 13
+- Footnote: * 1 sponsored placement by program partner
+- Line: Nights of Wonder: Pyramid of Light was the #2 most-covered holiday market in San Francisco this season.
+- Toggle: See all 29 links (closed by default; opens the grouped list below)
+
+The list has 5 groups in 2 columns at 1440 (Top outlets + Other coverage, Syndications + Calendar listings, Sponsored) and 1 column at 390. Each item shows the outlet with its date when there is one (small, shown in capitals), then the headline. The whole item is the link and opens in a new tab. No images or logos in the list.
+
+| # | Group | Outlet and date (as shown) | Headline | Link |
+|---|---|---|---|---|
+| 01 | Top outlets | San Francisco Chronicle | The Transamerica Pyramid is trying something new: A holiday market for San Francisco | https://www.sfchronicle.com/sf/article/transamerica-pyramid-holiday-market-san-francisco-22506434.php |
+| 02 | Top outlets | San Francisco Chronicle | 62 Bay Area holiday markets, craft fairs and festivals for local shopping | https://www.sfchronicle.com/entertainment/festivals/article/holiday-market-festival-vendor-22528188.php |
+| 03 | Top outlets | Hoodline, Nov 2 | Transamerica Pyramid Lights Up With First-Ever Holiday Market This December | https://hoodline.com/2026/11/transamerica-pyramid-lights-up-with-first-ever-holiday-market-this-december/ |
+| 04 | Top outlets | Mission Local | Where to find San Francisco's holiday markets | https://missionlocal.org/2026/11/sf-holiday-markets-2026/ |
+| 05 | Top outlets | SFist, Nov 2 | Transamerica Complex to Host Festive Holiday Night Market | https://sfist.com/2026/11/02/transamerica-complex-to-host-festive-holiday-night-market/ |
+| 06 | Top outlets | SFist, Dec 10 | Winter Walk Returns to Union Square With European-Style Holiday Market | https://sfist.com/2026/12/10/winter-walk-returns-to-union-square-with-european-style-holiday-market/ |
+| 07 | Top outlets | SF Examiner | Three ways to celebrate art in The City this weekend | https://www.sfexaminer.com/culture/visual-arts/trio-of-events-turning-sf-neighborhoods-into-cultural-hubs/article_b5c1f51a-8afc-4894-982e-ddab750831ad.html |
+| 08 | Top outlets | Secret San Francisco | A new holiday market is taking over Redwood Park beneath the Transamerica Pyramid for 12 nights | https://secretsanfrancisco.com/new-christmas-market-transamerica-pyramid-sf/ |
+| 09 | Top outlets | Secret San Francisco, Dec 8 | 38 magical 2026 holiday and Christmas events to discover around San Francisco | https://secretsanfrancisco.com/holiday-things-to-do-sf/ |
+| 10 | Top outlets | Decor Hint | California's Iconic Transamerica Pyramid Is Transforming Into A Dazzling Holiday Light Spectacle This December | https://decorhint.com/californias-iconic-transamerica-pyramid-is-transforming-into-a-dazzling-holiday-light-spectacle-this-december/ |
+| 11 | Top outlets | SF Travel | Pop-Up Holiday Magic in San Francisco | https://www.sftravel.com/article/pop-holiday-magic-san-francisco |
+| 12 | Other coverage | Marin Mommies, Nov 26 | European Christmas Markets in the Bay Area 2026 | https://www.marinmommies.com/european-christmas-markets-bay-area-2026 |
+| 13 | Other coverage | SFTourismTips, Nov 24 | 2026 San Francisco Holiday Markets: Dates & Times | https://www.sftourismtips.com/san-francisco-holiday-markets.html |
+| 14 | Other coverage | The Voice of SF, Dec 10 | Out and About, Dec. 10-16, 2026 | https://thevoicesf.org/out-and-about-dec-10-16-2026/ |
+| 15 | Other coverage | Wonderful Wanderings, Dec 2 | San Francisco Christmas Markets 2026: Winter Walk & More | https://wonderfulwanderings.com/united-states/san-francisco/christmas-markets/ |
+| 16 | Other coverage | Trazee Travel, Dec 2 | Check Out New Redwood Park Holiday Market in San Francisco | https://www.trazeetravel.com/check-out-new-redwood-park-holiday-market-in-san-francisco/ |
+| 17 | Other coverage | One Trip Wonder, Dec 3 | San Francisco Holiday Market Debuts at Transamerica Pyramid | https://onetripwonder.com/transamerica-pyramid-holiday-market/ |
+| 18 | Other coverage | Fog City Secrets | Christmas in San Francisco 2026 A Local's Guide | https://www.inside-guide-to-san-francisco-tourism.com/christmas-in-san-francisco.html |
+| 19 | Other coverage | Must Like Fog, Substack | Luxury home stager spills secrets | https://mustlikefog.substack.com/p/luxury-home-stager-spills-secrets |
+| 20 | Syndications | PressReader, Nov 3, Chronicle | Holiday market with programming planned for Transamerica Pyramid | https://www.pressreader.com/usa/san-francisco-chronicle-late-edition/20261103/281548002907818 |
+| 21 | Syndications | La Vie Zine, Secret SF | A new holiday market is taking over Redwood Park beneath the Transamerica Pyramid | https://www.laviezine.com/1694203/a-new-holiday-market-is-taking-over-redwood-park-beneath-the-transamerica-pyramid-for-12-nights-complete-with-live-music-and-movie-nights/ |
+| 22 | Syndications | Europe Says, SFist | Winter Walk Returns to Union Square With European-Style Holiday Market | https://www.europesays.com/europe/201323/ |
+| 23 | Syndications | Bytes Europe, SFist | Winter Walk Returns to Union Square With European-Style Holiday Market | https://www.byteseu.com/2579749/ |
+| 24 | Calendar listings | Downtown SF | Nights of Wonder \| Pyramid of Light | https://downtownsf.org/do/nights-of-wonder-pyramid-of-light |
+| 25 | Calendar listings | MATO | Nights of Wonder: Pyramid of Light | https://ma.to/event/nights-of-wonder-pyramid-of-light-25-dec-2026 |
+| 26 | Calendar listings | Planomato, Nov 30 | Transamerica Pyramid Holiday Market 2026 | https://www.planomato.com/en/san-francisco/p/transamerica-pyramid-holiday-market |
+| 27 | Calendar listings | Ronnie's Awesome List, Nov 26 | Nights of Wonder: Pyramid of Light | https://www.ronniesawesomelist.com/holiday-events/nights-of-wonder-pyramid-of-light |
+| 28 | Calendar listings | SparqKids | Nights of Wonder: Pyramid of Light | https://sparqkids.co/event/de170b72-5ad8-4e90-8f2c-6a3ecaedcdc6/ |
+| 29 | Sponsored | KRON4 Live in the Bay, Dec 3 | Experience holiday magic onstage and beyond in the Bay Area | https://www.kron4.com/live-in-the-bay/sponsored-experience-holiday-magic-onstage-and-beyond-in-the-bay-area/ |
+
+Note: 33 earned + 13 calendar + 1 sponsored = 47, but only 29 are linked (5 of the 13 calendar listings). Figures are marked preliminary.
+
+### 2. WHEN Justice broadcast coverage
+
+Desktop copy:
+- Eyebrow (shown in capitals): 03 WHEN Justice
+- Heading: WHEN Justice, press, promotion and product
+- Label (shown in capitals): Broadcast coverage
+- Button over the first image: Watch on FOX KTVU ↗
+- Right column, label (shown in capitals): Product Integration. Text: RASA's software embedded WHEN Justice into every ticket purchase, from pass selection to donation choice, driving the $500K+ raised together. Its image is already in product-integration/03-when-justice.webp.
+
+Mobile copy differs (labels shown in capitals): heading "WHEN Justice, Press and Promotion", label "Press coverage", captions "FOX KTVU" and "NBC Bay Area", button "Full case study".
+
+Layout: 2 columns at 1440 (the two segments stacked on the left, product integration on the right). At 390 the FOX still is full width, then both stills side by side.
+
+| File | Label / caption | Alt text | Size | Source |
+|---|---|---|---|---|
+| when-justice-01-fox-ktvu.jpg | FOX KTVU: Pier Play Cultural Festival comes to San Francisco's Pier 70. Links to https://www.ktvu.com/video/fmc-0gs4w0lgkkh2gqyx | FOX KTVU broadcast still of the Pier Play segment | 657x388 | https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/8fd86d58-e13e-44f2-b7aa-f9b5d7ee1b47/wj-fox-local.jpg |
+| when-justice-02-nbc-bay-area.jpg | NBC Bay Area segment. No link on the page. | NBC Bay Area segment | 657x320 | https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/__l5e/assets-v1/72535973-38cd-4b70-970e-f13a5bbcbbae/wj-nbc.jpg |
+
+### Reference screenshots (reference only)
+
+ref-1440.png and ref-390.png: the full press section with the 29 links open. ref-logo-strip-1440.png and ref-logo-strip-390.png: the strip on the page. ref-when-justice-1440.png and ref-when-justice-390.png: the broadcast block.
+
+## tabulah-page/ (Project B, the whole page)
+
+Captured 2026-12-24. Preview: https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/#platform
+
+Page order:
+
+| # | Section | Anchor | Where it is |
+|---|---|---|---|
+| 00 | Navigation | — | here |
+| 01 | Platform | #platform | here |
+| 02 | Launch | #launch | here |
+| 03 | Brand | #brands | already in rivian-flow/ |
+| 04 | Brand real estate | #brand-real-estate | already in when-justice-flow/ |
+| 05 | Features | #features | here |
+| 06 | In the wild | #in-the-wild | here |
+| 07 | Closing and footer | none | here |
+
+Copy is in its source casing; eyebrows are shown in capitals on the page.
+
+### 00 Navigation
+
+Logo + "Tabulah" (#platform). Links: Platform (#platform), Launch (#launch), Brand (#brands), Features (#features), In the wild (#in-the-wild). Right side: RASA portfolio (https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/v9), button Visit tabulah.com (https://www.tabulah.com). Sticky. At 390 the links sit behind a menu button (Open menu / Close menu) with the same items.
+
+| File | Label / caption | Alt text | Size | Source |
+|---|---|---|---|---|
+| 00-nav-footer--rasa-logo-white.png | Navigation, footer, and the centre of the Ophelia hexagon in 01 | RASA | 874x531 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/eaff0b9d-ed60-48fc-a88e-4c296bb6b13c/rasa-logo-white.png |
+
+### 01 Platform (#platform)
+
+- Eyebrow: Tabulah / Our tech
+- Heading: **One platform behind every RASA experience.**
+- Body: Tabulah connects event, audience and operational context. Ophelia, RASA's AI layer, turns it into action.
+
+Ophelia block (centred, RASA logo in a glowing hexagon, a line running down to each of the three cards):
+- Eyebrow: Ophelia
+- Heading: Intelligence that can act.
+- Text: Sensitive actions require human approval.
+- Left labels: Guest and event signals · Campaigns and segments · Predictions
+- Right labels: 1:1 communication · Concierge and tables · Human routing
+
+Cards:
+- 01 **Customer Data Platform**: Every guest, check in and table in one profile.
+- 02 **Marketing and Sales**: Campaigns, text blasts and offers by audience.
+- 03 **Consumer Portal**: Passes, requests and reservations on the phone.
+
+Tags under the cards: Events · Ticket sales · RSVP · Marketing · Tables · VIP · Guest lists · Access · Reporting
+
+| File | Label / caption | Alt text | Size | Source |
+|---|---|---|---|---|
+| 01-platform--customer-data-platform.png | Card 01, Customer Data Platform | Customer Data Platform | 1700x1019 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/533ece5c-65a8-4e21-b118-657b27830419/hero-dashboard-and-phone-alpha.png |
+| 01-platform--marketing-and-sales-reporting.png | Card 02, Marketing and Sales (laptop, left) | Marketing and Sales reporting | 1570x962 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/3a914b9e-a5df-427f-9560-9c2c39b00b97/sales-reporting-card.png |
+| 01-platform--marketing-and-sales-segment-builder.png | Card 02, Marketing and Sales (phone, right) | Ophelia audience segment builder | 880x1832 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/d6933524-8c95-43c7-acf2-7dd897b42685/ophelia-segment-builder-2.png |
+| 01-platform--consumer-portal-event-phones.png | Card 03, Consumer Portal | Consumer Portal event phones | 1000x574 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/bef58882-3549-4691-9b67-b85e04de898e/event-phones.png |
+| 01-platform--client-logos.png | Card 03, under the phones. Used again in 02 under "Running on Tabulah". Shows 100 Thieves, Oakley, Aston Martin Galpin, Miss Sixty, H. Lorenzo. | Brands seen on the platform | 1000x92 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/9be11513-9966-439c-a879-dcddf435dbd8/client-logos-transparent.png |
+
+Interactive: light pulses run along the lines from the hexagon to the cards, with one pause/play button (Pause platform animation / Play platform animation). The hexagon, glow and lines are drawn in code, so there is no image file.
+
+### 02 Launch (#launch)
+
+- Eyebrow: Tabulah / Launch
+- Heading: **Sell tickets, manage communities and offer upgrades in minutes.**
+- Subheading: You control the format, branding and structure.
+- Body: Launch any event in minutes. Offer free RSVPs or sell tickets with premium upgrades. Customize pricing tiers, add exclusive experiences, and make every guest interaction on-brand and easy.
+- Phone captions: RSVP events and guest list · Ticketed event · Upsells
+- Logo row eyebrow: Running on Tabulah
+- Logo row text: Some of the brands seen on the platform (image: 01-platform--client-logos.png)
+
+| File | Label / caption | Alt text | Size | Source |
+|---|---|---|---|---|
+| 02-launch--rsvp-or-ticketed-card.png | Under the body copy, no caption | RSVP or ticketed entry | 1000x430 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/5b9828ce-59ff-4425-9085-282a42637468/rsvp-or-ticketed-card.png |
+| 02-launch--event-setup-dashboard.png | In a browser frame behind the phones, no caption | Tabulah event setup | 2848x1382 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/f48bfd23-1753-4802-805e-a80df55f4a5f/tabulah-admin-event-setup.png |
+| 02-launch--phone-1-rsvp-event-page.png | RSVP events and guest list | RSVP event page | 600x1304 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/05803457-3c9d-4bcc-8822-f18a5e479223/event-page-villa-montana.png |
+| 02-launch--phone-2-ticketed-event.mp4 | Ticketed event (video, 19.3 s) | Ticketed event | 720x1566 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/c29c3d0d-fe16-4cbd-a762-313fc04ea6b5/maxfield-event-page.mp4 |
+| 02-launch--phone-2-ticketed-event-poster.png | Ticketed event (poster of the video) | — | 600x1304 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/0b0942a3-6d86-4c5a-9227-9067656a195a/maxfield-event-page-poster.png |
+| 02-launch--phone-3-upsells.png | Upsells | Upsells phone screen | 520x1136 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/ed8632a1-2028-4d9c-bf0c-e351541bfbdd/upsells-phone-screen.png |
+
+Interactive: phone 2 is a video. At 390 the three phones become a row you swipe sideways.
+
+### 03 Brand (#brands)
+
+Already captured: see rivian-flow/ above.
+
+### 04 Brand real estate (#brand-real-estate)
+
+Already captured: see when-justice-flow/ above. Not noted there: the block has a Pause phone animation button, and at 390 it is a carousel with Previous / Next brand placement arrows.
+
+### 05 Features (#features)
+
+- Eyebrow: Tabulah / Features
+- Heading: **Everything in one platform.**
+
+Six cards, 3 columns by 2 rows at 1440, 1 column at 390. Image on top, then number, title, text.
+- 01 **Free RSVP & Paid Ticketing**: Effortless and fast event creation. Perfect for high-end, community-driven events: music, arts, and exclusive brand collaborations.
+- 02 **Guest Profiles, Segmentation, CRM**: Guest-list management, AI-enhanced profiles, and seamless audience curation.
+- 03 **Automated Customer Engagement**: Segmented outreach based on past behavior, so you can tailor offers and experiences to individual preferences.
+- 04 **Guest Messaging (Email & SMS)**: Pinpoint the optimal moments for personalized, one-to-one engagement.
+- 05 **Upsells & Memberships**: Push upgrades and re-engage repeat customers with loyalty programs, rewards, and retention strategies.
+- 06 **Smart Check-In & Attendee Profiling**: Enrich guest profiles with valuable insights gathered at the door and throughout the event.
+
+| File | Label / caption | Alt text | Size | Source |
+|---|---|---|---|---|
+| 05-features--01-rsvp-ticketing.webp | Card 01, Free RSVP & Paid Ticketing | Free RSVP & Paid Ticketing | 560x592 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/21e4efcf-408a-4592-bccc-8333d545e8cf/feature-rsvp-ticketing.webp |
+| 05-features--02-guest-profiles.webp | Card 02, Guest Profiles, Segmentation, CRM | Guest Profiles, Segmentation, CRM | 560x592 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/099ddf28-2add-40b0-858e-1036aa474353/feature-guest-profiles.webp |
+| 05-features--03-automated-engagement.webp | Card 03, Automated Customer Engagement | Automated Customer Engagement | 1000x1055 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/b474c1a4-52e2-4a7b-85ab-cd93aeb65723/feature-automated-engagement.webp |
+| 05-features--04-messaging.webp | Card 04, Guest Messaging (Email & SMS) | Guest Messaging (Email & SMS) | 560x591 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/2cc2665b-9e0f-48ca-9984-d13f7d51307f/feature-messaging.webp |
+| 05-features--05-upsells.webp | Card 05, Upsells & Memberships | Upsells & Memberships | 1000x1050 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/267cb3fe-2871-425a-bd42-a1e4572360a7/feature-upsells.webp |
+| 05-features--06-check-in.webp | Card 06, Smart Check-In & Attendee Profiling | Smart Check-In & Attendee Profiling | 880x930 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/59d91eb7-2618-4405-8909-fe9c13de6fd8/feature-check-in.webp |
+
+### 06 In the wild (#in-the-wild)
+
+- Eyebrow: Tabulah / In the wild
+- Heading: **In the wild.**
+- Text: Three recent events run on Tabulah.
+
+Three stacked cards:
+- HAWKE MEDIA / **HawkeFest 2026**: October 1, 2026, Santa Monica Pier. Ticketing and guest management run end to end on Tabulah. Tags: Ticketing · Guest management · Live dashboard
+- 100 THIEVES X OAKLEY / **LAN Rave**: April 3, 2026, Los Angeles. Event intelligence report built from Tabulah guest data. Stats: 762 Approved · 355 Checked in · 54.1M Combined reach
+- MAXFIELD LA X RSRV / **Launch event**: November 18, 2026, Los Angeles. Approval-gated guest list managed in the Tabulah dashboard. Stats: 537 Requests · 345 Approved · 28% Returning guests
+
+Footnote: Figures as shown in the Tabulah dashboard and event report for each event.
+
+| File | Label / caption | Alt text | Size | Source |
+|---|---|---|---|---|
+| 06-in-the-wild--hawkefest-2026.png | HawkeFest 2026 | HawkeFest 2026 | 1400x510 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/680a0344-ba66-4667-bc2f-da33afeb29f5/case-hawke-media-full.png |
+| 06-in-the-wild--lan-rave-report.png | LAN Rave (report, left) | LAN Rave | 1500x735 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/adc2eefd-e49d-47c4-8dcd-a2d6ec1faa50/case-100thieves-oakley.png |
+| 06-in-the-wild--lan-rave-event-page.png | LAN Rave (phone, right) | 100 Thieves LAN Rave event page presented by Oakley | 883x1920 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/e241ab83-0047-4c2e-bc5f-d90685e71978/lan-rave-event-page.png |
+| 06-in-the-wild--maxfield-dashboard.png | Launch event (dashboard, left) | Launch event | 2000x598 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/964e2532-b7b4-43b2-af24-744fd6309ec1/case-maxfield-dashboard-full.png |
+| 06-in-the-wild--maxfield-event-page.png | Launch event (phone 1) | Maxfield LA x RSRV public event page | 1206x2038 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/ae9e29b8-f2f9-413e-84f2-bbc5880a6692/maxfield-case-event-page.png |
+| 06-in-the-wild--maxfield-event-funnel.png | Launch event (phone 2) | Maxfield LA x RSRV mobile dashboard and Event Funnel | 1206x2140 | https://id-preview--c89be0af-4245-4054-930d-20ad7dc79a3b.lovable.app/__l5e/assets-v1/6324a92e-3298-4ccc-9d2f-4cacd30039db/maxfield-case-funnel.png |
+
+Note: 06-in-the-wild--lan-rave-event-page.png is WebP data under a .png name, exactly as Lovable serves it. The tabs inside the LAN Rave report are part of the picture, not clickable.
+
+### 07 Closing and footer (no anchor)
+
+- Heading: **One platform behind every RASA experience.**
+- Buttons: Visit tabulah.com (https://www.tabulah.com) · See the RASA portfolio (https://id-preview--361b1500-b466-4e47-90dd-5276ddb9e302.lovable.app/v9)
+- Footer: RASA logo, Tabulah by RASA. Link: View as slides (/deck, a separate slide version, not captured)
+
+### Interactive summary
+
+No tabs and no counters that animate in the captured sections. Moving or interactive parts: platform line animation (01), ticketed event video (02), swipe row of phones at 390 (02), brand placement carousel at 390 (04), mobile menu (00).
+
+### Reference screenshots (reference only)
+
+ref-NN-1440.png and ref-NN-390.png for 01, 02, 05, 06 and 07 (01 includes the navigation, 07 the footer). Sections 03 and 04 were skipped as already captured. All were rendered at exactly 1440 and 390 wide and stitched from strips; the Lovable badge is hidden, and the sticky navigation is only shown at the top.
