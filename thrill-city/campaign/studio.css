@@ -58,8 +58,7 @@ body.only.guide .ab.story .sticker { display: flex; }
 .tl { left: var(--sx); top: var(--st); } .tr { right: var(--sx); top: var(--st); text-align: right; }
 .bl { left: var(--sx); bottom: var(--sb); } .br { right: var(--sx); bottom: var(--sb); text-align: right; }
 .lg { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); top: var(--lt, 6cqw); width: var(--lw, 44cqw); height: auto;
-  filter: drop-shadow(0 0 1.4cqw var(--lglow, rgba(255,63,146,.5))) drop-shadow(0 .4cqw 1.8cqw rgba(7,6,13,.5)); }
-.lg.flat { filter: drop-shadow(0 .3cqw 1.6cqw rgba(7,6,13,.55)); }
+  filter: drop-shadow(0 .4cqw 1.8cqw rgba(7,6,13,.55)); }   /* a soft dark shadow only: the logo keeps its own colours */
 .rasa { display: inline-block; width: 6.6cqw; aspect-ratio: 434 / 264; background: currentColor; vertical-align: middle;
   -webkit-mask: url(../brand/logo/rasa-logo.svg) center / contain no-repeat; mask: url(../brand/logo/rasa-logo.svg) center / contain no-repeat; }
 .pres { position: absolute; z-index: 2; left: 0; right: 0; bottom: var(--sb); display: flex; justify-content: center; align-items: center; gap: 1.8cqw; }
@@ -84,12 +83,22 @@ body.only.guide .ab.story .sticker { display: flex; }
 .ab.story.marq .word { top: var(--swt, var(--st)); }
 
 /* P3 Command: details top corners, small mark top centre, one ride command in big serif */
-.cmd .lg { top: calc(var(--st) - 1.6cqw); width: var(--lw, 24cqw); }
+.cmd .lg { top: calc(var(--st) - 1.6cqw); width: var(--lw, 29cqw); }
 .cmd .head { position: absolute; z-index: 2; left: 0; right: 0; bottom: var(--hb, 27cqw); text-align: center; font: 400 var(--hs, 19cqw)/.86 var(--serif); letter-spacing: -.025em; text-shadow: 0 .3cqw 3cqw rgba(7,6,13,.55); }
 .cmd.nocta .head { bottom: var(--hb, 15cqw); }
 .cmd .line { position: absolute; z-index: 2; left: 0; right: 0; bottom: var(--sb); text-align: center; opacity: .9; }
 .ab.story.cmd .head { bottom: calc(var(--sb) + var(--hlift, 22cqw)); }
 .ab.story.cmd.nocta .head { bottom: calc(var(--sb) + 8cqw); }
+/* On sale: the same command layout, plus an optional ladder of ticket tiers between the headline and the button */
+.sale .head { line-height: .84; }
+.sale .rungs { position: absolute; z-index: 2; left: 50%; transform: translateX(-50%); bottom: calc(var(--sb) + 19cqw); width: 62cqw; display: grid; gap: 1.1cqw; }
+.sale .rung { display: flex; justify-content: space-between; align-items: center; gap: 2cqw; padding: 1.5cqw 2.4cqw; border: .25cqw solid rgba(255,244,226,.38); border-radius: 1.2cqw; font-size: 2.2cqw; white-space: nowrap; }
+.sale .rung b { font-weight: 600; }
+.sale .rung.out { opacity: .62; } .sale .rung.out span { text-decoration: line-through; }
+.sale .rung.on { background: var(--cream); color: var(--ink); border-color: var(--cream); text-shadow: none; }
+.sale .rung.next { opacity: .8; border-style: dashed; }
+.ab.story.sale.rg .head { bottom: calc(var(--sb) + 45cqw); }
+.ab.story.sale .rungs { bottom: calc(var(--sb) + 21cqw); }
 
 /* P4 Original: the 2025 stack, redrawn with the new type */
 .orig .lg { top: var(--lt, 7cqw); width: var(--lw, 60cqw); }
@@ -113,10 +122,9 @@ body.only.guide .ab.story .sticker { display: flex; }
 .ab.clean.frame .bg { inset: 0; left: 0; top: 0; width: 100%; height: 100%; transform: none; border-radius: 0; }
 
 /* P5 Daylight: pale field, ink mark */
-.day { color: var(--ink); }
-.day .sh { display: none; }
-.day .c, .day .city { text-shadow: none; }
-.day .cta { background: var(--ink); color: var(--cream); }
+/* Light pictures are graded down to dusk: the logo's cream "CITY" only reads on dark (owner's logo rule) */
+.day .bg { filter: brightness(.46) saturate(1.3) contrast(1.06); }
+.pale .bg { filter: brightness(.6) saturate(1.4); }
 
 /* L1 A to Z: every name in one centred block, inside the loop, as in 2025 */
 .az .lg { top: var(--lt, 12cqw); width: var(--lw, 30cqw); }

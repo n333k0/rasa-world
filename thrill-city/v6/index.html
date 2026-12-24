@@ -55,10 +55,11 @@ button, input { font: inherit; color: inherit; }
 /* ---------- fixed chrome ---------- */
 .grain { position: fixed; z-index: 60; inset: 0; pointer-events: none; opacity: .13;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .9 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.hd { position: fixed; z-index: 50; top: 10px; left: 10px; right: 10px; height: 54px; max-width: 1220px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 18px; border-radius: 99px;
-  background: rgba(7, 6, 13, .66); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); overflow: hidden; }
-.hd-logo { flex: none; display: block; }
-.hd-logo img { height: 34px; width: auto; }
+.hd { position: fixed; z-index: 50; top: 10px; left: 10px; right: 10px; height: 54px; max-width: 1220px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 132px; border-radius: 99px;
+  background: rgba(7, 6, 13, .66); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+/* the mark: the one logo, big enough to read "CITY", on its own ink plate that grows out of the bar's end */
+.hd-logo { position: absolute; z-index: 1; left: 0; top: 0; width: 118px; height: 94px; display: grid; place-items: center; border-radius: 27px; background: var(--ink-2); border: 1px solid rgba(255, 244, 226, .14); }
+.hd-logo img { width: 96px; height: auto; }
 .hd-nav { display: none; flex: 1; justify-content: center; gap: clamp(8px, 1.5vw, 24px); }
 .hd-nav a { position: relative; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: rgba(255, 244, 226, .6); padding: 9px 1px; white-space: nowrap; transition: color .25s; }
 .hd-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease); }
@@ -66,7 +67,7 @@ button, input { font: inherit; color: inherit; }
 .hd-nav a[aria-current]::after { transform: scaleX(1); }
 @media (hover: hover) { .hd-nav a:hover { color: var(--cream); } }
 .hd-cta { flex: none; margin-left: auto; }
-.hd-rail { position: absolute; left: 24px; bottom: 0; width: calc(100% - 48px); height: 14px; max-width: none; pointer-events: none; overflow: visible; }
+.hd-rail { position: absolute; left: 130px; bottom: 0; width: calc(100% - 154px); height: 14px; max-width: none; pointer-events: none; overflow: visible; }
 .hd-rail path { fill: none; stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .hd-rail .base { stroke: rgba(255, 244, 226, .2); }
 .hd-rail .run { stroke: var(--now); clip-path: inset(-4px calc(100% - var(--p, 0) * 100%) -4px -4px); transition: stroke .4s; }
@@ -107,7 +108,7 @@ button, input { font: inherit; color: inherit; }
 .z-gate .z-far::after { background: radial-gradient(ellipse 34% 40% at 50% 43%, rgba(7, 6, 13, .5), rgba(7, 6, 13, 0) 72%), linear-gradient(0deg, var(--ink) 0, rgba(7, 6, 13, 0) 30%); }
 .z-gate .z-body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 9vh 20px 25vh; }
 .gate-lock { display: flex; flex-direction: column; align-items: center; }
-.gate-logo { width: min(36vh, 60vw); height: auto; filter: drop-shadow(0 0 22px rgba(255, 63, 146, .45)); }
+.gate-logo { width: min(36vh, 60vw); height: auto; filter: drop-shadow(0 4px 20px rgba(7, 6, 13, .55)); }   /* a soft dark shadow only: the logo keeps its own colours */
 .gate-city { font: 400 min(10.5vh, 17vw)/1 var(--serif); letter-spacing: -.02em; margin-top: .06em; text-shadow: 0 2px 24px rgba(7, 6, 13, .7); }
 .gate-date { margin-top: 12px; font-size: 12px; text-shadow: 0 1px 12px rgba(7, 6, 13, .9); }
 .z-gate .btn { margin-top: 20px; }
@@ -118,9 +119,9 @@ button, input { font: inherit; color: inherit; }
 @media (max-width: 700px) {
   .z-gate .z-far { top: 60px; height: 104vw; }
   .z-gate .z-far::after { background: radial-gradient(ellipse 40% 34% at 50% 42%, rgba(7, 6, 13, .45), rgba(7, 6, 13, 0) 72%), linear-gradient(0deg, var(--ink) 0, rgba(7, 6, 13, 0) 26%); }
-  .z-gate .z-body { min-height: 0; display: block; padding: calc(60px + 43.7vw - 21.5vw) 20px 40px; }
+  .z-gate .z-body { min-height: 0; display: block; padding: calc(60px + 43.7vw - 22.8vw) 20px 40px; }
   .gate-logo { width: 56vw; }
-  .gate-city { font-size: 17.5vw; margin-top: calc(104vw - 43.7vw - 21.5vw - 4vw); }
+  .gate-city { font-size: 17.5vw; margin-top: calc(104vw - 43.7vw - 22.8vw - 4vw); }
   .gate-hint { justify-content: center; }
 }
 
@@ -346,8 +347,10 @@ button, input { font: inherit; color: inherit; }
 @media (max-width: 1359px) { .side .f .act, .side .f .fld:nth-of-type(3) { grid-column: 1 / -1; } .side .f .act { padding-top: 0; } .side .f .demo { margin-top: 8px; } }
 
 @media (max-width: 700px) {
-  .hd { height: 50px; padding-left: 16px; padding-right: 6px; }
-  .hd-logo img { height: 30px; }
+  .hd { height: 50px; padding-left: 116px; padding-right: 6px; }
+  .hd-logo { width: 106px; height: 86px; border-radius: 25px; }
+  .hd-logo img { width: 90px; }
+  .hd-rail { left: 116px; width: calc(100% - 140px); }
 }
 </style>
 </head>
@@ -384,7 +387,7 @@ button, input { font: inherit; color: inherit; }
 <div class="grain" aria-hidden="true"></div>
 
 <header class="hd">
-  <a class="hd-logo" href="#gate" aria-label="Thrill City, back to the gate"><img src="../brand/logo/logo-flat-cream.png" alt="Thrill City" width="1665" height="1275"></a>
+  <a class="hd-logo" href="#gate" aria-label="Thrill City, back to the gate"><img src="../brand/logo/thrill-city-480.webp" alt="Thrill City" width="1322" height="1076"></a>
   <nav class="hd-nav" aria-label="Zones">
     <a href="#gate">Gate</a><a href="#ride">Ride</a><a href="#dance">Dance</a><a href="#wander">Wander</a><a href="#taste">Taste</a><a href="#last-time">Last time</a><a href="#tickets">Tickets</a><a href="#one-more">One more</a>
   </nav>
@@ -408,7 +411,7 @@ button, input { font: inherit; color: inherit; }
   <i class="z-shade"></i>
   <div class="z-body">
     <h1 class="gate-lock">
-      <img class="gate-logo" src="../brand/logo/logo-neon.png" width="1665" height="1275" alt="Thrill City">
+      <img class="gate-logo" src="../brand/logo/thrill-city.webp" width="1322" height="1076" alt="Thrill City">
       <span class="gate-city roll"><span>Los Angeles</span></span>
     </h1>
     <p class="m gate-date" data-date>May 1, 2027 (tentative)</p>

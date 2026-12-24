@@ -7,13 +7,13 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildLogo } from '../../js/logo.js';
+import { buildLogoImage } from '../../js/logo.js?r=2';
 import { buildTrack } from '../../js/track.js';
 import { LAYOUTS, rmfFrames } from './rides.js';
 import { makeSky, makeRidges, FilmShader } from './look.js';
 import { PARK, RIDES, RIDDEN, TOWERS, STAGE_SPOTS, PATHS, CHAINS, EDGE } from './parkmap.js';
 
-const CFG = Object.assign({ mode: 'island', night: 'gold', logo: 'neon' }, window.TC || {});
+const CFG = Object.assign({ mode: 'island', night: 'gold' }, window.TC || {});
 const VALLEY = CFG.mode === 'valley';
 const Q = new URLSearchParams(location.search);
 const SHOT = Q.get('shot');
@@ -387,22 +387,7 @@ function placeTrain(u) { train.children.forEach((car, i) => { const f = VIPER.fr
 
 // ---------- logo ----------
 let logo = null;
-const logoHolder = new THREE.Group(); scene.add(logoHolder);
-function treatLogo(root) {
-  const { pink, cream, gold } = root.userData.materials;
-  if (CFG.logo === 'chrome') {
-    // liquid chrome: lilac-silver script, silver hat, faint glow
-    pink.color.set('#b9b2d6'); pink.metalness = 1; pink.roughness = 0.14; pink.envMapIntensity = 0.85; pink.clearcoat = 1;
-    gold.color.set('#d8d6e2'); gold.roughness = 0.12; gold.envMapIntensity = 0.9; gold.emissiveIntensity = 0; cream.color.set('#f4f2fa'); cream.emissiveIntensity = 0.05;
-    root.userData.glowBase = 0.0; root.traverse((o) => { if (o.material && o.material.emissive && o.material !== pink) o.material.emissiveIntensity = Math.min(o.material.emissiveIntensity, 0.25); });
-  } else {
-    // warm neon: hot pink-red tube with a white core, gold rope hat that glows
-    pink.color.set('#ff2f6e'); pink.metalness = 0.2; pink.roughness = 0.22;
-    gold.emissive = new THREE.Color('#ff9a2a'); gold.emissiveIntensity = 0.28;
-    root.userData.glowBase = 0.5;
-  }
-}
-
+const logoScene = new THREE.Scene(); const logoHolder = new THREE.Group(); logoScene.add(logoHolder);   // drawn after the post chain: the logo keeps its own colours
 // ---------- post: multisampled scene, bloom, tone map, film ----------
 const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: isPhone ? 2 : 4 });
 const composer = new EffectComposer(renderer, rt);
@@ -506,34 +491,35 @@ function frame() {
   if (CAM) { camera.position.set(CAM[0], CAM[1], CAM[2]); camera.up.set(0, 1, 0); camera.lookAt(CAM[3], CAM[4], CAM[5]); }
 
   if (logo) {
-    logo.userData.update(t); logo.userData.uniforms.uGlow.value = logo.userData.glowBase + Math.sin(t * 2.1) * 0.05;
+    logo.userData.update(t);
     const a = camera.aspect; const D = 60;
     const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); const upv = camera.up.clone();
     const visH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * D; const visW = visH * a;
-    logo.position.copy(camera.position).addScaledVector(fwd, D).addScaledVector(upv, visH * (a < 1 ? 0.17 : 0.13) + Math.sin(t * 0.8) * 0.2);
+    logo.position.copy(camera.position).addScaledVector(fwd, D).addScaledVector(upv, visH * (a < 1 ? 0.17 : 0.16) + Math.sin(t * 0.8) * 0.2);
     logo.quaternion.copy(camera.quaternion);
     logo.rotateY(state.sx * 0.38 * heroK + Math.sin(t * 0.5) * 0.05); logo.rotateX(state.sy * 0.14 * heroK);
     logo.scale.setScalar((visW * (a < 1 ? 0.74 : 0.29)) / logo.userData.size.x);
     logo.visible = p < 0.075 && !Q.has('nologo');
+    logo.userData.sync();
   }
   if (SHOT === 'logo') {
     world.visible = false; sky.mesh.visible = false; ridges.group.visible = false; scene.fog.density = 0;
     logo.position.set(0, 0, 0); logo.quaternion.identity(); logo.scale.setScalar(1); logo.visible = true;
     camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(0, 0, 13.5); camera.up.set(0, 1, 0); camera.lookAt(0, 0, 0);
-    renderer.setClearColor(0x000000, 0); renderer.render(scene, camera); listeners.forEach((fn) => fn(p, t)); requestAnimationFrame(frame); return;
+    renderer.setClearColor(0x000000, 0); renderer.render(logoScene, camera); listeners.forEach((fn) => fn(p, t)); requestAnimationFrame(frame); return;
   }
   const fovT = lerp(36, camera.aspect < 1 ? 72 : 60, sstep(0.09, RIDE_A, p) * (1 - sstep(RIDE_B, RIDE_B + 0.05, p)));
   if (Math.abs(camera.fov - fovT) > 0.01) { camera.fov = fovT; camera.updateProjectionMatrix(); }
   listeners.forEach((fn) => fn(p, t));
   composer.render();
+  if (logo && logo.visible) { renderer.autoClear = false; renderer.render(logoScene, camera); renderer.autoClear = true; }
   requestAnimationFrame(frame);
 }
 
 export async function start(onProgress) {
   onProgress(0.25);
-  logo = await buildLogo(ROOT, envMap);
-  treatLogo(logo);
-  logoHolder.add(logo);
+  logo = await buildLogoImage(ROOT);
+  logoHolder.add(logo); scene.add(logo.userData.glow);
   onProgress(0.7);
   renderer.compile(scene, camera);
   onProgress(1);

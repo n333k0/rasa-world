@@ -1,0 +1,287 @@
+[
+ {
+  "id": "presale-ad",
+  "name": "Presale ad",
+  "kind": "Edit",
+  "line": "Thirteen seconds for paid social, cut on the beat: the drop, tickets landing, the sign striking on, and the Loop flyer with the presale button to finish.",
+  "how": "ffmpeg, from The drop, Ticket drop, Power on and the Loop film",
+  "sound": "Own sound: one 124 bpm score written for the cut.",
+  "live": "",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/presale-ad-story.mp4",
+    "poster": "out/presale-ad-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 13.1,
+    "mb": 8.9,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/presale-ad-feed.mp4",
+    "poster": "out/presale-ad-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 13.1,
+    "mb": 7.6,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "power-on",
+  "name": "Power on",
+  "kind": "Logo film",
+  "line": "A dead neon sign on a wet lot. A spark rides the hat like a train on its track, the script strikes on after two false starts, CITY follows letter by letter, and the presale button lands.",
+  "how": "three.js, postprocessing bloom, sparks and puddle reflections computed per frame",
+  "sound": "Own sound: tube hum, sparks, a strike and a kick.",
+  "live": "power-on/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/power-on-story.mp4",
+    "poster": "out/power-on-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 9.0,
+    "mb": 7.0,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/power-on-feed.mp4",
+    "poster": "out/power-on-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 9.0,
+    "mb": 7.5,
+    "audio": true
+   },
+   {
+    "fmt": "wide",
+    "ratio": "16:9",
+    "use": "Screens and YouTube",
+    "file": "out/power-on-wide.mp4",
+    "poster": "out/power-on-wide.jpg",
+    "w": 1920,
+    "h": 1080,
+    "dur": 9.0,
+    "mb": 7.5,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "the-drop",
+  "name": "The drop",
+  "kind": "Ride film",
+  "line": "You ride the front seat at night: the chain lift clacks up, the train hangs at the top, drops through three neon rings and brakes in front of the sign, with the presale button under it.",
+  "how": "three.js, speed worked out from gravity and drag, motion blur, bloom",
+  "sound": "Own sound: chain lift, wind, the rings and the brake.",
+  "live": "the-drop/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/the-drop-story.mp4",
+    "poster": "out/the-drop-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 10.0,
+    "mb": 7.1,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/the-drop-feed.mp4",
+    "poster": "out/the-drop-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 10.0,
+    "mb": 5.7,
+    "audio": true
+   },
+   {
+    "fmt": "wide",
+    "ratio": "16:9",
+    "use": "Screens and YouTube",
+    "file": "out/the-drop-wide.mp4",
+    "poster": "out/the-drop-wide.jpg",
+    "w": 1920,
+    "h": 1080,
+    "dur": 10.0,
+    "mb": 7.0,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "after-hours",
+  "name": "After hours",
+  "kind": "3D scene",
+  "line": "The station after closing: an empty coaster car on wet concrete, and the sign striking on above it. A short film for Stories and three stills for posters and screens.",
+  "how": "Blender 4.5 on this machine: Cycles for the stills, Eevee for the film",
+  "sound": "Own sound: drips, a strike and the tube hum.",
+  "live": "",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/after-hours-story.mp4",
+    "poster": "out/after-hours-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 6.0,
+    "mb": 6.1,
+    "audio": true
+   }
+  ],
+  "stills": [
+   {
+    "file": "out/after-hours-feed.jpg",
+    "w": 0
+   },
+   {
+    "file": "out/after-hours-wide.jpg",
+    "w": 0
+   }
+  ]
+ },
+ {
+  "id": "ticket-drop",
+  "name": "Ticket drop",
+  "kind": "Physics film",
+  "line": "Presale tickets start landing at your feet. The camera rises, the pile grows, and the sign strikes on over it with the presale button.",
+  "how": "three.js, Rapier rigid-body physics baked at load, bloom",
+  "sound": "Own sound: a tap for every ticket that lands, a strike, then a 124 bpm kick.",
+  "live": "ticket-drop/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/ticket-drop-story.mp4",
+    "poster": "out/ticket-drop-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 9.0,
+    "mb": 7.5,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/ticket-drop-feed.mp4",
+    "poster": "out/ticket-drop-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 9.0,
+    "mb": 6.4,
+    "audio": true
+   },
+   {
+    "fmt": "wide",
+    "ratio": "16:9",
+    "use": "Screens and YouTube",
+    "file": "out/ticket-drop-wide.mp4",
+    "poster": "out/ticket-drop-wide.jpg",
+    "w": 1920,
+    "h": 1080,
+    "dur": 9.0,
+    "mb": 8.0,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "pick-loop",
+  "name": "Loop, in motion",
+  "kind": "Approved flyer",
+  "line": "The Loop flyer the owner picked, switched on: the track lights, the sign strikes, the park follows, then Los Angeles and the button. The last frame is the flyer.",
+  "how": "the flyer studio page itself, GSAP for the type, the shared lit-logo shader",
+  "sound": "Own sound: sparks along the track, a strike, then a 124 bpm kick.",
+  "live": "picks/?only=p-loop",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/pick-loop-story.mp4",
+    "poster": "out/pick-loop-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 8.0,
+    "mb": 3.9,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/pick-loop-feed.mp4",
+    "poster": "out/pick-loop-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 8.0,
+    "mb": 3.4,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "pick-marq",
+  "name": "Marquee, in motion",
+  "kind": "Approved flyer",
+  "line": "The Marquee flyer the owner picked: Los Angeles lands first, the sign comes on under the eclipse, then the presale box.",
+  "how": "the flyer studio page itself, GSAP for the type, the shared lit-logo shader",
+  "sound": "Own sound: a whoosh for the headline, a strike, then a 124 bpm kick.",
+  "live": "picks/?only=p-marq",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/pick-marq-story.mp4",
+    "poster": "out/pick-marq-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 8.0,
+    "mb": 2.8,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/pick-marq-feed.mp4",
+    "poster": "out/pick-marq-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 8.0,
+    "mb": 2.3,
+    "audio": true
+   }
+  ],
+  "stills": []
+ }
+]

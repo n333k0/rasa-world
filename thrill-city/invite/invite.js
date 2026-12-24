@@ -176,7 +176,7 @@ $('#copyBtn').addEventListener('click', async () => { const r = friendLink(); if
 $('#picBtn').addEventListener('click', async (e) => {
   const btn = e.currentTarget; if (btn.dataset.busy) return; btn.dataset.busy = '1'; const label = btn.textContent; btn.textContent = 'Drawing…';
   try {
-    const { storyPicture } = await import('./picture.js');
+    const { storyPicture } = await import('./picture.js?r=2');
     const blob = await storyPicture(state);
     const name = `thrill-city-invite${state.to ? '-' + state.to.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') : ''}.png`;
     const file = new File([blob], name, { type: 'image/png' });
@@ -249,7 +249,7 @@ fontsIn.then(() => {
   if (shot) pose();
   else if (d.classList.contains('sealed')) { seat(); window.addEventListener('resize', seat); if (q.has('freeze')) openEnvelope(); else if (!q.has('hold')) auto = setTimeout(openEnvelope, 2500); }
   if (q.has('pic')) {                                       // review hook: show the picture "Save as picture" makes
-    return import('./picture.js').then((m) => m.storyPicture(state)).then((blob) => new Promise((res) => {
+    return import('./picture.js?r=2').then((m) => m.storyPicture(state)).then((blob) => new Promise((res) => {
       const im = new Image(); im.onload = res; im.src = URL.createObjectURL(blob); im.alt = 'Saved picture';
       im.style.cssText = 'position:fixed;inset:0;z-index:99;width:100vw;height:100vh;object-fit:contain;background:#000'; document.body.append(im);
     }));

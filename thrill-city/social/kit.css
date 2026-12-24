@@ -62,7 +62,8 @@ body.only #kit > .grid > .ab { width: 100vw; }
 .bl { left: var(--sx); bottom: var(--sb); } .br { right: var(--sx); bottom: var(--sb); text-align: right; }
 .lg { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); top: var(--lt, calc(var(--st) - 1.6cqw)); width: var(--lw, 24cqw); height: auto;
   filter: drop-shadow(0 .3cqw 1.6cqw rgba(7,6,13,.55)); }
-.lg.neon { filter: drop-shadow(0 0 1.4cqw rgba(255,63,146,.5)) drop-shadow(0 .4cqw 1.8cqw rgba(7,6,13,.5)); }
+/* Light pictures are graded down: the logo's cream "CITY" only reads on dark (owner's logo rule) */
+.pale .bg { filter: brightness(.58) saturate(1.2); }
 .rasa { display: inline-block; width: 6.6cqw; aspect-ratio: 434 / 264; background: currentColor; vertical-align: middle;
   -webkit-mask: url(../brand/logo/rasa-logo.svg) center / contain no-repeat; mask: url(../brand/logo/rasa-logo.svg) center / contain no-repeat; }
 .cta { display: inline-flex; align-items: center; gap: 1.8cqw; background: var(--cream); color: var(--ink); font: 700 2.45cqw/1 var(--caps); letter-spacing: .17em; text-transform: uppercase; padding: 2.5cqw 4.4cqw 2.5cqw 4.8cqw; border-radius: 99cqw; white-space: nowrap; text-shadow: none; }
@@ -98,11 +99,6 @@ body.only #kit > .grid > .ab { width: 100vw; }
 
 /* cover / word slides */
 .cv .body .line, .wd .body .line { margin-top: 3cqw; opacity: .9; }
-.pale { color: var(--ink); }
-.pale .c, .pale .body { text-shadow: none; }
-.pale .chip { background: var(--ink); color: var(--cream); }
-.pale .sh { display: none; }
-.pale .trk.dots { filter: none; } .pale .trk.dots path { stroke: var(--ink); }
 
 /* last time (2025 proof) */
 .last .quote { font: italic 400 5.2cqw/1.08 var(--serif); max-width: 70cqw; text-wrap: balance; margin-top: 3.2cqw; }
@@ -191,7 +187,6 @@ body.only .slot .lab { border-color: rgba(255,244,226,.4); }
 .zone small { font-size: .82em; opacity: .75; letter-spacing: .1em; }
 .ab.noguide .zone, body.only .zone { display: none; }
 body.only.guide .zone { display: flex; }
-.pale .zone { border-color: rgba(7,6,13,.7); color: var(--ink); background: rgba(255,244,226,.3); }
 /* countdown */
 .cd .lg { width: 26cqw; }
 .cd .pre { position: absolute; z-index: 3; left: 0; right: 0; top: 46.5cqw; text-align: center; text-shadow: 0 0 2cqw rgba(7,6,13,.6); }
@@ -200,9 +195,6 @@ body.only.guide .zone { display: flex; }
 .cd .ticks { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(var(--sb) + 0cqw); display: flex; gap: 1.2cqw; }
 .cd .ticks i { width: 5.2cqw; height: .9cqw; border-radius: 1cqw; background: rgba(255,244,226,.3); }
 .cd .ticks i.on { background: var(--cream); box-shadow: 0 0 1.4cqw rgba(255,244,226,.7); }
-.cd.pale .ticks i { background: rgba(7,6,13,.25); } .cd.pale .ticks i.on { background: var(--ink); box-shadow: none; }
-.cd.pale .num, .cd.pale .pre { text-shadow: none; }
-.cd.pale .unit { color: var(--cream); } .cd.pale .ticks i { background: rgba(255,244,226,.35); } .cd.pale .ticks i.on { background: var(--cream); }
 .cd .sh { background: var(--shade, linear-gradient(rgba(7,6,13,.62), rgba(7,6,13,.12) 30%, rgba(7,6,13,.12) 55%, rgba(7,6,13,.8))); }
 .cd.open .lg { top: calc(var(--st) + 6cqw); width: 52cqw; }
 .cd.open .body { bottom: calc(var(--sb) + 2cqw); }
@@ -228,7 +220,7 @@ body.only.guide .zone { display: flex; }
 .ph-st i u { display: block; width: 1.5cqw; height: 1.2cqw; background: #fff; clip-path: polygon(0 100%, 100% 0, 100% 100%); }
 .ph-h { display: flex; align-items: center; justify-content: space-between; padding: 1cqw 2cqw 1.2cqw; font: 700 2cqw/1 var(--body); flex: none; }
 .ph-h svg, .ph-act svg, .ph-nav svg { width: 2.7cqw; height: 2.7cqw; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
-.ph-av { width: var(--av, 3.8cqw); height: var(--av, 3.8cqw); border-radius: 50%; background: var(--ink) url(../brand/logo/logo-flat-cream.png) 50% 54% / 82% no-repeat; box-shadow: 0 0 0 .22cqw #000, 0 0 0 .44cqw var(--pink); flex: none; }
+.ph-av { width: var(--av, 3.8cqw); height: var(--av, 3.8cqw); border-radius: 50%; background: var(--ink) url(../brand/logo/thrill-city-480.png) 50% 50% / 84% no-repeat; box-shadow: 0 0 0 .22cqw #000, 0 0 0 .44cqw var(--pink); flex: none; }
 .ph-ph { display: flex; align-items: center; gap: 1.3cqw; padding: 1cqw 1.8cqw; flex: none; }
 .ph-ph b { font: 600 1.6cqw/1.2 var(--body); display: block; } .ph-ph small { font: 400 1.3cqw/1.2 var(--body); opacity: .8; display: block; }
 .ph-ph svg { margin-left: auto; width: 2.4cqw; height: 2.4cqw; fill: #fff; }

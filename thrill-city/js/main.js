@@ -5,7 +5,7 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildLogo } from './logo.js';
+import { buildLogoImage } from './logo.js?r=2';
 import { buildTrack, frameFn } from './track.js';
 
 const Q = new URLSearchParams(location.search);
@@ -306,7 +306,7 @@ const flyMat = new THREE.ShaderMaterial({
 
 // ---------- logo ----------
 let logo = null;
-const logoHolder = new THREE.Group(); scene.add(logoHolder);
+const logoScene = new THREE.Scene(); const logoHolder = new THREE.Group(); logoScene.add(logoHolder);   // drawn after the post chain: the logo keeps its own colours
 
 // ---------- post ----------
 const composer = new EffectComposer(renderer);
@@ -427,6 +427,7 @@ function frame() {
     logo.rotation.y = state.sx * 0.38 * heroK + Math.sin(t * 0.5) * 0.05;
     logo.rotation.x = state.sy * 0.14 * heroK;
     logo.visible = p < 0.2 && !Q.has('nologo');
+    logo.userData.sync();
   }
   updateCamera(p);
   if (CAM) { camera.position.set(CAM[0], CAM[1], CAM[2]); camera.up.set(0, 1, 0); camera.lookAt(CAM[3], CAM[4], CAM[5]); }
@@ -434,20 +435,21 @@ function frame() {
     world.visible = false; sky.visible = false; moon.visible = false; scene.fog.density = 0;
     logo.position.set(0, 0, 0); logo.scale.setScalar(1); logo.rotation.set(state.sy * 0.2, state.sx * 0.4, 0);
     camera.fov = 30; camera.updateProjectionMatrix(); camera.position.set(0, 0, 13.5); camera.up.set(0, 1, 0); camera.lookAt(0, 0, 0);
-    renderer.setClearColor(0x000000, 0); renderer.render(scene, camera);
+    renderer.setClearColor(0x000000, 0); renderer.render(logoScene, camera);
     listeners.forEach((fn) => fn(p, t)); requestAnimationFrame(frame); return;
   }
   const fovT = SHOT === 'flyer' ? 38 : lerp(38, camera.aspect < 1 ? 70 : 58, sstep(0.09, RIDE_A, p) * (1 - sstep(RIDE_B, RIDE_B + 0.05, p)));
   if (Math.abs(camera.fov - fovT) > 0.01) { camera.fov = fovT; camera.updateProjectionMatrix(); }
   listeners.forEach((fn) => fn(p, t));
   composer.render();
+  if (logo && logo.visible) { renderer.autoClear = false; renderer.render(logoScene, camera); renderer.autoClear = true; }
   requestAnimationFrame(frame);
 }
 
 export async function start(onProgress) {
   onProgress(0.25);
-  logo = await buildLogo(BASE, envMap);
-  logoHolder.add(logo);
+  logo = await buildLogoImage(BASE, { shade: 0.62 });
+  logoHolder.add(logo); scene.add(logo.userData.glow);
   onProgress(0.7);
   renderer.compile(scene, camera);
   onProgress(1);

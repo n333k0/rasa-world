@@ -1,11 +1,12 @@
 // "Neon on": the neon logo is switched on like a real sign. Hat first (crown, brim, hook), then "Thrill", then "CITY".
-// It buzzes, holds, and cuts out. The tubes are brand/logo/logo-neon.png seen through masks made by tools/neon-masks.py.
+// It buzzes, holds, and cuts out. The tubes are the one logo, brand/logo/thrill-city.png, seen through masks made by
+// tools/neon-masks.py. The light on the wall is the logo's own colours: gold from the track, rose from the script.
 import { play, FIXED, FPS, loadImg, canvas, hash2, rng, clamp } from './kit.js';
 
 const DUR = 6;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
 const TUBES = ['crown', 'brim', 'hook', 'thrill', 'city'];
-const [logo, ...masks] = await Promise.all([loadImg('../brand/logo/logo-neon.png'), ...TUBES.map((k) => loadImg(`assets/neon-${k}.png`))]);
+const [logo, ...masks] = await Promise.all([loadImg('../brand/logo/thrill-city.png'), ...TUBES.map((k) => loadImg(`assets/neon-${k}.png`))]);
 
 // ---- the switch-on, written in video frames (30 a second). 1 = lit, 0 = dark, in between = a weak strike.
 const ON = {
@@ -36,16 +37,14 @@ function build() {
   const W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr);
   cv.width = W; cv.height = H;
   const u = Math.min(W, H) / 1080, tall = H / W > 1.25;
-  const lw = Math.round(W * (tall ? 0.88 : 0.78)), lh = Math.round(lw * logo.height / logo.width);
+  const lw = Math.round(W * (tall ? 0.86 : 0.7)), lh = Math.round(lw * logo.height / logo.width);
   const lx = Math.round((W - lw) / 2), ly = Math.round(H * (tall ? 0.46 : 0.5) - lh / 2);
   const pad = Math.round(330 * u), q = 0.25;                                       // glows are soft, so they are made at quarter size
   const tubes = TUBES.map((k, i) => {
     const c = canvas(lw, lh), x = c.getContext('2d');
     x.drawImage(logo, 0, 0, lw, lh); x.globalCompositeOperation = 'destination-in'; x.drawImage(masks[i], 0, 0, lw, lh);
-    // tint pulls a glow towards the brand pink, so the wall reads pink and the gold only warms it
-    const mk = (r, f, tint) => { const g = canvas((lw + pad * 2) * q, (lh + pad * 2) * q), gx = g.getContext('2d'); gx.filter = `blur(${r * u * q}px) ${f}`; gx.drawImage(c, pad * q, pad * q, lw * q, lh * q); gx.filter = 'none';
-      if (tint) { gx.globalCompositeOperation = 'source-atop'; gx.globalAlpha = tint; gx.fillStyle = '#ff3f92'; gx.fillRect(0, 0, g.width, g.height); } return g; };
-    return { k, lit: c, halo: mk(k === 'city' ? 3.2 : 8, 'saturate(1.8)', k === 'thrill' || k === 'hook' ? 0.35 : k === 'city' ? 0.5 : 0), spill: mk(95, 'saturate(2) brightness(1.5)', k === 'city' ? 0.75 : k === 'thrill' || k === 'hook' ? 0.6 : 0.3) };
+    const mk = (r, f) => { const g = canvas((lw + pad * 2) * q, (lh + pad * 2) * q), gx = g.getContext('2d'); gx.filter = `blur(${r * u * q}px) ${f}`; gx.drawImage(c, pad * q, pad * q, lw * q, lh * q); gx.filter = 'none'; return g; };
+    return { k, lit: c, halo: mk(k === 'city' ? 3.2 : 8, 'saturate(1.25)'), spill: mk(95, 'saturate(1.6) brightness(1.7)') };
   });
   const off = canvas(lw, lh), ox = off.getContext('2d'); ox.filter = 'brightness(0.2) saturate(0.35)'; ox.drawImage(logo, 0, 0, lw, lh);
 
@@ -88,7 +87,7 @@ function draw(t) {
     lx2.globalAlpha = clamp(lv[i] * gain); lx2.drawImage(tb.spill, lx - pad, ly - pad, lw + pad * 2, lh + pad * 2); });
   // far spill: the pink of the letters reaches the whole wall, softly
   const far = lv[3] * 0.34 + (lv[0] + lv[1] + lv[2]) * 0.035 + lv[4] * 0.03;
-  if (far > 0) { const cx = lx + lw / 2, cy = ly + lh * 0.6, g = lx2.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.72); g.addColorStop(0, 'rgba(255,63,146,1)'); g.addColorStop(0.45, 'rgba(214,40,130,.42)'); g.addColorStop(1, 'rgba(120,30,140,0)'); lx2.globalAlpha = clamp(far); lx2.fillStyle = g; lx2.fillRect(0, 0, W, H); }
+  if (far > 0) { const cx = lx + lw / 2, cy = ly + lh * 0.6, g = lx2.createRadialGradient(cx, cy, 0, cx, cy, Math.max(W, H) * 0.72); g.addColorStop(0, 'rgba(225,78,99,1)'); g.addColorStop(0.45, 'rgba(152,23,35,.42)'); g.addColorStop(1, 'rgba(116,7,18,0)'); lx2.globalAlpha = clamp(far); lx2.fillStyle = g; lx2.fillRect(0, 0, W, H); }
   lx2.globalAlpha = 1; lx2.globalCompositeOperation = 'multiply'; lx2.drawImage(wall, 0, 0);
   ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.drawImage(light, 0, 0);
   ctx.drawImage(vig, 0, 0);

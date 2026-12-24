@@ -23,13 +23,13 @@
 const copy = {
   tag: 'Internal preview',
 
-  // The three test versions. picture = a file name in brand/img, logo = a file name in brand/logo.
+  // The three test versions. picture = a file name in brand/img. The logo is the same in all three: brand/logo/thrill-city, in its own colours.
   variants: {
-    a: { name: 'Loop',       picture: 'neon-loop-moon', logo: 'logo-neon',       corner: ['Presale', 'Sign-up open'],
+    a: { name: 'Loop',       picture: 'neon-loop-moon', corner: ['Presale', 'Sign-up open'],
          headline: 'Los Angeles', promise: 'Coasters, house and techno after dark. This list gets tickets first.' },
-    b: { name: 'Hold tight', picture: 'chrome-grip',    logo: 'logo-flat-cream', corner: ['Los Angeles', 'California'],
+    b: { name: 'Hold tight', picture: 'chrome-grip',    corner: ['Los Angeles', 'California'],
          headline: 'Hold tight',  promise: 'Presale is coming. This list buys first, at the lowest price.' },
-    c: { name: 'Daylight',   picture: 'star-sky',       logo: 'logo-flat-ink',   corner: ['Presale', 'Sign-up open'],
+    c: { name: 'Daylight',   picture: 'star-sky',       corner: ['Presale', 'Sign-up open'],
          headline: 'Los Angeles', promise: 'Sunset is the warm-up. This list gets tickets first.' },
   },
 
@@ -137,24 +137,29 @@ ul,ol{list-style:none}
 .away .comet{animation-play-state:paused}
 @keyframes lap{to{transform:rotate(1turn)}}
 .lock{position:absolute;inset:0;font:inherit}
-.lg{position:absolute;left:0;right:0;margin:0 auto;top:27cqw;width:43cqw;height:auto;
-  filter:drop-shadow(0 0 1.4cqw rgba(255,63,146,.5)) drop-shadow(0 .4cqw 1.8cqw rgba(7,6,13,.5))}
+.lg{position:absolute;left:0;right:0;margin:0 auto;top:25.5cqw;width:43cqw;height:auto;
+  filter:drop-shadow(0 .4cqw 1.8cqw rgba(7,6,13,.5))}   /* a soft dark shadow only: the logo is never tinted */
+.plate{display:none}
 .head{position:absolute;left:0;right:0;top:62.5cqw;display:block;text-align:center;font:400 12.5cqw/.9 var(--serif);letter-spacing:-.02em;white-space:nowrap;
   text-shadow:0 .3cqw 3cqw rgba(7,6,13,.7);overflow:clip;padding:.1em 0 .26em;margin:-.1em 0 -.26em}
 .head span{display:block}
 
-/* version B, "Hold tight": small flat logo on top, the command low on the picture (the p-hold flyer) */
+/* version B, "Hold tight": the logo small on top, the command low on the picture (the p-hold flyer) */
 .v-b .comet,.v-c .comet{display:none}
-.v-b .lg{top:3.4cqw;width:24cqw;filter:drop-shadow(0 .3cqw 1.6cqw rgba(7,6,13,.55))}
+.v-b .lg{top:3.4cqw;width:25cqw;filter:drop-shadow(0 .3cqw 1.6cqw rgba(7,6,13,.55))}
 .v-b .head{top:80.5cqw;font-size:19cqw;line-height:.86;letter-spacing:-.025em}
-.v-b .sh{background:linear-gradient(rgba(7,6,13,.5),rgba(7,6,13,0) 26%,rgba(7,6,13,0) 52%,rgba(7,6,13,.7))}
-/* version C, daylight: pale sky, ink logo, ink type, ink button (the p-day flyer) */
+.v-b .sh{background:linear-gradient(rgba(7,6,13,.84),rgba(7,6,13,.68) 25cqw,rgba(7,6,13,0) 48cqw,rgba(7,6,13,0) 52%,rgba(7,6,13,.7))}   /* night behind the mark: its cream "CITY" only reads on dark */
+/* version C, daylight: pale sky, ink type, ink button (the p-day flyer). The logo has a cream "CITY" and never sits on a
+   light picture, so here it is a neon sign on its ink backing board, up against the sky. */
 .v-c{color:var(--ink);--line:rgba(7,6,13,.4);--soft:rgba(7,6,13,.78)}
 .v-c .back{opacity:1}
 .v-c::after,.v-c .sh{display:none}
 .v-c .top{text-shadow:none}
 .v-c .top .tag{color:var(--ink)}
-.v-c .lg{top:15cqw;width:52cqw;filter:none}
+.v-c .plate{display:block;position:absolute;left:0;right:0;margin:0 auto;top:17cqw;width:54cqw;height:45cqw;border-radius:5cqw;background:var(--ink)}
+.v-c .plate::before,.v-c .plate::after{content:'';position:absolute;bottom:100%;left:34%;width:max(2px,.35cqw);height:17cqw;background:var(--ink)}   /* the two rods the sign hangs from */
+.v-c .plate::after{left:auto;right:34%}
+.v-c .lg{top:21.6cqw;width:44cqw;filter:none}
 .v-c .head{top:70cqw;font-size:13cqw;text-shadow:none}
 
 /* ---------------- the form ---------------- */
@@ -211,13 +216,16 @@ ul,ol{list-style:none}
 @keyframes inL{from{transform:translateX(calc(-100% - 40px))}}
 @keyframes inR{from{transform:translateX(calc(100% + 40px))}}
 @keyframes headUp{from{transform:translateY(130%)}}
+@keyframes drop{from{transform:translateY(-200%)}}
 @keyframes neonOn{0%,7%{opacity:0}8%,13%{opacity:1}14%,24%{opacity:.12}25%,37%{opacity:1}38%,45%{opacity:.4}46%,100%{opacity:1}}
-.js:not(.ready) .hero .an,.js:not(.ready) .hero .lg,.js:not(.ready) .hero .head span{visibility:hidden}
+.js:not(.ready) .hero .an,.js:not(.ready) .hero .lg,.js:not(.ready) .hero .plate,.js:not(.ready) .hero .head span{visibility:hidden}
 .ready .hero .an{animation:up .6s var(--ease) backwards;animation-delay:calc(var(--d,0) * 1ms)}
 .ready .hero .an-l{animation-name:inL}
 .ready .hero .an-r{animation-name:inR}
 .ready .hero .lg{animation:neonOn .95s linear backwards .12s}
-.ready .hero.v-b .lg,.ready .hero.v-c .lg{animation:up .6s var(--ease) backwards .1s}
+.ready .hero.v-b .lg{animation:up .6s var(--ease) backwards .1s}
+.ready .hero.v-c .plate{animation:drop .6s var(--ease) backwards .1s}
+.ready .hero.v-c .lg{animation-delay:.55s}   /* the board drops in on its rods, then the sign switches on */
 .ready .hero .head span{animation:headUp .8s var(--ease) backwards .28s}
 .done.show{animation:up .55s var(--ease) backwards}
 .io .rv{visibility:hidden}
@@ -327,7 +335,8 @@ ul,ol{list-style:none}
   <div class="art">
     <img class="pic msk" src="../brand/img/neon-loop-moon.jpg" alt="" fetchpriority="high"><i class="sh msk"></i><i class="comet" aria-hidden="true"></i>
     <h1 class="lock">
-      <img class="lg" src="../brand/logo/logo-neon.png" width="1665" height="1275" alt="Thrill City">
+      <i class="plate" aria-hidden="true"></i>
+      <img class="lg" src="../brand/logo/thrill-city-900.webp" srcset="../brand/logo/thrill-city-480.webp 480w, ../brand/logo/thrill-city-900.webp 900w, ../brand/logo/thrill-city.webp 1322w" sizes="(min-width:900px) 320px, 45vw" width="1322" height="1076" alt="Thrill City">
       <span class="head"><span data-c="v.headline">Los Angeles</span></span>
     </h1>
   </div>
@@ -383,7 +392,7 @@ ul,ol{list-style:none}
     else { const t = document.createElement('canvas'), x = t.getContext('2d'); t.width = 12; t.height = 15; c.drawImage(pic, 0, 0, 96, 120); x.drawImage(cv, 0, 0, 12, 15); c.drawImage(t, 0, 0, 96, 120); }
   } catch (e) {} };
   if (pic.complete && pic.naturalWidth) paint(); else pic.addEventListener('load', paint);
-  const lg = hero.querySelector('.lg'); if (!lg.src.endsWith(v.logo + '.png')) lg.src = `../brand/logo/${v.logo}.png`;
+  const lg = hero.querySelector('.lg'); lg.sizes = Math.max(120, Math.ceil(lg.getBoundingClientRect().width)) + 'px';   // one logo for every version; only its size on the page differs
   if (Q.get('date') === '0') document.querySelectorAll('[data-date]').forEach((el) => el.remove());
 })();
 </script>

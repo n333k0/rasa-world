@@ -1,11 +1,11 @@
-// "Heartbeat": the flat logo over moving light and texture (colour fog, anamorphic streaks, grain) in the three stage
+// "Heartbeat": the logo (the one file, in its own colours) over moving light and texture (colour fog, anamorphic streaks, grain) in the three stage
 // colours, pulsing on a 124 bpm beat. Light and texture only: nothing here is a drawn shape.
 // 16 beats, snapped to whole video frames: 232 frames at 30 a second (7.73 s), which plays at 124.1 bpm.
 import { play, FIXED, FPS, TAU, loadImg, canvas, hash, hash2, rng, clamp, lerp } from './kit.js';
 
 const BEATS = 16, FRAMES = 232, DUR = FRAMES / FPS;
 const cv = document.getElementById('c'), ctx = cv.getContext('2d');
-const logo = await loadImg('../brand/logo/logo-flat-cream.png');
+const logo = await loadImg('../brand/logo/thrill-city.png');
 const TEAL = [47, 214, 230], AMBER = [255, 178, 74], VIOLET = [181, 107, 255], PINK = [255, 63, 146];
 const STAGE = [TEAL, AMBER, VIOLET];
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -15,10 +15,11 @@ function build() {
   const dpr = FIXED ? 1 : Math.min(devicePixelRatio || 1, 2);
   const W = Math.round(innerWidth * dpr), H = Math.round(innerHeight * dpr); cv.width = W; cv.height = H;
   const u = Math.min(W, H) / 1080, tall = H / W > 1.25;
-  const lw = Math.round(W * (tall ? 0.8 : 0.62)), lh = Math.round(lw * logo.height / logo.width);
+  const lw = Math.round(W * (tall ? 0.78 : 0.56)), lh = Math.round(lw * logo.height / logo.width);
   const mark = canvas(lw, lh); mark.getContext('2d').drawImage(logo, 0, 0, lw, lh);
-  const tint = (c) => { const t = canvas(lw / 2, lh / 2), x = t.getContext('2d'); x.drawImage(logo, 0, 0, t.width, t.height); x.globalCompositeOperation = 'source-in'; x.fillStyle = rgba(c, 1); x.fillRect(0, 0, t.width, t.height); return t; };
-  const echo = STAGE.map(tint);
+  // the echoes are the logo itself at half size, never a tinted copy: the logo keeps its own colours
+  const half = canvas(lw / 2, lh / 2); half.getContext('2d').drawImage(logo, 0, 0, half.width, half.height);
+  const echo = [half, half, half];
   // fog texture: soft cloud that tiles, so it can drift forever and the loop still closes
   const R = rng(124), N = 8, T = 256, grid = Array.from({ length: N * N }, () => R());
   const fog = canvas(T, T), fx = fog.getContext('2d'), id = fx.createImageData(T, T);

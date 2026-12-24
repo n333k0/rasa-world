@@ -11,14 +11,14 @@ export async function setup(names) {
   const ctx = cv.getContext('2d');
   const [imgs, logo] = await Promise.all([
     Promise.all(names.map((n) => loadImg(`../brand/img/${n}.jpg`))),
-    loadImg('../brand/logo/logo-neon.png'),
+    loadImg('../brand/logo/thrill-city.png'),
     loadFonts([`400 200px ${SERIF}`, `600 30px ${CAPS}`, `700 30px ${CAPS}`, `500 30px ${MONO}`]),
   ]);
   const pics = Object.fromEntries(names.map((n, i) => [n, imgs[i]]));
   // the logo's own glow, made once
   const q = 0.25, lw = 800, lh = Math.round(lw * logo.height / logo.width), pad = 160;
   const halo = canvas((lw + pad * 2) * q, (lh + pad * 2) * q), hx = halo.getContext('2d');
-  hx.filter = `blur(${26 * q}px) saturate(1.8)`; hx.drawImage(logo, pad * q, pad * q, lw * q, lh * q);
+  hx.filter = `blur(${26 * q}px) saturate(1.2)`; hx.drawImage(logo, pad * q, pad * q, lw * q, lh * q);
   return { cv, ctx, pics, logo, halo, lw, lh, pad };
 }
 

@@ -1,4 +1,4 @@
-import { start, setProgress, onFrame, CHAPTERS, PALETTES, setPalette, stageScreen, state } from './park.js?r=2';
+import { start, setProgress, onFrame, CHAPTERS, PALETTES, setPalette, stageScreen, state } from './park.js?r=3';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];

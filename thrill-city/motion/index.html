@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Films · Thrill City 2027</title>
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="../loops/css/gallery.css?r=2">
+<style>
+  .media.wide { aspect-ratio: 16 / 9; }
+  .media.feed { aspect-ratio: 4 / 5; }
+  @media (min-width: 721px) { .media.tall, .media.feed { aspect-ratio: auto; height: min(60vh, 620px); } }
+  @media (max-width: 720px) { .media.feed::before { padding-top: 125%; } .media.wide::before { padding-top: 56.25%; } }
+  .kind { color: var(--amber); }
+  .made { font-size: 12.5px !important; color: rgba(255,244,226,.6) !important; }
+  .intro a { text-decoration: underline; text-underline-offset: 3px; }
+</style>
+</head>
+<body>
+<header class="top mono">
+  <a href="../hub/">← Campaign hub</a>
+  <span class="tag">Internal preview</span>
+</header>
+
+<section class="intro">
+  <h1>Films</h1>
+  <p>Short films for the presale push, each in the sizes it is posted in, each with its own sound. Every one ends on the one Thrill City logo and “Sign up for presale”. They are drafts for review: the date, venue and lineup are not confirmed, so none of them shows any.</p>
+  <ul class="facts mono"><li>30 frames a second (After hours: 24)</li><li>MP4, H.264, sound at −14 LUFS</li><li>9:16 · 4:5 · 16:9</li></ul>
+</section>
+
+<h2 class="sec">Ready to post <span id="count"></span></h2>
+<div class="grid" id="grid"></div>
+
+<section class="how">
+  <p>Every film is a page that can draw any single frame: add <code>?t=2.4</code> to its address for the frame at 2.4 seconds. The files here were captured that way, frame by frame, with <code>motion/render.sh</code>, so the same film can be rendered again at any size. The silent logo loops and the three cut-on-the-beat videos are on the <a href="../loops/">loops page</a>.</p>
+  <p>The sound was built in code and checked by its levels and its timing, not by ear. Listen before posting, and replace it with a licensed track if the edit calls for one.</p>
+</section>
+
+<footer class="mono">
+  <span>Thrill City 2027 · internal preview · not published</span>
+  <a href="../hub/">Back to the campaign hub</a>
+</footer>
+
+<script>
+(async () => {
+  const films = await fetch('films.json?r=' + Date.now()).then((r) => r.json()).catch(() => []);
+  const cls = { story: 'tall', feed: 'feed', wide: 'wide', square: '' };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const nf = films.reduce((n, f) => n + f.files.length, 0);
+  document.getElementById('count').textContent = `${films.length} ${films.length === 1 ? 'film' : 'films'} · ${nf} ${nf === 1 ? 'file' : 'files'}`;
+  document.getElementById('grid').innerHTML = films.map((f) => {
+    const a = f.files[0];
+    const media = a ? `<div class="media ${cls[a.fmt]}"><video muted loop playsinline controls preload="none" poster="${a.poster}" src="${a.file}" aria-label="${esc(f.name)}"></video></div>`
+      : `<div class="media wide"><img class="under" src="${f.stills[0].file}" alt="${esc(f.name)}" loading="lazy" style="object-fit:contain"></div>`;
+    const seg = f.files.length > 1 ? `<div class="seg mono"><span>Showing</span>${f.files.map((x, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}">${x.ratio}</button>`).join('')}</div>` : '';
+    // the film pages load their libraries from motion/node_modules, which is not published: the live page is offered on this machine only
+    const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+    const links = [f.live && local ? `<a class="live" href="${f.live}">Open live</a>` : '', ...f.files.map((x) => `<a href="${x.file}" download>MP4 ${x.ratio}<i>${x.mb} MB</i></a>`), ...f.stills.map((s) => `<a href="${s.file}" download>Still<i>${esc(s.file.split('-').pop().replace('.jpg', ''))}</i></a>`)].join('');
+    return `<article class="card" id="${f.id}" data-files='${esc(JSON.stringify(f.files))}'>${media}
+      <div class="info"><div class="row"><h3>${esc(f.name)}</h3><span class="len mono">${a ? a.dur + ' s' : 'Stills'}</span></div>
+      <p class="kind mono">${esc(f.kind)}</p><p>${esc(f.line)}</p>${f.sound ? `<p class="sound mono">${esc(f.sound)}</p>` : ''}
+      <p class="made">Made with ${esc(f.how)}.</p>${seg}<div class="links">${links}</div></div></article>`;
+  }).join('');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const vids = [...document.querySelectorAll('.media video')];
+  if (!still && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target; if (e.isIntersecting) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause(); }), { threshold: 0.35 });
+    vids.forEach((v) => io.observe(v));
+  }
+  document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => {
+    const card = b.closest('.card'), v = card.querySelector('video'), x = JSON.parse(card.dataset.files)[+b.dataset.i], m = card.querySelector('.media');
+    card.querySelectorAll('.seg button').forEach((y) => y.classList.toggle('on', y === b));
+    m.className = 'media ' + cls[x.fmt]; v.poster = x.poster; v.src = x.file; if (!still) { const p = v.play(); if (p) p.catch(() => {}); }
+  }));
+})();
+</script>
+<noscript><p style="padding:20px 0">The list of films needs JavaScript. The files are in <a href="out/">motion/out/</a>.</p></noscript>
+</body>
+</html>

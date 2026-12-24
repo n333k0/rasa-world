@@ -23,8 +23,9 @@
 
   /* ---------- flyer (all sizes in cqw so the export at 1080px and the gallery thumbnails match) ---------- */
   .fl { position: absolute; inset: 0; color: #fff; z-index: 0; }
-  .fl .bg { z-index: -1; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .fl .logo { position: absolute; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 0 1.2cqw rgba(255, 70, 160, .55)) drop-shadow(0 .4cqw 1.6cqw rgba(0,0,0,.45)); }
+  .fl .bg { z-index: -2; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  /* the one logo, in its own colours: a soft dark shadow only, never a glow or a tint */
+  .fl .logo { position: absolute; left: 50%; transform: translateX(-50%); height: auto; filter: drop-shadow(0 .4cqw 1.8cqw rgba(7,6,13,.55)); }
   .fl .rasa { display: inline-block; height: 4.6cqw; width: auto; vertical-align: middle; }
   .grain { position: absolute; inset: 0; opacity: .14; mix-blend-mode: overlay; pointer-events: none;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
@@ -33,7 +34,7 @@
   .shade-t::before { z-index: -1; top: 0; height: 30%; background: linear-gradient(rgba(2,4,14,.55), transparent); }
 
   /* L1 Original — Thrill City's own layout, centred and stacked */
-  .L1 .logo { top: 7cqw; width: 64cqw; }
+  .L1 .logo { top: 7cqw; width: 60cqw; }
   .L1 .stack { position: absolute; left: 0; right: 0; text-align: center; text-shadow: 0 .3cqw 2cqw rgba(0,0,0,.5); }
   .L1 .s1 { top: 66cqw; } .L1 .s2 { top: 86cqw; } .L1 .s3 { bottom: 7cqw; }
   .L1 .k1 { font: 800 5.6cqw/1 var(--disp); letter-spacing: .01em; }
@@ -43,26 +44,33 @@
   .L1 .k5 { font: 600 2.2cqw/1.4 var(--disp); letter-spacing: .28em; display: flex; align-items: center; justify-content: center; gap: 2.4cqw; }
   .L1 .k5 .x { font-weight: 300; font-size: 2.8cqw; letter-spacing: 0; }
 
-  .L1.isl .logo { top: 4cqw; width: 52cqw; }
+  .L1.isl .logo { top: 4cqw; width: 46cqw; }
+  /* the cream "CITY" only reads on dark: a smaller mark that stays in the night sky, and a dusk grade where the sky is bright */
+  .L1.sm .logo { top: 5cqw; width: 46cqw; }
+  .L1.xs .logo { top: 3.4cqw; width: 36cqw; }   /* stays in the sky above the moon */
+  .L1.dusk::before { content: ''; position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 66cqw; pointer-events: none; background: linear-gradient(rgba(4,5,14,.84), rgba(4,5,14,.74) 68%, transparent); }
   .L1.isl .s1 { top: 86cqw; } .L1.isl .s2 { top: 101cqw; } .L1.isl .s3 { bottom: 5cqw; }
   .L1.isl .k3, .L1.isl .k4 { display: inline; font-size: 4.4cqw; } .L1.isl .k4::before { content: '  ·  '; white-space: pre; }
 
   /* L2 Comet — serif line top left, mark top right, info bottom */
   .L2 h2 { position: absolute; left: 4.6cqw; top: 3.8cqw; font: 400 8.6cqw/.95 var(--serif); letter-spacing: -.015em; max-width: 62cqw; text-shadow: 0 .2cqw 2cqw rgba(0,0,0,.35); }
-  .L2 .logo { left: auto; right: 4.4cqw; transform: none; top: 3.6cqw; width: 24cqw; }
+  .L2 .logo { left: auto; right: 4.4cqw; transform: none; top: 3.6cqw; width: 23cqw; }
+  .L2.shade-t::before { height: 42cqw; background: linear-gradient(rgba(4,5,14,.88), rgba(4,5,14,.72) 60%, transparent); }
   .L2.shade-b::after { height: 40%; background: linear-gradient(transparent, rgba(2,4,14,.85)); }
   .L2 .foot { position: absolute; left: 4.6cqw; right: 4.6cqw; bottom: 4.6cqw; display: flex; justify-content: space-between; align-items: end; font: 400 3.4cqw/1.1 'Inter', sans-serif; letter-spacing: .01em; }
   .L2 .foot small { display: block; font: 500 1.9cqw/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; opacity: .8; margin-top: 1.2cqw; }
 
   /* L3 In colour — one line of thin wide caps over the image, small mark under it */
   .L3 .tag { position: absolute; left: 0; right: 0; bottom: 23cqw; text-align: center; font: 300 5.3cqw/1.1 var(--disp); letter-spacing: .06em; text-transform: uppercase; text-shadow: 0 .2cqw 2.4cqw rgba(0,0,0,.55), 0 0 .6cqw rgba(0,0,0,.35); }
-  .L3 .logo { bottom: 4.4cqw; width: 14cqw; }
+  .L3 .logo { bottom: 3.6cqw; width: 15cqw; }
+  .L3.shade-b::after { height: 60cqw; background: linear-gradient(transparent, rgba(4,5,14,.68) 45%, rgba(4,5,14,.9) 70%, rgba(4,5,14,.94)); }
   .L3 .meta { position: absolute; left: 0; right: 0; bottom: 18.2cqw; text-align: center; font: 500 1.8cqw/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; opacity: .85; }
 
   /* L4 Depth — grid frame, mono labels, big thin caps */
   .L4 { background: #000; }
   .L4 .gridl { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.12) 1px, transparent 1px); background-size: 8.333cqw 8.333cqw; mask-image: radial-gradient(ellipse at 50% 42%, transparent 25%, #000 75%); }
-  .L4 .logo { top: 13cqw; width: 60cqw; }
+  .L4 .logo { top: 13cqw; width: 56cqw; }
+  .L4 .bg { filter: brightness(.55); }   /* the picture is graded down to night; the logo is never touched */
   .L4 .lab { position: absolute; font: 500 1.9cqw/1.2 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(255,255,255,.78); }
   .L4 .tl { left: 5cqw; top: 5cqw; } .L4 .tr { right: 5cqw; top: 5cqw; text-align: right; } .L4 .bl { left: 5cqw; bottom: 5cqw; } .L4 .br { right: 5cqw; bottom: 5cqw; text-align: right; }
   .L4 h2 { position: absolute; left: 0; right: 0; bottom: 21cqw; text-align: center; font: 300 6.4cqw/1.02 var(--disp); text-transform: uppercase; letter-spacing: .01em; text-shadow: 0 .2cqw 2cqw rgba(0,0,0,.6); }
@@ -87,24 +95,24 @@
 <div class="grid" id="grid"></div>
 <script>
 const RASA = '<svg class="rasa" viewBox="0 0 434 264"><use href="#rasa"/></svg>';
-const L1 = (bg, cls = '') => `<div class="fl L1 ${cls}"><img class="bg" src="bg/${bg}" alt=""><img class="logo" src="logo.png" alt="Thrill City">
+const L1 = (bg, cls = '') => `<div class="fl L1 ${cls}"><img class="bg" src="bg/${bg}" alt=""><img class="logo" src="../brand/logo/thrill-city.webp" width="1322" height="1076" alt="Thrill City">
   <div class="stack s1"><div class="k1">WE’RE BACK</div><div class="k2">THRILL SEEKERS</div></div>
   <div class="stack s2"><div class="k3">MARCH 22</div><div class="k4">8PM – 3AM</div></div>
   <div class="stack s3"><div class="k5">${RASA}<span class="x">×</span><span>SIX FLAGS<br>MAGIC MOUNTAIN</span></div></div><div class="grain"></div></div>`;
-const L2 = (bg, line, cls = 'shade-t shade-b') => `<div class="fl L2 ${cls}"><img class="bg" src="bg/${bg}" alt=""><h2>${line}</h2><img class="logo" src="logo.png" alt="Thrill City">
+const L2 = (bg, line, cls = 'shade-t shade-b') => `<div class="fl L2 ${cls}"><img class="bg" src="bg/${bg}" alt=""><h2>${line}</h2><img class="logo" src="../brand/logo/thrill-city-900.webp" width="1322" height="1076" alt="Thrill City">
   <div class="foot"><div>March 22 · 8PM–3AM<small>Six Flags Magic Mountain · 21+</small></div><div>${RASA}</div></div><div class="grain"></div></div>`;
-const L3 = (bg, tag) => `<div class="fl L3 shade-b"><img class="bg" src="bg/${bg}" alt=""><div class="tag">${tag}</div><div class="meta">March 22 · 8PM–3AM · Six Flags Magic Mountain</div><img class="logo" src="logo.png" alt="Thrill City"><div class="grain"></div></div>`;
+const L3 = (bg, tag) => `<div class="fl L3 shade-b"><img class="bg" src="bg/${bg}" alt=""><div class="tag">${tag}</div><div class="meta">March 22 · 8PM–3AM · Six Flags Magic Mountain</div><img class="logo" src="../brand/logo/thrill-city-480.webp" width="1322" height="1076" alt="Thrill City"><div class="grain"></div></div>`;
 const L4 = (bg) => `<div class="fl L4 shade-b">${bg ? `<img class="bg" src="bg/${bg}" alt="">` : ''}<div class="gridl"></div>
   <div class="pill">THRILL CITY<i>Get tickets ↗</i></div><span class="lab tl">00 / Entry</span><span class="lab tr">Edition 03<br>One night only</span>
-  <img class="logo" src="logo.png" alt="Thrill City"><h2>Every thrill<br>begins in the dark</h2><div class="cue">Scroll to ride</div>
+  <img class="logo" src="../brand/logo/thrill-city.webp" width="1322" height="1076" alt="Thrill City"><h2>Every thrill<br>begins in the dark</h2><div class="cue">Scroll to ride</div>
   <span class="lab bl">03.22 / 8PM–3AM / 21+</span><span class="lab br">RASA × Six Flags<br>Magic Mountain</span><div class="grain"></div></div>`;
 
 const FLYERS = [
-  ['Original', 'POV loop · GPT Image', L1('gen-pov.jpg')],
+  ['Original', 'POV loop · GPT Image', L1('gen-pov.jpg', 'sm dusk')],
   ['Original', 'Island · Neon Jungle', L1('r-jungle-isl.jpg', 'isl')],
   ['Original', 'Island · Ultraviolet', L1('r-uv-isl.jpg', 'isl')],
   ['Original', 'Island · Gold Rush', L1('r-gold-isl.jpg', 'isl')],
-  ['Original', 'Cowboy on the crest · GPT Image', L1('gen-cowboy.jpg')],
+  ['Original', 'Cowboy on the crest · GPT Image', L1('gen-cowboy.jpg', 'xs')],
   ['Original', 'The valley · GPT Image', L1('gen-aerial.jpg')],
   ['Comet', 'Crowd · GPT Image', L2('gen-crowd.jpg', 'The night is better<br>in Thrill City.')],
   ['Comet', 'The drop · Neon Jungle', L2('r-jungle-fly-0.45.jpg', 'Gravity works<br>the night shift.')],

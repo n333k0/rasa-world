@@ -44,7 +44,11 @@ const PACK = async () => {
   document.querySelectorAll('.ab .cta i').forEach((el) => { const z = Math.round(parseFloat(getComputedStyle(el).fontSize) * .82);
     el.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" style="display:block"><path d="M5 19 19 5M8 5h11v11" stroke="currentColor" stroke-width="2.4"/></svg>`; el.style.lineHeight = '0'; });
   // pictures
-  for (const im of document.querySelectorAll('.ab img')) { im.removeAttribute('loading'); im.src = await toData(im.src); }
+  // Figma ignores CSS filters, so a picture graded in CSS (brightness, saturate) is baked into its pixels here. The logo is never touched.
+  for (const im of document.querySelectorAll('.ab img')) { im.removeAttribute('loading'); const f = im.classList.contains('bg') ? getComputedStyle(im).filter : 'none';
+    im.src = await toData(im.src);
+    if (f && f !== 'none') { await im.decode(); const k = Math.min(1, 1600 / im.naturalWidth), c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const x = c.getContext('2d'); x.filter = f; x.drawImage(im, 0, 0, c.width, c.height); im.src = c.toDataURL('image/jpeg', 0.9); im.style.filter = 'none'; } }
   // styles
   let css = '';
   for (const link of document.querySelectorAll('link[rel=stylesheet]')) {

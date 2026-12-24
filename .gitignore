@@ -1,1 +1,5 @@
 .DS_Store
+thrill-city/motion/node_modules/
+thrill-city/motion/**/frames/
+thrill-city/motion/**/out/frames*/
+thrill-city/motion/ad/work/

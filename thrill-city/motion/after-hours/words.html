@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>After hours: words (internal preview)</title>
+<link rel="stylesheet" href="../../brand/brand.css">
+<style>
+/* The words that are laid over the film afterwards. Transparent page, one PNG per size and per part.
+   ?size=story|feed|wide   ?part=cta|place|all   ?date=1 adds "May 1, 2027"   ?bg=1 shows the still behind (check only) */
+html, body { margin: 0; background: transparent; }
+.frame { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+.frame.bg { background: var(--ink) center / cover no-repeat; }
+.words { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 26px; }
+/* story: the dark band between the sign and the car. Nothing in the top 12% or the bottom 16%. */
+.story .words { top: 37.4%; }
+.feed .words { top: 51.5%; gap: 20px; }
+.wide .words { top: 52%; left: 6%; right: auto; align-items: flex-start; gap: 22px; }
+.cta { font: 600 38px/1 var(--caps); letter-spacing: 0.04em; color: var(--ink); background: var(--cream); padding: 23px 44px 24px; border-radius: 999px; white-space: nowrap; }
+.place { font: 500 23px/1 var(--mono); letter-spacing: 0.34em; text-transform: uppercase; color: var(--cream); white-space: nowrap; padding-left: 0.34em; }
+.feed .cta { font-size: 34px; padding: 20px 40px 21px; }
+.feed .place { font-size: 21px; }
+.wide .cta { font-size: 34px; padding: 20px 40px 21px; }
+.wide .place { font-size: 21px; padding-left: 4px; }
+.hide { visibility: hidden; }
+.tag { position: fixed; left: 8px; bottom: 8px; font: 11px var(--mono); color: var(--cream); }
+</style>
+</head>
+<body>
+<div class="frame" id="frame">
+  <div class="words">
+    <div class="cta" id="cta">Sign up for presale</div>
+    <div class="place" id="place">Los Angeles</div>
+  </div>
+</div>
+<script>
+const q = new URLSearchParams(location.search), size = q.get('size') || 'story', part = q.get('part') || 'all';
+const frame = document.getElementById('frame'); frame.classList.add(size);
+if (q.get('date')) document.getElementById('place').textContent = 'Los Angeles · May 1, 2027';
+if (part === 'cta') document.getElementById('place').classList.add('hide');
+if (part === 'place') document.getElementById('cta').classList.add('hide');
+if (q.get('bg')) { frame.classList.add('bg'); frame.style.backgroundImage = 'url(../out/after-hours-' + size + '.jpg)';
+  const t = document.createElement('div'); t.className = 'tag'; t.textContent = 'Internal preview: words check'; document.body.appendChild(t); }
+document.fonts.ready.then(() => { window.__noready = true; });
+</script>
+</body>
+</html>

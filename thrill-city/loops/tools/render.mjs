@@ -32,13 +32,7 @@ const SQ = [1080, 1080], TALL = [1080, 1920];
 export const JOBS = [
   { name: 'neon-on', page: 'neon-on.html', size: SQ, loop: true, gif: true, poster: 3.2 },
   { name: 'neon-on-9x16', page: 'neon-on.html', size: TALL, loop: true },
-  { name: 'the-ride', gl: true, page: 'the-ride.html', size: SQ, loop: true, gif: true, poster: 0.62 },
-  { name: 'the-ride-9x16', gl: true, page: 'the-ride.html', size: TALL, loop: true },
-  { name: 'chrome-spin', gl: true, page: 'chrome-spin.html', size: SQ, loop: true, gif: true, poster: 0.5 },
-  { name: 'chrome-spin-9x16', gl: true, page: 'chrome-spin.html', size: TALL, loop: true },
-  { name: 'drop', gl: true, page: 'drop.html', size: SQ, loop: true, gif: true, poster: 1.05 },
   { name: 'heartbeat', page: 'heartbeat.html', size: SQ, loop: true, gif: true, poster: 0.07 },
-  { name: 'chrome-spin-alpha', gl: true, page: 'chrome-spin-alpha.html', size: SQ, loop: true, gif: true, alpha: true, poster: 0.5 },
   { name: 'reel-presale', page: 'reel-presale.html', size: TALL, poster: 0.95 },
   { name: 'reel-countdown', page: 'reel-countdown.html', size: TALL, poster: 0.6 },
   { name: 'reel-lineup', page: 'reel-lineup.html', size: TALL, poster: 6.9 },

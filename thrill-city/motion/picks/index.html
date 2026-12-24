@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Thrill City · the two picks in motion</title>
+<!-- A film page: the flyer is built by the flyer studio itself (same markup, same CSS), then set in motion.
+     So the last frame is the approved flyer. Open with ?only=p-loop|p-marq&fmt=story|feed[&date=1][&t=3.2]. -->
+<base href="/thrill-city/campaign/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="studio.css">
+<style>
+  html, body { margin: 0; background: #07060d; overflow: hidden; }
+  body.film .swap, body.film figcaption, body.film .sticker { display: none !important; }
+  body.film .ab { overflow: hidden; }
+  body.film canvas.lg { height: auto; }
+</style>
+</head>
+<body class="film">
+<main class="grid" id="grid"></main>
+<script>
+  // the studio reads its own parameters from the address: default to the Loop pick, Story size, no date
+  (() => { const q = new URLSearchParams(location.search); let ch = false;
+    for (const [k, v] of [['only', 'p-loop'], ['fmt', 'story'], ['date', '0']]) if (!q.has(k)) { q.set(k, v); ch = true; }
+    if (ch) history.replaceState(null, '', location.pathname + '?' + q); })();
+</script>
+<script src="studio.js"></script>
+<script src="/thrill-city/motion/node_modules/gsap/dist/gsap.min.js"></script>
+<script type="module" src="/thrill-city/motion/picks/film.js"></script>
+</body>
+</html>

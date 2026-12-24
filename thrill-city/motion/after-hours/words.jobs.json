@@ -1,0 +1,9 @@
+[
+  { "url": "http://localhost:8765/thrill-city/motion/after-hours/words.html?size=story&part=cta",   "w": 1080, "h": 1920, "out": "motion/after-hours/words/story-cta.png",   "alpha": true, "wait": 700 },
+  { "url": "http://localhost:8765/thrill-city/motion/after-hours/words.html?size=story&part=place", "w": 1080, "h": 1920, "out": "motion/after-hours/words/story-place.png", "alpha": true, "wait": 700 },
+  { "url": "http://localhost:8765/thrill-city/motion/after-hours/words.html?size=story&part=place&date=1", "w": 1080, "h": 1920, "out": "motion/after-hours/words/story-place-date.png", "alpha": true, "wait": 700 },
+  { "url": "http://localhost:8765/thrill-city/motion/after-hours/words.html?size=feed&part=cta",    "w": 1080, "h": 1350, "out": "motion/after-hours/words/feed-cta.png",    "alpha": true, "wait": 700 },
+  { "url": "http://localhost:8765/thrill-city/motion/after-hours/words.html?size=feed&part=place",  "w": 1080, "h": 1350, "out": "motion/after-hours/words/feed-place.png",  "alpha": true, "wait": 700 },
+  { "url": "http://localhost:8765/thrill-city/motion/after-hours/words.html?size=wide&part=cta",    "w": 1920, "h": 1080, "out": "motion/after-hours/words/wide-cta.png",    "alpha": true, "wait": 700 },
+  { "url": "http://localhost:8765/thrill-city/motion/after-hours/words.html?size=wide&part=place",  "w": 1920, "h": 1080, "out": "motion/after-hours/words/wide-place.png",  "alpha": true, "wait": 700 }
+]

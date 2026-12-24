@@ -7,9 +7,9 @@ const site = (href, shot, name, line, tag) => `<a class="site" href="${href}"><d
 const head = (n, id, title, intro) => `<div class="sh"><p class="m">${n}</p><h2>${title}</h2>${intro ? `<p>${intro}</p>` : ''}</div>`;
 
 const PHOTOS = ['neon-loop-moon', 'eclipse-palms', 'chrome-grip', 'poppy-la', 'bubble', 'cherries-red', 'ferris-vinyl', 'bumper-car', 'moth', 'star-sky', 'helmet', 'fairy-swing', 'speaker-coaster', 'red-boots', 'snake', 'carousel-horse', 'headphones', 'crowd-rainbow', 'scream', 'couple', 'prism-rider', 'poppy-track', 'island-pink', 'cherries-pink'];
-const WIDE = ['w-loop-stage', 'w-entrance', 'w-eclipse-red', 'w-lilac-clouds', 'w-crystal-moon', 'w-galaxy', 'w-jungle', 'w-ocean', 'w-saturn'];
-const MERCH = [['pendant', 'Pendant'], ['jacket-red', 'Satin jacket'], ['alt-jacket', 'Jacket, chrome'], ['ticket-holo', 'Foil ticket'], ['pass-lanyard', 'All-access pass'], ['alt-pass', 'Pass, chrome']];
-const ASIDE = [['bear', 'Bear'], ['dogs', 'Dogs'], ['alt-logo-chrome', 'Chrome wordmark'], ['alt-logo-diamond', 'Diamond wordmark']];
+const WIDE = ['w-loop-stage', 'w-eclipse-red', 'w-lilac-clouds', 'w-crystal-moon', 'w-galaxy', 'w-jungle', 'w-ocean', 'w-saturn'];
+const ASIDE = [['bear', 'Bear'], ['dogs', 'Dogs']];
+const SALE = [['o-live', 'Presale is live'], ['o-24', '24 hours left'], ['o-tier', 'Tier moved'], ['o-sale', 'On sale now'], ['o-low', 'Last tickets'], ['o-out', 'Sold out']];
 // one true line per 2025 artist, from brand/data/artists.json
 const PAST = [
   ['Liquid PXL', 'LED sculpture · Los Angeles', 'Electric Dandelions: LED sculptures up to 28 feet tall, first shown at Burning Man in 2016 and touring since.'],
@@ -45,15 +45,13 @@ const SECTIONS = [
   ['mood', 'Moodboard', () => `${head('02 · Moodboard', 'mood', 'Chrome, neon <br>and red satin', 'The 2025 flyers were painted sci-fi. The refresh keeps the park at night and moves to surreal photographs: a ride and a piece of music in the same object. Light does the work: eclipse glow, prism flares, film grain.')}
     <div class="eqh">${fig('out/moodboard-wide.jpg', 'Moodboard', '1920 × 1080').replace('--a:0.8', '--a:1.778')}${fig('out/moodboard-tall.jpg', 'Moodboard, feed size', '1080 × 1350')}</div>`],
 
-  ['system', 'The system', () => `${head('03 · The system', 'system', 'One logo, three colours, <br>short commands', 'The logo is the one Ahmad likes, unchanged in structure: the script, the hat drawn as a coaster track, CITY underneath. Everything around it is new.')}
-    <h3>Logo <small>on black, on cream, on colour, on pictures</small></h3>
+  ['system', 'The system', () => `${head('03 · The system', 'system', 'One logo, three colours, <br>short commands', 'The logo is the one logo, exactly as supplied: the script, the hat drawn as a coaster track, CITY underneath. Everything around it is new.')}
+    <h3>Logo <small>one file, in its own colours, on dark</small></h3>
     <div class="logos">
-      <div class="on-ink"><img src="../brand/logo/logo-neon.png" alt=""></div><div class="on-cream"><img src="../brand/logo/logo-flat-ink.png" alt=""></div>
-      <div class="on-pink"><img src="../brand/logo/logo-flat-ink.png" alt=""></div><div class="on-pic"><img src="../brand/logo/logo-flat-cream.png" alt=""></div>
-      <div class="on-teal"><img src="../brand/logo/logo-flat-cream.png" alt=""></div><div class="on-cherry"><img src="../brand/logo/logo-flat-cream.png" alt=""></div>
-      <div class="on-white"><img src="../brand/logo/logo-flat-pink.png" alt=""></div><div class="on-pic2"><img src="../brand/logo/logo-chrome-gpt.png" alt=""></div>
+      <div class="on-ink"><img src="../brand/logo/thrill-city-900.webp" alt="Thrill City logo on black"></div><div class="on-pic"><img src="../brand/logo/thrill-city-900.webp" alt="Thrill City logo on a night picture"></div>
+      <div class="on-teal"><img src="../brand/logo/thrill-city-900.webp" alt="Thrill City logo on deep teal"></div><div class="on-wine"><img src="../brand/logo/thrill-city-900.webp" alt="Thrill City logo on deep red"></div>
     </div>
-    <p class="note">Neon for dark pictures, flat cream or ink everywhere else, chrome for special pieces. The flat marks are traced from the 2025 flyer, so a vector file from RASA would make them exact.</p>
+    <p class="note">There is one logo: the gold coaster-track hat, the rose neon script and CITY in cream. It is used as it is, never recoloured, flattened or redrawn, and only on black, deep colour or night pictures, because the cream CITY disappears on light backgrounds. In films it can switch on tube by tube, and it always lands on this exact image. <a href="../brand/logo/thrill-city.png" download>Download the PNG</a></p>
     <h3>Colour <small>night first, one accent per stage</small></h3>
     <div class="chips">
       <div class="chip dk" style="background:#07060d">Night<br>#07060D</div><div class="chip" style="background:#fff4e2">Cream<br>#FFF4E2</div>
@@ -100,9 +98,9 @@ const SECTIONS = [
     <div class="eqh">${fig(C('p-loop-feed-nodate'), 'Loop, no date', 'Feed')}${fig(C('p-loop-story-nodate'), 'Loop, no date', 'Story')}${fig(C('p-loop-feed-clean'), 'Loop, clean background', 'Feed')}${fig(C('p-loop-story-clean'), 'Loop, clean background', 'Story')}</div>
     <div class="eqh">${fig(C('p-marq-feed-nodate'), 'Marquee, no date', 'Feed')}${fig(C('p-marq-story-nodate'), 'Marquee, no date', 'Story')}${fig(C('p-marq-feed-clean'), 'Marquee, clean background', 'Feed')}${fig(C('p-marq-story-clean'), 'Marquee, clean background', 'Story')}</div>
     <h3>The other six <small>same copy, different pictures and layouts</small></h3>
-    <div class="g g4">${[['p-hold', 'Command'], ['p-orig', 'Original'], ['p-day', 'Daylight'], ['p-more', 'Command, red'], ['p-poppy', 'Marquee, poppy'], ['p-frame', 'Frame'], ['p-hold-feed-nodate', 'Command, no date'], ['p-hold-feed-clean', 'Command, clean background']].map(([n, t]) => fig(C(n.includes('feed') ? n : n + '-feed'), t, 'Feed')).join('')}</div>
+    <div class="g g4">${[['p-hold', 'Command'], ['p-orig', 'Original'], ['p-day', 'Dusk'], ['p-more', 'Command, red'], ['p-poppy', 'Marquee, poppy'], ['p-frame', 'Frame'], ['p-hold-feed-nodate', 'Command, no date'], ['p-hold-feed-clean', 'Command, clean background']].map(([n, t]) => fig(C(n.includes('feed') ? n : n + '-feed'), t, 'Feed')).join('')}</div>
     <h3>As Stories <small>the bottom is left free for the link sticker</small></h3>
-    <div class="g g4">${[['p-hold', 'Command'], ['p-orig', 'Original'], ['p-day', 'Daylight'], ['p-more', 'Command, red'], ['p-poppy', 'Marquee, poppy'], ['p-frame', 'Frame'], ['p-hold-story-nodate', 'Command, no date'], ['p-hold-story-clean', 'Command, clean background']].map(([n, t]) => fig(C(n.includes('story') ? n : n + '-story'), t, 'Story')).join('')}</div>`],
+    <div class="g g4">${[['p-hold', 'Command'], ['p-orig', 'Original'], ['p-day', 'Dusk'], ['p-more', 'Command, red'], ['p-poppy', 'Marquee, poppy'], ['p-frame', 'Frame'], ['p-hold-story-nodate', 'Command, no date'], ['p-hold-story-clean', 'Command, clean background']].map(([n, t]) => fig(C(n.includes('story') ? n : n + '-story'), t, 'Story')).join('')}</div>`],
 
   ['lineup', 'Lineup', () => `${head('05 · Lineup flyer', 'lineup', 'One layout, <br>one day or two', 'Every name sits inside the loop, A to Z, as in 2025. Switch to two days and the same block splits in two. All names, the venue and the dates are placeholders until RASA confirms them.')}
     <div class="eqh">${fig(C('l-az-feed-1day'), 'A to Z · the pick', 'One day · Feed')}${fig(C('l-az-story-1day'), 'A to Z', 'One day · Story')}${fig(C('l-az-feed-2day'), 'A to Z', 'Two days · Feed')}${fig(C('l-az-story-2day'), 'A to Z', 'Two days · Story')}</div>
@@ -113,7 +111,12 @@ const SECTIONS = [
     <div class="row" style="justify-content:flex-start"><a class="btn sm" href="../campaign/?set=lineup">Edit names, days and dates in the studio</a><a class="btn sm ghost" href="https://www.figma.com/design/nKhmYoGq9PgKm3fR1j5Nuc" target="_blank" rel="noopener">Open the Figma file</a></div>`],
 
   ['series', 'Posters', () => `${head('06 · Poster series', 'series', 'Eight commands for <br>the weeks before', 'The same layout, one command each. They fill the grid between the presale post and the lineup, and each one works as a Story.')}
-    <div class="g g4">${[['s-hold', 'Hold tight'], ['s-dark', 'After dark'], ['s-drop', 'Double drop'], ['s-eyes', 'Eyes open'], ['s-hands', 'Hands up'], ['s-go', 'Let go'], ['s-brakes', 'No brakes'], ['s-loud', 'Turn it up']].map(([n, t]) => fig(C(n + '-feed'), t, 'Feed')).join('')}</div>`],
+    <div class="g g4">${[['s-hold', 'Hold tight'], ['s-dark', 'After dark'], ['s-drop', 'Double drop'], ['s-eyes', 'Eyes open'], ['s-hands', 'Hands up'], ['s-go', 'Let go'], ['s-brakes', 'No brakes'], ['s-loud', 'Turn it up']].map(([n, t]) => fig(C(n + '-feed'), t, 'Feed')).join('')}</div>
+    <h3>On sale <small>for the days tickets are moving</small></h3>
+    <p class="note">Six status posts in the same layout: presale live, the last 24 hours, a tier selling out, general sale, last tickets, sold out with a waitlist. Each one is a claim, so each is posted only when it is true. Tier names and deadlines are placeholders until ticketing is set up.</p>
+    <div class="g g6">${SALE.map(([n, t]) => fig(C(n + '-feed'), t, 'Feed')).join('')}</div>
+    <div class="g g6">${SALE.map(([n, t]) => fig(C(n + '-story'), t, 'Story')).join('')}</div>
+    <div class="row" style="justify-content:flex-start"><a class="btn sm" href="../campaign/?set=sale">Edit the status posts in the studio</a></div>`],
 
   ['social', 'Social', () => `${head('07 · Social kit', 'social', 'Carousels, Stories <br>and a six-week plan', 'Pieces made to be posted: what the night is, the rides, the art, the stages, countdowns, sticker Stories, an artist template for lineup day, and the grid they add up to.')}
     <div class="g g4" id="social-grid"></div>
@@ -121,9 +124,13 @@ const SECTIONS = [
     <div class="g g4" id="story-grid"></div>
     <div class="row" style="justify-content:flex-start"><a class="btn sm" href="../social/">Open the social kit</a><a class="btn sm ghost" href="../social/plan.html">Read the launch plan</a></div>`],
 
-  ['motion', 'Motion', () => `${head('08 · Motion', 'motion', 'The logo moves, <br>the pictures cut', 'Logo loops for screens, Stories and stage visuals, and three short vertical videos. No sound yet: the track goes on in the edit.')}
+  ['motion', 'Motion', () => `${head('08 · Motion', 'motion', 'The logo switches on, <br>the pictures cut', 'Films with their own sound for the presale push, the two approved flyers in motion, logo loops for screens and Stories, and three short vertical videos. Every one uses the one logo and ends on the presale button.')}
+    <h3>Films <small>with sound · 9:16, 4:5 and 16:9</small></h3>
+    <div class="g g4" id="film-grid"></div>
+    <div class="row" style="justify-content:flex-start"><a class="btn sm" href="../motion/">Open the films, with sound and downloads</a></div>
+    <h3>Logo loops <small>silent · the last frame meets the first</small></h3>
     <div class="g g3" id="motion-grid"></div>
-    <h3>Vertical videos</h3>
+    <h3>Vertical videos <small>silent · cut to 124 bpm</small></h3>
     <div class="g g3 keep3" id="reel-grid"></div>
     <div class="row" style="justify-content:flex-start"><a class="btn sm" href="../loops/">Open every loop and video</a></div>`],
 
@@ -153,14 +160,12 @@ const SECTIONS = [
     <h3>California shortlist <small>a wishlist, nobody has been contacted</small></h3><div class="art wish" id="art-ca"></div>
     <p class="note" id="art-note"></p>`],
 
-  ['archive', 'Archive', () => `${head('11 · Archive', 'archive', 'Every picture <br>from the exploration', 'The pictures made in the ChatGPT sessions, kept together. The last row holds concepts where the image model drew the logo itself (a pendant, a jacket, a ticket, an alternative wordmark): useful as direction for merchandise, not as artwork.')}
+  ['archive', 'Archive', () => `${head('11 · Archive', 'archive', 'Every picture <br>from the exploration', 'The pictures made in the ChatGPT sessions, kept together. Pictures where the image model drew a logo of its own (a pendant, a jacket, a ticket, other wordmarks) are no longer shown: there is one logo.')}
     <h3>Photographs <small>the pool every flyer and page draws from</small></h3>
     <div class="g g4 t45">${PHOTOS.map((n) => fig(I(n), n.replace(/-/g, ' '))).join('')}</div>
     <h3>Wide scenes <small>site heroes and backdrops</small></h3>
     <div class="g g3 t21">${WIDE.map((n) => fig(I(n), n.replace(/^w-/, '').replace(/-/g, ' '))).join('')}</div>
-    <h3>Merchandise concepts <small>direction only: the image model drew the logo here</small></h3>
-    <div class="g g6 t45">${MERCH.map(([n, t]) => fig(I(n), t)).join('')}</div>
-    <h3>Set aside <small>teeth, and wordmarks that are not the logo</small></h3>
+    <h3>Set aside <small>teeth</small></h3>
     <div class="g g4 t45 fit">${ASIDE.map(([n, t]) => fig(I(n), t)).join('')}</div>
     <div class="row" style="justify-content:flex-start"><a class="btn sm ghost" href="../flyers/">The first 21 flyers, from round one</a></div>`],
 
@@ -195,6 +200,14 @@ tryList('previews.json').then((p) => {
   if (p.stories) document.getElementById('story-grid').innerHTML = p.stories.map(([f, n, t]) => fig('../social/out/' + f, n, t)).join('');
   if (p.motion) document.getElementById('motion-grid').innerHTML = p.motion.map(([f, n, t, po]) => vid('../loops/out/' + f, n, t, po ? '../loops/' + po : '')).join('');
   if (p.reels) document.getElementById('reel-grid').innerHTML = p.reels.map(([f, n, t, po]) => vid('../loops/out/' + f, n, t, po ? '../loops/' + po : '', '9 / 16')).join('');
+});
+
+// films: listed by motion/films.json, which is written from the files that exist. Posters only until someone presses play.
+tryList('../motion/films.json').then((films) => {
+  const g = document.getElementById('film-grid'); if (!g) return;
+  if (!films || !films.length) { g.previousElementSibling.remove(); g.nextElementSibling.remove(); g.remove(); return; }
+  g.innerHTML = films.filter((f) => f.files.length).map((f) => { const x = f.files.find((y) => y.fmt === 'story') || f.files[0];
+    return `<figure><video src="../motion/${x.file}" poster="../motion/${x.poster}" style="aspect-ratio:${x.w} / ${x.h}" controls loop playsinline preload="none"></video><figcaption><b>${f.name}</b><span>${f.kind} · ${x.dur} s · ${f.files.map((y) => y.ratio).join(', ')}</span></figcaption></figure>`; }).join('');
 });
 
 // artists

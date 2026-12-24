@@ -3,47 +3,47 @@
   [
    "c1-what-01.jpg",
    "What is Thrill City",
-   "Carousel 1 \u00b7 cover"
+   "Carousel 1 · cover"
   ],
   [
    "c1-what-02.jpg",
    "Ride",
-   "Carousel 1 \u00b7 slide 2"
+   "Carousel 1 · slide 2"
   ],
   [
    "c1-what-06.jpg",
    "Sold out",
-   "Carousel 1 \u00b7 last time"
+   "Carousel 1 · last time"
   ],
   [
    "c1-what-08.jpg",
    "Hold tight",
-   "Carousel 1 \u00b7 sign-up slide"
+   "Carousel 1 · sign-up slide"
   ],
   [
    "c2-rides-02.jpg",
    "Viper",
-   "Carousel 2 \u00b7 the rides"
+   "Carousel 2 · the rides"
   ],
   [
    "c2-rides-03.jpg",
    "Full Throttle",
-   "Carousel 2 \u00b7 the rides"
+   "Carousel 2 · the rides"
   ],
   [
    "c3-art-02.jpg",
    "Olivia Steele",
-   "Carousel 3 \u00b7 the art"
+   "Carousel 3 · the art"
   ],
   [
    "c3-art-03.jpg",
    "Liquid PXL",
-   "Carousel 3 \u00b7 the art"
+   "Carousel 3 · the art"
   ],
   [
    "c4-stages-02.jpg",
    "Stage 01",
-   "Carousel 4 \u00b7 three stages"
+   "Carousel 4 · three stages"
   ],
   [
    "a-artist-01-classic-feed.jpg",
@@ -107,57 +107,33 @@
   [
    "neon-on.mp4",
    "Neon on",
-   "Logo loop \u00b7 the sign flickers on",
+   "Logo loop · the sign flickers on",
    "assets/poster/neon-on.jpg"
-  ],
-  [
-   "chrome-spin.mp4",
-   "Chrome spin",
-   "Logo loop \u00b7 3D turn",
-   "assets/poster/chrome-spin.jpg"
   ],
   [
    "heartbeat.mp4",
    "Heartbeat",
-   "Logo loop \u00b7 pulse",
+   "Logo loop · pulse on the beat",
    "assets/poster/heartbeat.jpg"
-  ],
-  [
-   "drop.mp4",
-   "The drop",
-   "Logo loop \u00b7 coaster drop",
-   "assets/poster/drop.jpg"
-  ],
-  [
-   "the-ride.mp4",
-   "The ride",
-   "Loop \u00b7 one lap of the track",
-   "assets/poster/the-ride.jpg"
-  ],
-  [
-   "chrome-spin-alpha.mp4",
-   "Chrome spin, cut out",
-   "For stage screens \u00b7 also with alpha",
-   "assets/poster/chrome-spin-alpha.jpg"
   ]
  ],
  "reels": [
   [
    "reel-presale.mp4",
    "Presale teaser",
-   "9:16 \u00b7 10 s",
+   "9:16 · 10 s",
    "assets/poster/reel-presale.jpg"
   ],
   [
    "reel-countdown.mp4",
    "Countdown",
-   "9:16 \u00b7 9 s",
+   "9:16 · 9 s",
    "assets/poster/reel-countdown.jpg"
   ],
   [
    "reel-lineup.mp4",
    "Lineup soon",
-   "9:16 \u00b7 10 s",
+   "9:16 · 10 s",
    "assets/poster/reel-lineup.jpg"
   ]
  ]

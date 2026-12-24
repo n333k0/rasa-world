@@ -12,7 +12,7 @@ img { display: block; max-width: 100%; }
 .cover-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
 .cover::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgba(7,6,13,.7), rgba(7,6,13,.5) 45%, var(--ink)); }
 .cover-in { max-width: 1000px; }
-.cover-logo { width: min(46vw, 360px); margin: 26px auto 18px; filter: drop-shadow(0 0 22px rgba(255,63,146,.5)); }
+.cover-logo { width: min(52vw, 380px); height: auto; margin: 22px auto 14px; filter: drop-shadow(0 6px 26px rgba(7,6,13,.6)); }
 .cover h1 { font: 400 clamp(44px, 7.4vw, 124px)/.92 var(--serif); letter-spacing: -.025em; text-wrap: balance; }
 .lede { font-size: clamp(16px, 1.35vw, 21px); max-width: 44em; margin: 22px auto 0; opacity: .86; text-wrap: balance; }
 .row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
@@ -38,6 +38,8 @@ section { padding: clamp(70px, 9vw, 150px) var(--gut) 0; }
 h3 { font: 400 clamp(26px, 2.6vw, 42px)/1 var(--serif); letter-spacing: -.01em; margin: clamp(38px, 4.5vw, 70px) 0 18px; }
 h3 small { font: 500 11px/1 var(--mono); letter-spacing: .13em; text-transform: uppercase; opacity: .6; margin-left: 12px; vertical-align: middle; }
 .note { font-size: 14.5px; opacity: .7; max-width: 60em; margin: 14px 0 0; }
+.note + .g { margin-top: 18px; }
+.g + .g { margin-top: 14px; }
 .g { display: grid; gap: clamp(12px, 1.5vw, 24px); align-items: start; }
 .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .g6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -74,11 +76,9 @@ figcaption b { color: var(--cream); font-weight: 500; }
 /* system */
 .logos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(12px, 1.5vw, 24px); }
 .logos div { aspect-ratio: 4 / 3; display: grid; place-items: center; position: relative; overflow: hidden; }
-.logos div img { width: 62%; position: relative; }
-.logos .on-ink { background: #000; } .logos .on-cream { background: var(--cream); } .logos .on-pink { background: var(--pink); }
-.logos .on-pic { background: url(../brand/img/eclipse-palms.jpg) center / cover; }
-.logos .on-teal { background: #0b3a44; } .logos .on-cherry { background: var(--cherry); } .logos .on-white { background: #fff; }
-.logos .on-pic2 { background: url(../brand/img/chrome-grip.jpg) center 30% / cover; }
+.logos div img { width: 66%; position: relative; }
+.logos .on-ink { background: #000; } .logos .on-teal { background: #062b33; } .logos .on-wine { background: #2a0a12; }
+.logos .on-pic { background: linear-gradient(rgba(7,6,13,.35), rgba(7,6,13,.35)), url(../brand/img/eclipse-palms.jpg) center / cover; }
 @media (max-width: 900px) { .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .chips { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(8px, 1vw, 16px); }
 .chip { aspect-ratio: 3 / 4; padding: 12px; display: flex; flex-direction: column; justify-content: end; font: 500 10.5px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }

@@ -1,5 +1,5 @@
 // "Save as picture": the ticket front as a 1080 x 1920 PNG for Stories, drawn on a canvas.
-// The type, lines, logo and barcode are read from a hidden copy of the real ticket laid out at the output size,
+// The type, lines, the logo on its ink window and the barcode are read from a hidden copy of the real ticket laid out at the output size,
 // so the picture always matches the page. Only the foil is painted here by hand (same recipe as invite.css).
 
 const W = 1080, H = 1920, TW = 640, U = TW / 100, TH = 190 * U, TX = (W - TW) / 2, TY = 420;
@@ -130,8 +130,11 @@ export async function storyPicture(state = {}) {
       if (t) { ctx.fillStyle = s.borderTopColor; ctx.fillRect(b.x, b.y, b.w, Math.max(1.6, t)); }
       if (l) { ctx.fillStyle = s.borderLeftColor; ctx.fillRect(b.x, b.y, Math.max(1.6, l), b.h); }
     });
-    // logo and RASA mark
-    const lb = at(logoEl); ctx.drawImage(logo, lb.x, lb.y, lb.w, lb.h);
+    // the logo's ink window, then the logo in its own colours, and the RASA mark
+    const mark = copy.querySelector('.tk-mark');
+    if (mark) { const mb = at(mark), ms = getComputedStyle(mark), mr = parseFloat(ms.borderTopLeftRadius) || 0; ctx.fillStyle = ms.backgroundColor; ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(mb.x, mb.y, mb.w, mb.h, mr); else ctx.rect(mb.x, mb.y, mb.w, mb.h); ctx.fill(); }
+    const lb = at(logoEl); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(logo, lb.x, lb.y, lb.w, lb.h);
     copy.querySelectorAll('.rasa').forEach((el) => {
       const b = at(el), t = document.createElement('canvas'); t.width = Math.ceil(b.w * 2); t.height = Math.ceil(b.h * 2); const tc = t.getContext('2d');
       tc.drawImage(rasa, 0, 0, t.width, t.height); tc.globalCompositeOperation = 'source-in'; tc.fillStyle = getComputedStyle(el).color; tc.fillRect(0, 0, t.width, t.height);

@@ -4,7 +4,7 @@ import { F, SETS, PIECES, GRID, GRID_ROWS } from './pieces.js?r=5';
 
 const Q = new URLSearchParams(location.search);
 const IMG = (n) => `../brand/img/${n}.jpg`;
-const LOGO = { neon: '../brand/logo/logo-neon.png', cream: '../brand/logo/logo-flat-cream.png', ink: '../brand/logo/logo-flat-ink.png' };
+const LOGO = '../brand/logo/thrill-city.png';   // the one logo (owner's rule, 2026-12-24): never another file, never recoloured
 const S = { set: Q.get('set') || 'all', date: Q.get('date') || '1', guide: Q.get('guide') || '1', sc: Q.get('sc') || '0' };
 const only = Q.get('only');
 const byId = Object.fromEntries(PIECES.map((p) => [p.id, p]));
@@ -13,10 +13,10 @@ const byId = Object.fromEntries(PIECES.map((p) => [p.id, p]));
 let fi = 0;
 const e = (t, cls = 'nw') => `<span class="e ${cls}" data-f="${fi++}">${t}</span>`;
 const pad = (n) => String(n).padStart(2, '0');
-const lg = (k = 'cream') => `<img class="lg ${k === 'neon' ? 'neon' : ''}" src="${LOGO[k]}" alt="Thrill City">`;
+const lg = () => `<img class="lg" src="${LOGO}" alt="Thrill City">`;
 const cta = () => `<span class="cta">${e(F.cta)}<i>↗</i></span>`;
 const count = (p) => `${e(`${pad(p.i)} / ${pad(p.n)}`)}<br>${e(p.i < p.n ? 'Swipe →' : F.link)}`;
-const top = (p) => `${lg(p.logo)}<div class="c tl m">${e(p.a)}<br>${e(p.b)}</div><div class="c tr m">${count(p)}</div>`;
+const top = (p) => `${lg()}<div class="c tl m">${e(p.a)}<br>${e(p.b)}</div><div class="c tr m">${count(p)}</div>`;
 const presents = (t) => `<div class="m sub"><i class="rasa"></i>${e(t)}</div>`;
 const zone = (a, b, z) => `<div class="zone" style="${z ? `--zw:${z[0]}cqw;--zh:${z[1]}cqw;--zb:${z[2]}cqw` : ''}"><span>${a}</span>${b ? `<small>${b}</small>` : ''}</div>`;
 const I = {
@@ -72,7 +72,7 @@ const T = {
     <div class="k">${e(F.last.date)}</div><div class="m where">${e(`${F.last.hours} · ${F.last.venue}`)}<br>${e(F.last.town + ' · 21+')}</div>
     <p class="quote">${e(`“${F.last.tag}”`, '')}</p></div>`,
   back: (p) => `${track(p)}${top(p)}<div class="body"><h2 class="head">${e(p.head)}</h2><div class="k">${e(p.k)}</div><p class="lede">${e(p.lede, '')}</p><div class="m d" style="margin-top:2.4cqw">${e(`${F.day} · ${F.date} · date to be confirmed`)}</div></div>`,
-  close: (p) => `${track(p)}<img class="lg neon" src="${LOGO.neon}" alt="Thrill City"><div class="c tl m">${e(p.a)}<br>${e(p.set === 'c3' ? 'of Thrill City' : p.b)}</div><div class="c tr m">${count(p)}</div>
+  close: (p) => `${track(p)}<img class="lg" src="${LOGO}" alt="Thrill City"><div class="c tl m">${e(p.a)}<br>${e(p.set === 'c3' ? 'of Thrill City' : p.b)}</div><div class="c tr m">${count(p)}</div>
     <div class="body"><h2 class="head">${e(p.head)}</h2>${cta()}${presents('presents · ' + F.link)}${p.fine ? `<div class="fine">${e(p.fine)}</div>` : ''}</div>`,
   ride: (p) => `${track(p)}${top(p)}<div class="body"><span class="chip">${e('Ran in 2025')}</span><h2 class="head">${e(p.head, '')}</h2><div class="stat">${e(p.stat)}</div><p class="lede">${e(p.lede, '')}</p></div>`,
   art: (p) => `${track(p)}${top(p)}<div class="body"><div class="m kick">${e(p.kind)}</div><h2 class="name">${e(p.who, '')}</h2><p class="lede">${e(p.lede, '')}</p>
@@ -81,24 +81,24 @@ const T = {
   stagec: (p) => `${track(p)}${top(p)}<div class="body"><h2 class="head">${e(p.head)}</h2><div class="k">${e(p.k)}</div><div class="m line" style="margin-top:3cqw">${e(p.line)}</div></div>`,
   stage: (p) => `${track(p)}${top(p)}<div class="body"><h2 class="head">${e(p.head)}</h2><div class="m dot">${e(p.world)}</div><div class="bars"><i style="width:46cqw"></i><i style="width:30cqw"></i><i style="width:38cqw"></i></div><div class="m line">${e('Lineup drops soon')}</div></div>`,
   // artist announcement: the hatched block is the photo slot
-  ana: (p, st) => `<div class="slot"><div class="lab m">Artist photo goes here<small>Full bleed · face in the top half</small></div></div><div class="sh"></div><img class="lg neon" src="${LOGO.neon}" alt="Thrill City">
+  ana: (p, st) => `<div class="slot"><div class="lab m">Artist photo goes here<small>Full bleed · face in the top half</small></div></div><div class="sh"></div><img class="lg" src="${LOGO}" alt="Thrill City">
     <div class="body"><div class="tags m"><span class="dot">${e(st.stage)}</span><span class="chip">${e(F.day)}</span></div><h2 class="aname">${e('Artist Name')}</h2>
     <div class="when"><span class="d">${e(F.date)} · </span>${e(F.city)}</div><div class="m where">${e(F.venue + ' · 21+')}</div>${presents('presents · ' + F.link)}</div>`,
   anb: (p, st) => `<div class="slot"><div class="lab m">Artist photo goes here<small>Full bleed · keep the top clear for the name</small></div></div><div class="sh"></div><h2 class="word">${e('Artist Name')}</h2>${lg('cream')}
     <div class="c bl m"><div class="d">${e(F.day)}<br>${e(F.date)}</div>${e(F.city)}</div><div class="c br m"><span class="dot">${e(st.stage)}</span><br>${e(F.venue)}</div>`,
   anc: (p, st) => `<div class="slot"><div class="lab m">Artist photo<small>goes here</small></div></div><i class="edge"></i>
-    <div class="side"><img class="lgi" src="${LOGO.cream}" alt="Thrill City"><div class="mid"><div class="m"><span class="dot">${e(st.stage)}</span></div><h2 class="aname">${e('Artist <br>Name', '')}</h2>
+    <div class="side"><img class="lgi" src="${LOGO}" alt="Thrill City"><div class="mid"><div class="m"><span class="dot">${e(st.stage)}</span></div><h2 class="aname">${e('Artist <br>Name', '')}</h2>
     <div class="when">${e(F.day)}<span class="d"><br>${e(F.date)}</span></div><div class="m where">${e(F.city)}<br>${e(F.venue)}</div></div><div class="m sub"><i class="rasa"></i>${e('presents')}</div></div>`,
-  and: (p, st) => `<i class="ring"></i><div class="slot"><div class="lab m">Artist photo<small>goes here</small></div></div>${lg('neon')}
+  and: (p, st) => `<i class="ring"></i><div class="slot"><div class="lab m">Artist photo<small>goes here</small></div></div>${lg()}
     <div class="c tl m"><div class="d">${e(F.day)}<br>${e(F.date)}</div></div><div class="c tr m">${e(F.city)}<br>${e(F.venue)}</div>
     <div class="body"><div class="m"><span class="dot">${e(st.stage)}</span></div><h2 class="aname">${e('Artist Name')}</h2>${presents('presents · ' + F.link)}</div>`,
   // stories
-  count: (p) => `${lg(p.logo)}<div class="c tl m">${e('Thrill City')}<br>${e(F.city)}</div><div class="c tr m">${e('Presale')}<br>${e('countdown')}</div>
+  count: (p) => `${lg()}<div class="c tl m">${e('Thrill City')}<br>${e(F.city)}</div><div class="c tr m">${e('Presale')}<br>${e('countdown')}</div>
     <div class="pre k">${e('Presale opens in')}</div><div class="num">${e(String(p.num))}</div><div class="unit">${e(p.num === 1 ? 'day' : 'days')}</div>
     <div class="ticks">${[7, 6, 5, 4, 3, 2, 1].map((n) => `<i class="${n >= p.num ? 'on' : ''}"></i>`).join('')}</div>${zone('Countdown sticker goes here', 'Set it to the presale time')}`,
-  open: (p) => `${lg('neon')}<div class="c tl m">${e('Thrill City')}<br>${e(F.city)}</div><div class="c tr m">${e('Presale')}<br>${e('sign-up open')}</div>
+  open: (p) => `${lg()}<div class="c tl m">${e('Thrill City')}<br>${e(F.city)}</div><div class="c tr m">${e('Presale')}<br>${e('sign-up open')}</div>
     <div class="body"><h2 class="head">${e(p.head, '')}</h2><div class="m line" style="margin-top:3.4cqw">${e('Tap the link · ' + F.cta)}</div></div>${p.stk ? `<span class="stk">${ic('link')}${F.cta}</span>` : zone('Link sticker goes here')}`,
-  ask: (p) => `${lg(p.logo)}<div class="c tl m">${e('Thrill City')}<br>${e(F.city)}</div><div class="c tr m">${e('Presale')}<br>${e('sign-up open')}</div>
+  ask: (p) => `${lg()}<div class="c tl m">${e('Thrill City')}<br>${e(F.city)}</div><div class="c tr m">${e('Presale')}<br>${e('sign-up open')}</div>
     <h2 class="q">${e(p.q, '')}</h2>${zone(p.zone[0], p.zone[1], p.z)}<div class="line m">${e(p.line)}</div>`,
   // boards
   mfeed: () => `<div class="c tl m">${e('In the feed')}<br>${e('4:5 post')}</div><div class="c tr m">${e('Flyer p-loop')}<br>${e('the pick')}</div>

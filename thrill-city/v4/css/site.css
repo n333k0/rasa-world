@@ -73,10 +73,11 @@ a.link:hover, button.link:hover { color: var(--acc); }
 .has-cursor .cursor { display: block; }
 
 /* ---------- slim bar ---------- */
-.bar { position: fixed; z-index: 60; top: 16px; left: 50%; width: min(700px, calc(100% - 2 * var(--gut))); transform: translate(-50%, -170%); display: flex; align-items: center; gap: 16px; padding: 6px 6px 6px 16px; border-radius: 999px; background: rgba(17, 14, 28, .8); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); transition: transform .7s var(--ease); }
+.bar { position: fixed; z-index: 60; top: 16px; left: 50%; width: min(700px, calc(100% - 2 * var(--gut))); transform: translate(-50%, -280%); display: flex; align-items: center; gap: 16px; padding: 6px 6px 6px 132px; border-radius: 999px; background: rgba(17, 14, 28, .8); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); transition: transform .7s var(--ease); }
 .bar.on { transform: translate(-50%, 0); }
-.bar-brand { flex: none; display: block; border-radius: 8px; }
-.bar-brand img { height: 34px; width: auto; }
+/* the mark: the one logo, big enough to read "CITY", on its own ink plate that grows out of the bar's end */
+.bar-brand { position: absolute; left: 0; top: 0; width: 118px; height: 94px; display: grid; place-items: center; border-radius: 27px; background: var(--ink-2); border: 1px solid rgba(255, 244, 226, .14); }
+.bar-brand img { width: 96px; height: auto; }
 .bar-date { flex: 1; min-width: 0; font: 500 11px/1.35 var(--mono); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap; }
 .bar-date i, .bar-date em { color: var(--dim); }
 .bar-cta { height: 42px; padding: 0 20px; font-size: 14px; flex: none; }
@@ -112,7 +113,7 @@ a.link:hover, button.link:hover { color: var(--acc); }
 .hero-nav a { color: var(--cream); transition: color .25s; } .hero-nav a:hover { color: var(--acc); }
 .hero-main { margin-top: auto; max-width: 760px; }
 .hero-logo { margin-bottom: clamp(6px, 1.6vh, 18px); }
-.hero-logo img { width: min(27vw, 42vh, 400px); min-width: 210px; height: auto; margin-left: -1.5%; }
+.hero-logo img { width: min(27vw, 42vh, 400px); min-width: 210px; height: auto; margin-left: -1.5%; filter: drop-shadow(0 4px 18px rgba(7, 6, 13, .6)); }   /* a soft dark shadow only: the logo keeps its own colours over the neon ring */
 .hero-h { font: 400 clamp(44px, 6.3vw, 98px)/.94 var(--serif); letter-spacing: -.02em; }
 .hero-h .ln:nth-child(1) { --i: 1; } .hero-h .ln:nth-child(2) { --i: 2; }
 .hero-meta { margin-top: clamp(14px, 2.2vh, 22px); --i: 3; font-size: 12px; }
@@ -375,11 +376,12 @@ button.link.mono { font: 500 11px/1.45 var(--mono); }
   .cmd-long { font-size: clamp(44px, 13vw, 58px); }
   .sec-head { margin-bottom: 26px; row-gap: 14px; }
 
-  .bar { top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 20px); transform: translate(-50%, 220%); padding: 6px 6px 6px 12px; gap: 10px; }
-  .bar-brand img { height: 30px; }
+  .bar { top: auto; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); width: calc(100% - 20px); transform: translate(-50%, 260%); padding: 6px 6px 6px 114px; gap: 10px; }
+  .bar-brand { top: auto; bottom: 0; width: 104px; height: 86px; border-radius: 28px; }
+  .bar-brand img { width: 90px; }
   .bar-date { font-size: 10px; white-space: normal; }
   .bar-date span, .bar-date i { display: block; } .bar-date em { display: none; }
-  .bar-cta { height: 44px; padding: 0 16px; }
+  .bar-cta { height: 44px; padding: 0 16px; } .bar-cta .ar { display: none; }
 
   .hero { padding-top: 14px; }
   .hero-live { width: calc(100% / var(--k, 1)); }
@@ -464,6 +466,7 @@ button.link.mono { font: 500 11px/1.45 var(--mono); }
   .foot-brand { grid-template-columns: auto auto; justify-content: space-between; align-items: center; }
   .modal-bar .mono { font-size: 9.5px; }
 }
+@media (max-width: 374px) { .bar-date { display: none; } .bar-cta { margin-left: auto; } }
 @media (hover: none) { .rides { cursor: auto; } }
 
 @media (prefers-reduced-motion: reduce) {

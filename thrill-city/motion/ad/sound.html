@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Presale ad: sound (internal preview)</title>
+<style>body{margin:0;background:#07060d;color:#fff4e2;font:12px ui-monospace,monospace}p{margin:8px}</style>
+</head>
+<body>
+<p>Internal preview. Presale ad: sound only. Save it with shoot.py --wav (build.sh does).</p>
+<script type="module">
+// One score for the presale ad, 124 bpm, written against the cut list in build.sh (27 beats, 392 frames at 30 fps).
+//   beat 0   The drop: the train hangs, wind only          beat 1   release: the kick starts, air rushes past, a ping per ring
+//   beat 7   Ticket drop: paper taps as the tickets land   beat 11  Power on: the kick stops, sparks ride the track, tension rises
+//   beat 15  the sign strikes: thunk, boom, chord, kick    beat 19  the Loop flyer: taps as the words land, last kick on beat 25
+import { score } from '../shared/sound.js';
+const B = 60 / 124, b = (n) => n * B, duration = 392 / 30;
+const rng = (seed) => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+window.studio = {
+  width: 16, height: 16, fps: 30, duration, ready: Promise.resolve(), seek() {},
+  hits: [b(1), b(7), b(11), b(15), b(19)],
+  wav: () => score(duration, (k) => {
+    const R = rng(77);
+    k.air(0, duration, 0.8);
+    // 1. the drop
+    k.riser(0, b(1), 0.35); k.whoosh(b(1) - 0.05, b(6), 0.6, -1); k.whoosh(b(1), 0.5, 0.5, 1, -0.3);
+    [[1.384, 'D5'], [1.934, 'F5'], [2.484, 'A5']].forEach(([t, n], i) => { k.ping(t, n, 0.4, -0.4 + i * 0.4); k.whoosh(t - 0.12, 0.3, 0.3, 1, i - 1); });
+    k.spark(b(7) - 0.28, 0.5, 0.22);                                             // the brake bites into the cut
+    // 2. tickets land
+    for (let t = b(7) + 0.06; t < b(11) - 0.05; t += 0.07 + R() * 0.12) k.tap(t, 0.35 + R() * 0.4, R() * 1.6 - 0.8);
+    // 3. power on: no kick for four beats
+    for (let t = b(11) + 0.1; t < b(15) - 0.45; t += 0.16 + R() * 0.14) k.spark(t, 0.3 + R() * 0.3, 0.1, R() * 1.2 - 0.6);
+    k.riser(b(11), b(15), 0.5); k.spark(b(15) - 0.38, 0.7, 0.07); k.spark(b(15) - 0.2, 0.8, 0.08);
+    k.thunk(b(15), 1); k.boom(b(15), 0.7); k.hum(b(15), b(19), 0.45, 0.04);
+    k.chord(b(15), ['D3', 'A3', 'F4', 'C5'], b(19) - b(15) + 0.3, 0.55);
+    ['D5', 'F5', 'A5', 'D6'].forEach((n, i) => k.ping(b(15) + 1.0 + i * 0.167, n, 0.32, -0.3 + i * 0.2));    // CITY, letter by letter
+    // 4. the flyer
+    k.whoosh(b(19) - 0.2, 0.4, 0.4, 1);
+    k.chord(b(19), ['D3', 'A3', 'F4', 'A4'], duration - b(19) - 0.2, 0.6);
+    [0.52, 0.87, 1.17, 1.42].forEach((d, i) => k.tap(b(19) + d, 0.5 + i * 0.06, i % 2 ? 0.3 : -0.3));
+    k.ping(b(19) + 1.17, 'D6', 0.35);                                           // the button
+    // the groove: kick on every beat except the hang and the power-on breakdown, hats off the beat, a bass under it
+    for (let n = 1; n <= 25; n++) { if (n >= 11 && n < 15) continue; const t = b(n);
+      k.kick(t, n >= 15 ? 0.7 : 0.62); k.hat(t + B / 2, 0.22, n % 2 ? 0.25 : -0.25);
+      k.bass(n % 2 ? t + B / 2 : t, n >= 19 && n % 4 === 2 ? 'F1' : 'D1', B * (n % 2 ? 0.4 : 0.85), 0.45); }
+    k.boom(b(26), 0.5);
+  }, { seed: 77 }),
+};
+window.__noready = true;
+</script>
+</body>
+</html>
