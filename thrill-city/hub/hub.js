@@ -218,7 +218,7 @@ tryList('previews.json').then((p) => {
 tryList('../motion/films.json').then((films) => {
   const g = document.getElementById('film-grid'); if (!g) return;
   if (!films || !films.length) { g.previousElementSibling.remove(); g.nextElementSibling.remove(); g.remove(); return; }
-  g.innerHTML = films.filter((f) => f.files.length).map((f) => { const x = f.files.find((y) => y.fmt === 'story') || f.files[0];
+  g.innerHTML = films.filter((f) => f.files.length).slice(0, 12).map((f) => { const x = f.files.find((y) => y.fmt === 'story') || f.files[0];
     return `<figure><video src="../motion/${x.file}" poster="../motion/${x.poster}" style="aspect-ratio:${x.w} / ${x.h}" controls loop playsinline preload="none"></video><figcaption><b>${f.name}</b><span>${f.kind} · ${x.dur} s · ${f.files.map((y) => y.ratio).join(', ')}</span></figcaption></figure>`; }).join('');
 });
 

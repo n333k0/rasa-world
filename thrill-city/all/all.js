@@ -1,5 +1,5 @@
 // Everything page: builds the groups from items.js, plays a card's film while the pointer is on it, and writes the copyable list.
-import { GROUPS, LIVE } from './items.js?r=1';
+import { GROUPS, LIVE } from './items.js?r=2';
 const abs = (h) => /^https?:/.test(h) ? h : LIVE + h, rel = (h) => /^https?:/.test(h) ? h : '../' + h;
 const total = GROUPS.reduce((n, g) => n + g.items.length, 0), fresh = GROUPS.reduce((n, g) => n + g.items.filter((i) => i.n).length, 0);
 document.getElementById('count').textContent = `${total} pieces · ${fresh} new in this round`;

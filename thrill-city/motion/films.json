@@ -1,5 +1,77 @@
 [
  {
+  "id": "rush",
+  "name": "Rush",
+  "kind": "Picture film",
+  "line": "Fifteen seconds cut on a 124 bpm house beat: eighteen campaign pictures, whip cuts, zoom punches on the kick, four commands, a break where the kick drops out, then the logo and the presale button. This cut has no strobe passage.",
+  "how": "the campaign pictures, a WebGL shader for blur, colour split and flashes, type on its own canvas",
+  "sound": "Own sound: house groove at 124 bpm written in code, with a break and two drops.",
+  "live": "rush/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/rush-story.mp4",
+    "poster": "out/rush-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 15.5,
+    "mb": 7.2,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "eclipse",
+  "name": "Eclipse",
+  "kind": "Picture film",
+  "line": "The eclipse picture in two layers with real parallax: the ring breathes, a train crosses the near track, the camera falls into the eclipse and the logo strikes on inside the ring.",
+  "how": "one campaign picture cut into layers in code, WebGL light and embers",
+  "sound": "Own sound: sub pulses, then the 124 bpm groove and a drop.",
+  "live": "eclipse/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/eclipse-story.mp4",
+    "poster": "out/eclipse-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 9.7,
+    "mb": 4.0,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "prism",
+  "name": "Prism",
+  "kind": "Picture film",
+  "line": "The prism rider: rays sweep from behind her, the picture splits into its colours on every stab, the push speeds up into a white flash and cuts to the logo.",
+  "how": "one campaign picture, WebGL rays and colour split",
+  "sound": "Own sound: stabs, the 124 bpm groove and a drop.",
+  "live": "prism/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/prism-story.mp4",
+    "poster": "out/prism-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 8.7,
+    "mb": 5.4,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
   "id": "bubble",
   "name": "Bubble",
   "kind": "3D scene",
@@ -66,6 +138,54 @@
     "h": 1350,
     "dur": 9.7,
     "mb": 5.9,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "wheel",
+  "name": "Record wheel",
+  "kind": "3D scene",
+  "line": "It opens close on the grooves of a teal record. The camera pulls back: the record is the disc of a ferris wheel, the tone arm is a crane, and an aurora hangs over it.",
+  "how": "three.js: our own geometry, a groove shader, aurora ribbons, bloom. Also a live scene in the 3D lab",
+  "sound": "Own sound: 124 bpm groove and a drop.",
+  "live": "../lab/wheel/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/wheel-story.mp4",
+    "poster": "out/wheel-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 9.7,
+    "mb": 5.6,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "snake",
+  "name": "Infinity snake",
+  "kind": "3D scene",
+  "line": "A cherry train rides a figure-eight track covered in emerald scales. The camera follows through both crossings, pulls out, and the eight turns on its side above the logo.",
+  "how": "three.js: our own geometry, an iridescent scale shader, bloom. Also a live scene in the 3D lab",
+  "sound": "Own sound: 124 bpm groove and a drop.",
+  "live": "../lab/snake/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/snake-story.mp4",
+    "poster": "out/snake-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 9.7,
+    "mb": 9.6,
     "audio": true
    }
   ],
