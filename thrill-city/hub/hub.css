@@ -56,6 +56,8 @@ figcaption b { color: var(--cream); font-weight: 500; }
 .pickwrap .why li { list-style: none; padding: 12px 0; border-top: 1px solid rgba(255,244,226,.16); font-size: 15.5px; opacity: .9; }
 .pickwrap .why li b { font-weight: 600; }
 .pickwrap .trio { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(10px, 1.2vw, 18px); align-items: end; }
+.pickwrap + .pickwrap { margin-top: clamp(44px, 6vw, 96px); }
+.eqh + .eqh { margin-top: clamp(18px, 2.4vw, 36px); }
 @media (max-width: 900px) { .pickwrap { grid-template-columns: minmax(0, 1fr); } }
 
 /* checklist */

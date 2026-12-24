@@ -36,7 +36,7 @@ const T = {
     <div class="foot">${cta()}${rasaLine()}</div>`,
   marq: (o) => `<h2 class="word">${e(o.head || F.city)}</h2>${lg(o, 'cream')}
     <div class="c bl m">${dateBlock()}${e('RASA presents')}</div>
-    <div class="c br m">${e('Presale')}<br><b>${e('Sign up now')}</b></div>`,
+    <div class="c br m"><b>${e(F.cta)}</b></div>`,
   cmd: (o) => `${lg(o, 'cream')}
     <div class="c tl m">${dateBlock()}</div><div class="c tr m">${e(F.city)}<br>${e('California')}</div>
     <h2 class="head">${e(o.head)}</h2>
@@ -77,7 +77,7 @@ const T = {
 const PIECES = [
   // presale
   { id: 'p-loop', set: 'presale', t: 'loop', name: 'Loop', pick: 1, img: 'neon-loop-moon', band: 1, v: { '--lt': '27cqw', '--lw': '43cqw', '--ct': '63.5cqw', '--cs': '11cqw', '--shade': 'linear-gradient(rgba(7,6,13,.55), rgba(7,6,13,0) 18%, rgba(7,6,13,0) 74%, rgba(7,6,13,.86))' }, sv: { '--lt': '53cqw', '--ct': '89.5cqw', '--iy': '26cqw' } },
-  { id: 'p-marq', set: 'presale', t: 'marq', name: 'Marquee', img: 'eclipse-palms', v: { '--pos': '50% 60%' } },
+  { id: 'p-marq', set: 'presale', t: 'marq', name: 'Marquee', pick: 1, img: 'eclipse-palms', v: { '--pos': '50% 60%' } },
   { id: 'p-hold', set: 'presale', t: 'cmd', name: 'Command', img: 'chrome-grip', head: 'Hold tight', v: { '--pos': '50% 40%' } },
   { id: 'p-orig', set: 'presale', t: 'orig', name: 'Original', img: 'bubble', v: { '--lt': '4cqw', '--lw': '44cqw', '--kt': '85cqw', '--shade': 'linear-gradient(rgba(7,6,13,.5), rgba(7,6,13,0) 30%, rgba(7,6,13,0) 62%, rgba(7,6,13,.9) 80%)' }, band: 1, sv: { '--iy': '5cqw', '--slt': '27cqw', '--shade': 'linear-gradient(rgba(7,6,13,.55), rgba(7,6,13,0) 22%, rgba(7,6,13,0) 50%, rgba(7,6,13,.7) 62%)' } },
   { id: 'p-day', set: 'presale', t: 'loop', name: 'Daylight', img: 'star-sky', cls: 'day', logo: 'ink', v: { '--lt': '12cqw', '--lw': '52cqw', '--ct': '71cqw', '--cs': '13cqw' }, sv: { '--lt': '40cqw', '--ct': '100cqw' } },

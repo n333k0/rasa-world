@@ -73,12 +73,14 @@ body.only.guide .ab.story .sticker { display: flex; }
 /* P1 Loop: the logo sits inside the coaster loop, as on the 2025 flyer */
 .loop .city { position: absolute; z-index: 2; left: 0; right: 0; top: var(--ct, 60cqw); text-align: center; font: 400 var(--cs, 13.5cqw)/.9 var(--serif); letter-spacing: -.02em; text-shadow: 0 .3cqw 3cqw rgba(7,6,13,.7); }
 .loop .foot .rl { margin-top: 2.6cqw; display: flex; justify-content: center; align-items: center; gap: 1.6cqw; opacity: .9; }
+/* Story with the whole picture kept: the credit goes to the top, between the corners, so it never sits on the neon ring */
+.ab.story.band.loop .foot .rl { position: absolute; left: 0; right: 0; margin: 0; bottom: calc(177.78cqw - var(--sb) - var(--st) - 4.7cqw); }
 
 /* P2 Marquee: a wall-to-wall serif word on top, details in the bottom corners, mark bottom centre (High Life layout) */
 .marq .word { position: absolute; z-index: 2; left: 0; right: 0; top: var(--wt, 3.2cqw); text-align: center; font: 400 var(--ws, 21cqw)/.84 var(--serif); letter-spacing: -.03em; white-space: nowrap; text-shadow: 0 .3cqw 3cqw rgba(7,6,13,.45); }
 .marq .lg { top: auto; bottom: var(--sb); width: var(--lw, 30cqw); }
-.marq .bl, .marq .br { max-width: 30cqw; }
-.marq .br b { font-weight: 500; color: var(--ink); background: var(--cream); padding: .5cqw 1.2cqw; margin-right: -1.2cqw; text-shadow: none; }
+.marq .bl { max-width: 30cqw; }
+.marq .br b { display: inline-block; white-space: nowrap; font-weight: 600; letter-spacing: .08em; color: var(--ink); background: var(--cream); padding: .7cqw 1.4cqw; text-shadow: none; }
 .ab.story.marq .word { top: var(--swt, var(--st)); }
 
 /* P3 Command: details top corners, small mark top centre, one ride command in big serif */

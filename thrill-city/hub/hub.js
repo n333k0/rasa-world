@@ -28,7 +28,7 @@ const SECTIONS = [
         <li>A moodboard and sample layouts for approval <a href="#mood">Moodboard</a></li>
         <li>Works across three stages and one or two days <a href="#lineup">Stage colours</a></li></ul></article>
       <article><h4>Pre-lineup presale concept</h4><ul>
-        <li>One 4:5 feed concept, Thrill City and Los Angeles first <a href="#presale">The pick</a></li>
+        <li>One 4:5 feed concept, Thrill City and Los Angeles first <a href="#presale">The two picks</a></li>
         <li>The date can be removed <a href="#presale">With and without</a></li>
         <li>9:16 Story with room for the link sticker <a href="#presale">Story</a></li>
         <li>Clean background and editable sign-up page <a href="../presale/">Sign-up page</a></li>
@@ -77,22 +77,32 @@ const SECTIONS = [
     </div>
     <p class="note">The colour names are working titles taken from the night skies of the 3D park. In 2025 the stages were Aurora Loop, Wild Wild RASA and Thrill Seeker.</p>`],
 
-  ['presale', 'Presale', () => `${head('04 · Presale concept', 'presale', 'The logo goes <br>back in the loop', 'Before the lineup, the post has one job: get the sign-up. No venue, no artists, no stage count, no number of days. Thrill City and Los Angeles lead.')}
+  ['presale', 'Presale', () => `${head('04 · Presale concept', 'presale', 'Two picks, <br>Loop and Marquee', 'Before the lineup, the post has one job: get the sign-up. No venue, no artists, no stage count, no number of days. Thrill City and Los Angeles lead. Two directions were chosen from eight to take forward.')}
     <div class="pickwrap">
-      <div class="trio">${fig(C('p-loop-feed'), 'Loop · the pick', 'Feed 4:5')}${fig(C('p-loop-story'), 'Loop', 'Story 9:16')}</div>
-      <div class="why"><h3>Why this one</h3><ul>
+      <div class="trio">${fig(C('p-loop-feed'), 'Loop · pick', 'Feed 4:5')}${fig(C('p-loop-story'), 'Loop', 'Story 9:16')}</div>
+      <div class="why"><h3>Loop</h3><ul>
         <li><b>It is the 2025 flyer, grown up.</b> Last year the logo sat inside a painted coaster arch. Here it sits inside a real neon loop.</li>
         <li><b>It says Los Angeles without a venue.</b> Palms, a low moon, hills.</li>
         <li><b>The date lifts out cleanly.</b> It lives in one corner, so the layout holds without it.</li>
         <li><b>It is the site's default night.</b> Teal and pink match the 3D park people land on after the tap.</li></ul>
         <div class="row" style="justify-content:flex-start"><a class="btn sm" href="../campaign/?set=presale">Edit in the studio</a><a class="btn sm ghost" href="../presale/">Open the sign-up page</a></div></div>
     </div>
+    <div class="pickwrap">
+      <div class="trio">${fig(C('p-marq-feed'), 'Marquee · pick', 'Feed 4:5')}${fig(C('p-marq-story'), 'Marquee', 'Story 9:16')}</div>
+      <div class="why"><h3>Marquee</h3><ul>
+        <li><b>Los Angeles is the headline.</b> The city reads first, at any size, with the logo signing off underneath.</li>
+        <li><b>The picture is the ride.</b> A coaster crossing an eclipse, palms on both sides: the Gold Rush night, warm where Loop is teal.</li>
+        <li><b>The date sits in one corner.</b> Switch it off and the credit line stays in its place.</li>
+        <li><b>One call to action.</b> The boxed line carries the working CTA, and the Story keeps the bottom free for the link sticker.</li></ul>
+        <div class="row" style="justify-content:flex-start"><a class="btn sm" href="../campaign/?only=p-marq">Edit in the studio</a></div></div>
+    </div>
     <h3>Date off, and the clean backgrounds</h3>
-    <div class="eqh">${fig(C('p-loop-feed-nodate'), 'No date', 'Feed')}${fig(C('p-loop-story-nodate'), 'No date', 'Story')}${fig(C('p-loop-feed-clean'), 'Clean background', 'Feed')}${fig(C('p-loop-story-clean'), 'Clean background', 'Story')}</div>
-    <h3>The other seven <small>same copy, different pictures and layouts</small></h3>
-    <div class="g g4">${[['p-marq', 'Marquee'], ['p-hold', 'Command'], ['p-orig', 'Original'], ['p-day', 'Daylight'], ['p-more', 'Command, red'], ['p-poppy', 'Marquee, poppy'], ['p-frame', 'Frame'], ['p-hold-feed-nodate', 'Command, no date']].map(([n, t]) => fig(C(n.includes('feed') ? n : n + '-feed'), t, 'Feed')).join('')}</div>
+    <div class="eqh">${fig(C('p-loop-feed-nodate'), 'Loop, no date', 'Feed')}${fig(C('p-loop-story-nodate'), 'Loop, no date', 'Story')}${fig(C('p-loop-feed-clean'), 'Loop, clean background', 'Feed')}${fig(C('p-loop-story-clean'), 'Loop, clean background', 'Story')}</div>
+    <div class="eqh">${fig(C('p-marq-feed-nodate'), 'Marquee, no date', 'Feed')}${fig(C('p-marq-story-nodate'), 'Marquee, no date', 'Story')}${fig(C('p-marq-feed-clean'), 'Marquee, clean background', 'Feed')}${fig(C('p-marq-story-clean'), 'Marquee, clean background', 'Story')}</div>
+    <h3>The other six <small>same copy, different pictures and layouts</small></h3>
+    <div class="g g4">${[['p-hold', 'Command'], ['p-orig', 'Original'], ['p-day', 'Daylight'], ['p-more', 'Command, red'], ['p-poppy', 'Marquee, poppy'], ['p-frame', 'Frame'], ['p-hold-feed-nodate', 'Command, no date'], ['p-hold-feed-clean', 'Command, clean background']].map(([n, t]) => fig(C(n.includes('feed') ? n : n + '-feed'), t, 'Feed')).join('')}</div>
     <h3>As Stories <small>the bottom is left free for the link sticker</small></h3>
-    <div class="g g4">${[['p-marq', 'Marquee'], ['p-hold', 'Command'], ['p-orig', 'Original'], ['p-day', 'Daylight'], ['p-more', 'Command, red'], ['p-poppy', 'Marquee, poppy'], ['p-frame', 'Frame'], ['p-hold-story-nodate', 'Command, no date']].map(([n, t]) => fig(C(n.includes('story') ? n : n + '-story'), t, 'Story')).join('')}</div>`],
+    <div class="g g4">${[['p-hold', 'Command'], ['p-orig', 'Original'], ['p-day', 'Daylight'], ['p-more', 'Command, red'], ['p-poppy', 'Marquee, poppy'], ['p-frame', 'Frame'], ['p-hold-story-nodate', 'Command, no date'], ['p-hold-story-clean', 'Command, clean background']].map(([n, t]) => fig(C(n.includes('story') ? n : n + '-story'), t, 'Story')).join('')}</div>`],
 
   ['lineup', 'Lineup', () => `${head('05 · Lineup flyer', 'lineup', 'One layout, <br>one day or two', 'Every name sits inside the loop, A to Z, as in 2025. Switch to two days and the same block splits in two. All names, the venue and the dates are placeholders until RASA confirms them.')}
     <div class="eqh">${fig(C('l-az-feed-1day'), 'A to Z · the pick', 'One day · Feed')}${fig(C('l-az-story-1day'), 'A to Z', 'One day · Story')}${fig(C('l-az-feed-2day'), 'A to Z', 'Two days · Feed')}${fig(C('l-az-story-2day'), 'A to Z', 'Two days · Story')}</div>
@@ -156,7 +166,7 @@ const SECTIONS = [
 
   ['open', 'Open points', () => `${head('12 · Open points', 'open', 'What we need <br>to finish', 'Nothing here has been posted or sent. These are the decisions and files that turn the preview into the campaign.')}
     <ul class="ask">
-      <li><b>Approve a direction.</b> The presale pick (Loop) and the lineup pick (A to Z), or point at another one.</li>
+      <li><b>Approve a direction.</b> Presale is down to two, Loop and Marquee: choose one, or run both. The lineup pick is A to Z, or point at another one.</li>
       <li><b>The date.</b> May 1, 2027 is tentative. One day or two?</li>
       <li><b>The sign-up link.</b> Which platform collects presale sign-ups? The form is ready to connect and has to be tested before posting.</li>
       <li><b>The venue.</b> The park pages model the 2025 site. Say when the 2027 venue can be named.</li>
