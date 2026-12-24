@@ -1,4 +1,4 @@
-// Thrill City 2027 flyer studio. One list of pieces, three sets, two formats.
+// Thrill City 2027 flyer studio. One list of pieces, five sets (presale, lineup, series, on sale, poster type), two formats.
 // Text is editable in the page (saved on this computer). Exports: ?only=<id>&fmt=feed|story[&date=0][&days=2][&clean=1][&guide=1]
 const Q = new URLSearchParams(location.search);
 const IMG = (n) => `../brand/img/${n}.jpg`;
@@ -112,6 +112,15 @@ const PIECES = [
   { id: 's-go', set: 'series', t: 'cmd', nocta: 1, name: 'Let go', img: 'fairy-swing', head: 'Let go' },
   { id: 's-brakes', set: 'series', t: 'cmd', nocta: 1, name: 'No brakes', img: 'bumper-car', head: 'No brakes' },
   { id: 's-loud', set: 'series', t: 'cmd', nocta: 1, name: 'Turn it up', img: 'speaker-coaster', head: 'Turn it up' },
+  // poster type (owner's reference, 2026-12-25): the same centred layout in the heavy condensed capitals of brand/type2.css
+  { id: 'x-hold', set: 'poster', t: 'cmd', cls: 'pst', name: 'Hold tight', img: 'chrome-grip', head: 'Hold <br>tight', v: { '--pos': '50% 40%' } },
+  { id: 'x-dark', set: 'poster', t: 'cmd', cls: 'pst', name: 'After dark', img: 'eclipse-palms', head: 'After <br>dark', v: { '--pos': '50% 60%' } },
+  { id: 'x-go', set: 'poster', t: 'cmd', cls: 'pst', name: 'Let go', img: 'fairy-swing', head: 'Let go', v: { '--hs': '30cqw' } },
+  { id: 'x-night', set: 'poster', t: 'cmd', cls: 'pst', name: 'All night', img: 'scream', head: 'All <br>night' },
+  { id: 'x-live', set: 'poster', t: 'sale', cls: 'cmd pst', name: 'Presale is live', img: 'bubble', head: 'Presale <br>is live', tr: ['Presale', 'Open now'], cta: 'Get presale tickets', sub: 'Sign-up list first · ' + F.link, v: { '--pos': '50% 30%' } },
+  { id: 'x-24', set: 'poster', t: 'sale', cls: 'cmd pst', name: '24 hours left', img: 'prism-rider', head: '24 hours <br>left', v: { '--hs': '24cqw' }, tr: ['Presale', 'Ends tomorrow'], cta: 'Get presale tickets', sub: 'Presale price ends at midnight' },
+  { id: 'x-sale', set: 'poster', t: 'sale', cls: 'cmd pst', name: 'On sale now', img: 'neon-loop-moon', head: 'On sale <br>now', tr: ['Tickets', 'General sale'], cta: 'Get tickets' },
+  { id: 'x-out', set: 'poster', t: 'sale', cls: 'cmd pst', name: 'Sold out', img: 'w-eclipse-red', src: 'w', head: 'Sold <br>out', tr: ['Tickets', 'All gone'], cta: 'Join the waitlist', sub: 'Returned tickets go to the waitlist first' },
 ];
 
 const S = { set: Q.get('set') || 'presale', fmt: Q.get('fmt') || 'feed', date: Q.get('date') || '1', days: +(Q.get('days') || 1), guide: Q.get('guide') || '0' };

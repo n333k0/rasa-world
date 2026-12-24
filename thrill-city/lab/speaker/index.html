@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Thrill City 3D lab: Speaker</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/type2.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ink); color: var(--cream); overflow: hidden; }
+  /* LIVE: the stage is the window. FILM (?film=1): a fixed-size stage scaled to fit, as the motion studio expects. */
+  #stage { position: fixed; inset: 0; overflow: hidden; background: var(--ink); touch-action: none; cursor: grab; }
+  #stage.drag { cursor: grabbing; }
+  #stage canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  html.film body { background: #000; }
+  html.film #stage { position: absolute; inset: auto; left: 0; top: 0; transform-origin: 0 0; cursor: default; }
+  html.nogl #stage { background: var(--ink) url(../../brand/img/speaker-coaster.jpg) center / cover no-repeat; }
+
+  /* film words: HTML over the canvas, placed by seek(t) */
+  #words { position: absolute; inset: 0; pointer-events: none; display: none; }
+  html.film #words { display: block; }
+  #words > * { position: absolute; left: 50%; top: 0; white-space: nowrap; visibility: hidden; }
+  .w-place { overflow: hidden; padding: .12em .1em; font: 900 calc(var(--u) * 4.2)/1 var(--wide); font-stretch: 125%; letter-spacing: .05em; text-transform: uppercase; color: var(--cream); }
+  .w-place span { display: block; }
+  .w-cta { display: inline-flex; align-items: center; background: var(--cream); color: var(--ink); border-radius: 99em;
+    font: 700 calc(var(--u) * 3)/1 var(--text); font-stretch: 100%; letter-spacing: .06em; text-transform: uppercase;
+    padding: calc(var(--u) * 2.7) calc(var(--u) * 5); }
+
+  /* live overlay */
+  #ui { position: fixed; inset: 0; z-index: 2; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+    padding: max(16px, env(safe-area-inset-top)) clamp(16px, 3.4vw, 64px) max(clamp(22px, 4vh, 44px), env(safe-area-inset-bottom)); }
+  #ui::before { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 52%; background: linear-gradient(rgba(7,6,13,0), rgba(7,6,13,.5) 55%, rgba(7,6,13,.84)); }
+  html.film #ui { display: none; }
+  .tag { position: relative; align-self: flex-start; margin: 0; font: 600 10px/1 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--cream);
+    background: rgba(7,6,13,.5); padding: 8px 11px; border-radius: 99px; }
+  .cap { position: relative; display: grid; justify-items: center; text-align: center; gap: clamp(10px, 1.6vh, 16px); }
+  .cap h1 { margin: 0; font-size: clamp(56px, min(11vw, 17vh), 150px); padding-top: .04em; }
+  .cap p { margin: 0; max-width: 40ch; font: 400 clamp(14px, 1.1vw, 17px)/1.35 var(--text); opacity: .86; text-wrap: balance; }
+  .pill { pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 24px; border-radius: 99px; margin-top: 4px;
+    background: var(--cream); color: var(--ink); border: 1px solid var(--cream); text-decoration: none;
+    font: 700 12px/1 var(--text); letter-spacing: .1em; text-transform: uppercase; transition: background .2s, border-color .2s; }
+  .pill:hover, .pill:focus-visible { background: var(--pink); border-color: var(--pink); }
+  :focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+  .back { pointer-events: auto; position: absolute; z-index: 1; top: max(16px, env(safe-area-inset-top)); right: clamp(16px, 3.4vw, 64px); display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+    border-radius: 99px; border: 1px solid rgba(255,244,226,.34); background: rgba(7,6,13,.5); color: var(--cream); text-decoration: none; font: 700 11px/1 var(--text); letter-spacing: .1em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s; }
+  .back:hover, .back:focus-visible { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="stage"><canvas id="c" aria-label="A tower of speakers with a coaster track spiralling around it, red light and smoke"></canvas>
+  <div id="words">
+    <div class="w-place" id="w-place"><span>Los Angeles</span></div>
+    <div class="w-cta" id="w-cta">Sign up for presale</div>
+  </div>
+</div>
+<div id="ui">
+  <p class="tag">Internal preview</p>
+  <a class="back" href="../">All scenes</a>
+  <div class="cap">
+    <h1 class="t-poster">Speaker</h1>
+    <p>A tower of speakers that pumps on the kick, with a track winding up it. Drag to look around.</p>
+    <a class="pill" href="../../presale/">Sign up for presale</a>
+  </div>
+</div>
+<script type="module" src="./scene.js"></script>
+</body></html>

@@ -1,0 +1,146 @@
+[
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-hold&fmt=feed&date=0",
+"w": 1080,
+"h": 1350,
+"out": "campaign/out/x-hold-feed.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-hold&fmt=story&date=0",
+"w": 1080,
+"h": 1920,
+"out": "campaign/out/x-hold-story.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-dark&fmt=feed&date=0",
+"w": 1080,
+"h": 1350,
+"out": "campaign/out/x-dark-feed.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-dark&fmt=story&date=0",
+"w": 1080,
+"h": 1920,
+"out": "campaign/out/x-dark-story.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-go&fmt=feed&date=0",
+"w": 1080,
+"h": 1350,
+"out": "campaign/out/x-go-feed.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-go&fmt=story&date=0",
+"w": 1080,
+"h": 1920,
+"out": "campaign/out/x-go-story.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-night&fmt=feed&date=0",
+"w": 1080,
+"h": 1350,
+"out": "campaign/out/x-night-feed.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-night&fmt=story&date=0",
+"w": 1080,
+"h": 1920,
+"out": "campaign/out/x-night-story.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-live&fmt=feed&date=0",
+"w": 1080,
+"h": 1350,
+"out": "campaign/out/x-live-feed.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-live&fmt=story&date=0",
+"w": 1080,
+"h": 1920,
+"out": "campaign/out/x-live-story.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-24&fmt=feed&date=0",
+"w": 1080,
+"h": 1350,
+"out": "campaign/out/x-24-feed.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-24&fmt=story&date=0",
+"w": 1080,
+"h": 1920,
+"out": "campaign/out/x-24-story.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-sale&fmt=feed&date=0",
+"w": 1080,
+"h": 1350,
+"out": "campaign/out/x-sale-feed.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-sale&fmt=story&date=0",
+"w": 1080,
+"h": 1920,
+"out": "campaign/out/x-sale-story.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-out&fmt=feed&date=0",
+"w": 1080,
+"h": 1350,
+"out": "campaign/out/x-out-feed.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+},
+{
+"url": "http://localhost:8765/thrill-city/campaign/?only=x-out&fmt=story&date=0",
+"w": 1080,
+"h": 1920,
+"out": "campaign/out/x-out-story.jpg",
+"q": 92,
+"wait": 1200,
+"eval": "(()=>{const a=document.querySelector('.ab');const r=(s)=>{const e=a.querySelector(s);return e?e.getBoundingClientRect():null};const h=r('.head'),l=r('.lg'),c=r('.cta')||r('.line');const u=a.getBoundingClientRect().width/100;return JSON.stringify({top:((h.top-l.bottom)/u).toFixed(1),bot:((c.top-h.bottom)/u).toFixed(1),hw:(h.width/u).toFixed(0),sw:document.documentElement.scrollWidth})})()"
+}
+]

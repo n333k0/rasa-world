@@ -275,3 +275,5 @@ body.only.guide .zone { display: flex; }
 
 /* phones: label on its own line so every caption reads the same */
 @media (max-width: 999px) { .card figcaption > :first-child { flex: 1 0 100%; } .card figcaption { justify-content: flex-start; } }
+/* headline never hugs the button (owner, 2026-12-25): the same air above the button as the button's own height */
+.body .head + .cta { margin-top: 11cqw; }

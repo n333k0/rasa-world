@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Thrill City: Rush (film)</title>
+<!-- A film page (motion-studio contract). ?fmt=story|feed|wide  ?t=3.2 one moment  ?strobe=0 no strobe passage -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../brand/brand.css">
+<link rel="stylesheet" href="../../brand/type2.css">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  #stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: var(--ink); }
+  #stage canvas#c { position: absolute; left: 0; top: 0; display: block; width: 100%; height: 100%; }
+  /* the words are drawn on a canvas by seek(t) (kit.js); the end card is HTML over the picture, placed by seek(t). No fades. */
+  #words { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  #logo { position: absolute; visibility: hidden; filter: drop-shadow(0 calc(var(--u) * .6) calc(var(--u) * 2.4) rgba(7, 6, 13, .55)); }
+  .place, .cta { position: absolute; left: 50%; top: 0; white-space: nowrap; visibility: hidden; }
+  .place { font: 400 calc(var(--u) * 8.4)/1 var(--poster); text-transform: uppercase; color: var(--cream); letter-spacing: .01em; }
+  .cta { display: inline-flex; align-items: center; gap: calc(var(--u) * 1.6); background: var(--cream); color: var(--ink);
+    font: 700 calc(var(--u) * 3)/1 var(--text); font-stretch: 100%; letter-spacing: .04em; text-transform: uppercase;
+    padding: calc(var(--u) * 2.9) calc(var(--u) * 5) calc(var(--u) * 2.9) calc(var(--u) * 5.4); border-radius: 99em; }
+  .cta i { font-style: normal; font-weight: 500; letter-spacing: 0; font-size: calc(var(--u) * 3.5); line-height: .6; }
+  #flash { position: absolute; inset: 0; background: #fff; visibility: hidden; pointer-events: none; }
+  #tag { position: fixed; left: 12px; top: 12px; z-index: 9; font: 600 11px/1 var(--text), system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase;
+    color: #fff4e2; background: rgba(7, 6, 13, .7); padding: 7px 10px; border-radius: 99em; }
+  body.shoot #tag { display: none; }
+</style>
+</head>
+<body><div id="stage"><canvas id="c"></canvas>
+  <div id="words">
+    <canvas id="logo"></canvas>
+    <div class="place" id="w-place">Los Angeles</div>
+    <div class="cta" id="w-cta">Sign up for presale<i>↗</i></div>
+  </div>
+  <div id="flash"></div>
+</div>
+<div id="tag">Internal preview</div>
+<script type="module" src="./film.js"></script>
+</body></html>

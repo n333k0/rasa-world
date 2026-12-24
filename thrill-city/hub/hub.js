@@ -20,6 +20,18 @@ const PAST = [
 ];
 
 const SECTIONS = [
+  ['new', 'New', () => `${head('New · December 24', 'new', 'A second type system, <br>and a page with everything', 'This round adds a heavier, condensed type for sites, flyers and films, one-screen launch pages for each moment of the sale, a campaign page that opens with phrases, four live 3D scenes, seven more films, and one page that lists every piece with its link.')}
+    <div class="g g4">
+      ${site('../all/', 'all', 'Everything', 'Every site, page, film, scene and flyer, with all the links to copy.', 'Start here')}
+      ${site('../v7/', 'v7', 'v7 · Poster', 'Giant condensed capitals with films inside the headline.', 'Version 7')}
+      ${site('../v8/', 'v8', 'v8 · Countdown', 'Colour blocks, wide type and a presale countdown.', 'Version 8')}
+      ${site('../launch/all.html', 'launch', 'Launch pages', 'One screen, one film, one giant word. Eight moments of the sale.', 'Promo pages')}
+      ${site('../enter/?intro=1', 'enter', 'Enter', 'Opens with phrases, asks what you came for, ends on the presale form. Five offers.', 'Campaign')}
+      ${site('../lab/', 'lab', '3D lab', 'Four campaign pictures rebuilt as live 3D scenes.', 'Interactive')}
+      ${site('../campaign/?set=poster', 'poster', 'Poster type flyers', 'Eight flyers in the new capitals, feed and Story.', 'Working file')}
+      ${site('../brand/type.html', 'type', 'Type system', 'The condensed and wide faces, with sizes and rules.', 'Brand')}
+    </div>
+    <p class="note">Flyer headlines now sit in the middle of the space between the logo and the button, on every set. The Figma frames of those layouts were imported before this change and still show the old position.</p>`],
   ['brief', 'The brief', () => `${head('01 · The brief', 'brief', 'What was asked, <br>and where it is', 'Three tasks came from the team. Each one is answered below with a pick and its alternatives, so the review can be a yes, a no, or “more like this one”. Tell us what lands and what does not.')}
     <div class="chk">
       <article><h4>Refresh the brand</h4><ul>

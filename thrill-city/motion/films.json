@@ -1,5 +1,77 @@
 [
  {
+  "id": "bubble",
+  "name": "Bubble",
+  "kind": "3D scene",
+  "line": "A lit park inside a soap bubble over a violet ocean. The camera pushes in to the rides, the bubble bursts on the drop and the logo comes on over the night sea.",
+  "how": "three.js: our own geometry, a thin-film shader for the bubble, bloom. Also a live scene in the 3D lab",
+  "sound": "Own sound: 124 bpm groove, a riser and a drop.",
+  "live": "../lab/bubble/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/bubble-story.mp4",
+    "poster": "out/bubble-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 9.7,
+    "mb": 6.9,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/bubble-feed.mp4",
+    "poster": "out/bubble-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 9.7,
+    "mb": 5.5,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
+  "id": "speaker",
+  "name": "Speaker",
+  "kind": "3D scene",
+  "line": "A tower of speakers pumping on the kick with a track spiralling up it. You ride behind the train, the lasers cross, and the logo lands on the drop.",
+  "how": "three.js: our own geometry, cones driven by the kick, volumetric-style smoke, bloom. Also a live scene in the 3D lab",
+  "sound": "Own sound: 124 bpm groove, a break and a drop.",
+  "live": "../lab/speaker/",
+  "files": [
+   {
+    "fmt": "story",
+    "ratio": "9:16",
+    "use": "Story and Reels",
+    "file": "out/speaker-story.mp4",
+    "poster": "out/speaker-story.jpg",
+    "w": 1080,
+    "h": 1920,
+    "dur": 9.7,
+    "mb": 7.7,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/speaker-feed.mp4",
+    "poster": "out/speaker-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 9.7,
+    "mb": 5.9,
+    "audio": true
+   }
+  ],
+  "stills": []
+ },
+ {
   "id": "presale-ad",
   "name": "Presale ad",
   "kind": "Edit",

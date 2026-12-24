@@ -1,0 +1,45 @@
+/* Thrill City lab pages: the stage, the film's words and the live overlay. Same file in lab/wheel and lab/snake. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: #000; overflow: hidden; }
+body { color: var(--cream); font-family: var(--text); -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; left: 0; top: 0; overflow: hidden; background: var(--ink); }
+.live #stage { width: 100%; height: 100%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.live #stage.drag { cursor: grabbing; }
+.film #stage { transform-origin: 0 0; }
+#stage canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+
+/* film: words over the canvas, placed by seek(t). They rise from below the frame, no fades. */
+#words { position: absolute; inset: 0; pointer-events: none; }
+.live #words { display: none; }
+#words > * { position: absolute; left: 0; top: 0; white-space: nowrap; will-change: transform; visibility: hidden; }
+.w-place { font: 600 calc(var(--u) * 2.8)/1 var(--text); font-stretch: 100%; letter-spacing: .22em; padding-left: .22em; text-transform: uppercase; color: var(--cream); text-shadow: 0 0 calc(var(--u) * 2) rgba(7, 6, 13, .9); }
+.w-cta { display: inline-flex; align-items: center; gap: calc(var(--u) * 1.6); background: var(--cream); color: var(--ink); border-radius: 99em;
+  font: 700 calc(var(--u) * 2.7)/1 var(--text); font-stretch: 100%; letter-spacing: .05em; text-transform: uppercase;
+  padding: calc(var(--u) * 2.75) calc(var(--u) * 4.6) calc(var(--u) * 2.75) calc(var(--u) * 5); }
+.w-cta i { font-style: normal; font-weight: 500; letter-spacing: 0; font-size: calc(var(--u) * 3.2); line-height: .6; }
+
+/* live: the preview tag, the scene's name, one line and the presale pill */
+.ui { display: none; position: absolute; inset: 0; pointer-events: none; }
+.live .ui { display: block; }
+.ui::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(to top, rgba(7, 6, 13, .86), rgba(7, 6, 13, .5) 38%, rgba(7, 6, 13, 0)); }
+.tag { position: absolute; left: clamp(16px, 2.6vw, 36px); top: clamp(16px, 2.4vw, 30px); font: 600 10px/1 var(--text); font-stretch: 100%; letter-spacing: .14em; text-transform: uppercase;
+  color: rgba(255, 244, 226, .8); background: rgba(255, 244, 226, .12); padding: 7px 10px; border-radius: 99px; }
+.cap { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px;
+  padding: 0 clamp(20px, 3.4vw, 48px) max(clamp(22px, 3.2vw, 44px), env(safe-area-inset-bottom)); }
+.cap h1 { font: 400 clamp(48px, 9vw, 136px)/1 var(--poster); text-transform: uppercase; white-space: nowrap; letter-spacing: 0; }
+.cap p { margin-top: 10px; font: 400 clamp(14px, 1.15vw, 17px)/1.35 var(--text); font-stretch: 100%; color: rgba(255, 244, 226, .82); text-wrap: balance; }
+.btn { pointer-events: auto; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 54px; padding: 0 26px 0 30px; margin-bottom: 6px; border-radius: 99px;
+  background: var(--cream); color: var(--ink); text-decoration: none; font: 700 13px/1 var(--text); font-stretch: 100%; letter-spacing: .06em; text-transform: uppercase; transition: background-color .25s; }
+.btn i { font-style: normal; font-weight: 500; font-size: 17px; letter-spacing: 0; line-height: .6; }
+.btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+@media (hover: hover) { .btn:hover { background: var(--pink); } }
+@media (max-width: 760px) {
+  .cap { flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+  .cap h1 { font-size: min(13vw, 64px); }
+  .cap p { margin-top: 8px; }
+  .btn { margin-bottom: 0; }
+}
+.back { pointer-events: auto; position: absolute; z-index: 2; right: clamp(16px, 2.6vw, 36px); top: clamp(16px, 2.4vw, 30px); display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
+  border-radius: 99px; border: 1px solid rgba(255, 244, 226, .34); background: rgba(7, 6, 13, .5); color: var(--cream); text-decoration: none; font: 700 11px/1 var(--text); font-stretch: 100%; letter-spacing: .1em; text-transform: uppercase;
+  transition: background-color .2s, color .2s, border-color .2s; }
+.back:hover, .back:focus-visible { background: var(--cream); color: var(--ink); border-color: var(--cream); }

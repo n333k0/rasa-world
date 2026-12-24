@@ -1,0 +1,18 @@
+/* Thrill City 2027: the second type system (owner's reference, 2026-12-25: figmaformotion.com).
+   Their faces are Rama Gothic (heavy, very condensed, capitals, line height 0.8) and Saans; both are paid. These are the free stand-ins:
+     --poster  Anton            heavy condensed capitals, for wall-to-wall headlines                      (SIL Open Font Licence)
+     --wide    Archivo 900, at its widest (125%), for the short expanded words ("DESIGN W/ ME")      (SIL Open Font Licence)
+     --text    Archivo 400 to 600 at normal width, for body copy, buttons and the big capital paragraphs
+   Link this file after brand.css. The logo never changes; these faces are for headlines and copy only. */
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..900&display=swap');
+:root {
+  --poster: 'Anton', 'Impact', 'Haettenschweiler', sans-serif;
+  --wide: 'Archivo', 'Arial Black', sans-serif;
+  --text: 'Archivo', 'Inter', system-ui, sans-serif;
+}
+/* Anton's capitals are 0.86 em tall with nothing below the baseline, so 0.9 is the tightest line that never clips a line above. */
+.t-poster { font-family: var(--poster); font-weight: 400; text-transform: uppercase; line-height: .9; letter-spacing: 0; text-wrap: balance; }
+.t-wide { font-family: var(--wide); font-weight: 900; font-stretch: 125%; text-transform: uppercase; line-height: .88; letter-spacing: -.035em; text-wrap: balance; }
+.t-state { font-family: var(--text); font-weight: 500; font-stretch: 100%; text-transform: uppercase; line-height: .95; letter-spacing: -.02em; text-wrap: balance; }
+.t-text { font-family: var(--text); font-weight: 400; font-stretch: 100%; line-height: 1.35; }
+.t-btn { font-family: var(--text); font-weight: 700; font-stretch: 100%; text-transform: uppercase; letter-spacing: .04em; line-height: 1; }

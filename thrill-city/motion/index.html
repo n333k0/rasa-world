@@ -56,7 +56,7 @@
     const seg = f.files.length > 1 ? `<div class="seg mono"><span>Showing</span>${f.files.map((x, i) => `<button type="button" class="${i ? '' : 'on'}" data-i="${i}">${x.ratio}</button>`).join('')}</div>` : '';
     // the film pages load their libraries from motion/node_modules, which is not published: the live page is offered on this machine only
     const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    const links = [f.live && local ? `<a class="live" href="${f.live}">Open live</a>` : '', ...f.files.map((x) => `<a href="${x.file}" download>MP4 ${x.ratio}<i>${x.mb} MB</i></a>`), ...f.stills.map((s) => `<a href="${s.file}" download>Still<i>${esc(s.file.split('-').pop().replace('.jpg', ''))}</i></a>`)].join('');
+    const links = [f.live && (local || f.live.startsWith('../lab/')) ? `<a class="live" href="${f.live}">Open live</a>` : '', ...f.files.map((x) => `<a href="${x.file}" download>MP4 ${x.ratio}<i>${x.mb} MB</i></a>`), ...f.stills.map((s) => `<a href="${s.file}" download>Still<i>${esc(s.file.split('-').pop().replace('.jpg', ''))}</i></a>`)].join('');
     return `<article class="card" id="${f.id}" data-files='${esc(JSON.stringify(f.files))}'>${media}
       <div class="info"><div class="row"><h3>${esc(f.name)}</h3><span class="len mono">${a ? a.dur + ' s' : 'Stills'}</span></div>
       <p class="kind mono">${esc(f.kind)}</p><p>${esc(f.line)}</p>${f.sound ? `<p class="sound mono">${esc(f.sound)}</p>` : ''}

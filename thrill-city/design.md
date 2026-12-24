@@ -105,3 +105,22 @@ The owner sent the logo and the rule: use only that one, in those colours. Every
   sky is light, so v1 passes `{ shade }` to `buildLogoImage` for a soft dark shadow behind the logo.
 - `loops/tools/render.mjs`: run one job per call (`node loops/tools/render.mjs heartbeat`). Several jobs in one run stall
   on the page load after the tall loop.
+
+## Round of 2026-12-24 (second type system, launch pages, lab)
+
+- **Flyer headline position.** On every flyer with a logo on top and a button below, the headline sits in the middle of the space
+  between them (owner: "texts centred vertically, now they're too close to the button"). `campaign/studio.css`: `--ha` is where the
+  space starts (from the top safe edge), `--hz` where it ends (from the bottom safe edge), `--hy` nudges one flyer. Measure the two
+  gaps on the render after any change (`tools/poster-export.json` prints them). Social closing slides: `.body .head + .cta` margin.
+- **Second type system** `brand/type2.css` (specimen: `brand/type.html`): Anton for wall-to-wall capitals (`.t-poster`), Archivo 900
+  at 125% width for wide headlines (`.t-wide`), Archivo for text. Free stand-ins for the faces on the reference the owner likes
+  (figmaformotion.com). The words "Thrill City" are never set in these faces: the logo is the only way the name is drawn.
+- **Poster type flyers**: `campaign/?set=poster` (ids `x-*`), exports in `campaign/out/x-*-feed|story.jpg`.
+- **House kit** `motion/shared/house.js`: 124 bpm (the tempo measured on the 2025 reel), `groove()`, `clap`, `stab`, `roll`, `drop`.
+  All sound is made in code; the reel's own track is not used anywhere.
+- **Film renders run one at a time**: `motion/queue.sh jobs.txt log` (page|query|name|poster time). Never render two films at once
+  on this machine. Builders check stills only.
+- **New folders**: `all/` (everything, with every link; data in `all/items.js`, thumbnails via `all/shots.mjs` + `all/shrink.py`),
+  `v7/`, `v8/`, `launch/` (`?p=` per promo, `all.html`), `enter/` (`?offer=`, `?intro=`, `all.html`), `lab/` (live 3D scenes that are
+  also films with `?film=1&fmt=`), `motion/rush|eclipse|prism/`.
+- **Figma**: the frames in "Thrill City 2027 · flyers (editable)" were imported before the headline move and before the poster set.

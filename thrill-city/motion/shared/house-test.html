@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>House kit test (internal)</title></head>
+<body style="margin:0;background:#07060d;color:#fff4e2;font:12px ui-monospace,monospace"><p style="margin:8px">Internal. House kit sound test: 32 beats with a break and a drop.</p>
+<script type="module">
+import { score } from './sound.js';
+import { beat, groove, roll, drop } from './house.js';
+const duration = beat(32) + 0.5;
+window.studio = { width: 16, height: 16, fps: 30, duration, ready: Promise.resolve(), seek() {}, hits: [beat(16)],
+  wav: () => score(duration, (k) => { k.air(0, duration, 0.6); groove(k, { from: 0, to: beat(32), breaks: [[beat(12), beat(16)]] }); k.riser(beat(12), beat(16), 0.5); roll(k, beat(14), beat(16)); drop(k, beat(16)); }, { seed: 124, wet: 0.16 }) };
+</script></body></html>

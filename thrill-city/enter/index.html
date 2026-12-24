@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thrill City 2027 · Enter (internal preview)</title>
+<meta name="description" content="Internal preview. Tell us what you came for: a landing flow for the Thrill City presale.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07060d">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="../brand/type2.css">
+<link rel="stylesheet" href="css/enter.css?r=1">
+<script>
+/* Decide before first paint whether the phrase intro plays, so the page never flashes under it.
+   ?intro=1 forces it, ?intro=0 skips it, otherwise once per visit. Reduced motion never gets it. */
+(function () {
+  var d = document.documentElement, q = new URLSearchParams(location.search), seen = false;
+  d.classList.add('js');
+  try { seen = sessionStorage.getItem('tc-enter-intro') === '1'; } catch (e) {}
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var deep = q.get('step') === 'night' || location.hash === '#night';
+  var play = !reduce && (q.get('intro') === '1' || (q.get('intro') !== '0' && !seen && !deep));
+  if (play) d.classList.add('intro-on');
+  d.dataset.step = deep ? 'night' : 'pick';
+})();
+</script>
+</head>
+<body>
+<a class="skiplink" href="#pick">Skip to the choices</a>
+
+<div class="bg" aria-hidden="true">
+  <img class="bg-img bg-pick" src="../brand/img/w-galaxy.jpg" alt="" width="1672" height="941" fetchpriority="high">
+  <img class="bg-img bg-night" src="../brand/img/w-ocean.jpg" alt="" width="1942" height="809">
+</div>
+
+<header class="top">
+  <p class="presents"><span class="rasa" role="img" aria-label="RASA"></span><span class="lbl">presents</span></p>
+  <span class="tag">Internal preview</span>
+  <div class="top-r">
+    <button class="pill" id="sound" type="button" aria-pressed="false" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>Sound <b data-sound-state>off</b></button>
+    <button class="pill pill-solid" id="skip" type="button">Skip <kbd>Esc</kbd></button>
+  </div>
+</header>
+
+<!-- The phrase intro. Built and timed in js/enter.js; without JavaScript it never shows. -->
+<div class="intro" id="intro">
+  <div class="intro-bg" aria-hidden="true">
+    <img class="ib ib-1" src="../brand/img/w-lilac-clouds.jpg" alt="" width="1672" height="941">
+    <img class="ib ib-2" src="../brand/img/w-jungle.jpg" alt="" width="1942" height="809">
+    <div class="ib-scrim"></div>
+  </div>
+  <p class="vh">When the world sleeps, the park awakens. Thrill City, Los Angeles, 21+. Hold tight.</p>
+  <div class="beats" id="beats" aria-hidden="true">
+    <div class="beat beat-logo" id="beat-logo">
+      <img src="../brand/logo/thrill-city-900.webp" alt="" width="1322" height="1076">
+      <p class="beat-lbl"><span class="w"><span>Los Angeles · 21+</span></span></p>
+    </div>
+  </div>
+  <div class="intro-line" aria-hidden="true"><i></i></div>
+</div>
+
+<main id="main">
+
+  <!-- Step 2: tell us what you came for -->
+  <section class="step step-pick" id="pick" aria-labelledby="pick-h">
+    <div class="col hero">
+      <p class="hero-logo"><img src="../brand/logo/thrill-city-480.webp" alt="Thrill City" width="1322" height="1076"></p>
+      <p class="eyebrow">Welcome in · Los Angeles · 21+</p>
+      <h1 class="t-poster h1 rv" id="pick-h" tabindex="-1">Tell us what <br>you came for</h1>
+      <p class="lede"><span class="s">Thanks for getting here early.</span> <span class="s">Say yes to what you want and we will build your night around it.</span></p>
+      <p class="note"><b>No checkout here.</b> Nothing to pay and nothing to book. You are only telling us what you would like.</p>
+    </div>
+
+    <div class="marq" aria-hidden="true"><div class="marq-in"><span>Presale sign-up open</span><i>✦</i><span>Los Angeles</span><i>✦</i><span>21+</span><i>✦</i><span>Say yes to what you want</span><i>✦</i><span>No checkout</span><i>✦</i><span>Presale sign-up open</span><i>✦</i><span>Los Angeles</span><i>✦</i><span>21+</span><i>✦</i><span>Say yes to what you want</span><i>✦</i><span>No checkout</span><i>✦</i><span>Presale sign-up open</span><i>✦</i><span>Los Angeles</span><i>✦</i><span>21+</span><i>✦</i><span>Say yes to what you want</span><i>✦</i><span>No checkout</span><i>✦</i><span>Presale sign-up open</span><i>✦</i><span>Los Angeles</span><i>✦</i><span>21+</span><i>✦</i><span>Say yes to what you want</span><i>✦</i><span>No checkout</span><i>✦</i></div></div>
+
+    <div class="col groups">
+    <section class="grp" aria-labelledby="g-rides">
+      <header class="grp-h">
+        <p class="num"><b>01</b> / 04</p>
+        <h2 class="t-poster grp-t rv" id="g-rides">The rides</h2>
+      </header>
+      <ul class="cards cards-2">
+        <li class="card" data-id="coasters" data-title="Coasters after dark">
+          <div class="card-pic"><img src="img/scream.jpg" alt="A woman laughing with her eyes shut on a ride at night, a lit coaster behind her." width="760" height="949" loading="lazy" decoding="async" style="object-position:50% 30%"><span class="stamp" aria-hidden="true">In</span></div>
+          <div class="card-body">
+            <h3 class="card-h">Coasters after dark</h3>
+            <p class="card-p">Big steel under a night sky, lit up and loud.</p>
+            <p class="card-tba">Ride list to be announced</p>
+          </div>
+          <div class="card-btns" role="group" aria-label="Coasters after dark">
+            <button class="btn btn-yes" type="button" data-pick="yes" aria-pressed="false">Yes, I want this</button>
+            <button class="btn btn-no" type="button" data-pick="no" aria-pressed="false">Not for me</button>
+          </div>
+        </li>
+        <li class="card" data-id="frontrow" data-title="Front row">
+          <div class="card-pic"><img src="img/chrome-grip.jpg" alt="A hand in a silver mesh glove gripping a chrome coaster restraint." width="760" height="949" loading="lazy" decoding="async" style="object-position:50% 42%"><span class="stamp" aria-hidden="true">In</span></div>
+          <div class="card-body">
+            <h3 class="card-h">Front row</h3>
+            <p class="card-p">First car. Nothing ahead of you but the drop.</p>
+            <p class="card-tba">Seating details to be announced</p>
+          </div>
+          <div class="card-btns" role="group" aria-label="Front row">
+            <button class="btn btn-yes" type="button" data-pick="yes" aria-pressed="false">Yes, I want this</button>
+            <button class="btn btn-no" type="button" data-pick="no" aria-pressed="false">Not for me</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="grp" aria-labelledby="g-music">
+      <header class="grp-h">
+        <p class="num"><b>02</b> / 04</p>
+        <h2 class="t-poster grp-t rv" id="g-music">The music</h2>
+      </header>
+      <ul class="cards cards-2">
+        <li class="card" data-id="techno" data-title="House and techno">
+          <div class="card-pic"><img src="img/speaker-coaster.jpg" alt="A tower of speakers with a coaster track winding around it, red light in the smoke." width="760" height="949" loading="lazy" decoding="async" style="object-position:50% 62%"><span class="stamp" aria-hidden="true">In</span></div>
+          <div class="card-body">
+            <h3 class="card-h">House and techno</h3>
+            <p class="card-p">Dance floors between the rides, open late.</p>
+            <p class="card-tba">Lineup to be announced</p>
+          </div>
+          <div class="card-btns" role="group" aria-label="House and techno">
+            <button class="btn btn-yes" type="button" data-pick="yes" aria-pressed="false">Yes, I want this</button>
+            <button class="btn btn-no" type="button" data-pick="no" aria-pressed="false">Not for me</button>
+          </div>
+        </li>
+        <li class="card" data-id="stages" data-title="The stages">
+          <div class="card-pic"><img src="img/w-loop-stage.jpg" alt="A crowd in front of a stage set inside a glowing red coaster loop." width="760" height="427" loading="lazy" decoding="async" style="object-position:50% 50%"><span class="stamp" aria-hidden="true">In</span></div>
+          <div class="card-body">
+            <h3 class="card-h">The stages</h3>
+            <p class="card-p">Each one built into a corner of the park.</p>
+            <p class="card-tba">Stage names to be announced</p>
+          </div>
+          <div class="card-btns" role="group" aria-label="The stages">
+            <button class="btn btn-yes" type="button" data-pick="yes" aria-pressed="false">Yes, I want this</button>
+            <button class="btn btn-no" type="button" data-pick="no" aria-pressed="false">Not for me</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="grp" aria-labelledby="g-art">
+      <header class="grp-h">
+        <p class="num"><b>03</b> / 04</p>
+        <h2 class="t-poster grp-t rv" id="g-art">The art</h2>
+      </header>
+      <ul class="cards cards-2">
+        <li class="card" data-id="install" data-title="Installations">
+          <div class="card-pic"><img src="img/moth.jpg" alt="A giant crystal moth hanging over a park lit up at night." width="760" height="949" loading="lazy" decoding="async" style="object-position:50% 36%"><span class="stamp" aria-hidden="true">In</span></div>
+          <div class="card-body">
+            <h3 class="card-h">Installations</h3>
+            <p class="card-p">Light and sound pieces you can walk into.</p>
+            <p class="card-tba">Artists to be announced</p>
+          </div>
+          <div class="card-btns" role="group" aria-label="Installations">
+            <button class="btn btn-yes" type="button" data-pick="yes" aria-pressed="false">Yes, I want this</button>
+            <button class="btn btn-no" type="button" data-pick="no" aria-pressed="false">Not for me</button>
+          </div>
+        </li>
+        <li class="card" data-id="quests" data-title="Side quests">
+          <div class="card-pic"><img src="img/fairy-swing.jpg" alt="A woman with glass wings on a swing ride, seen from behind, lights streaking past." width="760" height="949" loading="lazy" decoding="async" style="object-position:50% 38%"><span class="stamp" aria-hidden="true">In</span></div>
+          <div class="card-body">
+            <h3 class="card-h">Side quests</h3>
+            <p class="card-p">Hidden corners for people who wander off.</p>
+            <p class="card-tba">Details to be announced</p>
+          </div>
+          <div class="card-btns" role="group" aria-label="Side quests">
+            <button class="btn btn-yes" type="button" data-pick="yes" aria-pressed="false">Yes, I want this</button>
+            <button class="btn btn-no" type="button" data-pick="no" aria-pressed="false">Not for me</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <section class="grp" aria-labelledby="g-out">
+      <header class="grp-h">
+        <p class="num"><b>04</b> / 04</p>
+        <h2 class="t-poster grp-t rv" id="g-out">The night out</h2>
+      </header>
+      <ul class="cards cards-3">
+        <li class="card" data-id="vip" data-title="VIP and tables">
+          <div class="card-pic"><img src="img/red-boots.jpg" alt="Red patent boots on a swing seat high above pink clouds and a park." width="760" height="949" loading="lazy" decoding="async" style="object-position:50% 40%"><span class="stamp" aria-hidden="true">In</span></div>
+          <div class="card-body">
+            <h3 class="card-h">VIP and tables</h3>
+            <p class="card-p">A table, a shorter wait and room to sit.</p>
+            <p class="card-tba">Options to be announced</p>
+          </div>
+          <div class="card-btns" role="group" aria-label="VIP and tables">
+            <button class="btn btn-yes" type="button" data-pick="yes" aria-pressed="false">Yes, I want this</button>
+            <button class="btn btn-no" type="button" data-pick="no" aria-pressed="false">Not for me</button>
+          </div>
+        </li>
+        <li class="card" data-id="food" data-title="Food and drinks">
+          <div class="card-pic"><img src="img/cherries-red.jpg" alt="Two glass cherries on red velvet, their stems forming a coaster loop." width="760" height="949" loading="lazy" decoding="async" style="object-position:50% 72%"><span class="stamp" aria-hidden="true">In</span></div>
+          <div class="card-body">
+            <h3 class="card-h">Food and drinks</h3>
+            <p class="card-p">A full bar, cocktails, mocktails, food trucks.</p>
+            <p class="card-tba">Menu to be announced</p>
+          </div>
+          <div class="card-btns" role="group" aria-label="Food and drinks">
+            <button class="btn btn-yes" type="button" data-pick="yes" aria-pressed="false">Yes, I want this</button>
+            <button class="btn btn-no" type="button" data-pick="no" aria-pressed="false">Not for me</button>
+          </div>
+        </li>
+        <li class="card" data-id="travel" data-title="Getting there">
+          <div class="card-pic"><img src="img/poppy-la.jpg" alt="A giant orange poppy holding a tiny park above the Los Angeles skyline at dusk." width="760" height="949" loading="lazy" decoding="async" style="object-position:50% 78%"><span class="stamp" aria-hidden="true">In</span></div>
+          <div class="card-body">
+            <h3 class="card-h">Getting there</h3>
+            <p class="card-p">The easy way in from Los Angeles and back.</p>
+            <p class="card-tba">Travel details to be announced</p>
+          </div>
+          <div class="card-btns" role="group" aria-label="Getting there">
+            <button class="btn btn-yes" type="button" data-pick="yes" aria-pressed="false">Yes, I want this</button>
+            <button class="btn btn-no" type="button" data-pick="no" aria-pressed="false">Not for me</button>
+          </div>
+        </li>
+      </ul>
+    </section>
+    </div>
+  </section>
+
+  <!-- Step 3: your night -->
+  <section class="step step-night" id="night" aria-labelledby="night-h">
+    <div class="col">
+      <p class="back"><a class="link" id="back" href="./">← Change my picks</a></p>
+      <p class="hero-logo hero-logo-s"><img src="../brand/logo/thrill-city-480.webp" alt="Thrill City" width="1322" height="1076"></p>
+      <h2 class="t-poster h1 h1-night rv" id="night-h" tabindex="-1">Your night</h2>
+      <p class="lede"><span class="s" id="night-lede">Here is everything on offer.</span> <span class="s">Sign up and you hear first when presale opens.</span></p>
+
+      <div class="night-grid">
+        <article class="ticket rise" aria-labelledby="tk-h">
+          <div class="tk-main">
+            <p class="tk-top"><span class="rasa" role="img" aria-label="RASA"></span><span>presents</span><span class="tk-date" id="tk-date" hidden>May 1, 2027 (tentative)</span></p>
+            <p class="tk-lbl" id="tk-h">The whole night</p>
+            <ol class="tk-list t-poster" id="tk-list">
+              <li><span class="n">01</span><span class="t">Coasters after dark</span></li>
+              <li><span class="n">02</span><span class="t">Front row</span></li>
+              <li><span class="n">03</span><span class="t">House and techno</span></li>
+              <li><span class="n">04</span><span class="t">The stages</span></li>
+              <li><span class="n">05</span><span class="t">Installations</span></li>
+              <li><span class="n">06</span><span class="t">Side quests</span></li>
+              <li><span class="n">07</span><span class="t">VIP and tables</span></li>
+              <li><span class="n">08</span><span class="t">Food and drinks</span></li>
+              <li><span class="n">09</span><span class="t">Getting there</span></li>
+            </ol>
+          </div>
+          <div class="tk-stub">
+            <p class="tk-count"><b class="t-poster" id="tk-n">09</b><span id="tk-word">yeses</span></p>
+            <div class="tk-info">
+              <p>Thrill City, Los Angeles · 21+</p>
+              <p>Presale sign-up open</p>
+              <p class="tk-fine">Your picks. Not a ticket.</p>
+            </div>
+            <span class="tk-bars" aria-hidden="true"></span>
+          </div>
+        </article>
+
+        <div class="side">
+          <section class="offer rise" id="offer" aria-labelledby="offer-h">
+            <p class="offer-top"><span class="num"><b>The offer</b></span><span class="ctag" id="offer-tag" hidden>Concept · needs marketing approval</span></p>
+            <h3 class="t-poster offer-h" id="offer-h">First access to presale</h3>
+            <p class="offer-p" id="offer-p">Sign up and the presale link reaches you before general sale opens. Dates and prices are to be announced.</p>
+          </section>
+
+          <form class="form rise" id="form" novalidate action="#night">
+            <div class="field">
+              <label for="f-name">First name</label>
+              <input id="f-name" name="first_name" type="text" autocomplete="given-name" required aria-describedby="e-name">
+              <p class="err" id="e-name" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="f-email">Email</label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email">
+              <p class="err" id="e-email" aria-live="polite"></p>
+            </div>
+            <button class="btn btn-primary btn-wide" type="submit">Sign up for presale <span aria-hidden="true">↗</span></button>
+            <p class="demo">Demo: not connected yet. Nothing you type is sent or saved.</p>
+            <noscript><p class="demo">This demo needs JavaScript to show its result.</p></noscript>
+          </form>
+
+          <div class="done" id="done" hidden tabindex="-1">
+            <p class="ctag ctag-demo">Demo: not connected yet</p>
+            <h3 class="t-poster done-h">Hold tight<span id="done-name"></span></h3>
+            <p class="done-p" id="done-offer">This is where your presale spot gets confirmed.</p>
+            <p class="done-p">In this preview nothing was sent or saved, so nobody has your details.</p>
+            <button class="link" type="button" id="reset">Start over</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="share" id="share" aria-labelledby="share-h">
+        <p class="num"><b>Next</b></p>
+        <h2 class="t-poster share-h rv" id="share-h" tabindex="-1">Send this to <br>your ride partner</h2>
+        <p class="lede">Every front row has two seats.</p>
+        <p class="share-act">
+          <button class="btn btn-primary" type="button" id="copy">Copy the link</button>
+        </p>
+        <p class="share-out" id="copy-out" aria-live="polite"></p>
+        <div class="flyers">
+          <figure><img id="fly-loop" src="../campaign/out/p-loop-story-nodate.jpg" alt="Presale flyer, Loop: the logo inside a neon coaster loop with a full moon, and the line Sign up for presale." width="1080" height="1920" loading="lazy" decoding="async"><figcaption>Loop</figcaption></figure>
+          <figure><img id="fly-marq" src="../campaign/out/p-marq-story-nodate.jpg" alt="Presale flyer, Marquee: Los Angeles over a coaster crossing a red eclipse, with the logo and Sign up for presale." width="1080" height="1920" loading="lazy" decoding="async"><figcaption>Marquee</figcaption></figure>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+
+<!-- Sticky bar: counts the yeses, opens step 3 -->
+<div class="bar" id="bar" role="region" aria-label="Your picks">
+  <div class="bar-in">
+    <p class="bar-msg" id="bar-msg" aria-live="polite"><b class="t-poster" id="bar-n">0</b> <span id="bar-txt">Say yes to one to continue</span></p>
+    <button class="link bar-all" type="button" id="show-all">Not sure yet? Show me everything</button>
+    <button class="btn btn-primary bar-go" type="button" id="continue" aria-disabled="true">Continue <span aria-hidden="true">→</span></button>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="col foot-in">
+    <p class="foot-brand"><span class="rasa" role="img" aria-label="RASA"></span><span class="tag">Internal preview</span></p>
+    <p class="foot-note">Nothing here is announced. The date, venue, lineup, prices and any offer on this page are to be confirmed.</p>
+    <p class="foot-links"><a class="link" href="../hub/">Back to the hub</a><a class="link" href="all.html">All five offers</a><button class="link" type="button" id="replay" hidden>Replay the intro</button></p>
+    <noscript><p class="foot-note">The choices and the sign-up demo need JavaScript.</p></noscript>
+  </div>
+</footer>
+
+<script src="js/enter.js?r=1" defer></script>
+</body>
+</html>

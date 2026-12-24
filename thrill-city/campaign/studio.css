@@ -194,3 +194,17 @@ body.only.guide .ab.story .sticker { display: flex; }
 .ab.story.lmq.two { --hs: 8.2cqw; }
 .ab.story.lmq .rest { bottom: calc(var(--sb) + 22cqw); }
 .ab.story.lmq .heads { top: var(--st); }
+
+/* The headline sits in the middle of the space between the logo and the button (owner, 2026-12-25), never against the button.
+   --ha: where that space starts, measured from the top safe edge. --hz: where it ends, measured from the bottom safe edge.
+   --hy: an optional nudge for one flyer. The old --hb and --hlift are no longer read. */
+.cmd .head, .cmd.nocta .head, .ab.story.cmd .head, .ab.story.cmd.nocta .head, .ab.story.sale.rg .head {
+  bottom: auto; top: calc(50% + (var(--st) + var(--ha, 22cqw) - var(--sb) - var(--hz, 13cqw)) / 2 + var(--hy, 0cqw)); transform: translateY(-50%); }
+.cmd.nocta { --hz: 3cqw; }
+.cmd.rg { --hz: 40.7cqw; } .ab.story.cmd.rg { --hz: 42.7cqw; }
+
+/* Poster type set: the same centred command layout in the second type system (brand/type2.css). Anton's capitals fill the line
+   box differently from the serif, so the size is set per flyer with --hs and the line height stays at .9 (never clips). */
+.pst .head { font: 400 var(--hs, 27cqw)/.9 var(--poster); text-transform: uppercase; letter-spacing: 0; }
+.pst .m { font-family: var(--text); font-weight: 600; letter-spacing: .13em; }
+.pst .cta { font-family: var(--text); font-weight: 800; letter-spacing: .09em; }

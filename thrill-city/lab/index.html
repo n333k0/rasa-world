@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Thrill City 2027 · 3D lab (internal preview)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="../brand/type2.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); color: var(--cream); }
+body { margin: 0; font: 400 clamp(15px, 1.05vw, 19px)/1.35 var(--text); --gx: clamp(16px, 3.4vw, 64px); overflow-x: clip; }
+a { color: inherit; text-decoration: none; }
+img, video { display: block; }
+header { display: flex; align-items: center; gap: 14px; padding: 16px var(--gx); }
+header img { height: 48px; width: auto; }
+.tag { font: 600 10px/1 var(--text); letter-spacing: .16em; text-transform: uppercase; opacity: .6; margin-right: auto; }
+.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 99px; border: 1px solid rgba(255,244,226,.34); font: 700 12px/1 var(--text); letter-spacing: .1em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s; }
+.pill:hover, .pill:focus-visible { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+.pill.solid { background: var(--pink); border-color: var(--pink); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.hero { padding: clamp(28px, 4vw, 70px) var(--gx) clamp(24px, 3vw, 50px); display: grid; justify-items: center; text-align: center; gap: clamp(12px, 1.5vw, 24px); }
+.k { margin: 0; font: 600 .78em/1 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--pink); }
+h1 { margin: 0; font-size: clamp(84px, 24vw, 440px); }
+.lede { margin: 0; max-width: 48ch; opacity: .82; text-wrap: balance; }
+.grid { padding: 0 var(--gx); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 22px); }
+.sc { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: clamp(14px, 1.4vw, 26px); overflow: hidden; background: var(--ink-2); }
+.sc img, .sc video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sc::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(7,6,13,0) 40%, rgba(7,6,13,.86)); }
+.sc .tx { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: clamp(14px, 1.8vw, 34px); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; }
+.sc .n { font: 600 11px/1 var(--text); letter-spacing: .16em; text-transform: uppercase; opacity: .7; grid-column: 1 / -1; }
+.sc h2 { margin: 0; font-size: clamp(44px, 7.4vw, 150px); transition: color .2s; }
+.sc:hover h2, .sc:focus-visible h2 { color: var(--pink); }
+.sc p { margin: 0; grid-column: 1; max-width: 34ch; opacity: .84; font-size: .92em; }
+.sc .go { grid-row: 2 / 4; grid-column: 2; align-self: end; }
+.end { padding: clamp(40px, 6vw, 100px) var(--gx) clamp(40px, 5vw, 80px); display: grid; justify-items: center; text-align: center; gap: 16px; }
+.end p { margin: 0; max-width: 52ch; opacity: .7; font-size: .9em; text-wrap: balance; }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .sc { aspect-ratio: 4 / 5; } .sc .go { display: none; } header img { height: 38px; } }
+@media (prefers-reduced-motion: reduce) { .sc video { display: none; } }
+</style>
+</head>
+<body>
+<header><a href="../all/"><img src="../brand/logo/thrill-city.png" alt="Thrill City"></a><span class="tag">Internal preview</span><a class="pill" href="../all/">Everything</a></header>
+<section class="hero">
+  <p class="k">Four live scenes · drag to look around</p>
+  <h1 class="t-poster">3D lab</h1>
+  <p class="lede">Four campaign pictures rebuilt as real-time 3D. Each one runs in the browser, and each one is also a film with its own sound.</p>
+</section>
+<main class="grid" id="grid"></main>
+<section class="end">
+  <a class="pill solid" href="../motion/">See the films</a>
+  <p>Built in three.js from our own geometry. The scenes need a recent phone or computer; with reduced motion on they show a still.</p>
+</section>
+<script>
+const S = [['bubble', 'Bubble', 'The park inside a soap bubble over the ocean. It bursts into the logo.'], ['speaker', 'Speaker', 'A speaker tower pumping on the kick, a track spiralling up it.'],
+  ['wheel', 'Wheel', 'A ferris wheel around a spinning record, aurora overhead.'], ['snake', 'Snake', 'A figure-eight track with emerald scales and a train riding it.']];
+document.getElementById('grid').innerHTML = S.map(([id, name, line], i) => `<a class="sc" href="${id}/">
+  <img loading="lazy" src="img/${id}.jpg" alt="" onerror="this.remove()">
+  <video muted loop playsinline preload="none" data-src="../motion/out/${id}-feed.mp4" hidden></video>
+  <div class="tx"><span class="n">0${i + 1} · live scene</span><h2 class="t-poster">${name}</h2><p>${line}</p><span class="pill go">Open</span></div></a>`).join('');
+// the scene's film plays while the pointer is on its card, if the film exists
+if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.sc').forEach((c) => { const v = c.querySelector('video');
+  c.addEventListener('pointerenter', () => { if (!v.src) { v.src = v.dataset.src; v.addEventListener('error', () => v.remove(), { once: true }); } v.hidden = false; v.play().catch(() => {}); });
+  c.addEventListener('pointerleave', () => { v.pause(); v.hidden = true; }); });
+</script>
+</body>
+</html>

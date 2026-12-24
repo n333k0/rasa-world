@@ -16,7 +16,7 @@ FPS=30
 lufs() { ffmpeg -hide_banner -i "$1" -af ebur128 -f null - 2>&1 | awk '/^ +I:/ { v = $2 } END { print v }'; }
 G=$(python3 -c "print(round(-14 - ($(lufs "$F/sound.wav")), 2))")
 enc() { ffmpeg -y -loglevel error -framerate $FPS -i "$F/f_%05d.png" -i "$F/sound.wav" \
-  -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p \
+  -c:v libx264 -preset slow -crf ${CRF:-17} -pix_fmt yuv420p \
   -af "volume=${1}dB,alimiter=limit=0.84:level=false,aresample=48000" -c:a aac -b:a 192k \
   -shortest -movflags +faststart "$2"; }
 enc "$G" "motion/out/$NAME.mp4"
