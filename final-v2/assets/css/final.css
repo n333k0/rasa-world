@@ -806,3 +806,28 @@ p, .pg-cd, .pg-lede { text-wrap: pretty; }
 /* nothing may ever widen the page sideways on a phone (iOS lets the page pan if anything pokes out) */
 html, body { overflow-x: clip; }
 @supports not (overflow: clip) { html, body { overflow-x: hidden; } }
+
+/* ---- client round (12-24) ---- */
+/* What we do: four cards (RASA Creates, Atelier, Tabulah, Venues); two by two on laptops-small, one column on phones */
+.final .pillars-v3 .pl-grid.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .final .pillars-v3 .pl-grid.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .final .pillars-v3 .pl-grid.n4 { grid-template-columns: 1fr; } }
+/* the Tabulah card: the product photo with the partner logos, whole (a cutout, never cropped) */
+.final .pl-card.pl-ui .pl-ph img { padding: 5% 4%; object-position: 50% 50%; }
+/* map: bigger city names in the RASA lilac on a dark chip (legible over the dots), the venue names under their city */
+.final .fp-lab { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 6px 9px 7px; border-radius: 8px;
+  background: rgba(8, 7, 11, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); white-space: nowrap; }
+.final .fp-lab.l { align-items: flex-end; text-align: right; }
+.final .fp-lab b { font: 500 clamp(.8rem, 1.12vw, 1.12rem)/1.05 var(--body, 'Instrument Sans', sans-serif); color: #cdbdff; letter-spacing: -.005em; }
+.final .fp-lab small { font: 400 clamp(.56rem, .66vw, .7rem)/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: rgba(243, 242, 247, .82); }
+html.pt-on .footprint.fp-on .fp-lab, .footprint.in .fp-lab { opacity: 1; }
+/* spacing (client: "a lot of space between the photo carousel and Atelier, and between Atelier and case studies"): Atelier no
+   longer forced to 130% of the screen; it starts in the empty bottom of the pinned ring and hands over to the cases sooner */
+.final .close { min-height: 0; padding: clamp(56px, 8vh, 96px) 0 clamp(40px, 6vh, 72px); margin-top: -16vh; }
+.final .work-v2 { padding-top: clamp(56px, 8vh, 96px); }
+@media (max-width: 899px) { .final .close { min-height: 0; align-items: center; margin-top: -10vh; } }
+/* "Building a new kind of / social entertainment." two lines on desktop; on phones the break goes and the line re-balances */
+.final .slate-t { max-width: 20ch; font-size: clamp(2.2rem, 4.6vw, 5.2rem); text-wrap: balance; }
+.final .pl-lede { text-wrap: balance; }
+@media (max-width: 720px) { .final .slate-t br, .final .pl-lede br, .final #mo-h br { display: none; } .final .slate-t { font-size: 10vw; } }
+@media (max-width: 720px) { .final .fp-lab { display: none; } }

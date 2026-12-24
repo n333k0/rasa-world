@@ -8,17 +8,19 @@
   // owner (12-15): every logo is this site's own file, trimmed to its ink, and sized by how big it LOOKS, not by its
   // height: [file, name, width/height of the ink, how much of that box is ink]. A wide wordmark gets shorter, a compact
   // or light mark (100 Thieves, Hawke Media) gets taller, so all of them carry the same visual weight.
+  // client round (12-24): cut Fun Guy, Silk the Rich, Rivian and Mr. Pibb; add Delta, Transamerica Pyramid Center, Cove Beach
+  // and Santa Monica Pier (the last three once their logo files are in)
   const LOGOS = [
     ['dom-perignon.svg', 'Dom Pérignon', 4.3, .19], ['kirgo.svg', 'Kirgo', 7.55, .44], ['honey-birdette.webp', 'Honey Birdette', 4.37, .15],
     ['playboy.webp', 'Playboy', 3.01, .28], ['la-comic-con.webp', 'L.A. Comic Con', 2.15, .62], ['coca-cola.webp', 'Coca-Cola', 3.17, .34],
     ['oakley.webp', 'Oakley', 2.67, .28], ['hornitos.webp', 'Hornitos', 6.9, .33], ['haku-vodka.webp', 'Haku Vodka', 1.97, .27],
     ['196-vodka-seltzer.webp', '-196 Vodka Seltzer', 1.12, .41], ['vitaminwater.webp', 'Vitaminwater', 7.41, .43],
-    ['six-flags-magic-mountain.webp', 'Six Flags Magic Mountain', 2.12, .27], ['rivian.svg', 'Rivian', 5.01, .22],
+    ['six-flags-magic-mountain.webp', 'Six Flags Magic Mountain', 2.12, .27],
     ['moet-chandon.svg', 'Moët & Chandon', 9.33, .25], ['aston-martin.svg', 'Aston Martin', 4.38, .26], ['soundcloud.svg', 'SoundCloud', 8.31, .32],
     ['pioneer-dj.webp', 'Pioneer DJ', 2.11, .62], ['la-fashion-week.webp', 'LA Fashion Week', 2.68, .26], ['hawke-media.webp', 'Hawke Media', 2.82, .16],
     ['bioderma.webp', 'Bioderma', 5.04, .33], ['h-lorenzo.webp', 'H. Lorenzo', 4.69, .37], ['100-thieves.svg', '100 Thieves', 1.68, .25],
-    ['sony.webp', 'Sony', 5.41, .44], ['topo-chico.webp', 'Topo Chico', 3.68, .36], ['silk-the-rich.webp', 'Silk the Rich', 7.82, .17],
-    ['sports-research.webp', 'Sports Research', 3.84, .23], ['fun-guy.webp', 'Fun Guy', 1.72, .68], ['mr-pibb.webp', 'Mr Pibb', 1.91, .63],
+    ['sony.webp', 'Sony', 5.41, .44], ['topo-chico.webp', 'Topo Chico', 3.68, .36],
+    ['sports-research.webp', 'Sports Research', 3.84, .23], ['delta.svg', 'Delta', 6.49, .29],
   ];
   // optical size: about equal area (dampened), nudged by ink density; 1 = a 4:1 wordmark of average weight
   const K = (ar, d) => Math.min(1.6, Math.max(.68, Math.pow(4 / ar, .42) * Math.min(1.2, Math.max(.85, Math.pow(.3 / d, .25)))));
@@ -88,16 +90,19 @@
   window.RASA_MOMENTS = MOMENTS.map(([src, name]) => ({ src: R + src, name }));
   // final site: the carousel takes the client's new photos (Drive folder, 2026-12-02), served from this site
   if (document.documentElement.classList.contains('final')) {
-    const F = (document.querySelector('meta[name="rw-base"]')?.content || '/') + 'assets/img/final/carousel/';
+    // client round (12-24): none of the photos of the "social entertainment" block above (they were repeated); paths are
+    // relative to assets/img/
+    const I = (document.querySelector('meta[name="rw-base"]')?.content || '/') + 'assets/img/';
     window.RASA_MOMENTS = [
-      ['pier-play-day2-4', 'Pier Play at night'], ['finca-delica-73', 'The white lotus'], ['l1010929', 'Under the RASA neon'],
-      ['thrill-city-6662', 'Thrill City'], ['rasa-23-carles', 'Golden hour, Ibiza'], ['dsc07807', 'Chandelier set'],
-      ['img-0459', 'Portalverse'], ['finca-delica-62', 'Floating stage'], ['pier-play-andrew-5', 'Lasers over the pier'],
-      ['blondish-eiffel', 'Eiffel Tower'], ['google-esf-380', 'Endless Summer'], ['img-2859', 'Rooftop in red'],
-      ['thrill-city-6294', 'Laser helmet'], ['dsc-234', 'On stage'], ['rasa-afters-2279', 'The pier carousel'],
-      ['finca-delica-60', 'Cherry headpiece'], ['img-1436', 'Delta 80 Years, Miami'], ['398a8900', 'RASA after dark'],
-      ['main9', 'Into the fog'], ['comic-con', 'L.A. Comic Con'],
-    ].map(([f, name]) => ({ src: F + f + '.webp', name }));
+      ['final/carousel/l1010929', 'Under the RASA neon'], ['final/cases/when-justice/05-when-neon', 'WHEN Justice, Pier Play'],
+      ['rw/gallery-2-BWx7be6z', 'Goddess Hour'], ['final/carousel/img-0459', 'Portalverse'], ['final/cases/ibiza/03-venue-ibiza-7-hr', 'White Party, Ibiza'],
+      ['rw/rasa-purple-stage', 'RASA Main Stage'], ['final/carousel/img-2859', 'Rooftop in red'], ['rw/gallery-4-BgxMr3gP', 'Electric Soul'],
+      ['final/cases/cove-beach/01-venue-cove-2-hr', 'Cove Beach, Dubai'], ['rw/pier-play-seahorse', 'Pier Play Creatures'], ['final/carousel/dsc-234', 'On stage'],
+      ['rw/gallery-venue-C9Y8klu-', 'Cathedral Vibes'], ['final/cases/transamerica/02-social-sf-event-clean', 'The Social SF, Transamerica'],
+      ['rw/gallery-3-DtZvYu6H', 'Neon Nights'], ['final/carousel/img-1436', 'Delta 80 Years, Miami'], ['rw/gallery-6-BwHXiwlQ', 'Stage Takeover'],
+      ['final/cases/ibiza/06-venue-ibiza-1-hr', 'Finca Delica, Ibiza'], ['rw/gallery-1-CS34uoOq', 'Candlelit Vibes'], ['final/carousel/pier-play-day2-4', 'Pier Play at night'],
+      ['rw/gallery-7-DFsBW9ve', 'Festival Magic'],
+    ].map(([f, name]) => ({ src: I + f + '.webp', name }));
   }
   const grid = document.querySelector('[data-moments]');
   if (grid) MOMENTS.forEach(([src, name, main]) => {
