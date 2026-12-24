@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//RASA//Thrill City 2027 invitation//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:thrill-city-2027-tentative@invite.thrill-city
+DTSTAMP:20261224T000000Z
+DTSTART;VALUE=DATE:20270501
+DTEND;VALUE=DATE:20270502
+SUMMARY:Thrill City\, Los Angeles (tentative date)
+DESCRIPTION:Tentative date for Thrill City 2027\, RASA's after-hours them
+ e park takeover near Los Angeles. Venue and lineup to be confirmed. 21+.
+  Presale sign-up is open.
+LOCATION:Los Angeles\, CA (venue to be announced)
+STATUS:TENTATIVE
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR

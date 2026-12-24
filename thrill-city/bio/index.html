@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07060d">
+<title>Thrill City, Los Angeles: links</title>
+<meta name="description" content="Thrill City, Los Angeles. Presale sign-up, the 2025 recap, the park in 3D, the playlist.">
+<script>
+document.documentElement.classList.add('js');
+setTimeout(() => document.documentElement.classList.add('ready'), 4000); // safety: nothing stays hidden if the script below fails
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{color:var(--cream);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+ul{list-style:none}
+:root{--ease:cubic-bezier(.16,1,.3,1);--line:rgba(255,244,226,.26)}
+.m{font:500 10.5px/1.45 var(--mono);letter-spacing:.15em;text-transform:uppercase}
+.rasa{display:inline-block;width:42px;aspect-ratio:434/264;background:currentColor;vertical-align:middle;
+  -webkit-mask:url(../brand/logo/rasa-logo.svg) center/contain no-repeat;mask:url(../brand/logo/rasa-logo.svg) center/contain no-repeat}
+
+/* the picture drawn tiny and scaled up: a soft backdrop with no blur filter */
+.back{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;opacity:.62;z-index:-2}
+.shade{position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(7,6,13,.1),rgba(7,6,13,.55) 55%,var(--ink))}
+
+.wrap{overflow-x:clip;min-height:100vh;min-height:100svh;display:grid;align-items:center}
+.col{width:100%;max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));text-align:center}
+.tag{color:var(--amber)}
+.lock{font:inherit;margin-top:12px}
+.lg{width:150px;height:auto;margin:0 auto;filter:drop-shadow(0 0 10px rgba(255,63,146,.5)) drop-shadow(0 3px 12px rgba(7,6,13,.5))}
+.city{display:block;font:400 44px/1 var(--serif);letter-spacing:-.02em;overflow:clip;padding:.08em 0 .22em;margin:.04em 0 -.22em}
+.city span{display:block}
+.sub{color:rgba(255,244,226,.72);margin-top:8px}
+
+.rows{display:grid;gap:7px;margin-top:16px;text-align:left}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:56px;padding:5px 16px 5px 6px;
+  border:1px solid var(--line);border-radius:17px;background:rgba(17,14,28,.74);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.row .th{width:44px;height:44px;border-radius:11px;object-fit:cover;background:var(--ink-2)}
+.row .rt{font:400 21px/1.05 var(--serif);letter-spacing:-.005em;text-wrap:balance}
+.row .ar{font-style:normal;font:500 16px/1 var(--caps);transition:transform .25s var(--ease)}
+.row:active{transform:scale(.985)}
+.row:focus-visible,.x:focus-visible,.snd:focus-visible,.ft a:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.row.main{min-height:64px;background:var(--cream);border-color:var(--cream);color:var(--ink)}
+.row.main .th{width:52px;height:52px;border-radius:12px}
+.row.main{grid-template-columns:52px minmax(0,1fr) auto}
+.row.main .rt{font:700 13px/1.15 var(--caps);letter-spacing:.16em;text-transform:uppercase}
+@media (hover:hover){.row:hover{border-color:var(--cream)}.row:hover .ar{transform:translateX(4px)}.row.main:hover{background:var(--pink);border-color:var(--pink)}.row.main:hover .ar,.row.out:hover .ar{transform:translate(3px,-3px)}}
+
+.count{margin-top:16px;color:rgba(255,244,226,.78)}
+.count b{font-weight:500;color:var(--cream)}
+.count em{font-style:normal;color:var(--amber)}
+.ft{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 22px;margin-top:16px;color:rgba(255,244,226,.72)}
+.ft .pres{display:flex;align-items:center;gap:10px}
+.ft a{text-decoration:none;border-bottom:1px solid var(--line);padding:6px 0 4px}
+
+/* the recap, in a phone */
+.reel{border:0;padding:0;margin:auto;background:none;color:var(--cream);max-width:none;max-height:none;overflow:visible}
+.reel::backdrop{background:rgba(7,6,13,.95)}
+.reel .in{display:grid;justify-items:center;gap:12px}
+.ph{position:relative;height:min(70vh,620px);height:min(70svh,620px);aspect-ratio:9/16;border:1px solid var(--line);border-radius:32px;padding:6px;background:var(--ink-2)}
+.ph video{width:100%;height:100%;object-fit:cover;border-radius:26px;background:var(--ink);cursor:pointer}
+.ph .play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--cream);pointer-events:none;display:none}
+.ph .play::before{content:'';position:absolute;left:25px;top:20px;border-left:20px solid var(--ink);border-top:12px solid transparent;border-bottom:12px solid transparent}
+.ph.paused .play{display:block}
+.snd,.x{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:99px;background:rgba(7,6,13,.72);color:var(--cream);
+  font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.snd{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);min-height:40px}
+.reel .bar{display:flex;align-items:center;gap:14px}
+.reel .cap{color:rgba(255,244,226,.72)}
+
+/* motion: rows whip in from the right, the sign flickers on. No fades. */
+@keyframes whip{from{transform:translateX(calc(50vw + 280px))}}
+@keyframes rise{from{transform:translateY(130%)}}
+@keyframes drop{from{transform:translateY(-300%)}}
+@keyframes up{from{transform:translateY(100%);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes lift{from{transform:translateY(100vh)}}
+@keyframes neonOn{0%,7%{opacity:0}8%,13%{opacity:1}14%,24%{opacity:.12}25%,37%{opacity:1}38%,45%{opacity:.4}46%,100%{opacity:1}}
+@keyframes buzz{0%,91.9%{opacity:1}92%,92.9%{opacity:.7}93%,95.4%{opacity:1}95.5%,96.2%{opacity:.86}96.3%,100%{opacity:1}}
+.js:not(.ready) .an,.js:not(.ready) .tag,.js:not(.ready) .lg,.js:not(.ready) .city span,.js:not(.ready) .row{visibility:hidden}
+.ready .tag{animation:drop .5s var(--ease) backwards}
+.ready .lg{animation:neonOn .95s linear backwards .1s,buzz 7s linear 2.4s infinite}
+.ready .city span{animation:rise .75s var(--ease) backwards .3s}
+.ready .an{animation:up .55s var(--ease) backwards;animation-delay:calc(var(--d,0) * 1ms)}
+.ready .row{animation:whip .6s var(--ease) backwards;animation-delay:calc(260ms + var(--i,0) * 45ms)}
+.reel[open] .in{animation:lift .5s var(--ease) backwards}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+.still *,.still *::before,.still *::after{animation:none !important;transition:none !important}
+
+@media (min-width:700px){
+  .col{padding-top:18px;padding-bottom:18px}
+  .lg{width:176px}
+  .city{font-size:54px}
+  .rows{margin-top:18px}
+  .row.main{min-height:66px}
+  .row .rt{font-size:22px}
+  .row.main .rt{font-size:13.5px}
+}
+</style>
+</head>
+<body>
+<canvas class="back" width="96" height="54" aria-hidden="true"></canvas>
+<div class="shade" aria-hidden="true"></div>
+
+<div class="wrap">
+<main class="col">
+  <p class="tag m">Internal preview</p>
+  <h1 class="lock">
+    <img class="lg" src="../brand/logo/logo-neon.png" width="1665" height="1275" alt="Thrill City">
+    <span class="city"><span>Los Angeles</span></span>
+  </h1>
+  <p class="sub m an" style="--d:380">Presale sign-up open</p>
+
+  <!-- Each row: one picture from brand/img (no picture is used twice on this page), the label, where it goes. -->
+  <ul class="rows">
+    <li><a class="row main out" style="--i:0" id="presale" href="../presale/?utm_source=instagram&amp;utm_medium=bio&amp;utm_campaign=presale"><img class="th" src="../brand/img/neon-loop-moon.jpg" alt=""><span class="rt">Sign up for presale</span><i class="ar" aria-hidden="true">↗</i></a></li>
+    <li><a class="row" style="--i:1" href="../brand/video/reel-2025.mp4" data-reel><img class="th" src="../brand/img/crowd-rainbow.jpg" alt=""><span class="rt">Watch the 2025 recap</span><i class="ar" aria-hidden="true">▶</i></a></li>
+    <li><a class="row" style="--i:2" href="../v4/"><img class="th" src="../brand/img/island-pink.jpg" alt=""><span class="rt">Explore the park in 3D</span><i class="ar" aria-hidden="true">→</i></a></li>
+    <li><a class="row" style="--i:3" href="../map/"><img class="th" src="../brand/img/bubble.jpg" alt=""><span class="rt">Park map</span><i class="ar" aria-hidden="true">→</i></a></li>
+    <li><a class="row" style="--i:4" href="../v5/"><img class="th" src="../brand/img/cherries-red.jpg" alt=""><span class="rt">The poster wall</span><i class="ar" aria-hidden="true">→</i></a></li>
+    <li><a class="row" style="--i:5" href="../invite/"><img class="th" src="../brand/img/moth.jpg" alt=""><span class="rt">Open your invitation</span><i class="ar" aria-hidden="true">→</i></a></li>
+    <li><a class="row out" style="--i:6" href="https://open.spotify.com/playlist/4f0cBMaVdUhEg54j5LUQJv" target="_blank" rel="noopener"><img class="th" src="../brand/img/headphones.jpg" alt=""><span class="rt">Listen: the Thrill City playlist</span><i class="ar" aria-hidden="true">↗</i></a></li>
+    <li><a class="row out" style="--i:7" href="https://www.instagram.com/rasa.us/" target="_blank" rel="noopener"><img class="th" src="../brand/img/helmet.jpg" alt=""><span class="rt">Follow @rasa.us</span><i class="ar" aria-hidden="true">↗</i></a></li>
+  </ul>
+
+  <!-- THE DATE: the only place it is written on this page. Delete this line, or open the page with ?date=0, to remove it. -->
+  <p class="count m an" style="--d:700" data-date="2027-05-01"><span id="cd"></span><b>May 1, 2027</b> · <em>tentative</em></p>
+
+  <footer class="ft m an" style="--d:760">
+    <span class="pres"><i class="rasa" role="img" aria-label="RASA"></i>presents</span>
+    <a href="../hub/">← Campaign hub</a>
+  </footer>
+</main>
+</div>
+
+<dialog class="reel" id="reel" aria-label="Thrill City 2025 recap">
+  <div class="in">
+    <div class="ph" id="ph">
+      <video id="video" src="../brand/video/reel-2025.mp4" poster="reel-poster.jpg" muted loop playsinline preload="none"></video>
+      <i class="play" aria-hidden="true"></i>
+      <button class="snd" id="snd" type="button" aria-pressed="false">Sound on</button>
+    </div>
+    <div class="bar"><span class="cap m">2025 recap</span><button class="x" id="x" type="button">Close</button></div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const Q = new URLSearchParams(location.search), root = document.documentElement;
+  const $ = (s) => document.querySelector(s);
+  if (Q.has('still')) root.classList.add('still');   // ?still=1: no motion, for screenshots
+
+  // ---- backdrop: one picture, drawn tiny and scaled up (soft without a blur filter) ----
+  const cv = $('.back'), im = new Image();
+  im.onload = () => { try { const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
+    if ('filter' in c) { c.filter = 'blur(6px) saturate(1.5)'; c.drawImage(im, -10, -6, 116, 66); }   // drawn a little over the edges so the blur has no rim
+    else { const t = document.createElement('canvas'), x = t.getContext('2d'); t.width = 16; t.height = 9; c.drawImage(im, 0, 0, 96, 54); x.drawImage(cv, 0, 0, 16, 9); c.drawImage(t, 0, 0, 96, 54); }
+  } catch (e) {} };
+  im.src = '../brand/img/w-crystal-moon.jpg';
+
+  // ---- the date: one element. ?date=0 removes it. ----
+  if (Q.get('date') === '0') document.querySelectorAll('[data-date]').forEach((el) => el.remove());
+  const dateEl = $('[data-date]'), cd = $('#cd');
+  if (dateEl && cd) {
+    const target = Date.parse(dateEl.dataset.date + 'T00:00:00-07:00');   // the start of that day in Los Angeles
+    const two = (n) => String(n).padStart(2, '0');
+    const tick = () => {
+      let s = Math.max(0, Math.floor((target - Date.now()) / 1000));
+      const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
+      cd.textContent = `${d}d ${two(h)}h ${two(m)}m ${two(s)}s · `;
+    };
+    tick(); if (!root.classList.contains('still')) setInterval(tick, 1000);
+  }
+
+  // ---- campaign tags: anything utm_* on this page's address rides along to the presale page ----
+  const a = $('#presale'), u = new URL(a.getAttribute('href'), location.href);
+  [...Q].filter(([k]) => k.toLowerCase().startsWith('utm_')).forEach(([k, v]) => u.searchParams.set(k, v));
+  a.setAttribute('href', '../presale/' + u.search);
+
+  // ---- the recap opens in place ----
+  const dlg = $('#reel'), video = $('#video'), ph = $('#ph'), snd = $('#snd');
+  const play = () => { const p = video.play(); if (p) p.catch(() => {}); };
+  const sync = () => ph.classList.toggle('paused', video.paused);
+  ['play', 'pause'].forEach((ev) => video.addEventListener(ev, sync));
+  if (dlg.showModal) {
+    $('[data-reel]').addEventListener('click', (e) => {
+      e.preventDefault();
+      video.muted = true; snd.textContent = 'Sound on'; snd.setAttribute('aria-pressed', 'false');
+      try { video.currentTime = 0; } catch (err) {}
+      dlg.showModal(); go(); play();
+    });
+    dlg.addEventListener('close', () => video.pause());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    $('#x').addEventListener('click', () => dlg.close());
+    video.addEventListener('click', () => (video.paused ? play() : video.pause()));
+    snd.addEventListener('click', () => { video.muted = !video.muted; snd.textContent = video.muted ? 'Sound on' : 'Sound off'; snd.setAttribute('aria-pressed', String(!video.muted)); if (video.paused) play(); });
+  }
+
+  // ---- go: motion counts from the moment it is asked for, so a slow screen shows things arrived, not late ----
+  function go() { try { const now = document.timeline.currentTime; if (now == null) return;
+    document.getAnimations().forEach((an) => { if (an.animationName && an.animationName !== 'buzz' && an.startTime == null) an.startTime = now; }); } catch (e) {} }
+  const lg = $('.lg');
+  Promise.race([
+    Promise.all([document.fonts ? document.fonts.ready : 0, lg.complete ? 0 : new Promise((r) => { lg.onload = lg.onerror = r; })]),
+    new Promise((r) => setTimeout(r, 1200)),
+  ]).then(() => { root.classList.add('ready'); go(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>You're invited · Thrill City, Los Angeles</title>
+<meta name="description" content="A personal invitation to Thrill City, RASA's after-hours theme park takeover near Los Angeles. Open your ticket and sign up for presale.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Thrill City">
+<meta property="og:title" content="You're invited to Thrill City">
+<meta property="og:description" content="Los Angeles. May 1, 2027 (tentative). Open your ticket and sign up for presale.">
+<meta property="og:image" content="out/invite-front-feed.jpg">
+<meta property="og:image:width" content="1080">
+<meta property="og:image:height" content="1350">
+<meta property="og:image:alt" content="A holographic Thrill City ticket that reads Admit one more, Los Angeles, May 1, 2027 (tentative).">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="out/invite-front-feed.jpg">
+<meta name="theme-color" content="#07060d">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="invite.css">
+<script>
+/* state before first paint: no flash of the open ticket before the envelope */
+(function () {
+  var d = document.documentElement, q = new URLSearchParams(location.search);
+  d.classList.add('js');
+  var t = (q.get('type') || '').toLowerCase();
+  if (['guest', 'artist', 'press', 'vip'].indexOf(t) > -1) d.dataset.type = t;
+  var shot = q.get('shot');
+  if (shot) { d.classList.add('shot'); if (shot === 'envelope') d.classList.add('s-env'); }
+  var f = (q.get('foil') || '').toLowerCase();
+  if (f === 'night' || f === 'pearl') d.dataset.foil = f;
+  if (q.has('embed')) d.classList.add('embed');
+  var k = Math.min(20, Math.max(1, +q.get('slow') || 1)); if (k > 1) d.style.setProperty('--k', k);   // ?slow=8 plays the opening in slow motion, for review
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!shot && !q.has('open') && !q.has('embed') && !calm) d.classList.add('intro', 'sealed'); else d.classList.add('open');
+})();
+</script>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+
+<header class="top">
+  <span class="tag">Internal preview</span>
+  <div class="top-r">
+    <button class="chip" id="tiltBtn" type="button" hidden>Tilt your phone</button>
+    <button class="ib" id="soundBtn" type="button" aria-pressed="false" aria-label="Sound" title="Sound">
+      <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+      <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.2 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="scene">
+  <!-- envelope moment: shown only when JS runs; the page below is complete without it -->
+  <div class="env" id="env">
+    <h1 class="env-h">You're invited</h1>
+    <button class="env-b" id="envBtn" type="button" aria-label="Open your invitation">
+      <svg class="env-body" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+        <rect class="p" x=".5" y=".5" width="299" height="199" rx="5"/>
+        <path class="l" d="M1 199L150 104L299 199"/>
+      </svg>
+      <span class="env-to" id="envTo" hidden></span>
+      <span class="env-flap">
+        <span class="f f-in"><svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M4 .5H296L156 116Q150 120 144 116Z"/></svg></span>
+        <span class="f f-out"><svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M4 .5H296L156 116Q150 120 144 116Z"/></svg>
+          <span class="seal"><img src="../brand/logo/logo-neon.png" alt="Thrill City" width="1665" height="1275"></span>
+        </span>
+      </span>
+    </button>
+    <span class="env-hint" aria-hidden="true">Open it</span>
+  </div>
+
+  <p class="shot-h" aria-hidden="true">You're invited</p>
+  <div class="rise" id="rise"><div class="rise-in" id="riseIn">
+    <div class="tk" id="tk">
+      <div class="tk-glow" aria-hidden="true"></div>
+      <div class="tk-tilt"><div class="tk-flip">
+
+        <article class="tk-face tk-front" id="tkFront" aria-label="Your ticket">
+          <i class="foil foil-a"></i><i class="foil foil-b"></i><i class="foil foil-c"></i><i class="foil foil-glare"></i><i class="foil foil-shade"></i>
+          <div class="tk-body">
+            <div class="tk-head">
+              <span class="pres"><i class="rasa" role="img" aria-label="RASA"></i>presents</span>
+              <button class="flipbtn" type="button" aria-label="Flip the ticket over">Flip <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></button>
+            </div>
+            <img class="tk-logo lg-ink" src="../brand/logo/logo-flat-ink.png" alt="Thrill City" width="1665" height="1275" draggable="false">
+            <img class="tk-logo lg-neon" src="../brand/logo/logo-neon.png" alt="" width="1665" height="1275" draggable="false">
+            <div class="tk-where"><span>Los Angeles</span><span class="tk-date" data-date>May 1, 2027 (tentative)</span></div>
+            <p class="tk-big">Admit one <em>more</em></p>
+            <div class="tk-guest">
+              <span class="lab">For</span>
+              <div class="tk-namebox" id="tkNameBox"><span class="tk-name" id="tkName">Thrill seeker</span></div>
+              <span class="tk-from" id="tkFrom"></span>
+            </div>
+            <dl class="tk-seat"><div><dt>Gate</dt><dd>After dark</dd></div><div><dt>Row</dt><dd>Thrill seekers</dd></div></dl>
+          </div>
+          <div class="tk-stub">
+            <i class="foil foil-s"></i><i class="foil foil-s2"></i>
+            <div class="stub-l"><span class="stub-k">Invitation</span><strong class="stub-type" id="tkType">Presale</strong><span class="stub-n">Thrill City 2027</span></div>
+            <div class="stub-r">
+              <svg class="bars" id="tkBars" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><rect x="0" width="1" height="40"/><rect x="2" width="1" height="40"/><rect x="4" width="1" height="40"/><rect x="8" width="1" height="40"/><rect x="10" width="1" height="40"/><rect x="12" width="2" height="40"/><rect x="15" width="1" height="40"/><rect x="18" width="1" height="40"/><rect x="20" width="1" height="40"/><rect x="23" width="1" height="40"/><rect x="25" width="1" height="40"/><rect x="27" width="2" height="40"/><rect x="32" width="2" height="40"/><rect x="35" width="2" height="40"/><rect x="39" width="4" height="40"/><rect x="44" width="2" height="40"/><rect x="47" width="1" height="40"/><rect x="49" width="1" height="40"/><rect x="51" width="3" height="40"/><rect x="56" width="1" height="40"/><rect x="58" width="1" height="40"/><rect x="62" width="1" height="40"/><rect x="64" width="1" height="40"/><rect x="68" width="3" height="40"/><rect x="72" width="1" height="40"/><rect x="74" width="1" height="40"/><rect x="76" width="1" height="40"/><rect x="79" width="1" height="40"/><rect x="83" width="1" height="40"/><rect x="85" width="2" height="40"/><rect x="88" width="1" height="40"/><rect x="90" width="2" height="40"/><rect x="93" width="1" height="40"/><rect x="97" width="1" height="40"/><rect x="99" width="1" height="40"/></svg>
+              <span class="bars-cap">Specimen · not a ticket</span>
+            </div>
+          </div>
+          <svg class="tk-edge" viewBox="0 0 100 190" preserveAspectRatio="none" aria-hidden="true"><path d="M4.6 0H95.4A4.6 4.6 0 0 0 100 4.6V144.7A3.3 3.3 0 0 0 100 151.3V185.4A4.6 4.6 0 0 0 95.4 190H4.6A4.6 4.6 0 0 0 0 185.4V151.3A3.3 3.3 0 0 0 0 144.7V4.6A4.6 4.6 0 0 0 4.6 0Z"/></svg>
+        </article>
+
+        <article class="tk-face tk-back" id="tkBack" aria-label="About the night" inert>
+          <div class="tk-body">
+            <div class="tk-head">
+              <span class="pres"><i class="rasa" role="img" aria-label="RASA"></i>presents</span>
+              <button class="flipbtn" type="button" aria-label="Flip the ticket back">Flip <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 4v4h-4M20 15a8 8 0 0 1-14 3l-2-2M4 20v-4h4"/></svg></button>
+            </div>
+            <p class="bk-kick">Thrill City · Los Angeles</p>
+            <h2 class="bk-h">After dark</h2>
+            <ol class="bk-lines">
+              <li>RASA takes over a theme park near Los Angeles after hours.</li>
+              <li>Ride roller coasters between house and techno sets.</li>
+              <li>Art installations around the park. 21 and over.</li>
+            </ol>
+            <p class="bk-proof"><span class="lab">Last time</span>March 22, 2025 at Six Flags Magic Mountain. Sold out.</p>
+            <div class="bk-btns">
+              <a href="https://www.instagram.com/rasa.us/" target="_blank" rel="noopener">Follow @rasa.us</a>
+              <a href="https://open.spotify.com/playlist/4f0cBMaVdUhEg54j5LUQJv" target="_blank" rel="noopener">2025 playlist</a>
+            </div>
+          </div>
+          <div class="tk-stub">
+            <p class="bk-cmd">Hold tight</p>
+            <p class="bk-note"><span data-date>The date is tentative. </span>2027 venue and lineup to be confirmed.</p>
+          </div>
+          <svg class="tk-edge" viewBox="0 0 100 190" preserveAspectRatio="none" aria-hidden="true"><path d="M4.6 0H95.4A4.6 4.6 0 0 0 100 4.6V144.7A3.3 3.3 0 0 0 100 151.3V185.4A4.6 4.6 0 0 0 95.4 190H4.6A4.6 4.6 0 0 0 0 185.4V151.3A3.3 3.3 0 0 0 0 144.7V4.6A4.6 4.6 0 0 0 4.6 0Z"/></svg>
+        </article>
+
+      </div></div>
+    </div>
+  </div></div>
+
+  <p class="side side-l" aria-hidden="true">You're invited</p>
+  <div class="side side-r"><span class="k">Thrill City · Los Angeles</span><p>Move the pointer to catch the light. Click the ticket to turn it over.</p></div>
+
+  <div class="dock" id="dock">
+    <a class="cta" id="cta" href="../presale/"><span id="ctaText">Sign up for presale</span> <i aria-hidden="true">↗</i></a>
+    <div class="acts">
+      <a class="act" id="icsBtn" href="thrill-city-2027.ics" download="thrill-city-2027.ics" data-date>Add the date</a>
+      <button class="act" id="sendBtn" type="button">Send to a friend</button>
+      <button class="act" id="picBtn" type="button">Save as picture</button>
+    </div>
+  </div>
+  <p class="cap" aria-hidden="true">Thrill City · Los Angeles</p>
+</main>
+
+<footer class="foot"><a href="../hub/">Campaign hub</a><span>Thrill City 2027 · invitation</span></footer>
+
+<!-- RSVP (invited guests, artists, press, VIP) -->
+<section class="sheet" id="rsvpSheet" role="dialog" aria-labelledby="rsvpH" inert>
+  <div class="sheet-in">
+    <button class="x" type="button" data-close>Close</button>
+    <form id="rsvpForm" novalidate>
+      <span class="kick" id="rsvpKick">RSVP</span>
+      <h2 id="rsvpH">Hands up</h2>
+      <p class="sub">Tell us you're coming and we'll hold your spot.</p>
+      <label class="fld"><span>Name</span><input name="name" type="text" autocomplete="name" maxlength="60" required></label>
+      <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="you@example.com" required></label>
+      <label class="sw"><span>Bring a plus one</span><input name="plus" type="checkbox"><i aria-hidden="true"></i></label>
+      <p class="err" id="rsvpErr" role="alert"></p>
+      <button class="cta" type="submit">Send RSVP</button>
+      <p class="demo">Demo: not connected yet. Nothing is sent.</p>
+    </form>
+    <div id="rsvpDone" hidden>
+      <span class="kick">RSVP received</span>
+      <h2 id="rsvpDoneH" tabindex="-1">You're in</h2>
+      <p class="sub" id="rsvpDoneP"></p>
+      <button class="cta" type="button" data-close>Back to your ticket</button>
+      <p class="demo">Demo: not connected yet</p>
+    </div>
+  </div>
+</section>
+
+<!-- Send to a friend -->
+<section class="sheet" id="sendSheet" role="dialog" aria-labelledby="sendH" inert>
+  <div class="sheet-in">
+    <button class="x" type="button" data-close>Close</button>
+    <form id="sendForm" novalidate>
+      <span class="kick">Send to a friend</span>
+      <h2 id="sendH">One more</h2>
+      <p class="sub">Put their name on a ticket and pass it on.</p>
+      <label class="fld"><span>Their name</span><input name="to" type="text" maxlength="28" autocomplete="off" required></label>
+      <label class="fld"><span>Your name (optional)</span><input name="from" type="text" maxlength="28" autocomplete="given-name"></label>
+      <p class="err" id="sendErr" role="alert"></p>
+      <div class="row2">
+        <button class="cta" type="submit" id="shareBtn">Share</button>
+        <button class="cta ghost" type="button" id="copyBtn">Copy link</button>
+      </div>
+      <div class="linkout" id="sendLink" hidden></div>
+    </form>
+  </div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="invite.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrill City 2027 · emails</title><meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--ink);color:var(--cream);font:400 16px/1.55 var(--body);--gut:clamp(18px,4.4vw,84px);overflow-x:hidden}
+a{color:inherit}
+.m{font:500 11.5px/1.5 var(--mono);letter-spacing:.13em;text-transform:uppercase}
+header{padding:clamp(40px,6vw,90px) var(--gut) clamp(24px,3vw,44px);text-align:center}
+header h1{font:400 clamp(44px,6.4vw,104px)/.94 var(--serif);letter-spacing:-.022em;text-wrap:balance;margin:14px 0 16px}
+header p.l{max-width:44em;margin:0 auto;opacity:.82;text-wrap:balance}
+.tag{display:inline-block;color:var(--ink);background:var(--amber);border-radius:99px;padding:8px 13px;font:500 10.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.seg{display:flex;gap:6px;justify-content:center;margin-top:26px}
+.seg button{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cream);background:none;border:1px solid rgba(255,244,226,.35);border-radius:99px;padding:11px 15px;cursor:pointer}
+.seg button.on{background:var(--cream);color:var(--ink);border-color:var(--cream)}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,34px);padding:0 var(--gut) 60px;align-items:start}
+article{min-width:0}
+.meta{padding:0 2px 14px}
+.meta h2{font:400 clamp(24px,2.2vw,34px)/1.05 var(--serif);margin:6px 0 6px}
+.meta p{font-size:14px;opacity:.72}
+.meta p:not(.m){min-height:3.1em}
+.frame{border:1px solid rgba(255,244,226,.2);background:#000;margin:0 auto;transition:max-width .35s cubic-bezier(.2,.9,.2,1)}
+.frame iframe{display:block;width:100%;height:min(1500px,170vh);border:0;background:var(--ink)}
+body.phone .frame{max-width:375px}
+.open{display:inline-block;margin-top:12px}
+footer{padding:20px var(--gut) 60px;text-align:center;display:grid;gap:10px;justify-items:center}
+footer p{max-width:60em;font-size:14px;opacity:.7}
+@media (max-width:1000px){main{grid-template-columns:minmax(0,1fr)} .frame{max-width:600px} .frame iframe{height:1300px}}
+</style></head>
+<body>
+<header>
+  <span class="tag">Internal preview · not sent to anyone</span>
+  <h1>Three emails, <br>sign-up to lineup</h1>
+  <p class="l">What lands in the inbox after someone signs up, the day presale opens and the day the lineup drops. Built as plain email HTML, ready to load into the email platform once it is chosen.</p>
+  <div class="seg"><button data-v="desk" class="on">Desktop 600</button><button data-v="phone">Phone 375</button></div>
+</header>
+<main>
+  <article><div class="meta"><p class="m" style="color:var(--teal)">01 · right after sign-up</p><h2>You're on the list</h2><p>Preview line: Presale opens to you first. One email, the moment it does.</p><a class="m open" href="01-on-the-list.html">Open the email ↗</a></div><div class="frame"><iframe src="01-on-the-list.html" title="You're on the list" loading="lazy"></iframe></div></article>
+  <article><div class="meta"><p class="m" style="color:var(--amber)">02 · presale day</p><h2>Presale is open</h2><p>Preview line: Your link is inside. The first tier goes fast.</p><a class="m open" href="02-presale-open.html">Open the email ↗</a></div><div class="frame"><iframe src="02-presale-open.html" title="Presale is open" loading="lazy"></iframe></div></article>
+  <article><div class="meta"><p class="m" style="color:var(--violet)">03 · lineup day</p><h2>The lineup is here</h2><p>Preview line: Three stages. Every name, A to Z.</p><a class="m open" href="03-lineup.html">Open the email ↗</a></div><div class="frame"><iframe src="03-lineup.html" title="The lineup is here" loading="lazy"></iframe></div></article>
+</main>
+<footer>
+  <p>Square brackets mark what RASA still has to give us: prices, limits, the presale close date. Names on the lineup are placeholders. Links point to the preview pages. Edit the copy in <span class="m">tools/email-build.py</span> and run it again.</p>
+  <p class="m"><a href="../hub/">Back to the brand hub</a></p>
+</footer>
+<script>
+document.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { document.body.classList.toggle('phone', b.dataset.v === 'phone'); document.querySelectorAll('.seg button').forEach((x) => x.classList.toggle('on', x === b)); }));
+document.documentElement.classList.add('ready');
+</script>
+</body></html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07060d">
+<title>Thrill City · Night map (internal preview)</title>
+<meta name="description" content="Concept night map for Thrill City, based on the 2025 edition. Internal preview.">
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="map.css?r=1">
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="head">
+    <div class="bar">
+      <a class="logo" href="../hub/" aria-label="Thrill City, back to the campaign hub"><img src="../brand/logo/logo-neon.png" width="1665" height="1275" alt="Thrill City"></a>
+      <a class="cta" href="../presale/">Sign up for presale</a>
+    </div>
+    <h1>Find your way <br><em>after dark</em></h1>
+    <p class="concept">Concept map based on the 2025 edition at Six Flags Magic Mountain. The 2027 venue and lineup are to be confirmed.</p>
+  </header>
+
+  <section class="night" id="night" aria-labelledby="night-h">
+    <div class="night-top">
+      <h2 id="night-h">My night</h2>
+      <span class="night-count" id="night-count"></span>
+      <button class="x" id="night-x" type="button" aria-label="Close my night"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button>
+    </div>
+    <div class="night-empty" id="night-empty">
+      <p class="big">Eyes open</p>
+      <p>Tap a ride, a stage or a bar on the map and add it. Your picks line up here in walking order.</p>
+      <button class="btn" id="night-seed" type="button">Start with the three stages</button>
+    </div>
+    <p class="night-note" id="night-note" hidden></p>
+    <ol class="stops" id="stops"></ol>
+    <p class="walk" id="walk" hidden></p>
+    <div class="night-acts" id="night-acts" hidden>
+      <a class="cta" href="../presale/">Sign up for presale</a>
+      <button class="btn" id="share" type="button">Share my night</button>
+    </div>
+    <p class="share-msg" id="share-msg" role="status"></p>
+  </section>
+
+  <main class="stage" id="stage">
+    <canvas id="base" aria-hidden="true"></canvas>
+    <svg id="map" tabindex="0" role="group" aria-label="Night map of the park. Drag to move it, pinch or scroll to zoom.">
+      <defs id="defs"></defs>
+      <g id="over" aria-hidden="true"></g>
+      <g id="fx" aria-hidden="true"></g>
+      <g id="pins"></g>
+    </svg>
+    <noscript><p class="nojs">This map needs JavaScript. The plan: rides, three stages, art and bars across the park, entrance at the north.</p></noscript>
+
+    <div class="over-top">
+      <div class="chips" id="chips" role="group" aria-label="Show on the map">
+        <button type="button" class="chip" data-layer="rides" aria-pressed="true"><i class="d-rides"></i>Rides</button>
+        <button type="button" class="chip" data-layer="stages" aria-pressed="true"><i class="d-stages"></i>Stages</button>
+        <button type="button" class="chip" data-layer="art" aria-pressed="true"><i class="d-art"></i>Art</button>
+        <button type="button" class="chip" data-layer="food" aria-pressed="true"><i class="d-food"></i>Food and bars</button>
+        <button type="button" class="chip" data-layer="ess" aria-pressed="true"><i class="d-ess"></i>Essentials</button>
+      </div>
+      <p class="legend"><span><i class="sw sw-ran"></i>Ran in 2025</span><span><i class="sw sw-tbc"></i>2027 ride list to be confirmed</span></p>
+    </div>
+
+    <div class="zoom" role="group" aria-label="Zoom">
+      <button type="button" id="z-in" aria-label="Zoom in"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.5v9M1.5 6h9"/></svg></button>
+      <button type="button" id="z-out" aria-label="Zoom out"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 6h9"/></svg></button>
+      <button type="button" id="z-reset" aria-label="Reset the view"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 4.5v-3h3M10.5 4.5v-3h-3M1.5 7.5v3h3M10.5 7.5v3h-3"/></svg></button>
+    </div>
+
+    <div class="mapkey" aria-hidden="true">
+      <span class="north"><svg viewBox="0 0 10 14"><path d="M5 1l3.6 11L5 9.6 1.4 12z"/></svg>N</span>
+      <span class="scale"><i id="scale-bar"></i><b id="scale-t">about 100 m</b></span>
+    </div>
+
+    <div class="over-bottom">
+      <p class="caption" id="caption" role="status"></p>
+      <div class="row">
+        <button type="button" class="btn route" id="route"><i class="route-dot"></i><span>Tonight's route</span></button>
+        <button type="button" class="btn pill" id="night-open" aria-controls="night">My night <b id="pill-n">0</b></button>
+      </div>
+    </div>
+
+    <aside class="card" id="card" aria-label="About this spot" tabindex="-1"></aside>
+  </main>
+
+  <footer class="foot">
+    <span>© OpenStreetMap contributors</span>
+    <span class="tag">Internal preview</span>
+    <a href="../hub/">Campaign hub</a>
+  </footer>
+</div>
+<script type="module" src="map.js?r=1"></script>
+</body>
+</html>

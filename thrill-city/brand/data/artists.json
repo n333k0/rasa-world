@@ -1,0 +1,495 @@
+{
+  "generated": "2026-12-24",
+  "past_thrill_city": [
+    {
+      "name": "Liquid PXL",
+      "people": "Art collective led by Abram Santa Cruz",
+      "city": "Los Angeles",
+      "state": "CA",
+      "kind": "LED sculpture / walk-through light installations",
+      "role_at_thrill_city": "Credited by RASA under 'Art Installations by' for Thrill City 2025 (22 March 2025). Which piece they showed is not stated.",
+      "known_for": [
+        "Electric Dandelions: geodesic LED 'dandelion' sculptures up to 28 ft, debuted 2016 (Burning Man), since toured to Vivid Sydney, Seaport NYC, Liverpool, Jerusalem, San Francisco Let's Glow",
+        "Kukulkan's Portal (2020, Burning Man honoraria / Canal Convergence)",
+        "Grand Illuminations (2024-25, Downtown Los Angeles, with Grand Performances)"
+      ],
+      "why_fit": "Already a Thrill City artist and LA-based; tall LED dandelions read from a distance between coaster structures and need no stage.",
+      "url": "https://liquidpxl.com",
+      "instagram": "@liquidpxl",
+      "contact": "design@liquidpxl.com (listed on their site)",
+      "four_tet_link": "None found. Their site does not mention Four Tet, RASA or Thrill City. They work in addressable LED pixels (the name is 'PXL'), so they may be who the owner half-remembered, but the Four Tet piece itself is Squidsoup's.",
+      "source_urls": [
+        "https://www.rasa.fyi/event/thrill-city-2025/BLK",
+        "https://liquidpxl.com/",
+        "https://downtownsf.org/lets-glow-artist/liquid-pxl",
+        "https://charlotteshout.com/artist/liquid-pxl-abram-santa-cruz/"
+      ],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "Olivia Steele",
+      "people": null,
+      "city": "Mexico City and Berlin (Nashville-born), per a 2019 profile",
+      "state": null,
+      "kind": "Neon text art",
+      "role_at_thrill_city": "Credited by RASA under 'Art Installations by' for Thrill City 2025. Which pieces were shown is not stated.",
+      "known_for": [
+        "Handwritten neon phrases ('illuminated truisms'), e.g. 'This Is Just The Beginning', 'Stay Present', 'Wish You Were Here'",
+        "Public Displays of Awareness series ('Love Yourself', 'Control Yourself')",
+        "Shown at Burning Man, Art Basel Miami, Art With Me Tulum, Bombay Beach Biennale; monograph 'Conceptual Confessions'"
+      ],
+      "why_fit": "Neon sentences are instant photo moments on dark park pathways and queue lines.",
+      "url": "https://www.oliviasteele.com",
+      "instagram": "@steeleism",
+      "source_urls": [
+        "https://www.rasa.fyi/event/thrill-city-2025/BLK",
+        "https://www.oliviasteele.com/",
+        "https://www.justluxe.com/lifestyle/arts/feature-1968692.php"
+      ],
+      "california_based": false,
+      "unverified": false,
+      "unverified_fields": ["current base (only a 2019 article states it)"]
+    },
+    {
+      "name": "Maejor",
+      "people": "Brandon Michael Green, record producer and songwriter (co-founder of AREA21 with Martin Garrix)",
+      "city": null,
+      "state": null,
+      "kind": "Sound / 'healing frequency' environment",
+      "role_at_thrill_city": "Credited by RASA for Thrill City 2025. Flaunt's recap names the area 'Maejor's Vibration Forest', where Rhye opened the night, next to The Plug (a non-alcoholic space). No description of how it was built.",
+      "known_for": [
+        "Albums 'Vol. 1: Frequency' (2020) and 'Vol. 1.1: Frequency' (2021), tuned to 432 Hz and 528 Hz",
+        "'Maejor Frequency' Audible Original podcast (2022)",
+        "Co-founded Frequency School (2024)"
+      ],
+      "why_fit": "A calm, sound-led zone gives the park a place to come down between rides and stages.",
+      "url": "https://maejor.com",
+      "instagram": null,
+      "source_urls": [
+        "https://www.rasa.fyi/event/thrill-city-2025/BLK",
+        "https://www.flaunt.com/post/six-flags-thrill-city",
+        "https://en.wikipedia.org/wiki/Maejor"
+      ],
+      "california_based": null,
+      "unverified": false,
+      "unverified_fields": ["url (taken from Wikipedia, not opened)", "current base", "instagram"]
+    },
+    {
+      "name": "Secular Sabbath",
+      "people": "Founded by Genevieve Medow-Jenkins",
+      "city": "Los Angeles",
+      "state": "CA",
+      "kind": "Ambient music and sensory experience (soft sculpture, domes, bodywork)",
+      "role_at_thrill_city": "Credited by RASA for Thrill City 2025. Flaunt: Secular Sabbath and Biotune curated a calm escape with vibration therapy mattresses and silent disco tech, with poetic interludes by Mia Moretti.",
+      "known_for": [
+        "Members' ambient music gatherings in Los Angeles (also held in Iceland and Mexico City)",
+        "'Dome Home' installation taken to Burning Man",
+        "Soft sculpture environments (commissions with artist Elena Stonaker)"
+      ],
+      "why_fit": "A proven chill-out sanctuary inside the park, already tested at Thrill City 2025.",
+      "url": "https://www.secular-sabbath.com",
+      "instagram": "@secularsabbath",
+      "source_urls": [
+        "https://www.rasa.fyi/event/thrill-city-2025/BLK",
+        "https://www.flaunt.com/post/six-flags-thrill-city",
+        "https://www.secular-sabbath.com/",
+        "https://fox-lime-79wb.squarespace.com/blog/2022/11/creating-intentional-spaces-experiences-with-secular-sabbath"
+      ],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "Punkmetender (Punk Me Tender)",
+      "people": "Romain Lefebvre, born Paris 1982",
+      "city": "Moved to Los Angeles in the early 2000s; a gallery profile says he is now based in Miami",
+      "state": null,
+      "kind": "Street art, 3D butterfly murals, spin paintings, some LED light sculptures",
+      "role_at_thrill_city": "Credited by RASA for Thrill City 2025. Painted the golden Rivian R1S art car live at the RASA x Rivian unveiling during Frieze Week LA (reported 13 March 2025); the car then went to the festival.",
+      "known_for": [
+        "3D butterfly murals (since 2017)",
+        "Spin Paintings and Membrane Paintings",
+        "Solo show 'Voyage d'Ulysse', Pellas Gallery, 2022; about fifteen years working on Mr. Brainwash projects"
+      ],
+      "why_fit": "Butterfly murals and a painted art car give daylight-to-night photo spots at the entrance and VIP.",
+      "url": null,
+      "instagram": null,
+      "source_urls": [
+        "https://www.rasa.fyi/event/thrill-city-2025/BLK",
+        "https://laguestlist.com/rasa-and-rivian-unveil-thrill-city-art-innovation-and-immersion-collide/",
+        "https://guyhepner.com/news/punkmetender-art-anonymous-street-artist-urban-contemporary"
+      ],
+      "california_based": null,
+      "unverified": false,
+      "unverified_fields": ["official site", "instagram", "current base (LA vs Miami)"]
+    },
+    {
+      "name": "Mr Dallars",
+      "people": null,
+      "city": null,
+      "state": null,
+      "kind": null,
+      "role_at_thrill_city": "Named by RASA under 'Art Installations by' for Thrill City 2025. Nothing else could be found under this spelling (three searches, no artist page, press or handle). Ask RASA for the artist's real handle.",
+      "known_for": [],
+      "why_fit": null,
+      "url": null,
+      "instagram": null,
+      "source_urls": ["https://www.rasa.fyi/event/thrill-city-2025/BLK"],
+      "california_based": null,
+      "unverified": true
+    }
+  ],
+  "past_thrill_city_context": {
+    "credit_line_on_rasa_page": "Art Installations by: Olivia Steele, Maejor, Secular Sabbath, Mr Dallars, Punkmetender, Liquid Pxl and more!",
+    "event": "Thrill City 2025, Saturday 22 March 2025, Six Flags Magic Mountain, Valencia CA. RASA's page calls it the second year in a row; Flaunt calls it the second sold-out edition.",
+    "stages_2025": [
+      "Aurora Loop Stage, powered by Rivian (A-Trak, Darius, DJ Harvey)",
+      "Wild Wild RASA Stage, brought to life by Kirgo (Birds of Mind to Shimza)",
+      "Thrill Seeker Stage, powered by RASA (WhoMadeWho, Colyn)"
+    ],
+    "stage_or_lighting_designers": "None credited in any page read (RASA event page, Flaunt, LA Guestlist, Architeg/SPIN-style recap). No stage designer, lighting designer or visual studio could be verified.",
+    "source_urls": [
+      "https://www.rasa.fyi/event/thrill-city-2025/BLK",
+      "https://www.flaunt.com/post/six-flags-thrill-city",
+      "https://laguestlist.com/rasa-and-rivian-unveil-thrill-city-art-innovation-and-immersion-collide/",
+      "https://www.architeg-prints.com/blog/thrill-city-a-nightlife-transformation-at-six-flags-magic-mountain"
+    ]
+  },
+  "four_tet_reference": {
+    "name": "Squidsoup",
+    "people": "Founded 1997 by Anthony Rowe. Team includes Liam Birtles (creative director), Dan Pearson, Hannah Brady; associate Prof. Chris Bennewith (University of Plymouth).",
+    "city": "Cheltenham",
+    "state": null,
+    "country": "UK",
+    "kind": "LED volume (hanging 3D grid of individually addressable light points)",
+    "what_the_piece_is": "A walk-in volume of hanging LED strands with Four Tet and the audience inside it; particles are rendered in real time in a virtual 3D space and mapped onto the lights, responding to the music. It grew out of Squidsoup's touring installation Submergence (a 3D array of individually controlled LEDs, shown more than 100 times on six continents).",
+    "scale": "Alexandra Palace 2019: about 30 m x 30 m x 5 m, over 40,000 individually addressable lights, around 10,000 people inside, 240 DMX universes.",
+    "shows": [
+      "Manchester International Festival, 17 July 2015",
+      "ICA London, 25 August 2015 (Four Tet in the round inside the light array)",
+      "Sydney Opera House, 6 January 2016",
+      "Roundhouse London, 13 February 2016",
+      "Village Underground London, 19-22 February 2018",
+      "Hollywood Forever, Los Angeles, 14-17 March 2018",
+      "National Sawdust, Brooklyn, 19-23 March 2018",
+      "Alexandra Palace London, 8-9 May 2019",
+      "May 2023: Hollywood Palladium (Los Angeles), Avant Gardner (Brooklyn), Alexandra Palace (23-25 May 2023)"
+    ],
+    "known_for": ["Submergence", "Four Tet live show (2015-2023)", "Wave, Infinite, Singularity (touring works)"],
+    "why_fit": "A hanging LED point cloud people walk through would turn a plaza or covered queue into the festival's signature image; they have brought the Four Tet rig to Los Angeles before (2018, 2023).",
+    "url": "https://www.squidsoup.org",
+    "instagram": "@squidie",
+    "contact": "mail@squidsoup.org",
+    "source_urls": [
+      "https://www.squidsoup.org/portfolio/four-tet-2019/",
+      "https://www.squidsoup.org/",
+      "https://www.squidsoup.org/about/",
+      "https://www.squidsoup.org/contact/",
+      "https://accessaa.co.uk/squidsoups-innovative-lighting-project-with-fourtet/",
+      "https://plymouth.ac.uk/news/academic-helps-create-immersive-light-show-for-sell-out-musical-performances",
+      "https://www.alexandrapalace.com/?p=98866"
+    ],
+    "california_based": false,
+    "unverified": false,
+    "note": "Not a single 'guy': it is a UK art group. The person to name is founder Anthony Rowe. The Instagram handle @squidie is the account linked from Squidsoup's own site. Closest California equivalents in the shortlist: Symmetry Labs, Christopher Schardt, Liquid PXL."
+  },
+  "california_shortlist": [
+    {
+      "name": "Liquid PXL",
+      "people": "Abram Santa Cruz and collective",
+      "city": "Los Angeles",
+      "state": "CA",
+      "kind": "LED sculpture",
+      "known_for": ["Electric Dandelions (2016 onward, Burning Man, Vivid Sydney 2026)", "Kukulkan's Portal (2020)", "Grand Illuminations (2024-25, Downtown LA)"],
+      "why_fit": "Returning Thrill City 2025 artist; see past_thrill_city for full details.",
+      "url": "https://liquidpxl.com",
+      "instagram": "@liquidpxl",
+      "source_urls": ["https://liquidpxl.com/", "https://www.rasa.fyi/event/thrill-city-2025/BLK"],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "Symmetry Labs",
+      "people": "Alex Green, founder and CEO (as of 2018)",
+      "city": "San Francisco Bay Area",
+      "state": "CA",
+      "kind": "LED volume",
+      "known_for": [
+        "Sugar Cubes / The Sugarcubes: modular steel cubes with LEDs played like an instrument (shown at Gray Area, San Francisco)",
+        "Tree of Tenere (Burning Man): LED tree, engineered by the Symmetry Labs team",
+        "Sea of Light, South Street Seaport NYC; Tree of Oslo"
+      ],
+      "why_fit": "The closest California match to Squidsoup: a 3D lattice of LED cubes people can stand inside, sized to fill a plaza under a coaster.",
+      "url": "https://www.symmetrylabs.com",
+      "instagram": "@symmetrylabs",
+      "source_urls": [
+        "https://www.symmetrylabs.com/portfolio",
+        "https://www.sothebys.com/en/articles/bridging-technology-and-art-in-san-francisco",
+        "https://grayarea.org/community-entry/symmetry-labs/"
+      ],
+      "california_based": true,
+      "unverified": false,
+      "unverified_fields": ["current status: a search result (Fluora company page, not opened) says the core team moved to other projects around 2019-2020; confirm they still take commissions"]
+    },
+    {
+      "name": "Christopher Schardt",
+      "people": null,
+      "city": "Emeryville / Oakland (East Bay)",
+      "state": "CA",
+      "kind": "LED canopy",
+      "known_for": [
+        "Firmament (Burning Man 2015): conical LED canopy of 48 triangular panels with 450 LEDs each, paired with classical music",
+        "Nova (shown at the Smithsonian Renwick, 'No Spectators: The Art of Burning Man', 2018-19), a condensed Firmament",
+        "LED Lab, his iPad app for driving LED pieces"
+      ],
+      "why_fit": "An LED sky you lie or dance under: a ready-made ceiling of pixels for a chill plaza or a small stage.",
+      "url": null,
+      "instagram": null,
+      "source_urls": [
+        "https://journal.burningman.org/2015/12/burning-man-arts/brc-art/christopher-schardt-from-engineering-to-aesthetics/",
+        "https://americanart.si.edu/node/57966"
+      ],
+      "california_based": true,
+      "unverified": false,
+      "unverified_fields": [
+        "url: schardt.org (linked from the 2015 Burning Man article) now shows 'site not found'; ledlabs.co refused the connection",
+        "instagram: a search result gives @christopherschardt, not confirmed on a page read",
+        "works 'Constellation', 'Paraluna', 'Mariposa' and representation by Building 180 appear only in search results",
+        "base is from 2015 (Emeryville); newer search results say Oakland"
+      ]
+    },
+    {
+      "name": "Charles Gadeken",
+      "people": null,
+      "city": "San Francisco Bay Area",
+      "state": "CA",
+      "kind": "LED trees / monumental interactive sculpture",
+      "known_for": [
+        "Entwined: Elder Mother, a 30 ft LED tree (Burning Man 2023; EDC Las Vegas 2025 and 2026)",
+        "Entwined Meadow (San Francisco, 2020-2023)",
+        "2Squared (Coachella 2014); SquaredSF / SquaredNV LED tree cubes"
+      ],
+      "why_fit": "A grove of LED trees is already proven at EDC scale and suits the park's planted areas.",
+      "url": "https://www.charlesgadeken.com",
+      "instagram": "@charlesgadeken",
+      "source_urls": ["https://www.charlesgadeken.com/about"],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "FoldHaus Art Collective",
+      "people": null,
+      "city": "San Francisco Bay Area",
+      "state": "CA",
+      "kind": "Kinetic light sculpture (origami)",
+      "known_for": [
+        "Blumen Lumen (2014): eleven kinetic flowers that bloom when people approach",
+        "Shrumen Lumen (2016): five large origami mushrooms that change shape and glow",
+        "RadiaLumia (Burning Man 2018): five-story geodesic sphere of opening origami shells"
+      ],
+      "why_fit": "Pieces that move and light up when guests step near them reward wandering between rides.",
+      "url": "https://www.foldhaus.com",
+      "instagram": "@foldhauscollective",
+      "source_urls": ["https://www.foldhaus.com/"],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "Sonic Runway",
+      "people": "Rob Jensen (lead artist), Warren Trezevant (co-lead, producer)",
+      "city": "Bay Area",
+      "state": "CA",
+      "kind": "Audio-reactive LED corridor",
+      "known_for": [
+        "Sonic Runway: 432 ft corridor of LED arches where light travels at the speed of sound (Burning Man 2016; San Jose City Hall from 3 November 2017)",
+        "Radial Sonic Runway (Burning Man 2024)"
+      ],
+      "why_fit": "Built for DJs: a walkway of arches driven by a stage's audio could link two stages across the park.",
+      "url": "https://sonicrunway.com",
+      "instagram": null,
+      "source_urls": [
+        "https://sonicrunway.com/",
+        "https://journal.burningman.org/2017/10/burning-man-arts/brc-art/sonic-runway-warps-to-san-jose-for-playa-to-paseo-opens-november-3/"
+      ],
+      "california_based": true,
+      "unverified": false,
+      "unverified_fields": ["city: no page read states where the team lives; both worked at Pixar and the piece is installed at San Jose City Hall"]
+    },
+    {
+      "name": "HYBYCOZO",
+      "people": "Yelena Filipchuk and Serge Beaulieu",
+      "city": "Los Angeles",
+      "state": "CA",
+      "kind": "Perforated steel light sculpture (geometric)",
+      "known_for": [
+        "Burning Man installations, 2014-2022",
+        "DIMENSIONS at Sensorio, Paso Robles (2024)",
+        "Aurum, Mint Plaza, San Francisco (2024)"
+      ],
+      "why_fit": "Lit geometric polyhedra throw pattern shadows across pavement and walls, strong at night and in photos.",
+      "url": "https://www.hybycozo.com",
+      "instagram": "@hybycozo",
+      "source_urls": ["https://www.hybycozo.com/about"],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "Anthony James",
+      "people": null,
+      "city": "Los Angeles",
+      "state": "CA",
+      "kind": "Mirrored LED sculpture",
+      "known_for": [
+        "Portals: icosahedrons of stainless steel, glass and LED that look endlessly deep",
+        "Portals public art, Lancaster Museum of Art and History (2025)"
+      ],
+      "why_fit": "Infinite-depth light objects work as premium VIP or lounge pieces at human scale.",
+      "url": "https://www.anthonyjamesstudio.com",
+      "instagram": "@anthonyjamesstudio",
+      "source_urls": ["https://www.lancastermoah.org/publicartprojects/anthony-james-portals", "https://www.anthonyjamesstudio.com/"],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "Phillip K. Smith III",
+      "people": null,
+      "city": "Palm Desert",
+      "state": "CA",
+      "kind": "Mirror and colored-light installation",
+      "known_for": [
+        "Reflection Field (Coachella 2014)",
+        "Portals (Coachella 2016)",
+        "The Circle of Land and Sky (Desert X 2017)"
+      ],
+      "why_fit": "Mirrored volumes that reflect the coasters by dusk and shift through slow color at night.",
+      "url": "https://www.pks3.com",
+      "instagram": "@phillipksmith3",
+      "source_urls": ["https://en.wikipedia.org/wiki/Phillip_K._Smith_III", "https://www.pks3.com/"],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "Refik Anadol Studio",
+      "people": "Refik Anadol",
+      "city": "Los Angeles",
+      "state": "CA",
+      "kind": "Projection / AI data sculpture on LED",
+      "known_for": [
+        "WDCH Dreams, Walt Disney Concert Hall (2018)",
+        "Machine Hallucinations: Sphere, Las Vegas (2023)",
+        "Living Arena, Intuit Dome, Inglewood (2024)"
+      ],
+      "why_fit": "Could turn a coaster station facade or a main-stage LED wall into one moving artwork; top-tier budget.",
+      "url": "https://refikanadol.com",
+      "instagram": "@refikanadol",
+      "source_urls": ["https://refikanadol.com/information/"],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "Marpi Studio",
+      "people": "Marpi",
+      "city": "San Francisco",
+      "state": "CA",
+      "kind": "Interactive digital / projection",
+      "known_for": [
+        "New Nature, Artechouse, Washington DC (2018)",
+        "Shown at Coachella (2019) and Burning Man (2018, 2019)",
+        "Wave Atlas, The Tech Interactive, San Jose (2023)"
+      ],
+      "why_fit": "Crowd-controlled digital creatures on a large screen or projected wall give queues something to play with.",
+      "url": "https://marpi.studio",
+      "instagram": "@marpistudio",
+      "source_urls": ["https://marpi.studio/", "https://marpi.studio/about"],
+      "california_based": true,
+      "unverified": false,
+      "unverified_fields": ["city: 'San Francisco-based' comes from search results (SIGGRAPH archive, Audiovisual City), not from a page read; the studio site does not state a base"]
+    },
+    {
+      "name": "Strangeloop Studios",
+      "people": "Co-founders David Wexler and Ian Simon",
+      "city": "Los Angeles",
+      "state": "CA",
+      "kind": "Stage visuals (concert content, projection mapping, real-time 3D)",
+      "known_for": [
+        "Flying Lotus LAYER3 show (Coachella 2015) and Flying Lotus 3D tours",
+        "Concert visuals for Kendrick Lamar, The Weeknd, SZA, Erykah Badu, David Gilmour"
+      ],
+      "why_fit": "For the stages rather than the grounds: custom screen content that makes each stage look authored.",
+      "url": "https://www.strangeloop-studios.com",
+      "instagram": "@strangeloopstudios",
+      "source_urls": [
+        "https://www.strangeloop-studios.com/about",
+        "http://news.pollstar.com/2020/07/14/from-flying-lotus-3d-to-virtual-artist-label-spirit-bomb-strangeloop-studios-keeps-innovating/"
+      ],
+      "california_based": true,
+      "unverified": false
+    },
+    {
+      "name": "Vita Motus",
+      "people": "Heather Shaw, founder and CEO (founded 2006)",
+      "city": "Los Angeles",
+      "state": "CA",
+      "kind": "Stage design / festival structures",
+      "known_for": [
+        "Quasar stage, Coachella 2024 (two monolithic LED walls, real-time visuals)",
+        "Do LaB festival structures at Coachella, Lightning in a Bottle, EDC, Electric Forest",
+        "Amon Tobin ISAM tour set (2011), video-mapped cubes"
+      ],
+      "why_fit": "A stage designer who can build an architectural stage that sits against coaster steel rather than a rented truss box.",
+      "url": "https://vitamotus.com",
+      "instagram": "@vitamotus",
+      "source_urls": [
+        "https://www.vitamotus.com/about",
+        "https://vitamotus.com/contact/",
+        "https://ca.news.yahoo.com/coachellas-newest-most-ambitious-stage-174230789.html"
+      ],
+      "california_based": true,
+      "unverified": false,
+      "unverified_fields": ["city: 'LA-based' comes from a search result; the pages read give no address"]
+    },
+    {
+      "name": "Chromasonic",
+      "people": "Johannes Girardoni, co-founding artist",
+      "city": "Los Angeles (Arts District venue; first permanent piece in Venice)",
+      "state": "CA",
+      "kind": "Immersive light and sound field",
+      "known_for": [
+        "Chromasonic Field, Los Angeles Arts District (opened January 2025): 21 nodes of light and spatial sound, sound turned to light in real time",
+        "Satellite One, Venice CA (first permanent installation)",
+        "Preview at Salone del Mobile, Milan, April 2024 (with Google)"
+      ],
+      "why_fit": "A slow, glowing room of colour as the counterpoint to the rides, in the spirit of the 2025 chill-out areas.",
+      "url": "https://chromasonicfield.com",
+      "instagram": null,
+      "source_urls": ["https://blooloop.com/technology/news/chromasonic-field-immersive-wellness-experience-los-angeles/"],
+      "california_based": true,
+      "unverified": false,
+      "unverified_fields": ["url (given in the article, not opened)", "whether they build temporary festival pieces"]
+    },
+    {
+      "name": "Do LaB",
+      "people": null,
+      "city": "Los Angeles",
+      "state": "CA",
+      "kind": "Stage design / festival structures",
+      "known_for": ["Do LaB stage at Coachella", "Lightning in a Bottle festival"],
+      "why_fit": "Sculptural fabric-and-timber stages and shade structures that would soften the park's hard surfaces.",
+      "url": "https://dolab.com",
+      "instagram": null,
+      "source_urls": ["https://www.vitamotus.com/about"],
+      "california_based": true,
+      "unverified": true,
+      "unverified_fields": ["everything except that Do LaB builds festival structures at Coachella and Lightning in a Bottle (confirmed on Vita Motus' page); dolab.com returned an empty page to the reader, so base, people and handle are from general knowledge"]
+    }
+  ],
+  "excluded_candidates": [
+    {"name": "Poetic Kinetics (Patrick Shearn)", "reason": "Their own About page now lists Colorado Springs, not Los Angeles. Works: Escape Velocity (Coachella), Liquid Shard (Los Angeles), Skynet series. Instagram @poetickinetics.", "source_url": "https://www.poetickinetics.com/about"},
+    {"name": "Gabriel Pulecio", "reason": "His site says he is based in New York City.", "source_url": "https://www.gabrielpulecio.com/"},
+    {"name": "Mr and Mrs Ferguson (Lisa and Robert Ferguson)", "reason": "Bay Area (Robert's welding company is in Hayward) but the work is penny-covered animal sculpture (Ursa Major 2016, Ursa Mater 2018), not light.", "source_url": "https://www.kqed.org/arts/13830080/mama-penny-bears-back-story-is-as-delightful-as-youd-expect"},
+    {"name": "Squidsoup", "reason": "UK (Cheltenham). Kept as the Four Tet reference, not in the California list.", "source_url": "https://www.squidsoup.org/contact/"},
+    {"name": "NONOTAK, Christopher Bauder, Nick Verstand", "reason": "Excluded as instructed (not California); not re-checked."},
+    {"name": "Tigre Bailando, Kelly 'Risk' Graval, Michael Christian, Marco Cochrane, Laura Kimpton, Dan Corson, Android Jones", "reason": "Not checked within the lookup budget, so left out rather than listed unverified."}
+  ],
+  "notes": "1) Past Thrill City: the only verifiable art credits are the six names on RASA's own event page for 22 March 2025 (page read in a browser; it is client-rendered, so plain fetches return only the title). No stage designer, lighting designer or visual studio is credited anywhere I could read. Nothing was found for the 2024 edition. 'Mr Dallars' could not be identified at all. A ticket listing (Bucketlisters) reportedly mentions a 'Mystic Garden' of hidden art, but that page blocked reading, so it is unverified. 2) Four Tet: the hanging LED point cloud is by Squidsoup (UK, founder Anthony Rowe), not a California artist and not Liquid PXL; no link between Liquid PXL and Four Tet was found. Squidsoup has brought the rig to Los Angeles before (Hollywood Forever 2018, Hollywood Palladium 2023). 3) Instagram handles are given only where the artist's own site (or their own page) links to them; null means not confirmed. Per-entry 'unverified_fields' lists what rests on search-result snippets rather than a page read. 4) Several sources are the artists' own sites or gallery/press pieces, so dates and scale figures are self-reported. 5) Blocked or dead pages: aol.com SPIN repost (404), bucketlisters (403), edmidentity (403), brooklynvegan (403), schardt.org (site not found), dolab.com (empty), sanjoseca.gov (403)."
+}

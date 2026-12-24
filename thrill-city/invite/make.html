@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Invitation maker · Thrill City (internal tool)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--ink); color: var(--cream); -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { margin: 0; font: 400 15px/1.5 var(--body); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+[hidden] { display: none !important; }
+.top { display: flex; align-items: center; gap: 8px; height: 50px; padding: 0 clamp(16px, 3vw, 40px); }
+.tag { font: 500 9.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 244, 226, .78); background: rgba(255, 244, 226, .08); padding: 7px 9px 6px; border-radius: 99px; white-space: nowrap; }
+.tag.t2 { background: var(--pink); color: var(--ink); }
+.wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); gap: clamp(20px, 3vw, 48px); align-items: start; padding: 10px clamp(16px, 3vw, 40px) 40px; max-width: 1240px; margin: 0 auto; }
+h1 { margin: 6px 0 0; font: 400 clamp(46px, 6vw, 84px)/.94 var(--serif); letter-spacing: -.02em; text-wrap: balance; }
+.lede { margin: 14px 0 0; max-width: 46ch; color: rgba(255, 244, 226, .82); text-wrap: balance; }
+.card { background: var(--ink-2); border-radius: 18px; padding: 18px; margin-top: 14px; }
+.card h2 { margin: 0 0 4px; font: 400 30px/1 var(--serif); letter-spacing: -.01em; }
+.card .hint { margin: 0 0 6px; font-size: 13.5px; color: rgba(255, 244, 226, .76); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fld { display: block; margin-top: 12px; min-width: 0; }
+.fld > span, .lab { display: block; font: 500 9.5px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: rgba(255, 244, 226, .72); margin-bottom: 7px; }
+.fld input, textarea { width: 100%; border-radius: 12px; border: 1px solid rgba(255, 244, 226, .3); background: rgba(7, 6, 13, .5); padding: 0 14px; font-size: 16px; }
+.fld input { height: 46px; }
+textarea { display: block; min-height: 132px; padding: 12px 14px; line-height: 1.5; resize: vertical; }
+.fld input:focus, textarea:focus { outline: none; border-color: var(--cream); }
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.seg button { height: 38px; border: 1px solid rgba(255, 244, 226, .3); border-radius: 99px; font: 500 12.5px/1 var(--body); white-space: nowrap; }
+.seg button:hover { background: rgba(255, 244, 226, .12); }
+.seg button[aria-pressed="true"] { background: var(--cream); color: var(--ink); border-color: var(--cream); }
+.seg button i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--c); vertical-align: 0; }
+.sw { display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; cursor: pointer; font-size: 14px; }
+.sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sw i { position: relative; width: 40px; height: 24px; border-radius: 99px; background: rgba(255, 244, 226, .2); flex: none; }
+.sw i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--cream); transition: transform .18s cubic-bezier(.16, 1, .3, 1); }
+.sw input:checked + i { background: var(--pink); }
+.sw input:checked + i::after { transform: translateX(16px); background: var(--ink); }
+.sw input:focus-visible + i { outline: 2px solid var(--cream); outline-offset: 3px; }
+.link { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(7, 6, 13, .5); font: 400 12.5px/1.45 var(--mono); overflow-wrap: anywhere; }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 22px; border-radius: 99px; background: var(--cream); color: var(--ink); font: 700 12px/1 var(--caps); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+.cta:hover { background: var(--pink); }
+.ghost { display: inline-flex; align-items: center; justify-content: center; height: 46px; padding: 0 18px; border: 1px solid rgba(255, 244, 226, .34); border-radius: 99px; font: 500 13px/1 var(--body); text-decoration: none; white-space: nowrap; }
+.ghost:hover { background: var(--cream); color: var(--ink); }
+.list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 6px; }
+.list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(7, 6, 13, .5); }
+.list b { font: 400 22px/1.1 var(--serif); }
+.list span { grid-column: 1; font: 400 11.5px/1.4 var(--mono); overflow-wrap: anywhere; color: rgba(255, 244, 226, .78); }
+.list button { grid-column: 2; grid-row: 1 / span 2; height: 34px; padding: 0 14px; border: 1px solid rgba(255, 244, 226, .34); border-radius: 99px; font: 500 12.5px/1 var(--body); }
+.list button:hover { background: var(--cream); color: var(--ink); }
+.count { margin: 12px 0 0; font: 500 9.5px/1.5 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 244, 226, .72); }
+.side { position: sticky; top: 14px; }
+.frame { border-radius: 26px; overflow: hidden; background: var(--ink-2); height: min(760px, calc(100svh - 96px)); }
+.frame iframe { display: block; width: 100%; height: 100%; border: 0; background: var(--ink); }
+.foot { display: flex; justify-content: space-between; gap: 12px; padding: 10px clamp(16px, 3vw, 40px) 18px; font: 500 9.5px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: rgba(255, 244, 226, .7); }
+.foot a { text-decoration: none; border-bottom: 1px solid rgba(255, 244, 226, .4); padding-bottom: 2px; }
+.toast { position: fixed; left: 50%; bottom: 22px; z-index: 30; transform: translate(-50%, 200%); transition: transform .4s cubic-bezier(.16, 1, .3, 1); background: var(--cream); color: var(--ink); font: 600 12.5px/1.3 var(--body); padding: 11px 16px; border-radius: 99px; pointer-events: none; white-space: nowrap; }
+.toast.on { transform: translate(-50%, 0); }
+@media (max-width: 860px) {
+  .wrap { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; order: 2; }
+  .frame { height: min(640px, 78svh); max-width: 400px; margin: 0 auto; }
+  .seg button { font-size: 12px; }
+  .seg button i { margin-right: 4px; }
+}
+@media (hover: none) { .cta:hover { background: var(--cream); } .ghost:hover, .list button:hover { background: none; color: inherit; } }
+</style>
+</head>
+<body>
+<header class="top"><span class="tag t2">Internal tool</span><span class="tag">Internal preview</span></header>
+
+<main class="wrap">
+  <div class="col">
+    <h1>Invitation maker</h1>
+    <p class="lede">Put a name on a Thrill City ticket and copy its link. For the RASA team: guests, artists, partners and press.</p>
+
+    <section class="card" aria-labelledby="oneH">
+      <h2 id="oneH">One invitation</h2>
+      <div class="grid2">
+        <label class="fld"><span>Guest name</span><input id="to" type="text" maxlength="28" autocomplete="off" placeholder="Maya"></label>
+        <label class="fld"><span>From</span><input id="from" type="text" maxlength="28" autocomplete="off" placeholder="Alex"></label>
+      </div>
+      <div class="fld"><span class="lab" id="typeL">Type</span>
+        <div class="seg" id="type" role="group" aria-labelledby="typeL">
+          <button type="button" data-v="presale" aria-pressed="true">Presale</button>
+          <button type="button" data-v="guest" aria-pressed="false"><i style="--c:var(--pink)"></i>Guest</button>
+          <button type="button" data-v="artist" aria-pressed="false"><i style="--c:var(--teal)"></i>Artist</button>
+          <button type="button" data-v="press" aria-pressed="false"><i style="--c:var(--amber)"></i>Press</button>
+          <button type="button" data-v="vip" aria-pressed="false"><i style="--c:var(--violet)"></i>VIP</button>
+        </div>
+      </div>
+      <div class="fld"><span class="lab" id="foilL">Finish</span>
+        <div class="seg" id="foil" role="group" aria-labelledby="foilL">
+          <button type="button" data-v="foil" aria-pressed="true">Foil</button>
+          <button type="button" data-v="night" aria-pressed="false">Night</button>
+          <button type="button" data-v="pearl" aria-pressed="false">Pearl</button>
+        </div>
+      </div>
+      <label class="sw"><input id="date" type="checkbox" checked><i aria-hidden="true"></i><span>Show the tentative date</span></label>
+      <div class="link" id="link" aria-live="polite"></div>
+      <div class="btns">
+        <button class="cta" type="button" id="copy">Copy link</button>
+        <a class="ghost" id="open" href="./" target="_blank" rel="noopener">Open the invitation</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="listH">
+      <h2 id="listH">A whole list</h2>
+      <p class="hint">Paste names, one per line. Each gets a link with the From, Type and Finish set above.</p>
+      <label class="fld"><span>Names</span><textarea id="names" spellcheck="false" placeholder="Maya&#10;Jordan&#10;Sam"></textarea></label>
+      <div class="btns">
+        <button class="cta" type="button" id="build">Make links</button>
+        <button class="ghost" type="button" id="copyAll" hidden>Copy all</button>
+      </div>
+      <p class="count" id="count" hidden></p>
+      <ol class="list" id="list"></ol>
+    </section>
+  </div>
+
+  <aside class="side" aria-label="Live preview">
+    <div class="frame"><iframe id="pv" title="Live preview of the invitation" src="./?embed"></iframe></div>
+  </aside>
+</main>
+
+<footer class="foot"><a href="../hub/">Campaign hub</a><span>Thrill City 2027 · invitation maker</span></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script type="module">
+import { cleanName, cleanType, inviteLink, copyText } from './shared.js';
+const $ = (s) => document.querySelector(s);
+const st = { to: '', from: '', type: 'presale', foil: 'foil', nodate: false };
+const pv = $('#pv');
+let toastT = 0;
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); };
+const linkFor = (to) => inviteLink({ to, from: st.from, type: st.type, foil: st.foil, nodate: st.nodate });
+
+function sync() {
+  st.to = cleanName($('#to').value); st.from = cleanName($('#from').value); st.nodate = !$('#date').checked;
+  const link = linkFor(st.to); $('#link').textContent = link; $('#open').href = link;
+  const api = pv.contentWindow && pv.contentWindow.__invite;                 // the preview is the real page: update it in place
+  if (api) api.set(st);
+}
+function seg(id, key, clean) {
+  $(id).addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return;
+    $(id).querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); st[key] = clean(b.dataset.v); sync(); if (listed.length) build(); });
+}
+seg('#type', 'type', cleanType); seg('#foil', 'foil', (v) => (v === 'night' || v === 'pearl' ? v : 'foil'));
+['#to', '#from'].forEach((id) => $(id).addEventListener('input', () => { sync(); if (id === '#from' && listed.length) build(); }));
+$('#date').addEventListener('change', () => { sync(); if (listed.length) build(); });
+pv.addEventListener('load', sync);
+$('#copy').addEventListener('click', async () => toast((await copyText(linkFor(st.to))) ? 'Link copied' : 'Select the link and copy it'));
+
+let listed = [];
+function build() {
+  const seen = new Set();
+  listed = $('#names').value.split(/\r?\n/).map(cleanName).filter((n) => n && !seen.has(n.toLowerCase()) && seen.add(n.toLowerCase())).map((name) => ({ name, link: linkFor(name) }));
+  const ol = $('#list'); ol.textContent = '';
+  listed.forEach(({ name, link }) => {
+    const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'), c = document.createElement('button');
+    b.textContent = name; s.textContent = link; c.type = 'button'; c.textContent = 'Copy'; c.setAttribute('aria-label', `Copy the link for ${name}`);
+    c.addEventListener('click', async () => toast((await copyText(link)) ? `Link for ${name} copied` : 'Select the link and copy it'));
+    li.append(b, s, c); ol.append(li);
+  });
+  $('#copyAll').hidden = !listed.length; $('#count').hidden = false;
+  $('#count').textContent = listed.length ? `${listed.length} ${listed.length === 1 ? 'link' : 'links'} · ${st.type} · ${st.foil}` : 'Add at least one name.';
+}
+$('#build').addEventListener('click', build);
+$('#copyAll').addEventListener('click', async () => toast((await copyText(listed.map((r) => `${r.name}\t${r.link}`).join('\n'))) ? `${listed.length} links copied` : 'Could not copy'));
+sync();
+document.documentElement.classList.add('ready');
+</script>
+</body>
+</html>

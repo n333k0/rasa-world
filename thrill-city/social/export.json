@@ -1,0 +1,515 @@
+[
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c1-what-01",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c1-what-01.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c1-what-02",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c1-what-02.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c1-what-03",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c1-what-03.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c1-what-04",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c1-what-04.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c1-what-05",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c1-what-05.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c1-what-06",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c1-what-06.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c1-what-07",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c1-what-07.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c1-what-07&date=0",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c1-what-07-nodate.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c1-what-08",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c1-what-08.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c2-rides-01",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c2-rides-01.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c2-rides-02",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c2-rides-02.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c2-rides-03",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c2-rides-03.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c2-rides-04",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c2-rides-04.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c2-rides-05",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c2-rides-05.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c2-rides-06",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c2-rides-06.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c2-rides-07",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c2-rides-07.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c2-rides-08",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c2-rides-08.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c3-art-01",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c3-art-01.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c3-art-02",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c3-art-02.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c3-art-03",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c3-art-03.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c3-art-04",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c3-art-04.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c3-art-05",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c3-art-05.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c3-art-06",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c3-art-06.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c3-art-07",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c3-art-07.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c3-art-08",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c3-art-08.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c4-stages-01",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c4-stages-01.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c4-stages-02",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c4-stages-02.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c4-stages-03",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c4-stages-03.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=c4-stages-04",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/c4-stages-04.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=a-artist-01-classic-feed",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/a-artist-01-classic-feed.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=a-artist-02-marquee-feed",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/a-artist-02-marquee-feed.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=a-artist-03-split-feed",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/a-artist-03-split-feed.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=a-artist-04-frame-feed",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 1,
+  "out": "social/out/a-artist-04-frame-feed.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=a-artist-01-classic-story",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/a-artist-01-classic-story.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=a-artist-02-marquee-story",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/a-artist-02-marquee-story.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=a-artist-03-split-story",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/a-artist-03-split-story.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=a-artist-04-frame-story",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/a-artist-04-frame-story.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s1-count-01-7days",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s1-count-01-7days.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s1-count-02-6days",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s1-count-02-6days.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s1-count-03-5days",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s1-count-03-5days.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s1-count-04-4days",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s1-count-04-4days.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s1-count-05-3days",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s1-count-05-3days.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s1-count-06-2days",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s1-count-06-2days.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s1-count-07-1day",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s1-count-07-1day.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s1-count-08-open",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s1-count-08-open.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s2-ask-01-poll",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s2-ask-01-poll.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s2-ask-01-poll&guide=1",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s2-ask-01-poll-guide.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s2-ask-02-question",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s2-ask-02-question.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s2-ask-02-question&guide=1",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s2-ask-02-question-guide.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s2-ask-03-quiz",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s2-ask-03-quiz.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s2-ask-03-quiz&guide=1",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s2-ask-03-quiz-guide.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s2-ask-04-slider",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s2-ask-04-slider.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=s2-ask-04-slider&guide=1",
+  "w": 1080,
+  "h": 1920,
+  "dpr": 1,
+  "out": "social/out/s2-ask-04-slider-guide.jpg",
+  "q": 88,
+  "wait": 700
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=m-01-grid-plan",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 2,
+  "out": "social/out/m-01-grid-plan.jpg",
+  "q": 88,
+  "wait": 1500
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=m-02-phone-feed",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 2,
+  "out": "social/out/m-02-phone-feed.jpg",
+  "q": 88,
+  "wait": 1500
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=m-03-phone-story",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 2,
+  "out": "social/out/m-03-phone-story.jpg",
+  "q": 88,
+  "wait": 1500
+ },
+ {
+  "url": "http://localhost:8765/thrill-city/social/?only=m-04-phone-swipe",
+  "w": 1080,
+  "h": 1350,
+  "dpr": 2,
+  "out": "social/out/m-04-phone-swipe.jpg",
+  "q": 88,
+  "wait": 1500
+ }
+]

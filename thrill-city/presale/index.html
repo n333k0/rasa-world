@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07060d">
+<title>Thrill City, Los Angeles: presale sign-up</title>
+<meta name="description" content="Thrill City, Los Angeles. Sign up for presale: tickets before the public, the lowest price tier and the lineup first.">
+
+<script>
+/* =====================================================================================================
+   COPY: every word on this page lives here. Edit the text between the quotes and save. Nothing else to touch.
+   (The same words are also written in the page below, so the page still reads if scripts are blocked. This block wins.)
+
+   THE DATE is the one exception. It is NOT in this block. It lives in exactly one place: the element marked
+   data-date in the hero (search this file for  data-date ). Delete that element, or open the page with ?date=0,
+   and the date is gone everywhere, including the "Add the date" calendar button.
+
+   Presale rules: no venue, no artists, no stage count, no number of days anywhere on this page.
+   Test versions: add ?v=a, ?v=b or ?v=c to the address (links at the very bottom of the page).
+   ===================================================================================================== */
+const copy = {
+  tag: 'Internal preview',
+
+  // The three test versions. picture = a file name in brand/img, logo = a file name in brand/logo.
+  variants: {
+    a: { name: 'Loop',       picture: 'neon-loop-moon', logo: 'logo-neon',       corner: ['Presale', 'Sign-up open'],
+         headline: 'Los Angeles', promise: 'Coasters, house and techno after dark. This list gets tickets first.' },
+    b: { name: 'Hold tight', picture: 'chrome-grip',    logo: 'logo-flat-cream', corner: ['Los Angeles', 'California'],
+         headline: 'Hold tight',  promise: 'Presale is coming. This list buys first, at the lowest price.' },
+    c: { name: 'Daylight',   picture: 'star-sky',       logo: 'logo-flat-ink',   corner: ['Presale', 'Sign-up open'],
+         headline: 'Los Angeles', promise: 'Sunset is the warm-up. This list gets tickets first.' },
+  },
+
+  form: {
+    email: 'Email',
+    firstName: 'First name',
+    phone: 'Phone',
+    phoneHint: 'optional, for the text when presale opens',
+    button: 'Sign up for presale',
+    trust: 'One email when presale opens. No spam.',
+    errEmailEmpty: 'Add your email so we can reach you.',
+    errEmailBad: 'That email looks off. Check it and try again.',
+    errPhoneBad: 'That number looks too short. Fix it or leave it empty.',
+  },
+
+  success: {
+    title: "You're on the list",
+    line: 'One email when presale opens. Until then, tell the people you ride with.',
+    lineNamed: 'Nice one, {name}. One email when presale opens. Until then, tell the people you ride with.',
+    share: 'Share with your crew',
+    shareTitle: 'Thrill City, Los Angeles',
+    shareText: 'Thrill City, Los Angeles. Presale sign-up is open. Get on the list with me.',
+    copied: 'Link copied',
+    copyHelp: 'Copy this link:',
+    calendar: 'Add the date',
+    calendarTitle: 'Thrill City, Los Angeles (date tentative)',
+    calendarNote: 'Tentative date. Presale opens to the list first. 21+.',
+    follow: 'Follow @rasa.us',
+    demo: 'Demo: not connected yet',
+  },
+
+  why: {
+    eyebrow: 'Why sign up',
+    title: 'First in line',
+    items: [
+      ['Tickets before the public', 'Presale opens to this list first. Everyone else waits for the general sale.'],
+      ['The lowest price tier', 'The cheapest tickets are the first ones out, and the list gets them.'],
+      ['The lineup, first', 'You hear who is playing before it goes up anywhere else.'],
+    ],
+  },
+
+  // Three pictures (file names in brand/img) with a ride command on each.
+  strip: [['eclipse-palms', 'After dark'], ['ferris-vinyl', 'Turn it up'], ['bumper-car', 'No brakes']],
+
+  reel: { caption: 'Last time', soundOn: 'Sound on', soundOff: 'Sound off' },
+
+  faq: {
+    eyebrow: 'Questions',
+    title: 'Good to know',
+    items: [
+      ['What is presale?', 'A head start. People on this list can buy tickets before they go on sale to everyone else.'],
+      ['When does it open?', 'The day is not set yet. You get one email the moment it opens, and a text if you left a number.'],
+      ['Is it 21+?', 'Yes. Thrill City is 21 and over.'],
+      ['How many tickets can I buy?', 'The limit per person is not set yet. It will be in the presale email.'],
+    ],
+  },
+
+  closing: { picture: 'w-lilac-clouds', title: 'Eyes open', line: 'Presale opens once, and this list hears first.', button: 'Sign up for presale' },
+
+  footer: { presents: 'presents', hub: 'Campaign hub', instagram: '@rasa.us', variants: 'Variants', dateOff: 'Date off', dateOn: 'Date on' },
+};
+document.documentElement.classList.add('js');
+setTimeout(() => document.documentElement.classList.add('ready'), 4000); // safety: nothing stays hidden if a script below fails
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../brand/brand.css">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--ink);-webkit-text-size-adjust:100%}
+body{background:var(--ink);color:var(--cream);font:400 16px/1.5 var(--body);-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit}
+ul,ol{list-style:none}
+:root{--hh:100vh;--ease:cubic-bezier(.16,1,.3,1);--line:rgba(255,244,226,.28);--soft:rgba(255,244,226,.74);--pad:clamp(16px,4vw,48px)}
+@supports (height:1svh){:root{--hh:100svh}}   /* --hh = one screen height; the script pins it during full-page captures */
+.wrap{overflow-x:clip}
+.m{font:500 10.5px/1.45 var(--mono);letter-spacing:.15em;text-transform:uppercase}
+.rasa{display:inline-block;width:42px;aspect-ratio:434/264;background:currentColor;vertical-align:middle;
+  -webkit-mask:url(../brand/logo/rasa-logo.svg) center/contain no-repeat;mask:url(../brand/logo/rasa-logo.svg) center/contain no-repeat}
+
+/* ---------------- hero: the flyer, with the form on it ---------------- */
+.hero{position:relative;isolation:isolate;overflow:clip;min-height:var(--hh);display:flex;flex-direction:column;align-items:center;
+  --aw:min(100vw,max(calc(var(--hh) * .48),260px));--side:clamp(0%,calc((100vw - var(--aw)) * 1000),8%);
+  padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.hero .back{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.5;z-index:-3}   /* the picture drawn tiny and scaled up: a soft backdrop with no blur filter */
+.hero::after{content:'';position:absolute;inset:0;z-index:-2;pointer-events:none;background:linear-gradient(rgba(7,6,13,0) 45%,var(--ink))}
+.top{position:absolute;inset:0 0 auto;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  padding:max(14px,env(safe-area-inset-top)) 16px 0;text-shadow:0 0 12px rgba(7,6,13,.7);pointer-events:none}
+.top .tr{text-align:right}
+.top .tag{color:var(--amber)}
+.art{position:relative;flex:none;width:var(--aw);aspect-ratio:4/5;container-type:inline-size}
+.msk{
+  -webkit-mask-image:linear-gradient(#000 81%,transparent 99%),linear-gradient(90deg,transparent,#000 var(--side),#000 calc(100% - var(--side)),transparent);
+  mask-image:linear-gradient(#000 81%,transparent 99%),linear-gradient(90deg,transparent,#000 var(--side),#000 calc(100% - var(--side)),transparent);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sh{position:absolute;inset:0;background:linear-gradient(rgba(7,6,13,.55),rgba(7,6,13,0) 18%,rgba(7,6,13,0) 72%,rgba(7,6,13,.6));pointer-events:none}
+/* a light runs the loop like a train: slow over the top, fast through the bottom */
+.comet{position:absolute;left:3.5cqw;top:14.2cqw;width:93cqw;height:93cqw;border-radius:50%;pointer-events:none;
+  background:conic-gradient(from 0deg,rgba(47,214,230,0) 0 76%,rgba(47,214,230,.26) 93%,rgba(255,244,226,.95) 98.5%,rgba(255,244,226,0) 100%);filter:blur(.5cqw);
+  -webkit-mask:radial-gradient(closest-side,transparent 83%,#000 89.5%,#000 91%,transparent 97.5%);mask:radial-gradient(closest-side,transparent 83%,#000 89.5%,#000 91%,transparent 97.5%);
+  animation:lap 3.4s cubic-bezier(.45,.04,.55,.96) infinite}
+.away .comet{animation-play-state:paused}
+@keyframes lap{to{transform:rotate(1turn)}}
+.lock{position:absolute;inset:0;font:inherit}
+.lg{position:absolute;left:0;right:0;margin:0 auto;top:27cqw;width:43cqw;height:auto;
+  filter:drop-shadow(0 0 1.4cqw rgba(255,63,146,.5)) drop-shadow(0 .4cqw 1.8cqw rgba(7,6,13,.5))}
+.head{position:absolute;left:0;right:0;top:62.5cqw;display:block;text-align:center;font:400 12.5cqw/.9 var(--serif);letter-spacing:-.02em;white-space:nowrap;
+  text-shadow:0 .3cqw 3cqw rgba(7,6,13,.7);overflow:clip;padding:.1em 0 .26em;margin:-.1em 0 -.26em}
+.head span{display:block}
+
+/* version B, "Hold tight": small flat logo on top, the command low on the picture (the p-hold flyer) */
+.v-b .comet,.v-c .comet{display:none}
+.v-b .lg{top:3.4cqw;width:24cqw;filter:drop-shadow(0 .3cqw 1.6cqw rgba(7,6,13,.55))}
+.v-b .head{top:80.5cqw;font-size:19cqw;line-height:.86;letter-spacing:-.025em}
+.v-b .sh{background:linear-gradient(rgba(7,6,13,.5),rgba(7,6,13,0) 26%,rgba(7,6,13,0) 52%,rgba(7,6,13,.7))}
+/* version C, daylight: pale sky, ink logo, ink type, ink button (the p-day flyer) */
+.v-c{color:var(--ink);--line:rgba(7,6,13,.4);--soft:rgba(7,6,13,.78)}
+.v-c .back{opacity:1}
+.v-c::after,.v-c .sh{display:none}
+.v-c .top{text-shadow:none}
+.v-c .top .tag{color:var(--ink)}
+.v-c .lg{top:15cqw;width:52cqw;filter:none}
+.v-c .head{top:70cqw;font-size:13cqw;text-shadow:none}
+
+/* ---------------- the form ---------------- */
+.panel{position:relative;z-index:2;width:100%;max-width:440px;padding:0 16px;margin-top:calc(var(--aw) * -.15)}
+.promise{font:400 21px/1.12 var(--serif);text-align:center;text-wrap:balance;margin-bottom:14px}
+.form{display:grid;gap:8px}
+.f{position:relative;display:block;min-height:56px;border:1px solid var(--line);border-radius:16px;background:rgba(7,6,13,.56);padding:9px 16px 7px;cursor:text;scroll-margin-block:96px}
+.f:focus-within{border-color:var(--cream);box-shadow:inset 0 0 0 1px var(--cream)}
+.fl{display:flex;flex-wrap:wrap;gap:0 8px;align-items:baseline;font:500 10px/1.35 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--soft)}
+.fl small{font:400 11.5px/1.2 var(--body);letter-spacing:0;text-transform:none}
+.f input{display:block;width:100%;height:26px;border:0;outline:0;border-radius:0;background:none;color:var(--cream);font:400 16px/1.4 var(--body);padding:2px 0 0;-webkit-appearance:none;appearance:none}
+.f input:-webkit-autofill{-webkit-text-fill-color:var(--cream);caret-color:var(--cream);transition:background-color 99999s}
+.f.bad{border-color:var(--amber)}
+.err{font:500 12.5px/1.3 var(--body);color:var(--amber);padding:0 16px 2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:99px;background:var(--cream);color:var(--ink);
+  font:700 13px/1.1 var(--caps);letter-spacing:.17em;text-transform:uppercase;text-decoration:none;text-align:center;cursor:pointer;padding:8px 22px;-webkit-tap-highlight-color:transparent}
+.btn i{font-style:normal;font-weight:500;letter-spacing:0;font-size:17px;line-height:.6;transition:transform .25s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn:focus-visible,.vars a:focus-visible,.ft a:focus-visible,.snd:focus-visible{outline:2px solid var(--cream);outline-offset:3px}
+.btn.ghost{background:none;color:inherit;border:1px solid var(--line);min-height:48px;font-size:11px;letter-spacing:.14em;padding:6px 14px}
+@media (hover:hover){.btn:hover{background:var(--pink)}.btn:hover i{transform:translate(3px,-3px)}.btn.ghost:hover{background:none;border-color:currentColor}}
+.form .btn{margin-top:2px}
+.trust{font:400 12.5px/1.4 var(--body);text-align:center;color:var(--soft);margin-top:10px}
+.pres{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px}
+.signed .promise{display:none}
+.v-c .f{background:rgba(255,244,226,.6)}
+.v-c .f:focus-within{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.v-c .f input{color:var(--ink)}
+.v-c .f input:-webkit-autofill{-webkit-text-fill-color:var(--ink);caret-color:var(--ink)}
+.v-c .f.bad{border-color:var(--cherry);box-shadow:inset 0 0 0 1px var(--cherry)}.v-c .err{color:var(--ink);font-weight:600}
+.v-c .btn{background:var(--ink);color:var(--cream)}
+.v-c .btn.ghost{background:none;color:var(--ink)}
+.v-c .btn:focus-visible{outline-color:var(--ink)}
+@media (hover:hover){.v-c .btn:hover{background:var(--cherry)}.v-c .btn.ghost:hover{background:none}}
+
+/* success: takes the form's place */
+.done{text-align:center;outline:0}
+.done h2{font:400 40px/.95 var(--serif);letter-spacing:-.02em;text-wrap:balance}
+.done .line{font:400 15px/1.45 var(--body);color:var(--soft);margin:10px auto 16px;max-width:34ch;text-wrap:balance}
+.done .acts{display:grid;gap:8px}
+.done .two{display:flex;gap:8px}
+.done .two>*{flex:1 1 0;min-width:0}
+.linkbox{display:grid;gap:6px;text-align:left;font:400 12.5px/1.3 var(--body);color:var(--soft)}
+.linkbox code{display:block;border:1px solid var(--line);border-radius:12px;background:rgba(7,6,13,.56);color:var(--cream);font:400 13px/1.4 var(--mono);padding:10px 12px;
+  overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;outline:0}
+.v-c .linkbox code{background:rgba(255,244,226,.6);color:var(--ink)}
+.demo{margin-top:14px;color:var(--amber)}
+.v-c .demo{color:var(--ink)}
+[hidden]{display:none !important}
+
+/* ---------------- motion: things whip in or rise, fast. No fades. ---------------- */
+@keyframes up{from{transform:translateY(100%);clip-path:inset(0 0 100% 0)}to{transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes fromR{from{transform:translateX(100%);clip-path:inset(0 100% 0 0)}to{transform:none;clip-path:inset(0 0 0 0)}}
+@keyframes inL{from{transform:translateX(calc(-100% - 40px))}}
+@keyframes inR{from{transform:translateX(calc(100% + 40px))}}
+@keyframes headUp{from{transform:translateY(130%)}}
+@keyframes neonOn{0%,7%{opacity:0}8%,13%{opacity:1}14%,24%{opacity:.12}25%,37%{opacity:1}38%,45%{opacity:.4}46%,100%{opacity:1}}
+.js:not(.ready) .hero .an,.js:not(.ready) .hero .lg,.js:not(.ready) .hero .head span{visibility:hidden}
+.ready .hero .an{animation:up .6s var(--ease) backwards;animation-delay:calc(var(--d,0) * 1ms)}
+.ready .hero .an-l{animation-name:inL}
+.ready .hero .an-r{animation-name:inR}
+.ready .hero .lg{animation:neonOn .95s linear backwards .12s}
+.ready .hero.v-b .lg,.ready .hero.v-c .lg{animation:up .6s var(--ease) backwards .1s}
+.ready .hero .head span{animation:headUp .8s var(--ease) backwards .28s}
+.done.show{animation:up .55s var(--ease) backwards}
+.io .rv{visibility:hidden}
+.io .rv.in{visibility:visible;animation:up .55s var(--ease) backwards;animation-delay:calc(var(--i,0) * 55ms)}
+.io .rv.r.in{animation-name:fromR}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+.still *,.still *::before,.still *::after{animation:none !important;transition:none !important}
+.still .rv{visibility:visible !important}
+
+/* ---------------- below the fold ---------------- */
+.sec{max-width:1240px;margin:0 auto;padding:clamp(60px,9vw,128px) var(--pad) 0}
+.eyebrow{text-align:center;color:rgba(255,244,226,.62);margin-bottom:12px}
+.t{font:400 clamp(48px,7.4vw,104px)/.92 var(--serif);letter-spacing:-.02em;text-align:center;text-wrap:balance}
+.why{display:grid;gap:8px;margin-top:clamp(22px,3.6vw,48px)}
+.why li{background:var(--ink-2);border-radius:20px;padding:16px 18px 18px 16px;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:8px}
+.why .n{grid-row:span 2;font:500 11px/2.4 var(--mono);letter-spacing:.08em;color:var(--pink)}
+.why h3{font:400 26px/1.05 var(--serif);letter-spacing:-.01em}
+.why p{font:400 14.5px/1.45 var(--body);color:var(--soft);margin-top:5px;text-wrap:balance}
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:1240px;margin:clamp(40px,6vw,88px) auto 0;padding:0 8px}
+.strip figure{position:relative;aspect-ratio:4/5;border-radius:14px;overflow:hidden;container-type:inline-size;background:var(--ink-2)}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip figure::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(7,6,13,0) 52%,rgba(7,6,13,.62))}
+.strip figcaption{position:absolute;z-index:1;left:0;right:0;bottom:7cqw;text-align:center;font:400 19cqw/1 var(--serif);letter-spacing:-.02em;white-space:nowrap;text-shadow:0 .3cqw 4cqw rgba(7,6,13,.7)}
+.reel{display:grid;justify-items:center;gap:clamp(18px,3vw,34px)}
+.phone{position:relative;height:min(calc(var(--hh) * .62),560px);aspect-ratio:9/16;border:1px solid var(--line);border-radius:34px;padding:7px;background:var(--ink-2)}
+.phone video{width:100%;height:100%;object-fit:cover;border-radius:27px;background:var(--ink);cursor:pointer}
+.phone .play{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;background:var(--cream);pointer-events:none;display:none}
+.phone .play::before{content:'';position:absolute;left:25px;top:20px;border-left:20px solid var(--ink);border-top:12px solid transparent;border-bottom:12px solid transparent}
+.phone.paused .play{display:block}
+.snd{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:rgba(7,6,13,.72);
+  color:var(--cream);font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.faq{display:grid;gap:8px;margin-top:clamp(22px,3.6vw,48px)}
+.faq>div{background:var(--ink-2);border-radius:20px;padding:17px 18px 18px}
+.faq dt{font:400 25px/1.05 var(--serif);letter-spacing:-.01em}
+.faq dd{font:400 14.5px/1.5 var(--body);color:var(--soft);margin-top:7px;text-wrap:balance}
+.close{position:relative;isolation:isolate;overflow:clip;margin-top:clamp(60px,9vw,128px);min-height:min(calc(var(--hh) * .72),660px);display:grid;place-items:center;text-align:center;padding:72px var(--pad)}
+.close .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.close::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--ink),rgba(7,6,13,.2) 32%,rgba(7,6,13,.2) 66%,var(--ink))}
+.close .t{font-size:clamp(72px,12vw,176px);text-shadow:0 4px 40px rgba(7,6,13,.5)}
+.close .line{font:400 clamp(20px,2.2vw,28px)/1.15 var(--serif);margin-top:12px;text-wrap:balance;text-shadow:0 0 18px rgba(7,6,13,.7)}
+.close .btn{display:inline-flex;width:auto;min-width:min(100%,330px);margin:24px auto 0}
+.ft{display:grid;justify-items:center;gap:18px;text-align:center;padding:30px var(--pad) calc(26px + env(safe-area-inset-bottom))}
+.ft .pres{margin-top:0}
+.ft nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 24px}
+.ft nav a{text-decoration:none;border-bottom:1px solid var(--line);padding:8px 0 5px}
+.ft .tag{color:var(--amber)}
+.vars{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;width:100%;border-top:1px solid rgba(255,244,226,.12);padding-top:18px;color:rgba(255,244,226,.62)}
+.vars span{margin-right:4px}
+.vars a{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border:1px solid var(--line);border-radius:99px;color:var(--cream);text-decoration:none}
+.vars a[aria-current]{background:var(--cream);border-color:var(--cream);color:var(--ink)}
+
+/* the button follows you once the form is off screen */
+.stick{position:fixed;z-index:20;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;
+  transform:translateY(calc(100% + 40px));visibility:hidden;transition:transform .45s var(--ease),visibility 0s .45s}
+.stick.on{transform:none;visibility:visible;transition:transform .45s var(--ease),visibility 0s}
+.stick .btn{width:auto;min-height:50px;font-size:12px;padding:6px 22px;pointer-events:auto;outline:1px solid rgba(7,6,13,.35)}
+
+@media (min-width:800px){
+  .why{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .why li{display:block;padding:24px 26px 30px}
+  .why .n{line-height:1.4}
+  .why h3{font-size:34px;margin-top:44px}
+  .why p{font-size:15px;margin-top:8px}
+  .strip{gap:14px;padding:0 var(--pad)}
+  .strip figure{border-radius:20px}
+  .faq{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:1000px;margin-inline:auto}
+  .faq>div{padding:26px 28px 30px}
+  .faq dt{font-size:32px}
+  .faq dd{font-size:15px;margin-top:10px}
+}
+/* desktop: the flyer on the left at full height, the form beside it */
+@media (min-width:900px) and (min-height:560px){
+  .hero{--aw:min(calc(var(--hh) * .8),50vw);--side:14%;height:var(--hh);min-height:620px;display:grid;grid-template-columns:var(--aw) clamp(340px,30vw,440px);
+    column-gap:clamp(24px,4vw,72px);justify-content:center;align-items:center;padding-bottom:0}
+  .hero .back{opacity:.3}
+  .v-c .back{opacity:1}
+  .hero::after{background:linear-gradient(rgba(7,6,13,0) 72%,var(--ink)),linear-gradient(90deg,rgba(7,6,13,0) 40%,rgba(7,6,13,.45))}
+
+  .msk{-webkit-mask-image:linear-gradient(#000 88%,transparent),linear-gradient(90deg,transparent,#000 var(--side),#000 calc(100% - var(--side)),transparent);
+    mask-image:linear-gradient(#000 88%,transparent),linear-gradient(90deg,transparent,#000 var(--side),#000 calc(100% - var(--side)),transparent)}
+  .top{padding:26px 34px 0;font-size:11.5px}
+  .panel{max-width:none;padding:0;margin-top:0}
+  .promise{font-size:clamp(28px,2.5vw,36px);line-height:1.05;text-align:left;margin-bottom:22px}
+  .trust{text-align:left;padding-left:4px}
+  .panel .pres{justify-content:flex-start;padding-left:4px;margin-top:22px}
+  .done{text-align:left}
+  .done h2{font-size:clamp(44px,4vw,60px)}
+  .done .line{margin-left:0;max-width:38ch}
+  .stick{justify-content:flex-end;right:26px;bottom:22px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero v-a" id="top">
+  <canvas class="back" width="96" height="120" aria-hidden="true"></canvas>
+  <div class="top m">
+    <div class="tl an an-l">
+      <!-- THE DATE: the only place it is written. Delete this one line to remove it from the page. -->
+      <p data-date="2027-05-01">Saturday<br>May 1, 2027</p>
+      <p class="tag" data-c="tag">Internal preview</p>
+    </div>
+    <p class="tr an an-r"><span data-c="v.corner.0">Presale</span><br><span data-c="v.corner.1">Sign-up open</span></p>
+  </div>
+
+  <div class="art">
+    <img class="pic msk" src="../brand/img/neon-loop-moon.jpg" alt="" fetchpriority="high"><i class="sh msk"></i><i class="comet" aria-hidden="true"></i>
+    <h1 class="lock">
+      <img class="lg" src="../brand/logo/logo-neon.png" width="1665" height="1275" alt="Thrill City">
+      <span class="head"><span data-c="v.headline">Los Angeles</span></span>
+    </h1>
+  </div>
+
+  <div class="panel" id="signup">
+    <p class="promise an" style="--d:260" data-c="v.promise">Coasters, house and techno after dark. This list gets tickets first.</p>
+
+    <form class="form" id="form" novalidate>
+      <label class="f an" style="--d:330" for="f-email"><span class="fl"><span data-c="form.email">Email</span></span>
+        <input id="f-email" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" required aria-describedby="e-email"></label>
+      <p class="err" id="e-email" role="alert" hidden></p>
+      <label class="f an" style="--d:380" for="f-name"><span class="fl"><span data-c="form.firstName">First name</span></span>
+        <input id="f-name" name="first_name" type="text" autocomplete="given-name" autocapitalize="words" enterkeyhint="next"></label>
+      <label class="f an" style="--d:430" for="f-phone"><span class="fl"><span data-c="form.phone">Phone</span> <small data-c="form.phoneHint">optional, for the text when presale opens</small></span>
+        <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="go" aria-describedby="e-phone"></label>
+      <p class="err" id="e-phone" role="alert" hidden></p>
+      <button class="btn an" style="--d:480" type="submit"><span data-c="form.button">Sign up for presale</span><i aria-hidden="true">↗</i></button>
+      <p class="trust an" style="--d:530" data-c="form.trust">One email when presale opens. No spam.</p>
+    </form>
+
+    <div class="done" id="done" tabindex="-1" hidden>
+      <h2 data-c="success.title">You're on the list</h2>
+      <p class="line" id="done-line" data-c="success.line">One email when presale opens. Until then, tell the people you ride with.</p>
+      <div class="acts">
+        <button class="btn" type="button" id="share"><span data-c="success.share">Share with your crew</span><i aria-hidden="true">↗</i></button>
+        <p class="linkbox" id="linkbox" hidden><span data-c="success.copyHelp">Copy this link:</span><code id="linkfield" tabindex="0"></code></p>
+        <div class="two">
+          <a class="btn ghost" id="ics" download="thrill-city.ics" href="#" data-c="success.calendar">Add the date</a>
+          <a class="btn ghost" href="https://www.instagram.com/rasa.us/" target="_blank" rel="noopener" data-c="success.follow">Follow @rasa.us</a>
+        </div>
+      </div>
+      <p class="demo m" data-c="success.demo">Demo: not connected yet</p>
+    </div>
+    <p class="pres m an" style="--d:580"><i class="rasa" role="img" aria-label="RASA"></i><span data-c="footer.presents">presents</span></p>
+  </div>
+</header>
+<script>
+/* Hero set-up, run before the pictures load: pick the test version, drop the date if asked. */
+(() => {
+  const Q = new URLSearchParams(location.search);
+  const k = (Q.get('v') || 'a').toLowerCase();
+  const key = copy.variants[k] ? k : 'a', v = copy.variants[key];
+  window.TC = { Q, key, v };
+  const hero = document.getElementById('top');
+  hero.className = 'hero v-' + key;
+  const src = `../brand/img/${v.picture}.jpg`;
+  if (Q.has('still')) document.documentElement.classList.add('still');   // ?still=1: no motion, for screenshots
+  const pic = hero.querySelector('.pic'), cv = hero.querySelector('.back');
+  if (!pic.src.endsWith(v.picture + '.jpg')) pic.src = src;
+  // the backdrop: the same picture drawn very small and scaled up, so it is soft without a blur filter
+  const paint = () => { try { const c = cv.getContext('2d'); c.imageSmoothingQuality = 'high';
+    if ('filter' in c) { c.filter = 'blur(7px)'; c.drawImage(pic, -10, -12, 116, 144); }            // drawn a little over the edges so the blur has no rim
+    else { const t = document.createElement('canvas'), x = t.getContext('2d'); t.width = 12; t.height = 15; c.drawImage(pic, 0, 0, 96, 120); x.drawImage(cv, 0, 0, 12, 15); c.drawImage(t, 0, 0, 96, 120); }
+  } catch (e) {} };
+  if (pic.complete && pic.naturalWidth) paint(); else pic.addEventListener('load', paint);
+  const lg = hero.querySelector('.lg'); if (!lg.src.endsWith(v.logo + '.png')) lg.src = `../brand/logo/${v.logo}.png`;
+  if (Q.get('date') === '0') document.querySelectorAll('[data-date]').forEach((el) => el.remove());
+})();
+</script>
+
+<main>
+  <section class="sec" aria-labelledby="why-t">
+    <p class="eyebrow m rv" data-c="why.eyebrow">Why sign up</p>
+    <h2 class="t rv" id="why-t" data-c="why.title">First in line</h2>
+    <ol class="why">
+      <li class="rv r" style="--i:0"><span class="n">01</span><h3 data-c="why.items.0.0">Tickets before the public</h3><p data-c="why.items.0.1">Presale opens to this list first. Everyone else waits for the general sale.</p></li>
+      <li class="rv r" style="--i:1"><span class="n">02</span><h3 data-c="why.items.1.0">The lowest price tier</h3><p data-c="why.items.1.1">The cheapest tickets are the first ones out, and the list gets them.</p></li>
+      <li class="rv r" style="--i:2"><span class="n">03</span><h3 data-c="why.items.2.0">The lineup, first</h3><p data-c="why.items.2.1">You hear who is playing before it goes up anywhere else.</p></li>
+    </ol>
+  </section>
+
+  <div class="strip">
+    <figure class="rv r" style="--i:0"><img src="../brand/img/eclipse-palms.jpg" alt="" loading="lazy" data-pic="strip.0.0"><figcaption data-c="strip.0.1">After dark</figcaption></figure>
+    <figure class="rv r" style="--i:1"><img src="../brand/img/ferris-vinyl.jpg" alt="" loading="lazy" data-pic="strip.1.0"><figcaption data-c="strip.1.1">Turn it up</figcaption></figure>
+    <figure class="rv r" style="--i:2"><img src="../brand/img/bumper-car.jpg" alt="" loading="lazy" data-pic="strip.2.0"><figcaption data-c="strip.2.1">No brakes</figcaption></figure>
+  </div>
+
+  <section class="sec reel" aria-labelledby="reel-t">
+    <h2 class="t rv" id="reel-t" data-c="reel.caption">Last time</h2>
+    <div class="phone rv" id="phone">
+      <video id="reel" src="../brand/video/reel-2025.mp4" poster="reel-poster.jpg" muted loop playsinline preload="none" aria-labelledby="reel-t"></video>
+      <i class="play" aria-hidden="true"></i>
+      <button class="snd" id="snd" type="button" aria-pressed="false" data-c="reel.soundOn">Sound on</button>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="faq-t">
+    <p class="eyebrow m rv" data-c="faq.eyebrow">Questions</p>
+    <h2 class="t rv" id="faq-t" data-c="faq.title">Good to know</h2>
+    <dl class="faq">
+      <div class="rv r" style="--i:0"><dt data-c="faq.items.0.0">What is presale?</dt><dd data-c="faq.items.0.1">A head start. People on this list can buy tickets before they go on sale to everyone else.</dd></div>
+      <div class="rv r" style="--i:1"><dt data-c="faq.items.1.0">When does it open?</dt><dd data-c="faq.items.1.1">The day is not set yet. You get one email the moment it opens, and a text if you left a number.</dd></div>
+      <div class="rv r" style="--i:2"><dt data-c="faq.items.2.0">Is it 21+?</dt><dd data-c="faq.items.2.1">Yes. Thrill City is 21 and over.</dd></div>
+      <div class="rv r" style="--i:3"><dt data-c="faq.items.3.0">How many tickets can I buy?</dt><dd data-c="faq.items.3.1">The limit per person is not set yet. It will be in the presale email.</dd></div>
+    </dl>
+  </section>
+
+  <section class="close" id="closing" aria-labelledby="close-t">
+    <img class="bg" src="../brand/img/w-lilac-clouds.jpg" alt="" loading="lazy" data-pic="closing.picture">
+    <div>
+      <h2 class="t rv" id="close-t" data-c="closing.title">Eyes open</h2>
+      <p class="line rv" style="--i:1" data-c="closing.line">Presale opens once, and this list hears first.</p>
+      <a class="btn rv" style="--i:2" href="#signup" data-go><span data-c="closing.button">Sign up for presale</span><i aria-hidden="true">↗</i></a>
+    </div>
+  </section>
+</main>
+
+<footer class="ft" id="foot">
+  <p class="pres m"><i class="rasa" role="img" aria-label="RASA"></i><span data-c="footer.presents">presents</span></p>
+  <nav class="m" aria-label="More">
+    <a href="../hub/">← <span data-c="footer.hub">Campaign hub</span></a>
+    <a href="https://www.instagram.com/rasa.us/" target="_blank" rel="noopener" data-c="footer.instagram">@rasa.us</a>
+  </nav>
+  <p class="tag m" data-c="tag">Internal preview</p>
+  <p class="vars m" id="vars"><span data-c="footer.variants">Variants</span>
+    <a href="?v=a" data-v="a">A Loop</a><a href="?v=b" data-v="b">B Hold tight</a><a href="?v=c" data-v="c">C Daylight</a><a href="?date=0" id="datelink">Date off</a></p>
+</footer>
+
+</div>
+<div class="stick" id="stick"><a class="btn" href="#signup" data-go tabindex="-1"><span data-c="form.button">Sign up for presale</span><i aria-hidden="true">↗</i></a></div>
+
+<script>
+(() => {
+  const { Q, key, v } = window.TC;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement;
+  // Motion counts from the moment it is asked for, not from the next painted frame: on a slow screen things arrive finished instead of late.
+  const go = () => { try { const now = document.timeline.currentTime; if (now == null) return;
+    document.getAnimations().forEach((a) => { if (a.animationName && a.animationName !== 'lap' && a.startTime == null) a.startTime = now; }); } catch (e) {} };
+  const get = (path) => path.split('.').reduce((o, p) => (o == null ? o : o[p]), { ...copy, v });
+
+  // ---- words and pictures from the copy block ----
+  $$('[data-c]').forEach((el) => { const t = get(el.dataset.c); if (typeof t === 'string') el.textContent = t; });
+  $$('[data-pic]').forEach((im) => { const n = get(im.dataset.pic); if (n && !im.getAttribute('src').endsWith(`/${n}.jpg`)) im.src = `../brand/img/${n}.jpg`; });
+
+  // ---- the date: one element. No element, no date, no calendar button. ----
+  const dateEl = $('[data-date]');
+  if (!dateEl) $('#ics').remove();
+
+  // ---- campaign tags (utm_*) travel with the visitor: into the share link and into the sign-up ----
+  const utm = [...Q].filter(([k]) => k.toLowerCase().startsWith('utm_'));
+  const shareUrl = () => location.origin + location.pathname + (utm.length ? '?' + new URLSearchParams(utm) : '');
+
+  // ---- reviewer row: version links keep the other settings ----
+  const link = (set) => { const p = new URLSearchParams(Q); Object.entries(set).forEach(([k, val]) => (val == null ? p.delete(k) : p.set(k, val))); const s = p.toString(); return location.pathname + (s ? '?' + s : ''); };
+  $$('#vars [data-v]').forEach((a) => { const k = a.dataset.v; a.textContent = `${k.toUpperCase()} ${copy.variants[k].name}`; a.href = link({ v: k }); if (k === key) a.setAttribute('aria-current', 'true'); });
+  const dl = $('#datelink'), off = Q.get('date') === '0';
+  dl.textContent = off ? copy.footer.dateOn : copy.footer.dateOff; dl.href = link({ date: off ? null : '0' });
+
+  // ---- the form ----
+  const form = $('#form'), done = $('#done');
+  const F = { email: $('#f-email'), name: $('#f-name'), phone: $('#f-phone') };
+  const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+  const phoneOk = (s) => { const d = s.replace(/\D/g, ''); return !s || (/^[\d\s()+.\-]+$/.test(s) && d.length >= 7 && d.length <= 15); };
+  const setErr = (input, id, msg) => { const p = $('#' + id); input.closest('.f').classList.toggle('bad', !!msg); input.setAttribute('aria-invalid', msg ? 'true' : 'false'); p.textContent = msg || ''; p.hidden = !msg; return !msg; };
+  const check = {
+    email: () => { const s = F.email.value.trim(); return setErr(F.email, 'e-email', !s ? copy.form.errEmailEmpty : !isEmail(s) ? copy.form.errEmailBad : ''); },
+    phone: () => setErr(F.phone, 'e-phone', phoneOk(F.phone.value.trim()) ? '' : copy.form.errPhoneBad),
+  };
+  F.email.addEventListener('input', () => F.email.closest('.f').classList.contains('bad') && check.email());
+  F.phone.addEventListener('input', () => F.phone.closest('.f').classList.contains('bad') && check.phone());
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const okEmail = check.email(), okPhone = check.phone();
+    if (!okEmail) return F.email.focus();
+    if (!okPhone) return F.phone.focus();
+    const entry = {
+      email: F.email.value.trim(), first_name: F.name.value.trim(), phone: F.phone.value.trim(),
+      variant: key, page: location.pathname, signed_up_at: new Date().toISOString(), ...Object.fromEntries(utm),
+    };
+    // TODO connect: POST to the ticketing or email platform here
+    //   e.g. await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
+    //   Show the success state only when it answers OK. Until then nothing leaves this page.
+    showDone(entry);
+  });
+
+  function showDone(entry) {
+    if (entry.first_name) $('#done-line').textContent = copy.success.lineNamed.replace('{name}', entry.first_name);
+    const ics = $('#ics');
+    if (ics && dateEl) ics.href = 'data:text/calendar;charset=utf-8,' + encodeURIComponent(calendarFile());
+    form.hidden = true; done.hidden = false; root.classList.add('signed'); stick.classList.remove('on');
+    const r = done.getBoundingClientRect();               // measured before it starts moving
+    done.classList.add('show'); go(); done.focus({ preventScroll: true });
+    if (r.top < 0 || r.bottom > innerHeight) $('#signup').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
+
+  // "Add the date": an all-day calendar entry built from the data-date element (2027-05-01 style value).
+  function calendarFile() {
+    const d = new Date(dateEl.dataset.date + 'T00:00:00Z'), n = new Date(d.getTime() + 864e5);
+    const ymd = (x) => x.toISOString().slice(0, 10).replace(/-/g, '');
+    const esc = (s) => String(s).replace(/([,;\\])/g, '\\$1');
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//RASA//Thrill City presale//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'BEGIN:VEVENT',
+      `UID:thrill-city-${ymd(d)}@rasa.world`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').slice(0, 15)}Z`,
+      `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(n)}`, `SUMMARY:${esc(copy.success.calendarTitle)}`,
+      `DESCRIPTION:${esc(copy.success.calendarNote + ' ' + shareUrl())}`, 'LOCATION:Los Angeles\\, CA', 'STATUS:TENTATIVE', 'TRANSP:TRANSPARENT',
+      'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+  }
+
+  // "Share with your crew": the phone's share sheet where there is one, copy the link where there is not.
+  const shareBtn = $('#share'), shareLabel = $('span', shareBtn);
+  let flashT;
+  shareBtn.addEventListener('click', async () => {
+    const url = shareUrl();
+    if (navigator.share) {
+      try { await navigator.share({ title: copy.success.shareTitle, text: copy.success.shareText, url }); return; }
+      catch (err) { if (err && err.name === 'AbortError') return; }
+    }
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (err) { ok = false; }
+    if (ok) { shareLabel.textContent = copy.success.copied; clearTimeout(flashT); flashT = setTimeout(() => (shareLabel.textContent = copy.success.share), 2200); }
+    else { const box = $('#linkbox'), field = $('#linkfield'); field.textContent = url; box.hidden = false; field.focus({ preventScroll: true });
+      try { const rg = document.createRange(); rg.selectNodeContents(field); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(rg); } catch (err) {} }
+  });
+
+  // ---- phones: the keyboard never sits on the field being typed ----
+  const vv = window.visualViewport;
+  const keep = () => {
+    const el = document.activeElement; if (!el || !el.matches('.f input')) return;
+    const box = el.closest('.f').getBoundingClientRect(), top = vv ? vv.offsetTop : 0, h = vv ? vv.height : innerHeight;
+    if (box.bottom > top + h - 16 || box.top < top + 8) el.closest('.f').scrollIntoView({ block: 'center', behavior: 'smooth' });
+  };
+  form.addEventListener('focusin', () => { stick.classList.remove('on'); setTimeout(keep, 320); });
+  if (vv) vv.addEventListener('resize', keep);
+
+  // ---- every "Sign up for presale" button below the hero goes back to the form ----
+  const stick = $('#stick');
+  $$('[data-go]').forEach((a) => a.addEventListener('click', (e) => {
+    e.preventDefault();
+    const signed = !done.hidden, target = signed ? done : form;
+    if (!signed) F.email.focus({ preventScroll: true });
+    target.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }));
+
+  if ('IntersectionObserver' in window) {
+    // the following button: on once the form has left the screen, off again near the closing band and footer
+    const seen = new Map();
+    const stickIO = new IntersectionObserver((es) => {
+      es.forEach((en) => seen.set(en.target, en.isIntersecting));
+      const on = !seen.get($('#signup')) && !seen.get($('#closing')) && !seen.get($('#foot')) && !root.classList.contains('signed') && !form.contains(document.activeElement);
+      stick.classList.toggle('on', on); $('a', stick).tabIndex = on ? 0 : -1;
+    });
+    [$('#signup'), $('#closing'), $('#foot')].forEach((el) => stickIO.observe(el));
+
+    // sections whip in as they arrive. Without this script they are simply there.
+    root.classList.add('io');
+    const rv = new IntersectionObserver((es) => { es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('in'); rv.unobserve(en.target); } }); go(); }, { threshold: 0.12 });
+    $$('.rv').forEach((el) => rv.observe(el));
+    // belt and braces: a plain timer also checks, so nothing on screen can stay hidden if the observer is late
+    const tick = setInterval(() => {
+      const left = $$('.rv:not(.in)'); if (!left.length) return clearInterval(tick);
+      left.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight * 0.94 && r.bottom > 0) el.classList.add('in'); });
+      go();
+    }, 300);
+    // the light on the loop rests while the hero is off screen
+    new IntersectionObserver(([en]) => $('#top').classList.toggle('away', !en.isIntersecting)).observe($('#top'));
+
+    // the reel plays (muted) while it is on screen
+    const video = $('#reel'), phone = $('#phone'), snd = $('#snd');
+    let userPaused = false;
+    const sync = () => phone.classList.toggle('paused', video.paused);
+    const play = () => { const p = video.play(); if (p) p.catch(() => {}); };
+    ['play', 'pause'].forEach((ev) => video.addEventListener(ev, sync));
+    new IntersectionObserver(([en]) => { if (en.isIntersecting) { if (!userPaused) play(); } else video.pause(); }, { threshold: 0.5 }).observe(phone);
+    video.addEventListener('click', () => { if (video.paused) { userPaused = false; play(); } else { userPaused = true; video.pause(); } });
+    snd.addEventListener('click', () => { video.muted = !video.muted; snd.textContent = video.muted ? copy.reel.soundOn : copy.reel.soundOff; snd.setAttribute('aria-pressed', String(!video.muted)); if (video.paused) { userPaused = false; play(); } });
+    sync();
+  }
+
+  // ---- full-page screenshot tools stretch the window to the page height: keep one screen at the height it had ----
+  let sane = innerHeight <= 2000 ? innerHeight : 900;
+  const pin = () => { if (innerHeight <= 2000) { sane = innerHeight; root.style.removeProperty('--hh'); } else root.style.setProperty('--hh', sane + 'px'); };
+  addEventListener('resize', pin); pin();
+
+  // ---- start the hero once the type and the picture are in (or after 1.2 s, whichever is first) ----
+  const pic = $('.hero .pic');
+  const ready = () => { root.classList.add('ready'); go(); };
+  Promise.race([
+    Promise.all([document.fonts ? document.fonts.ready : 0, pic.complete ? 0 : new Promise((r) => { pic.onload = pic.onerror = r; })]),
+    new Promise((r) => setTimeout(r, 1200)),
+  ]).then(ready);
+})();
+</script>
+</body>
+</html>

@@ -47,3 +47,31 @@ That model drew some of them as illustration rather than photo (friends, double,
 - Colours marked (?) in parkmap.js could not be verified (Viper, Full Throttle, Wonder Woman, Revolution).
 - The look: sky shader with an eclipse ring and lit cloud banks, far ridges (v3), multisampled render, bloom, and a film pass
   (halation, chromatic fringe, grain, vignette) in v2/js/look.js.
+
+## 2027 campaign (December 2026)
+
+Brief from ClickUp: keep the logo and the designs Ahmad liked, refresh colour, type, texture and graphics; one pre-lineup
+presale concept (4:5 first, then 9:16 with room for the link sticker, date removable, no venue, artists, stage count or
+number of days); one main lineup flyer that works for one or two days and three stages; nothing published until approved.
+Tentative date May 1, 2027.
+
+- `brand/` is the shared source: `brand.css` (tokens and fonts), `img/` (the picture pool), `logo/` (neon, flat, chrome),
+  `video/reel-2025.mp4`, `data/artists.json` (2025 installation artists, the Squidsoup reference, a California shortlist),
+  and `BRIEF.md`, the rules every page follows.
+- `campaign/` is the flyer studio, the editable working file: artboards drawn in `cqw` units so the small previews and the
+  1080-wide exports are the same drawing. Sets: presale, lineup, series. Switches: feed or story, date on or off, one or two
+  days, sticker guide. Text is edited in place. Exports in `campaign/out/` come from `node tools/batch.mjs tools/campaign-export.json`.
+  Sizes inside artboards are never in `em`: the browser's minimum font size would enlarge them in the previews.
+- `hub/` documents everything and is the page to send for review. `hub/moodboard.html` renders the moodboard.
+- Sites: `v4/` (The Park), `v5/` (The Poster Wall), `v6/` (The Midway), `presale/`, `bio/`, `map/`, `invite/`.
+- `loops/` logo loops and vertical videos with their renderer, `social/` the social kit and launch plan, `email/` three
+  emails built by `tools/email-build.py`.
+- Every new page carries `noindex`, an "Internal preview" tag and a link back to the hub. Park pages say they model the 2025
+  edition. Forms do not send data yet.
+- Figma: "Thrill City 2027 · flyers (editable)" (file key `nKhmYoGq9PgKm3fR1j5Nuc`) holds 48 flyers as editable frames with
+  live text, in six rows (presale, lineup in one and two days, poster series; feed and story). It is filled by
+  `node tools/figma-pack.mjs "<studio query>" out.html`, which turns a studio view into one self-contained page, and then
+  the Figma connector's HTML import. The logo glow (a CSS drop-shadow) is left out of the pack: Figma draws it as a box.
+- `hub/shots/` are 960x600 thumbnails of each page's first screen. `hub/previews.json` lists the social pieces, Stories,
+  loops and videos the hub shows; it is written from the files that exist, in whole rows.
+- `tools/batch.mjs` takes `eval` (an expression printed after the shot), used for the heading and broken-picture scan.

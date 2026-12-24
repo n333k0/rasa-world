@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thrill City 2027 · flyer studio</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="studio.css?r=2">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-l">
+    <a class="home" href="../hub/">Thrill City 2027</a>
+    <h1>Flyer studio</h1>
+    <p class="tag">Internal draft · tentative date, placeholder lineup · not for publication</p>
+  </div>
+  <div class="ctl" id="ctl">
+    <div class="seg" data-k="set"><span>Set</span><button data-v="presale">Presale</button><button data-v="lineup">Lineup</button><button data-v="series">Series</button></div>
+    <div class="seg" data-k="fmt"><span>Format</span><button data-v="feed">Feed 4:5</button><button data-v="story">Story 9:16</button></div>
+    <div class="seg" data-k="date"><span>Date</span><button data-v="1">On</button><button data-v="0">Off</button></div>
+    <div class="seg" data-k="days" data-for="lineup"><span>Days</span><button data-v="1">One</button><button data-v="2">Two</button></div>
+    <div class="seg" data-k="guide" data-for="story"><span>Sticker guide</span><button data-v="1">On</button><button data-v="0">Off</button></div>
+    <button class="plain" id="reset" title="Throw away every text edit made on this computer">Reset text</button>
+  </div>
+</header>
+<p class="how">Click any text to edit it. Click a picture's corner button to swap the image. “PNG” saves the piece at full size (1080 px wide).</p>
+<main class="grid" id="grid"></main>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js" defer></script>
+<script src="studio.js?r=2" defer></script>
+</body>
+</html>

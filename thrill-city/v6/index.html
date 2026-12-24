@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Thrill City · The Midway · Los Angeles</title>
+<meta name="description" content="Internal preview. Walk the midway of Thrill City, RASA's after-hours takeover of a theme park near Los Angeles. Sign up for presale.">
+<meta name="theme-color" content="#07060d">
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="preload" as="image" href="../brand/img/w-loop-stage.jpg">
+<script>
+/* The Midway (v6). Desktop with a mouse: scrolling down walks the page sideways. Phones, touch and reduced motion: a normal vertical page.
+   ?static forces the vertical page, ?side forces the sideways one, ?nodate removes the tentative date. */
+(function () {
+  var d = document.documentElement, q = new URLSearchParams(location.search);
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var roomy = matchMedia('(min-width: 900px) and (min-height: 600px) and (pointer: fine)').matches;
+  if (q.has('nodate')) d.classList.add('nodate');
+  if (!q.has('static') && !calm && (roomy || q.has('side'))) d.classList.add('side');
+  if (!calm) { d.classList.add('anim'); setTimeout(function () { if (!d.classList.contains('ready')) d.classList.remove('anim'); }, 3000); }
+})();
+</script>
+<style>
+*, *::before, *::after { box-sizing: border-box; }
+:root { --ease: cubic-bezier(.16, 1, .3, 1); --u: 1vw; --v: 1vh; --now: var(--amber); }
+html { background: var(--ink); color: var(--cream); -webkit-text-size-adjust: 100%; overflow-x: clip; }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+body { margin: 0; font: 400 16px/1.5 var(--body); background: var(--ink); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+img, svg, video { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; padding: 0; font-weight: 400; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--cream); outline-offset: 3px; }
+.m { font: 500 11px/1.5 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+.nodate [data-date] { display: none !important; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ---------- buttons, tags ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 50px; padding: 0 24px 0 26px; border: 0; border-radius: 99px; background: var(--cream); color: var(--ink);
+  font: 700 12px/1 var(--caps); letter-spacing: .16em; text-transform: uppercase; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background .25s, color .25s, border-color .25s; }
+.btn i { font-style: normal; font-weight: 500; font-size: 17px; letter-spacing: 0; line-height: .6; transition: transform .35s var(--ease); }
+.btn-w { height: 38px; padding: 0 16px; background: #fff; font-size: 10px; letter-spacing: .14em; }
+.btn-o { height: 42px; padding: 0 16px 0 18px; background: rgba(7, 6, 13, .45); color: var(--cream); border: 1px solid rgba(255, 244, 226, .5); font-size: 10.5px; letter-spacing: .14em; }
+.btn-s { height: 34px; padding: 0 12px 0 14px; gap: 7px; font-size: 9.5px; letter-spacing: .12em; }
+.btn-s i { font-size: 14px; }
+@media (hover: hover) { .btn:hover { background: var(--pink); } .btn:hover i { transform: translate(3px, -3px); } .btn-o:hover { background: var(--cream); color: var(--ink); border-color: var(--cream); } }
+.tag { display: inline-block; font: 500 9.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; padding: 6px 9px; border-radius: 99px; background: rgba(255, 244, 226, .12); color: rgba(255, 244, 226, .86); white-space: nowrap; }
+.rasa { display: inline-block; width: 46px; aspect-ratio: 434 / 264; background: currentColor; vertical-align: middle;
+  -webkit-mask: url(../brand/logo/rasa-logo.svg) center / contain no-repeat; mask: url(../brand/logo/rasa-logo.svg) center / contain no-repeat; }
+
+/* ---------- fixed chrome ---------- */
+.grain { position: fixed; z-index: 60; inset: 0; pointer-events: none; opacity: .13;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .96 0 0 0 0 .9 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.hd { position: fixed; z-index: 50; top: 10px; left: 10px; right: 10px; height: 54px; max-width: 1220px; margin: 0 auto; display: flex; align-items: center; gap: 16px; padding: 0 8px 0 18px; border-radius: 99px;
+  background: rgba(7, 6, 13, .66); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); overflow: hidden; }
+.hd-logo { flex: none; display: block; }
+.hd-logo img { height: 34px; width: auto; }
+.hd-nav { display: none; flex: 1; justify-content: center; gap: clamp(8px, 1.5vw, 24px); }
+.hd-nav a { position: relative; font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; text-decoration: none; color: rgba(255, 244, 226, .6); padding: 9px 1px; white-space: nowrap; transition: color .25s; }
+.hd-nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .45s var(--ease); }
+.hd-nav a[aria-current] { color: var(--now); }
+.hd-nav a[aria-current]::after { transform: scaleX(1); }
+@media (hover: hover) { .hd-nav a:hover { color: var(--cream); } }
+.hd-cta { flex: none; margin-left: auto; }
+.hd-rail { position: absolute; left: 24px; bottom: 0; width: calc(100% - 48px); height: 14px; max-width: none; pointer-events: none; overflow: visible; }
+.hd-rail path { fill: none; stroke-width: 1.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.hd-rail .base { stroke: rgba(255, 244, 226, .2); }
+.hd-rail .run { stroke: var(--now); clip-path: inset(-4px calc(100% - var(--p, 0) * 100%) -4px -4px); transition: stroke .4s; }
+@media (min-width: 900px) { .hd-nav { display: flex; } .hd-cta { margin-left: 0; } }
+.count, .tag-fix { display: none; }
+
+/* ---------- zones: the vertical page (default, no JS needed) ---------- */
+.zone { position: relative; --band: clamp(250px, 78vw, 54vh); --ts: clamp(56px, 16.5vw, 112px); --acc: var(--tint); }
+.z-far { position: absolute; left: 0; right: 0; top: 0; height: var(--band); overflow: hidden; }
+.pic { width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); }
+.tint { position: absolute; inset: 0; background: var(--tint); mix-blend-mode: soft-light; opacity: .22; }
+.z-far::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, var(--ink) 1%, rgba(7, 6, 13, .66) 30%, rgba(7, 6, 13, 0) 66%); }
+.z-shade, .floor, .mid, .fg, .rail, .cart { display: none; }
+.z-body { position: relative; z-index: 2; max-width: 1120px; margin: 0 auto; padding: calc(var(--band) - var(--ts) - 34px) 20px 44px; }
+.z-rail { position: relative; z-index: 2; width: 100%; height: 34px; color: var(--acc); overflow: visible; }
+.z-rail path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.z-rail .glow { stroke-width: 8; opacity: .2; }
+
+.lab { display: flex; align-items: center; gap: 10px; color: rgba(255, 244, 226, .78); text-shadow: 0 1px 10px rgba(7, 6, 13, .8); }
+.lab b { font-weight: 500; color: var(--cream); }
+.lab i { width: 26px; height: 2px; border-radius: 2px; background: var(--acc); }
+.lab span { color: var(--cream); }
+.ttl { font: 400 var(--ts)/.92 var(--serif); letter-spacing: -.02em; text-wrap: balance; margin-top: 6px; }
+.roll { display: block; overflow: hidden; padding-bottom: .17em; margin-bottom: -.17em; }
+.roll > span { display: block; transition: transform .95s var(--ease); }
+.anim .zone:not(.in) .roll > span { transform: translateY(115%); }
+.lead { font-size: 16px; line-height: 1.5; max-width: 44ch; margin-top: 14px; color: rgba(255, 244, 226, .88); text-wrap: balance; }
+.z-head .btn { margin-top: 18px; }
+.note { margin-top: 14px; font-size: 10px; color: rgba(255, 244, 226, .66); text-wrap: balance; }
+.card { background: rgba(17, 14, 28, .78); border-radius: 14px; padding: 14px 15px; }
+.rise { transition: clip-path .75s var(--ease), transform .85s var(--ease); transition-delay: calc(var(--i, 0) * 55ms); }
+.anim .zone.in .rise { clip-path: inset(-60px); }
+.anim .zone:not(.in) .rise { clip-path: inset(100% -60px -60px -60px); transform: translateY(36px); transition-delay: 0s; }
+
+/* 1 the gate */
+.z-gate { --tint: var(--amber); --pos: 50% 42%; }
+.z-gate .z-far { height: 100%; }
+.z-gate .z-far::after { background: radial-gradient(ellipse 34% 40% at 50% 43%, rgba(7, 6, 13, .5), rgba(7, 6, 13, 0) 72%), linear-gradient(0deg, var(--ink) 0, rgba(7, 6, 13, 0) 30%); }
+.z-gate .z-body { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 9vh 20px 25vh; }
+.gate-lock { display: flex; flex-direction: column; align-items: center; }
+.gate-logo { width: min(36vh, 60vw); height: auto; filter: drop-shadow(0 0 22px rgba(255, 63, 146, .45)); }
+.gate-city { font: 400 min(10.5vh, 17vw)/1 var(--serif); letter-spacing: -.02em; margin-top: .06em; text-shadow: 0 2px 24px rgba(7, 6, 13, .7); }
+.gate-date { margin-top: 12px; font-size: 12px; text-shadow: 0 1px 12px rgba(7, 6, 13, .9); }
+.z-gate .btn { margin-top: 20px; }
+.gate-hint { margin-top: 18px; display: flex; align-items: center; gap: 10px; font-size: 10px; color: rgba(255, 244, 226, .8); text-shadow: 0 1px 12px rgba(7, 6, 13, .9); }
+.gate-hint i { display: block; width: 30px; height: 1px; background: currentColor; transform-origin: 0 50%; animation: hint 2.2s var(--ease) infinite; }
+@keyframes hint { 0% { transform: scaleX(0); } 55%, 100% { transform: scaleX(1); } }
+.gate-tag { margin-top: 16px; }
+@media (max-width: 700px) {
+  .z-gate .z-far { top: 60px; height: 104vw; }
+  .z-gate .z-far::after { background: radial-gradient(ellipse 40% 34% at 50% 42%, rgba(7, 6, 13, .45), rgba(7, 6, 13, 0) 72%), linear-gradient(0deg, var(--ink) 0, rgba(7, 6, 13, 0) 26%); }
+  .z-gate .z-body { min-height: 0; display: block; padding: calc(60px + 43.7vw - 21.5vw) 20px 40px; }
+  .gate-logo { width: 56vw; }
+  .gate-city { font-size: 17.5vw; margin-top: calc(104vw - 43.7vw - 21.5vw - 4vw); }
+  .gate-hint { justify-content: center; }
+}
+
+/* 2 ride */
+.z-ride { --tint: var(--cherry); --acc: var(--pink); --pos: 50% 40%; }
+.rides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 22px; }
+.ride { display: flex; flex-direction: column; min-height: 124px; }
+.ride .rt { font-size: 8.5px; letter-spacing: .12em; color: var(--acc); }
+.ride h3 { font: 600 11.5px/1.25 var(--caps); letter-spacing: .1em; text-transform: uppercase; margin-top: 5px; }
+.ride .stat { font: 400 38px/1 var(--serif); letter-spacing: -.01em; margin-top: auto; padding-top: 8px; }
+.ride .det { font-size: 12.5px; line-height: 1.35; color: rgba(255, 244, 226, .78); margin-top: 3px; }
+
+/* 3 dance */
+.z-dance { --tint: var(--violet); --acc: var(--lilac); --pos: 50% 46%; }
+.doors { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 26px; }
+.door { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; height: 214px; padding: 34px 4px 16px; border-radius: 999px 999px 8px 8px;
+  border: 2px solid var(--c); background: rgba(7, 6, 13, .55); box-shadow: 0 0 20px -3px var(--c), inset 0 0 22px -8px var(--c); }
+.door::before { content: ""; position: absolute; inset: 6px; border-radius: inherit; border: 1px solid var(--c); opacity: .4; pointer-events: none; }
+.door .ds { font-size: 9px; color: var(--c); }
+.door .dn { font: 400 54px/1 var(--serif); color: var(--c); text-shadow: 0 0 18px var(--c); }
+.door .dd { font-size: 8.5px; letter-spacing: .1em; line-height: 1.45; margin-top: 4px; }
+.door .dl { margin-top: auto; font-size: 8px; letter-spacing: .1em; color: rgba(255, 244, 226, .62); }
+.door .dw { font: 600 8.5px/1.25 var(--caps); letter-spacing: .02em; text-transform: uppercase; margin-top: 3px; white-space: nowrap; }
+.mq { display: flex; align-items: center; gap: 12px; margin-top: 22px; }
+.mq-lab { flex: none; color: var(--acc); padding: 5px 9px; border-radius: 99px; background: rgba(255, 244, 226, .1); line-height: 1; }
+.mq-win { flex: 1; min-width: 0; display: flex; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
+.mq-run { flex: none; display: flex; animation: mq 90s linear infinite; }
+.mq-run li { font: 600 14px/1 var(--caps); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; padding: 9px 0; }
+.mq-run li::after { content: "·"; margin: 0 15px; color: var(--acc); }
+@keyframes mq { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) {
+  .mq { align-items: flex-start; } .mq-win { -webkit-mask-image: none; mask-image: none; overflow: visible; }
+  .mq-run { animation: none; flex: 1; flex-wrap: wrap; } .mq-run[aria-hidden] { display: none; } .mq-run li { white-space: normal; padding: 5px 0; }
+  .gate-hint i { animation: none; }
+}
+
+/* 4 wander */
+.z-wander { --tint: var(--teal); --pos: 50% 50%; }
+.arts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 22px; }
+.art { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; align-items: center; padding: 11px 12px 11px 15px; }
+.art h3 { font: 600 12.5px/1.25 var(--caps); letter-spacing: .1em; text-transform: uppercase; }
+.art p { grid-column: 1; font-size: 13px; line-height: 1.4; color: rgba(255, 244, 226, .8); text-wrap: balance; }
+.art .btn, .art .tbc { grid-column: 2; grid-row: 1 / span 2; }
+.art .btn span { display: none; } .art .btn b { font-weight: inherit; }
+.art .tbc { font-size: 8.5px; letter-spacing: .1em; color: rgba(255, 244, 226, .6); text-align: right; }
+
+/* 5 taste */
+.z-taste { --tint: var(--amber); --pos: 50% 50%; }
+.bites { display: grid; gap: 8px; margin-top: 22px; }
+.bite { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.bite h3 { font: 400 27px/1 var(--serif); }
+.bite p { font-size: 9.5px; letter-spacing: .12em; color: rgba(255, 244, 226, .78); text-align: right; }
+
+/* 6 last time */
+.z-last { --tint: var(--lilac); --pos: 50% 40%; }
+.when { margin-top: 10px; color: var(--acc); text-wrap: balance; }
+.tagline { font: italic 400 clamp(22px, 6.6vw, 30px)/1.15 var(--serif); margin-top: 14px; }
+.reel { margin-top: 26px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.phone { position: relative; height: min(60vh, 520px); aspect-ratio: 9 / 16.6; padding: 7px; border-radius: 34px; background: var(--ink-2); }
+.phone::before { content: ""; position: absolute; z-index: 2; top: 15px; left: 50%; width: 22%; height: 7px; margin-left: -11%; border-radius: 9px; background: var(--ink-2); }
+.phone video { width: 100%; height: 100%; object-fit: cover; border-radius: 27px; background: var(--ink); }
+.reel .cap { font-size: 9.5px; color: rgba(255, 244, 226, .7); }
+.snd b { font-weight: 700; }
+
+/* 7 tickets */
+.z-tickets { --tint: var(--teal); --pos: 50% 42%; }
+.tix { display: grid; gap: 8px; margin-top: 22px; }
+.tk { display: flex; flex-direction: column; }
+.tk .kt { font-size: 8.5px; letter-spacing: .12em; color: var(--acc); }
+.tk h3 { font: 400 30px/1 var(--serif); margin-top: 5px; }
+.tk .kd { font-size: 13.5px; line-height: 1.42; color: rgba(255, 244, 226, .82); margin-top: 7px; text-wrap: balance; }
+.tk .kp { margin-top: auto; padding-top: 12px; font-size: 9.5px; letter-spacing: .12em; }
+.tk .kp b { display: block; font-weight: 500; color: rgba(255, 244, 226, .56); }
+.tk .btn { margin-top: 12px; align-self: flex-start; }
+.tables { margin-top: 16px; font-size: 10.5px; }
+.tables a { text-underline-offset: 3px; }
+
+/* 8 one more */
+.z-more { --tint: var(--pink); --pos: 50% 50%; }
+.f { display: grid; gap: 4px 10px; margin-top: 20px; max-width: 560px; }
+.fld label { display: block; font: 500 9.5px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(255, 244, 226, .78); margin-bottom: 6px; }
+.fld label em { font-style: normal; opacity: .6; }
+.fld input { display: block; width: 100%; height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid rgba(255, 244, 226, .34); background: rgba(7, 6, 13, .62); font-size: 16px; color: var(--cream); transition: border-color .2s; }
+.fld input::placeholder { color: rgba(255, 244, 226, .42); }
+.fld input:focus { outline: none; border-color: var(--cream); }
+.fld input[aria-invalid="true"] { border-color: var(--pink); }
+.err { min-height: 17px; padding-top: 3px; font-size: 9.5px; letter-spacing: .08em; line-height: 1.3; color: var(--pink); }
+.f .btn { width: 100%; }
+.demo { font-size: 9.5px; color: rgba(255, 244, 226, .8); margin-top: 8px; }
+.f-ok { margin-top: 20px; max-width: 560px; }
+.f-ok[hidden], .f[hidden] { display: none; }
+.ok-t { font: 400 clamp(34px, 9.4vw, 46px)/1 var(--serif); text-wrap: balance; }
+.ok-t .roll > span { animation: up .9s var(--ease) both; }
+@keyframes up { from { transform: translateY(115%); } }
+.f-ok .btn { margin-top: 16px; }
+.ft { margin-top: 44px; padding-top: 22px; display: grid; gap: 14px; justify-items: start; }
+.ft-by { display: flex; align-items: center; gap: 10px; }
+.ft-links, .ft-ver { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 10px; letter-spacing: .12em; }
+.ft-links a, .ft-ver a { text-underline-offset: 3px; text-decoration-color: rgba(255, 244, 226, .45); }
+.ft-ver span { flex-basis: 100%; color: rgba(255, 244, 226, .6); }
+.ft-ver a[aria-current] { color: var(--acc); text-decoration: none; }
+.ft-note { font-size: 12.5px; line-height: 1.5; color: rgba(255, 244, 226, .72); max-width: 54ch; text-wrap: pretty; }
+
+/* ---------- vertical page on wider screens (tablets, reduced motion) ---------- */
+@media (min-width: 701px) {
+  .z-body { padding-left: 40px; padding-right: 40px; }
+  .rides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .doors { gap: 16px; max-width: 720px; } .door { height: 320px; padding-top: 56px; }
+  .door .ds { font-size: 10.5px; } .door .dn { font-size: 84px; } .door .dd { font-size: 10px; } .door .dl { font-size: 9px; } .door .dw { font-size: 12px; letter-spacing: .06em; }
+  .arts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .bites { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; max-width: 780px; }
+  .bite { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; } .bite p { text-align: left; }
+  .tix { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .f { grid-template-columns: repeat(2, minmax(0, 1fr)); } .f .act { align-self: start; padding-top: 15.5px; } .f .demo { grid-column: 1 / -1; margin-top: 0; }
+  .tagline { font-size: 34px; }
+}
+
+@media (min-width: 1000px) {
+  .arts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .art { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 14px 15px; }
+  .art .btn, .art .tbc { margin-top: auto; } .art .tbc { text-align: left; } .art .tbc br { display: none; }
+  .art h3 { font-size: clamp(10.5px, 1.04vw, 12.5px); letter-spacing: .06em; }
+}
+@media (min-width: 1240px) { .art .btn span { display: inline; } .art .btn b { display: none; } }
+
+/* ---------- the sideways midway (desktop with a mouse) ---------- */
+.side .wrap { height: calc(100vh + var(--u) * 700); }
+.side .stage { position: sticky; top: 0; height: 100vh; overflow: hidden; overflow: clip; }
+.side .track { position: relative; display: flex; width: calc(var(--u) * 800); height: 100%; will-change: transform; }
+.side .zone { flex: none; width: calc(var(--u) * 100); height: 100%; --ts: clamp(58px, min(calc(var(--v) * 15), calc(var(--u) * 10.6)), 180px); }
+.side .z-far { z-index: 1; left: calc(var(--u) * -12); right: auto; width: calc(var(--u) * 124); height: 100%;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 19.4%); mask-image: linear-gradient(90deg, transparent 0, #000 19.4%); }
+.side .z-far::after { display: none; }
+.side .pic { position: absolute; top: 0; left: calc(var(--u) * 4.5); width: calc(var(--u) * 115); max-width: none; will-change: transform; }
+.side .z-gate .z-far { left: 0; width: calc(var(--u) * 112); -webkit-mask-image: none; mask-image: none; }
+.side .z-gate .pic { left: calc(var(--u) * -7.5); }
+.side .z-shade { display: block; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: var(--shade);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+.side .floor { display: block; position: absolute; z-index: 2; left: 0; bottom: 0; width: 100%; height: calc(var(--v) * 34); pointer-events: none; background: linear-gradient(0deg, rgba(7, 6, 13, .88), rgba(7, 6, 13, .5) 42%, rgba(7, 6, 13, 0)); }
+.side .z-rail { display: none; }
+.side .z-body { z-index: 4; max-width: none; height: 100%; margin: 0; padding: calc(var(--v) * 13) calc(var(--u) * 7) calc(var(--v) * 17); }
+.side .lead { font-size: clamp(15px, calc(var(--v) * 1.95), 19px); }
+.side .card { background: rgba(7, 6, 13, .56); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.side .gate-tag, .side .ft .tag { display: none; }
+
+.side .mid, .side .fg { display: block; position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
+.side .mid { z-index: 2; } .side .fg { z-index: 6; }
+.sil { position: absolute; bottom: 0; width: auto; max-width: none; color: var(--ink); fill: currentColor; transform-origin: 50% 100%; }
+.s-bulb { fill: none; stroke: var(--cream); stroke-linecap: round; opacity: .85; }
+.s-line { fill: none; stroke: currentColor; }
+.s-lamp { fill: var(--cream); } .s-halo { fill: var(--amber); opacity: .22; }
+.gar { position: absolute; left: 0; top: 0; overflow: visible; max-width: none; }
+.gar path { fill: none; stroke-linecap: round; }
+.gar .wire { stroke: rgba(7, 6, 13, .8); stroke-width: 1.5; }
+.gar .halo { stroke: var(--amber); stroke-width: 15; opacity: .16; }
+.gar .bulb { stroke: var(--cream); stroke-width: 4.5; }
+.side .rail { display: block; position: absolute; z-index: 3; left: 0; top: 0; overflow: visible; max-width: none; pointer-events: none; }
+.rail path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.rail .sup { stroke: rgba(255, 244, 226, .16); stroke-width: 1; }
+.rail .g2 { stroke: url(#rg); stroke-width: 11; opacity: .14; }
+.rail .g1 { stroke: url(#rg); stroke-width: 5; opacity: .32; }
+.rail .core { stroke: url(#rg); stroke-width: 2; }
+.side .cart { display: block; position: absolute; z-index: 5; left: 0; top: 0; width: 0; height: 0; color: var(--cream); pointer-events: none; will-change: transform; }
+.cart svg { position: absolute; left: -17px; top: -19px; width: 34px; height: 18px; max-width: none; filter: drop-shadow(0 0 5px var(--now)) drop-shadow(0 0 13px var(--now)); }
+
+.side .count { display: block; position: fixed; z-index: 40; left: 24px; bottom: 18px; padding: 6px 10px; border-radius: 99px; background: rgba(7, 6, 13, .7); font-size: 11px; line-height: 1; color: rgba(255, 244, 226, .7); }
+.side .count b { font-weight: 500; color: var(--now); transition: color .4s; }
+.side .tag-fix { display: block; position: fixed; z-index: 40; right: 24px; bottom: 18px; background: rgba(7, 6, 13, .7); }
+
+.side .z-gate { --shade: radial-gradient(ellipse 30% 40% at 50% 43%, rgba(7, 6, 13, .5), rgba(7, 6, 13, 0) 74%); }
+.side .z-gate .z-body { min-height: 0; padding: calc(var(--v) * 9) 20px calc(var(--v) * 25); }
+.side .gate-logo { width: calc(var(--v) * 36); }
+.side .gate-city { font-size: calc(var(--v) * 10.5); }
+
+.side .z-ride { --shade: linear-gradient(0deg, rgba(7, 6, 13, .78) 12%, rgba(7, 6, 13, .34) 58%, rgba(7, 6, 13, 0) 84%); }
+.side .z-ride .z-body { display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1fr); gap: calc(var(--u) * 4); align-items: end; }
+.side .rides { margin-top: 0; gap: 10px; }
+.side .ride { min-height: calc(var(--v) * 17.5); }
+.side .ride .stat { font-size: clamp(34px, calc(var(--v) * 5.4), 56px); }
+
+.side .z-dance { --shade: linear-gradient(90deg, rgba(7, 6, 13, .62), rgba(7, 6, 13, .2) 60%, rgba(7, 6, 13, .3)); }
+.side .z-dance .z-body { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: calc(var(--v) * 3.4) calc(var(--u) * 4); align-items: center; }
+.side .doors { margin-top: 0; gap: calc(var(--u) * 1.4); max-width: none; height: min(calc(var(--v) * 47), 470px); }
+.side .door { height: 100%; padding: calc(var(--v) * 8) 10px calc(var(--v) * 3); }
+.side .door .dn { font-size: clamp(64px, calc(var(--v) * 12), 124px); }
+.side .door .dw { font-size: clamp(9px, calc(var(--u) * .84), 12.5px); letter-spacing: .05em; }
+.side .mq { grid-column: 1 / -1; margin-top: 0; }
+.side .mq-run li { font-size: 16px; }
+
+.side .z-wander { --shade: linear-gradient(0deg, rgba(7, 6, 13, .8) 14%, rgba(7, 6, 13, .42) 56%, rgba(7, 6, 13, 0) 82%); }
+.side .z-wander .z-body, .side .z-tickets .z-body { display: flex; flex-direction: column; justify-content: flex-end; }
+.side .z-wander .z-head, .side .z-tickets .z-head { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: calc(var(--u) * 4); align-items: end; }
+.side .z-wander .lab, .side .z-tickets .lab { grid-column: 1 / -1; }
+.side .z-wander .lead { margin: 0 0 calc(var(--ts) * .14); }
+.side .z-tickets .ttl { grid-row: 2 / span 2; }
+.side .z-tickets .lead { grid-column: 2; margin: 0; align-self: end; }
+.side .z-tickets .tables { grid-column: 2; margin: 8px 0 calc(var(--ts) * .14); }
+.side .arts { margin-top: calc(var(--v) * 3.6); }
+.side .art { min-height: calc(var(--v) * 16.5); }
+
+.side .z-taste { --shade: radial-gradient(ellipse 46% 56% at 50% 50%, rgba(7, 6, 13, .78), rgba(7, 6, 13, 0) 76%); }
+.side .z-taste .z-body { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.side .z-taste .lab { justify-content: center; }
+.side .z-taste .lead { margin-left: auto; margin-right: auto; }
+.side .bites { width: min(100%, 800px); margin-top: calc(var(--v) * 4); }
+.side .bite { align-items: center; text-align: center; } .side .bite p { text-align: center; }
+.side .bite h3 { font-size: clamp(28px, calc(var(--v) * 4.4), 44px); }
+
+.side .z-last { --shade: linear-gradient(90deg, rgba(7, 6, 13, .7), rgba(7, 6, 13, .3) 52%, rgba(7, 6, 13, .12)); }
+.side .z-last .z-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: calc(var(--u) * 6); align-items: center; padding-right: calc(var(--u) * 13); }
+.side .tagline { font-size: clamp(26px, calc(var(--v) * 4.6), 46px); }
+.side .reel { margin-top: 0; }
+.side .phone { height: min(calc(var(--v) * 58), 600px); }
+
+.side .z-tickets { --shade: linear-gradient(0deg, rgba(7, 6, 13, .8) 14%, rgba(7, 6, 13, .4) 58%, rgba(7, 6, 13, .08) 86%); }
+.side .tix { margin-top: calc(var(--v) * 3.6); }
+.side .tk { min-height: calc(var(--v) * 24); padding: 18px; }
+.side .tk h3 { font-size: clamp(30px, calc(var(--v) * 4.6), 46px); }
+
+.side .z-more { --shade: linear-gradient(0deg, rgba(7, 6, 13, .78) 10%, rgba(7, 6, 13, .46) 60%, rgba(7, 6, 13, .2)); }
+.side .z-more .z-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--u) * 6); align-items: end; }
+.side .ft { margin-top: 0; padding-top: 0; }
+@media (max-width: 1359px) { .side .f .act, .side .f .fld:nth-of-type(3) { grid-column: 1 / -1; } .side .f .act { padding-top: 0; } .side .f .demo { margin-top: 8px; } }
+
+@media (max-width: 700px) {
+  .hd { height: 50px; padding-left: 16px; padding-right: 6px; }
+  .hd-logo img { height: 30px; }
+}
+</style>
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="palm" viewBox="0 0 300 800">
+    <path d="M141 800C137 620 152 400 144 196L158 196C166 400 151 620 161 800Z"/>
+    <path d="M150 190C190 120 250 120 292 170C250 150 200 160 150 202ZM150 190C200 150 262 190 282 262C250 216 200 196 150 206ZM150 190C170 110 220 62 272 60C226 86 186 130 158 198ZM150 192C186 202 216 250 216 312C200 266 178 226 146 208Z"/>
+    <path d="M150 190C110 120 50 120 8 170C50 150 100 160 150 202ZM150 190C100 150 38 190 18 262C50 216 100 196 150 206ZM150 190C130 110 80 62 28 60C74 86 114 130 142 198ZM150 192C114 202 84 250 84 312C100 266 122 226 154 208Z"/>
+    <path d="M150 192C140 112 150 52 182 20C172 72 166 132 160 198ZM150 192C152 122 132 62 100 36C126 82 138 132 142 198Z"/>
+  </symbol>
+  <symbol id="hill" viewBox="0 0 600 300">
+    <polyline class="s-line" stroke-width="5" points="0,292 20,289 40,281 60,267 80,249 100,226 120,201 140,175 160,147 180,121 200,96 220,73 240,55 260,41 280,33 300,30 320,33 340,41 360,55 380,73 400,96 420,121 440,147 460,175 480,201 500,226 520,249 540,267 560,281 580,289 600,292"/>
+    <path class="s-line" stroke-width="3" d="M40 281V300M80 249V300M120 201V300M160 147V300M200 96V300M240 55V300M280 33V300M320 33V300M360 55V300M400 96V300M440 147V300M480 201V300M520 249V300M560 281V300"/>
+    <path class="s-line" stroke-width="1.6" d="M80 274L120 201M80 300L120 251M120 251L160 147M120 300L160 224M160 224L200 96M160 300L200 198M200 198L240 55M200 300L240 178M240 178L280 33M240 300L280 166M280 166L320 33M280 300L320 166M320 166L360 55M320 300L360 178M360 178L400 96M360 300L400 198M400 198L440 147M400 300L440 224M440 224L480 201M440 300L480 251"/>
+    <polyline class="s-bulb" stroke-width="3.4" stroke-dasharray="0 21" points="0,288 20,285 40,277 60,263 80,245 100,222 120,197 140,171 160,143 180,117 200,92 220,69 240,51 260,37 280,29 300,26 320,29 340,37 360,51 380,69 400,92 420,117 440,143 460,171 480,197 500,222 520,245 540,263 560,277 580,285 600,288"/>
+  </symbol>
+  <symbol id="wheel" viewBox="0 0 400 460">
+    <path class="s-line" stroke-width="7" d="M200 200L112 460M200 200L288 460"/>
+    <circle class="s-line" stroke-width="5" cx="200" cy="200" r="180"/>
+    <circle class="s-line" stroke-width="2.5" cx="200" cy="200" r="146"/>
+    <path class="s-line" stroke-width="2.5" d="M200 200L378 200M200 200L354 289M200 200L289 354M200 200L200 378M200 200L111 354M200 200L46 289M200 200L22 200M200 200L46 111M200 200L111 46M200 200L200 22M200 200L289 46M200 200L354 111"/>
+    <circle cx="200" cy="200" r="15"/>
+    <circle class="s-bulb" stroke-width="4.6" stroke-dasharray="0 23.56" cx="200" cy="200" r="180"/>
+  </symbol>
+  <symbol id="lamp" viewBox="0 0 140 800">
+    <circle class="s-halo" cx="70" cy="58" r="58"/><circle class="s-halo" cx="26" cy="104" r="26"/><circle class="s-halo" cx="114" cy="104" r="26"/>
+    <path d="M66 82H74V770H84V800H56V770H66ZM22 118H118V124H22Z"/>
+    <circle class="s-lamp" cx="70" cy="58" r="25"/><circle class="s-lamp" cx="26" cy="104" r="15"/><circle class="s-lamp" cx="114" cy="104" r="15"/>
+  </symbol>
+</svg>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="hd">
+  <a class="hd-logo" href="#gate" aria-label="Thrill City, back to the gate"><img src="../brand/logo/logo-flat-cream.png" alt="Thrill City" width="1665" height="1275"></a>
+  <nav class="hd-nav" aria-label="Zones">
+    <a href="#gate">Gate</a><a href="#ride">Ride</a><a href="#dance">Dance</a><a href="#wander">Wander</a><a href="#taste">Taste</a><a href="#last-time">Last time</a><a href="#tickets">Tickets</a><a href="#one-more">One more</a>
+  </nav>
+  <a class="btn btn-w hd-cta" href="#one-more">Sign up for presale</a>
+  <svg class="hd-rail" id="hd-rail" viewBox="0 0 800 14" preserveAspectRatio="none" aria-hidden="true">
+    <path class="base" d="M0 10C40 10 60 4 100 4S160 10 200 10 260 2 300 2 360 11 400 11 460 5 500 5 560 10 600 10 660 3 700 3 760 10 800 10"/>
+    <path class="run" d="M0 10C40 10 60 4 100 4S160 10 200 10 260 2 300 2 360 11 400 11 460 5 500 5 560 10 600 10 660 3 700 3 760 10 800 10"/>
+  </svg>
+</header>
+
+<p class="count m" aria-hidden="true"><b id="cn">01</b> / 08</p>
+<span class="tag tag-fix">Internal preview</span>
+
+<main class="wrap" id="wrap">
+<div class="stage" id="stage">
+<div class="track" id="track">
+
+<!-- 1 the gate -->
+<section class="zone z-gate" id="gate" data-zone="Gate">
+  <div class="z-far"><img class="pic" src="../brand/img/w-loop-stage.jpg" width="1672" height="941" fetchpriority="high" alt="A coaster loop strung with orange bulbs stands over a DJ booth and a crowd at night."><i class="tint"></i></div>
+  <i class="z-shade"></i>
+  <div class="z-body">
+    <h1 class="gate-lock">
+      <img class="gate-logo" src="../brand/logo/logo-neon.png" width="1665" height="1275" alt="Thrill City">
+      <span class="gate-city roll"><span>Los Angeles</span></span>
+    </h1>
+    <p class="m gate-date" data-date>May 1, 2027 (tentative)</p>
+    <a class="btn" href="../presale/">Sign up for presale <i>↗</i></a>
+    <p class="m gate-hint"><span>Scroll to walk the midway</span><i></i></p>
+    <span class="tag gate-tag">Internal preview</span>
+  </div>
+  <svg class="z-rail" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path class="glow" d="M0 24C60 24 80 6 130 6S200 28 250 28 340 12 400 16"/><path d="M0 24C60 24 80 6 130 6S200 28 250 28 340 12 400 16"/></svg>
+</section>
+
+<!-- 2 ride -->
+<section class="zone z-ride" id="ride" data-zone="Ride">
+  <div class="z-far"><img class="pic" src="../brand/img/w-eclipse-red.jpg" width="1672" height="941" loading="lazy" alt="A red eclipse hangs over a ferris wheel, palms and a coaster loop above the fog."><i class="tint"></i></div>
+  <i class="z-shade"></i>
+  <div class="z-body">
+    <header class="z-head">
+      <p class="lab m"><b>02</b> / 08<i></i><span>Ride</span></p>
+      <h2 class="ttl"><span class="roll"><span>After dark</span></span></h2>
+      <p class="lead">The coasters run with the park lights low and the music up. These six ran at the 2025 edition.</p>
+      <a class="btn btn-o" href="../map/">Open the park map <i>↗</i></a>
+    </header>
+    <div>
+      <ul class="rides">
+        <li class="card ride rise" style="--i:0"><p class="m rt">Ran in 2025</p><h3>Full Throttle</h3><p class="stat">160 ft</p><p class="det">The loop, taken from a launch</p></li>
+        <li class="card ride rise" style="--i:1"><p class="m rt">Ran in 2025</p><h3>Viper</h3><p class="stat">7</p><p class="det">Inversions on a 188 ft looper</p></li>
+        <li class="card ride rise" style="--i:2"><p class="m rt">Ran in 2025</p><h3>Tatsu</h3><p class="stat">124 ft</p><p class="det">Pretzel loop, flown over the summit</p></li>
+        <li class="card ride rise" style="--i:3"><p class="m rt">Ran in 2025</p><h3>The New Revolution</h3><p class="stat">First</p><p class="det">Modern vertical loop on a coaster</p></li>
+        <li class="card ride rise" style="--i:4"><p class="m rt">Ran in 2025</p><h3>Ninja</h3><p class="stat">Hangs</p><p class="det">Under its track, along the hillside</p></li>
+        <li class="card ride rise" style="--i:5"><p class="m rt">Ran in 2025</p><h3>The Grand Carousel</h3><p class="stat">0</p><p class="det">Inversions. The slow lap.</p></li>
+      </ul>
+      <p class="m note">X2 also ran in 2025 and has since closed for good. The 2027 ride list comes with the venue.</p>
+    </div>
+  </div>
+  <svg class="z-rail" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path class="glow" d="M0 16C50 16 70 30 120 30S180 4 230 4 330 26 400 22"/><path d="M0 16C50 16 70 30 120 30S180 4 230 4 330 26 400 22"/></svg>
+</section>
+
+<!-- 3 dance -->
+<section class="zone z-dance" id="dance" data-zone="Dance">
+  <div class="z-far"><img class="pic" src="../brand/img/w-galaxy.jpg" width="1672" height="941" loading="lazy" alt="A spiral galaxy turns over a park of coasters lit up above the clouds."><i class="tint"></i></div>
+  <i class="z-shade"></i>
+  <div class="z-body">
+    <header class="z-head">
+      <p class="lab m"><b>03</b> / 08<i></i><span>Dance</span></p>
+      <h2 class="ttl"><span class="roll"><span>Turn it up</span></span></h2>
+      <p class="lead">Three stages of house and techno, each in its own colour. The 2027 names are still under wraps.</p>
+    </header>
+    <ul class="doors">
+      <li class="door rise" style="--c:var(--teal);--i:0"><p class="m ds">Stage</p><p class="dn">01</p><p class="m dd">Lineup<br>drops soon</p><p class="m dl">Last time</p><p class="dw">Aurora Loop</p></li>
+      <li class="door rise" style="--c:var(--amber);--i:1"><p class="m ds">Stage</p><p class="dn">02</p><p class="m dd">Lineup<br>drops soon</p><p class="m dl">Last time</p><p class="dw">Wild Wild RASA</p></li>
+      <li class="door rise" style="--c:var(--violet);--i:2"><p class="m ds">Stage</p><p class="dn">03</p><p class="m dd">Lineup<br>drops soon</p><p class="m dl">Last time</p><p class="dw">Thrill Seeker</p></li>
+    </ul>
+    <div class="mq">
+      <span class="m mq-lab">2025</span>
+      <div class="mq-win">
+        <ul class="mq-run" aria-label="The 2025 lineup"><li>A-Trak</li><li>Birds of Mind</li><li>Colyn</li><li>Darius</li><li>DJ Harvey</li><li>Lara G</li><li>Malas</li><li>Masha Mar b2b Heidi Lawden</li><li>Mia Moretti</li><li>Parallelle</li><li>Rhye (acoustic set)</li><li>Rony Seikaly</li><li>Shimza</li><li>WhoMadeWho (hybrid DJ set)</li></ul>
+        <ul class="mq-run" aria-hidden="true"><li>A-Trak</li><li>Birds of Mind</li><li>Colyn</li><li>Darius</li><li>DJ Harvey</li><li>Lara G</li><li>Malas</li><li>Masha Mar b2b Heidi Lawden</li><li>Mia Moretti</li><li>Parallelle</li><li>Rhye (acoustic set)</li><li>Rony Seikaly</li><li>Shimza</li><li>WhoMadeWho (hybrid DJ set)</li></ul>
+      </div>
+    </div>
+  </div>
+  <svg class="z-rail" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path class="glow" d="M0 22C60 22 80 6 130 6S200 28 250 28 340 10 400 18"/><path d="M0 22C60 22 80 6 130 6S200 28 250 28 340 10 400 18"/></svg>
+</section>
+
+<!-- 4 wander -->
+<section class="zone z-wander" id="wander" data-zone="Wander">
+  <div class="z-far"><img class="pic" src="../brand/img/w-jungle.jpg" width="1942" height="809" loading="lazy" alt="A neon coaster bridge crosses a night jungle between red anthuriums, with a gold loop and a violet lift hill."><i class="tint"></i></div>
+  <i class="z-shade"></i>
+  <div class="z-body">
+    <header class="z-head">
+      <p class="lab m"><b>04</b> / 08<i></i><span>Wander</span></p>
+      <h2 class="ttl"><span class="roll"><span>Eyes open</span></span></h2>
+      <p class="lead">Art sits between the rides, some of it hidden. In 2025 the installations came from these five.</p>
+    </header>
+    <ul class="arts">
+      <li class="card art rise" style="--i:0"><h3>Liquid PXL</h3><p>LED sculpture and walk-through light, from Los Angeles</p><a class="btn btn-o btn-s" href="https://liquidpxl.com" target="_blank" rel="noopener" aria-label="liquidpxl.com, opens in a new tab"><span>liquidpxl.com</span><b>Site</b> <i>↗</i></a></li>
+      <li class="card art rise" style="--i:1"><h3>Olivia Steele</h3><p>Handwritten phrases in neon</p><a class="btn btn-o btn-s" href="https://www.oliviasteele.com" target="_blank" rel="noopener" aria-label="oliviasteele.com, opens in a new tab"><span>oliviasteele.com</span><b>Site</b> <i>↗</i></a></li>
+      <li class="card art rise" style="--i:2"><h3>Maejor</h3><p>The Vibration Forest, a sound space of healing frequencies</p><a class="btn btn-o btn-s" href="https://maejor.com" target="_blank" rel="noopener" aria-label="maejor.com, opens in a new tab"><span>maejor.com</span><b>Site</b> <i>↗</i></a></li>
+      <li class="card art rise" style="--i:3"><h3>Secular Sabbath</h3><p>Ambient music and a calm corner to come down in</p><a class="btn btn-o btn-s" href="https://www.secular-sabbath.com" target="_blank" rel="noopener" aria-label="secular-sabbath.com, opens in a new tab"><span>secular-sabbath.com</span><b>Site</b> <i>↗</i></a></li>
+      <li class="card art rise" style="--i:4"><h3>Punkmetender</h3><p>Street art and 3D butterfly murals</p><span class="m tbc">Link to be <br>confirmed</span></li>
+    </ul>
+  </div>
+  <svg class="z-rail" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path class="glow" d="M0 18C50 18 70 30 120 30S180 4 230 4 330 26 400 22"/><path d="M0 18C50 18 70 30 120 30S180 4 230 4 330 26 400 22"/></svg>
+</section>
+
+<!-- 5 taste -->
+<section class="zone z-taste" id="taste" data-zone="Taste">
+  <div class="z-far"><img class="pic" src="../brand/img/w-ocean.jpg" width="1942" height="809" loading="lazy" alt="Giant glowing jellyfish drift over a pier of coasters and a ferris wheel above a bright night sea."><i class="tint"></i></div>
+  <i class="z-shade"></i>
+  <div class="z-body">
+    <header class="z-head">
+      <p class="lab m"><b>05</b> / 08<i></i><span>Taste</span></p>
+      <h2 class="ttl"><span class="roll"><span>Double drop</span></span></h2>
+      <p class="lead">Between rides you eat, drink and get a little lost. This is what 2025 had on the ground.</p>
+    </header>
+    <ul class="bites">
+      <li class="card bite rise" style="--i:0"><h3>Cocktails</h3><p class="m">Full bar, mocktails too</p></li>
+      <li class="card bite rise" style="--i:1"><h3>Food trucks</h3><p class="m">Eat between rides</p></li>
+      <li class="card bite rise" style="--i:2"><h3>Side quests</h3><p class="m">Hidden art to find</p></li>
+    </ul>
+  </div>
+  <svg class="z-rail" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path class="glow" d="M0 22C60 22 80 6 130 6S200 28 250 28 340 10 400 18"/><path d="M0 22C60 22 80 6 130 6S200 28 250 28 340 10 400 18"/></svg>
+</section>
+
+<!-- 6 last time -->
+<section class="zone z-last" id="last-time" data-zone="Last time">
+  <div class="z-far"><img class="pic" src="../brand/img/w-lilac-clouds.jpg" width="1672" height="941" loading="lazy" alt="A huge planet rises over a park of lit coasters sitting above lilac clouds."><i class="tint"></i></div>
+  <i class="z-shade"></i>
+  <div class="z-body">
+    <header class="z-head">
+      <p class="lab m"><b>06</b> / 08<i></i><span>Last time</span></p>
+      <h2 class="ttl"><span class="roll"><span>Sold out</span></span></h2>
+      <p class="m when">March 22, 2025 · Six Flags Magic Mountain · 8 PM to 3 AM</p>
+      <p class="tagline">“When the world sleeps, <br>the park awakens.”</p>
+      <a class="btn btn-o" href="https://open.spotify.com/playlist/4f0cBMaVdUhEg54j5LUQJv" target="_blank" rel="noopener">Play the 2025 playlist <i>↗</i></a>
+    </header>
+    <figure class="reel rise">
+      <div class="phone"><video id="reel" src="../brand/video/reel-2025.mp4" poster="reel-poster.jpg" muted loop playsinline preload="none" width="720" height="1280" aria-label="RASA's 27 second recap of Thrill City 2025"></video></div>
+      <button class="btn btn-o btn-s snd" id="snd" type="button" aria-pressed="false"><span>Sound is <b>off</b></span><i>♪</i></button>
+      <figcaption class="m cap">RASA's own recap of 2025</figcaption>
+    </figure>
+  </div>
+  <svg class="z-rail" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path class="glow" d="M0 18C50 18 70 30 120 30S180 4 230 4 330 26 400 22"/><path d="M0 18C50 18 70 30 120 30S180 4 230 4 330 26 400 22"/></svg>
+</section>
+
+<!-- 7 tickets -->
+<section class="zone z-tickets" id="tickets" data-zone="Tickets">
+  <div class="z-far"><img class="pic" src="../brand/img/w-crystal-moon.jpg" width="1672" height="941" loading="lazy" alt="Chrome coaster track winds between giant crystals under a full moon and green aurora."><i class="tint"></i></div>
+  <i class="z-shade"></i>
+  <div class="z-body">
+    <header class="z-head">
+      <p class="lab m"><b>07</b> / 08<i></i><span>Tickets</span></p>
+      <h2 class="ttl"><span class="roll"><span>Hold tight</span></span></h2>
+      <p class="lead">Prices are announced with the lineup. The presale list is open now.</p>
+      <p class="m tables">Tables: <a href="mailto:reservations@rasa.world">reservations@rasa.world</a></p>
+    </header>
+    <ul class="tix">
+      <li class="card tk rise" style="--i:0"><p class="m kt">Open now</p><h3>Presale</h3><p class="kd">Presale opens to the list first. One email when it does.</p><p class="m kp"><b>Price</b>Announced with the lineup</p><a class="btn btn-s" href="#one-more">Sign up for presale <i>↗</i></a></li>
+      <li class="card tk rise" style="--i:1"><p class="m kt">After presale</p><h3>General admission</h3><p class="kd">The whole night: coasters, stages and the art. 21+.</p><p class="m kp"><b>Price</b>Announced with the lineup</p></li>
+      <li class="card tk rise" style="--i:2"><p class="m kt">VIP in 2025</p><h3>VIP</h3><p class="kd">Priority entry, heated lounges, private bars, VIP bathrooms and the Magic People Mover ride up the hill.</p><p class="m kp"><b>Price</b>Announced with the lineup</p></li>
+    </ul>
+  </div>
+  <svg class="z-rail" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true"><path class="glow" d="M0 22C60 22 80 6 130 6S200 28 250 28 340 10 400 18"/><path d="M0 22C60 22 80 6 130 6S200 28 250 28 340 10 400 18"/></svg>
+</section>
+
+<!-- 8 one more -->
+<section class="zone z-more" id="one-more" data-zone="One more">
+  <div class="z-far"><img class="pic" src="../brand/img/w-saturn.jpg" width="1942" height="809" loading="lazy" alt="A coaster loops through pink clouds above a city at night, with a ringed planet and a ferris wheel."><i class="tint"></i></div>
+  <i class="z-shade"></i>
+  <div class="z-body">
+    <div>
+      <header class="z-head">
+        <p class="lab m"><b>08</b> / 08<i></i><span>One more</span></p>
+        <h2 class="ttl"><span class="roll"><span>One more</span></span></h2>
+        <p class="lead">Last stop on the midway. Leave your name and you hear first when presale opens.</p>
+      </header>
+      <form class="f" id="f" novalidate>
+        <div class="fld"><label for="f-first">First name</label><input id="f-first" name="first" type="text" autocomplete="given-name" placeholder="Your first name" required aria-describedby="e-first"><p class="m err" id="e-first" role="alert"></p></div>
+        <div class="fld"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" required aria-describedby="e-email"><p class="m err" id="e-email" role="alert"></p></div>
+        <div class="fld"><label for="f-phone">Phone <em>(optional)</em></label><input id="f-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="For a text when presale opens" aria-describedby="e-phone"><p class="m err" id="e-phone" role="alert"></p></div>
+        <div class="act"><button class="btn" type="submit">Sign up for presale <i>↗</i></button></div>
+        <p class="m demo">Demo: not connected yet. Nothing you type is sent or saved.</p>
+      </form>
+      <div class="f-ok" id="f-ok" role="status" aria-live="polite" hidden>
+        <p class="ok-t"><span class="roll"><span>You're on the list, <span id="ok-name">friend</span>.</span></span></p>
+        <p class="lead">One email when presale opens. Until then, tell the people you ride with.</p>
+        <p class="m demo">Demo: not connected yet. Nothing was sent or saved.</p>
+        <button class="btn btn-o" id="f-again" type="button">Sign up someone else</button>
+      </div>
+    </div>
+    <footer class="ft">
+      <p class="m ft-by"><span class="rasa" role="img" aria-label="RASA"></span><span>presents Thrill City · Los Angeles</span></p>
+      <p class="m ft-links"><a href="https://www.instagram.com/rasa.us/" target="_blank" rel="noopener">Instagram @rasa.us</a><a href="https://open.spotify.com/playlist/4f0cBMaVdUhEg54j5LUQJv" target="_blank" rel="noopener">2025 playlist</a><a href="mailto:reservations@rasa.world">Tables</a></p>
+      <p class="ft-note">This page is a concept based on the 2025 edition (March 22, 2025, Six Flags Magic Mountain). The 2027 venue and lineup are to be confirmed, and the date is tentative.</p>
+      <p class="m ft-ver"><span>Versions</span><a href="../">1 Ride</a><a href="../v2/">2 Island</a><a href="../v3/">3 Valley</a><a href="../v4/">4 Park</a><a href="../v5/">5 Poster wall</a><a href="./" aria-current="page">6 Midway</a><a href="../hub/">Brand hub</a></p>
+      <span class="tag">Internal preview</span>
+    </footer>
+  </div>
+</section>
+
+<!-- decoration for the sideways walk: a floor shade, a middle layer of silhouettes and string lights, the neon rail and its cart, a near layer -->
+<i class="floor" aria-hidden="true"></i>
+<div class="mid" id="mid" aria-hidden="true">
+  <svg class="gar" id="gar"><path class="wire"/><path class="halo"/><path class="bulb"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*1);height:calc(var(--v)*46)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*9);height:calc(var(--v)*30);transform:scaleX(-1)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*76);height:calc(var(--v)*50);transform:scaleX(-1)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*87);height:calc(var(--v)*31)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*94);height:calc(var(--v)*24);transform:scaleX(-1)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 600 300" style="left:calc(var(--u)*158);height:calc(var(--v)*30)"><use href="#hill"/></svg>
+  <svg class="sil" viewBox="0 0 400 460" style="left:calc(var(--u)*244);height:calc(var(--v)*38)"><use href="#wheel"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*328);height:calc(var(--v)*44)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*336);height:calc(var(--v)*56);transform:scaleX(-1)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 600 300" style="left:calc(var(--u)*404);height:calc(var(--v)*27)"><use href="#hill"/></svg>
+  <svg class="sil" viewBox="0 0 400 460" style="left:calc(var(--u)*492);height:calc(var(--v)*46)"><use href="#wheel"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*511);height:calc(var(--v)*28)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*573);height:calc(var(--v)*32);transform:scaleX(-1)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*581);height:calc(var(--v)*25)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*664);height:calc(var(--v)*46)"><use href="#palm"/></svg>
+</div>
+<svg class="rail" id="rail" aria-hidden="true"><defs><linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="100" y2="0"></linearGradient></defs><path class="sup"/><path class="g2"/><path class="g1"/><path class="core" id="rail-core"/></svg>
+<i class="cart" id="cart" aria-hidden="true"><svg viewBox="0 0 34 18"><path fill="currentColor" d="M2 12V6.5C2 4 4 2.5 6.5 2.5H20c5.4 0 9.6 2.6 12 7.2V12z"/><circle cx="9" cy="14" r="3" fill="#07060d" stroke="currentColor" stroke-width="1.6"/><circle cx="25" cy="14" r="3" fill="#07060d" stroke="currentColor" stroke-width="1.6"/></svg></i>
+<div class="fg" id="fg" aria-hidden="true">
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*108);height:calc(var(--v)*104);transform:rotate(4deg)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 140 800" style="left:calc(var(--u)*243);height:calc(var(--v)*78)"><use href="#lamp"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*249);height:calc(var(--v)*94);transform:scaleX(-1)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*377);height:calc(var(--v)*110);transform:scaleX(-1) rotate(5deg)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 140 800" style="left:calc(var(--u)*519);height:calc(var(--v)*82)"><use href="#lamp"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*644);height:calc(var(--v)*100)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*657);height:calc(var(--v)*84);transform:scaleX(-1)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 140 800" style="left:calc(var(--u)*783);height:calc(var(--v)*78)"><use href="#lamp"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*789);height:calc(var(--v)*96);transform:scaleX(-1)"><use href="#palm"/></svg>
+  <svg class="sil" viewBox="0 0 300 800" style="left:calc(var(--u)*917);height:calc(var(--v)*106);transform:rotate(-3deg)"><use href="#palm"/></svg>
+</div>
+
+</div>
+</div>
+</main>
+
+<script src="../vendor/lenis.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  var d = document.documentElement;
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  var SIDE = d.classList.contains('side');
+  var CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var wrap = $('#wrap'), stage = $('#stage'), track = $('#track');
+  var zones = $$('.zone'), N = zones.length;
+  var pics = zones.map(function (z) { return $('.pic', z); });
+  var tints = zones.map(function (z) { return getComputedStyle(z).getPropertyValue('--tint').trim() || '#fff4e2'; });
+  var accs = zones.map(function (z) { return getComputedStyle(z).getPropertyValue('--acc').trim() || '#fff4e2'; });
+  var links = $$('.hd-nav a'), cn = $('#cn'), hdRail = $('#hd-rail');
+  var mid = $('#mid'), fg = $('#fg'), rail = $('#rail'), core = $('#rail-core'), cart = $('#cart'), gar = $('#gar');
+  var video = $('#reel'), snd = $('#snd');
+  var S = { vw: 0, h: 0, max: 0, x: 0, idx: -1, p: 0, goal: null };
+  var PIC = .38, MID = .18, FG = .35; // how far each layer lags (pictures, middle) or leads (near) the walk
+  var lenis = null;
+
+  /* ---- one coaster profile, used for the big rail and the little line in the header ---- */
+  // feats[k] sits on the seam before zone k: {h: hill height} or {r: loop radius}, in px
+  function profile(W, y0, a, feats) {
+    var zw = W / N, px = 0, py = y0, out = 'M0 ' + y0.toFixed(1);
+    function to(x, y) { var c = (x - px) * .5; out += 'C' + (px + c).toFixed(1) + ' ' + py.toFixed(1) + ' ' + (x - c).toFixed(1) + ' ' + y.toFixed(1) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1); px = x; py = y; }
+    for (var i = 0; i < N; i++) {
+      var x0 = i * zw, f = feats[i];
+      if (f && f.h) to(x0, y0 - f.h);
+      if (f && f.r) { to(x0, y0 + a * .4); out += 'A' + f.r + ' ' + f.r + ' 0 0 0 ' + x0.toFixed(1) + ' ' + (py - 2 * f.r).toFixed(1) + 'A' + f.r + ' ' + f.r + ' 0 0 0 ' + x0.toFixed(1) + ' ' + py.toFixed(1); }
+      to(x0 + zw * .14, y0 + a); to(x0 + zw * .38, y0 - a); to(x0 + zw * .62, y0 + a * .5); to(x0 + zw * .86, y0 + a);
+    }
+    to(W, y0);
+    return out;
+  }
+  function buildHeaderRail() {
+    var w = Math.max(120, hdRail.getBoundingClientRect().width);
+    var k = Math.min(1, w / 760); // smaller hills and loops on a short pill
+    var dd = profile(w, 10, .7 * k, [null, { h: 6 * k }, { r: 2.6 * k }, { h: 5 * k }, { r: 2.4 * k }, { h: 7.5 * k }, { r: 2.6 * k }, { h: 4.5 * k }]);
+    hdRail.setAttribute('viewBox', '0 0 ' + w.toFixed(1) + ' 14');
+    $$('path', hdRail).forEach(function (p) { p.setAttribute('d', dd); });
+  }
+
+  /* ---- the big rail: built in px for this viewport, with a lookup so the cart can ride it ---- */
+  var R = { len: 0, knotX: [], knotL: [] };
+  function buildRail() {
+    var W = S.vw * N, H = S.h, y0 = H * .905, a = H * .016;
+    var dd = profile(W, y0, a, [null, { h: H * .24 }, { r: H * .1 }, { h: H * .19 }, { r: H * .09 }, { h: H * .28 }, { r: H * .1 }, { h: H * .17 }]);
+    rail.setAttribute('width', W); rail.setAttribute('height', H); rail.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+    $$('.g2, .g1, .core', rail).forEach(function (p) { p.setAttribute('d', dd); });
+    var g = $('#rg'); g.setAttribute('x2', W);
+    g.innerHTML = zones.map(function (z, i) { return '<stop offset="' + ((i + .5) / N).toFixed(4) + '" stop-color="' + accs[i] + '"/>'; }).join('');
+    // sample the path once: supports under it, and the path length at each zone centre
+    R.len = core.getTotalLength();
+    var n = Math.round(R.len / 4), step = S.vw * .05, nextSup = step * .5, sup = '', k = 0;
+    var centres = []; for (var i = 0; i < N; i++) centres.push((i + .5) * S.vw);
+    R.knotX = [0]; R.knotL = [0];
+    for (var j = 0; j <= n; j++) {
+      var l = R.len * j / n, pt = core.getPointAtLength(l);
+      if (pt.x >= nextSup) { sup += 'M' + nextSup.toFixed(1) + ' ' + (pt.y + 2).toFixed(1) + 'V' + H; nextSup += step; }
+      if (k < N && pt.x >= centres[k]) { R.knotX.push(centres[k]); R.knotL.push(l); k++; }
+    }
+    R.knotX.push(W); R.knotL.push(R.len);
+    $('.sup', rail).setAttribute('d', sup);
+  }
+  function railLength(x) { // the cart is asked for a place along the walk (x), and gets a distance along the rail
+    var X = R.knotX, L = R.knotL;
+    for (var i = 1; i < X.length; i++) if (x <= X[i]) return L[i - 1] + (L[i] - L[i - 1]) * (x - X[i - 1]) / (X[i] - X[i - 1]);
+    return R.len;
+  }
+  function buildGarland() {
+    var H = S.h, span = S.vw * .41, total = S.vw * (1 + (1 - MID) * (N - 1)) + span, top = -H * .025, sag = H * .1;
+    var dd = 'M' + (-span * .5).toFixed(1) + ' ' + top.toFixed(1);
+    for (var x = -span * .5; x < total; x += span) dd += 'Q' + (x + span * .5).toFixed(1) + ' ' + (2 * sag - top).toFixed(1) + ' ' + (x + span).toFixed(1) + ' ' + top.toFixed(1);
+    gar.setAttribute('width', total); gar.setAttribute('height', H * .2);
+    $$('path', gar).forEach(function (p) { p.setAttribute('d', dd); });
+    var gap = (H * .036).toFixed(1);
+    $('.halo', gar).setAttribute('stroke-dasharray', '0 ' + gap); $('.bulb', gar).setAttribute('stroke-dasharray', '0 ' + gap);
+  }
+
+  function measure() {
+    buildHeaderRail();
+    if (!SIDE) return;
+    S.vw = stage.clientWidth; S.h = window.innerHeight; S.max = S.vw * (N - 1);
+    d.style.setProperty('--u', (S.vw / 100) + 'px'); d.style.setProperty('--v', (S.h / 100) + 'px');
+    wrap.style.height = (S.h + S.max) + 'px';
+    buildRail(); buildGarland();
+  }
+
+  /* ---- what changes with the current zone ---- */
+  function setZone(i) {
+    if (i === S.idx) return; S.idx = i;
+    d.style.setProperty('--now', accs[i]);
+    cn.textContent = pad(i + 1);
+    links.forEach(function (a, k) { if (k === i) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  function playReel(on) {
+    if (!video) return;
+    if (on) { if (video.paused) { var pr = video.play(); if (pr && pr.catch) pr.catch(function () {}); } }
+    else if (!video.paused) video.pause();
+  }
+
+  /* ---- the sideways walk ---- */
+  function updateSide() {
+    var x = clamp(window.scrollY, 0, S.max), vw = S.vw; S.x = x; S.p = S.max ? x / S.max : 0;
+    track.style.transform = 'translate3d(' + (-x).toFixed(2) + 'px,0,0)';
+    mid.style.transform = 'translate3d(' + (x * MID).toFixed(2) + 'px,0,0)';
+    fg.style.transform = 'translate3d(' + (-x * FG).toFixed(2) + 'px,0,0)';
+    for (var i = 0; i < N; i++) {
+      var local = x / vw - i, near = Math.abs(local);
+      if (near < 1.3) pics[i].style.transform = 'translate3d(' + (local * PIC * vw).toFixed(2) + 'px,0,0)';
+      if (near < .62) zones[i].classList.add('in'); else if (near > 1.15) zones[i].classList.remove('in');
+      if (zones[i].contains(video)) playReel(near < .7);
+    }
+    setZone(clamp(Math.round(x / vw), 0, N - 1));
+    d.style.setProperty('--p', S.p.toFixed(4));
+    // the cart: from 10% of the first screen to 90% of the last
+    var cx = (0.1 + S.p * (N - .2)) * vw, l = railLength(cx), a = core.getPointAtLength(Math.max(0, l - 1.5)), b = core.getPointAtLength(Math.min(R.len, l + 1.5)), c = core.getPointAtLength(l);
+    cart.style.transform = 'translate3d(' + c.x.toFixed(2) + 'px,' + c.y.toFixed(2) + 'px,0) rotate(' + (Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI).toFixed(2) + 'deg)';
+  }
+  /* ---- the vertical page ---- */
+  function updateFlat() {
+    var y = window.scrollY, max = Math.max(1, d.scrollHeight - window.innerHeight), probe = y + window.innerHeight * .42, idx = 0;
+    for (var i = 0; i < N; i++) if (zones[i].offsetTop <= probe) idx = i;
+    setZone(idx); S.p = clamp(y / max, 0, 1);
+    d.style.setProperty('--p', S.p.toFixed(4));
+  }
+  var update = SIDE ? updateSide : updateFlat;
+
+  function go(i, now) {
+    i = clamp(i, 0, N - 1);
+    if (SIDE) {
+      var y = i * S.vw; S.goal = i;
+      if (lenis && !now) lenis.scrollTo(y, { duration: 1.15, easing: function (t) { return 1 - Math.pow(1 - t, 4); }, force: true, onComplete: function () { S.goal = null; } });
+      else { if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y); S.goal = null; update(); }
+    } else {
+      window.scrollTo({ top: i ? zones[i].offsetTop : 0, behavior: now || CALM ? 'auto' : 'smooth' });
+    }
+  }
+  window.__seek = function (p) { // 0..1 across the whole walk, for screenshots
+    p = clamp(+p || 0, 0, 1);
+    var y = SIDE ? p * S.max : p * Math.max(0, d.scrollHeight - window.innerHeight);
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else window.scrollTo(0, y);
+    window.scrollTo(0, y); update(); return y;
+  };
+  window.__zone = function (i) { go(i, true); };
+
+  /* ---- start ---- */
+  measure();
+  if (SIDE && window.Lenis) {
+    lenis = new Lenis({ lerp: .1, wheelMultiplier: 1, gestureOrientation: 'both' });
+    lenis.on('scroll', update);
+    requestAnimationFrame(function raf(t) { lenis.raf(t); requestAnimationFrame(raf); });
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  var rz; window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () {
+    var want = !CALM && matchMedia('(min-width: 900px) and (min-height: 600px) and (pointer: fine)').matches, q = new URLSearchParams(location.search);
+    if (!q.has('static') && !q.has('side') && want !== SIDE) { location.reload(); return; }
+    var keep = S.idx; measure(); if (SIDE) go(keep, true); update();
+  }, 160); });
+  if (!SIDE && 'IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: .12 });
+    zones.forEach(function (z) { io.observe(z); });
+    if (video) new IntersectionObserver(function (es) { playReel(es[0].isIntersecting); }, { threshold: .35 }).observe(video);
+  } else if (!SIDE) zones.forEach(function (z) { z.classList.add('in'); });
+
+  // links inside the page jump to a zone
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    var t = document.getElementById(a.getAttribute('href').slice(1)), i = zones.indexOf(t); if (i < 0) return;
+    e.preventDefault(); go(i); if (history.replaceState) history.replaceState(null, '', i ? '#' + t.id : location.pathname + location.search);
+  });
+  // left and right arrows move one zone
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var t = e.target; if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    e.preventDefault(); go((S.goal == null ? S.idx : S.goal) + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  // tabbing into a zone that is off screen walks there
+  document.addEventListener('focusin', function (e) {
+    if (!SIDE) return; stage.scrollLeft = 0;
+    var z = e.target.closest && e.target.closest('.zone'), i = zones.indexOf(z);
+    if (i >= 0 && i !== S.idx && S.goal == null) go(i);
+  });
+
+  // the reel's sound
+  if (snd && video) snd.addEventListener('click', function () {
+    video.muted = !video.muted; snd.setAttribute('aria-pressed', String(!video.muted));
+    $('b', snd).textContent = video.muted ? 'off' : 'on'; if (!video.muted) playReel(true);
+  });
+
+  /* ---- presale form: checks as you go, shows a success state, sends nothing ---- */
+  var f = $('#f'), ok = $('#f-ok');
+  var rules = {
+    first: function (v) { return v.trim() ? '' : 'Tell us your first name.'; },
+    email: function (v) { v = v.trim(); return !v ? 'We need an email to reach you.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'That email looks off. Check it once more.'; },
+    phone: function (v) { v = v.trim(); if (!v) return ''; var n = v.replace(/\D/g, '').length; return /^[+\d][\d\s().-]*$/.test(v) && n >= 7 && n <= 15 ? '' : 'Use digits only, or leave it empty.'; }
+  };
+  function check(inp) {
+    var msg = rules[inp.name](inp.value), e = document.getElementById('e-' + inp.name);
+    e.textContent = msg; if (msg) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid');
+    return !msg;
+  }
+  if (f) {
+    var ins = $$('input', f);
+    ins.forEach(function (inp) {
+      inp.addEventListener('blur', function () { if (inp.value || inp.hasAttribute('aria-invalid')) check(inp); });
+      inp.addEventListener('input', function () { if (inp.hasAttribute('aria-invalid')) check(inp); });
+    });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var bad = ins.filter(function (inp) { return !check(inp); });
+      if (bad.length) { bad[0].focus({ preventScroll: SIDE }); return; }
+      $('#ok-name').textContent = ins[0].value.trim().split(/\s+/)[0].slice(0, 24);
+      f.hidden = true; ok.hidden = false; $('#f-again').focus({ preventScroll: true });
+    });
+    $('#f-again').addEventListener('click', function () { f.reset(); ins.forEach(function (inp) { check(inp); inp.removeAttribute('aria-invalid'); document.getElementById('e-' + inp.name).textContent = ''; }); ok.hidden = true; f.hidden = false; ins[0].focus({ preventScroll: true }); });
+  }
+
+  // arrive on a zone when the address has one
+  var start = zones.indexOf(document.getElementById(location.hash.slice(1)));
+  if (start > 0) go(start, true);
+  update();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); update(); });
+  window.addEventListener('load', function () { measure(); update(); if (SIDE) pics.forEach(function (im) { im.loading = 'eager'; }); }); // the next picture is ready before you reach it
+  d.classList.add('ready');
+})();
+</script>
+</body>
+</html>
