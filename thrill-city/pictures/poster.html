@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><title>Thrill City · picture poster</title>
+<link rel="stylesheet" href="../brand/brand.css"><link rel="stylesheet" href="../brand/type2.css">
+<style>
+/* One poster per picture. poster.html?i=hat&f=feed|story  (1080x1350 or 1080x1920). All words and the logo are set here, never in the picture. */
+*{box-sizing:border-box;margin:0}html,body{background:#0b0912;overflow:hidden}
+#a{position:relative;width:1080px;height:1350px;overflow:hidden;color:#fff4e2}
+#a.story{height:1920px}
+#p{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.g{position:absolute;left:0;right:0;pointer-events:none}.g.t{top:0;height:46%;background:linear-gradient(#0b0912e0,#0b091200)}.g.b{bottom:0;height:52%;background:linear-gradient(#0b091200,#0b0912ea)}
+img.l{position:absolute;width:var(--lw,300px);height:auto;filter:drop-shadow(0 4px 22px rgba(0,0,0,.75))}
+#a h1{position:absolute;left:50px;right:50px;text-align:center;font-size:var(--fs);line-height:.9;white-space:nowrap;text-wrap:nowrap;font-weight:400}
+.f{position:absolute;left:58px;right:58px;bottom:46px;display:flex;justify-content:space-between;font:700 25px/1 var(--text);letter-spacing:.06em;text-transform:uppercase}
+.story .f{bottom:120px}
+</style></head><body><div id="a"><img id="p" alt=""><div class="g t"></div><div class="g b"></div><img class="l" src="../brand/logo/thrill-city.png" alt="Thrill City"><h1 class="t-poster"></h1><p class="f"><span>Los Angeles</span><span>Presale sign-up open</span></p></div>
+<script type="module">
+import { PICS } from './pics.js?r=1';
+const q = new URLSearchParams(location.search), p = PICS.find((x) => x.id === q.get('i')) || PICS[0], f = q.get('f') === 'story' ? 'story' : 'feed';
+const o = { ...p.feed, ...(f === 'story' ? p.story : {}) }, a = document.getElementById('a'), $ = (s) => a.querySelector(s);
+a.className = f; const H = f === 'story' ? 1920 : 1350, img = $('#p'), l = $('img.l'), h = $('h1');
+img.src = `plates/${p.id}.jpg`; img.style.objectPosition = o.pos || '50% 50%'; if (o.zoom) { img.style.transform = `scale(${o.zoom})`; img.style.transformOrigin = o.pos; }
+h.innerHTML = p.words.join('<br>');
+await document.fonts.load('100px Anton'); await Promise.all([img.decode(), l.decode(), document.fonts.ready]);
+a.style.setProperty('--lw', (o.lw || 300) + 'px');
+// size the widest line to the width asked for, then place by the ink of the capitals
+a.style.setProperty('--fs', '200px'); const r = document.createRange(); r.selectNodeContents(h); const w = Math.max(...[...r.getClientRects()].map((x) => x.width)); const fs = Math.floor(200 * (o.w || 964) / w); a.style.setProperty('--fs', fs + 'px');
+const n = p.words.length, capH = fs * .86, ink = capH + (n - 1) * fs * .9, top = (fs * .9 - capH) / 2;
+const bottomEdge = H - (f === 'story' ? 120 : 46) - 25 - 44;                 // just above the small line at the foot
+h.style.top = (o.at === 'top' ? (f === 'story' ? 200 : 62) : bottomEdge - ink) - top + 'px';
+const lh = (o.lw || 300) * l.naturalHeight / l.naturalWidth, [lx, ly] = o.logo;  // centre of the logo, 0 to 1
+l.style.left = lx * 1080 - (o.lw || 300) / 2 + 'px'; l.style.top = ly * H - lh / 2 + 'px';
+a.dataset.ready = '1';
+</script></body></html>

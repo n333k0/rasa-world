@@ -1,0 +1,20 @@
+/* Pages that show finished pieces with their words and downloads (hand/feed.html, pictures/). Loads after home.css. */
+.hero.small { padding-bottom: clamp(24px, 3vw, 52px); }
+.hero.small h1 { font-size: clamp(58px, 13vw, 250px); }
+.posts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(28px, 3.4vw, 64px) clamp(12px, 1.6vw, 30px); padding: 0 var(--gx) clamp(60px, 8vw, 130px); }
+.post { display: flex; flex-direction: column; min-width: 0; }
+.strip { position: relative; display: block; border-radius: clamp(12px, 1.2vw, 22px); overflow: hidden; background: #0d0b16; aspect-ratio: 4 / 5; }
+.strip img, .strip video { width: 100%; height: 100%; object-fit: cover; } .strip video { object-fit: contain; }
+.strip.many { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: var(--pink) transparent; gap: 6px; }
+.strip.many img { flex: 0 0 88%; scroll-snap-align: center; border-radius: inherit; }
+.cap { padding: clamp(14px, 1.2vw, 22px) 2px 0; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.cap h2 { margin: 0; font-size: clamp(19px, 1.7vw, 32px); line-height: .98; }
+.cap .k2 { margin: 0; font: 600 13px/1.2 var(--text); color: var(--pink); }
+.cap .txt p { margin: 0 0 .5em; opacity: .84; text-wrap: pretty; } .cap .txt p:last-child { margin: 0; }
+.acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.acts a, .acts button { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 0; border-radius: 99px; background: rgba(255,244,226,.1); color: inherit; font: 600 13px/1 var(--text); cursor: pointer; transition: background .2s, color .2s; }
+.acts a:hover, .acts button:hover, .acts a:focus-visible, .acts button:focus-visible { background: var(--pink); color: var(--ink); }
+.play { position: absolute; right: 14px; top: 42%; z-index: 1; width: 56px; height: 56px; border: 0; border-radius: 50%; background: var(--pink); color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: background .2s; } .play:hover { background: var(--cream); } .play svg { width: 26px; height: 26px; fill: currentColor; }
+#pics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .posts, #pics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .posts, #pics { grid-template-columns: minmax(0, 1fr); gap: 40px; } .cap h2 { font-size: 23px; } }

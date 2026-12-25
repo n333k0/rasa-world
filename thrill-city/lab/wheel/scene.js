@@ -1,8 +1,10 @@
 // Thrill City lab, "Record Wheel": a ferris wheel whose disc is a giant teal record, after brand/img/ferris-vinyl.jpg.
 // The camera starts on the grooves at the needle, pulls back and swings round while the record spins up to one turn a bar
 // (124 bpm), the lights on the rim follow the kick, the aurora swells in the break and the sign strikes on with the drop.
+// Finished look (kit.js, window.look): moon shadows and occlusion on the frame, wet ground that mirrors the wheel and the aurora, haze that
+// carries the rim's light and swallows the ridge, relief on the turned label, brushed steel, glazed cabins, light moving on the legs.
 // Geometry and shaders are written here; nothing is traced from the picture. Everything is a function of t (see kit.js).
-import { lab, THREE, B, beat, clamp, smooth, smoother, out4, lerp, rad, rng } from './kit.js';
+import { lab, mirror, roughSwitch, THREE, B, beat, clamp, smooth, smoother, out4, lerp, rad, rng } from './kit.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const DUR = 9.7, R = 10, GROUND = -14.5;
@@ -27,8 +29,13 @@ function layout(v) {
   }[v.kind];
 }
 
-const kit = await lab({ duration: DUR, fov: 40, near: 0.05, far: 8000, exposure: 1, bloom: { strength: 0.36, radius: 0.5, threshold: 0.92 }, card: { drop: T.drop, place: T.place, cta: T.cta, layout } });
-const { scene, camera, renderer, view } = kit;
+const kit = await lab({ duration: DUR, fov: 40, near: 0.05, far: 8000, exposure: 1, bloom: { strength: 0.36, radius: 0.5, threshold: 0.92 }, bloomFin: { strength: 0.4, radius: 0.6, threshold: 0.95 },
+  look: [{ id: 'shadow', name: 'Soft directional shadows' }, { id: 'ao', name: 'Ambient occlusion' }, { id: 'reflect', name: 'Planar reflection' }, { id: 'fog', name: 'Volumetric fog' },
+    { id: 'normal', name: 'Normal mapping' }, { id: 'rough', name: 'Roughness map' }, { id: 'spill', name: 'Emissive light spill' }, { id: 'caustic', name: 'Water caustics' }],
+  spread: 18, grade: { con: 1.1, sat: 1.04, low: [0.86, 0.98, 1.12], high: [1.03, 1, 0.97], vig: 0.34, grain: 0.02 }, card: { drop: T.drop, place: T.place, cta: T.cta, layout } });
+const { scene, camera, renderer, view, LIGHT } = kit;
+// one switch per technique, shared by every shader here; uRim is the colour the bulbs throw on what is near them
+const LK = { uNormal: { value: 1 }, uSpill: { value: 1 }, uCaus: { value: 1 }, uRim: { value: new THREE.Color(1, 0.8, 0.5) }, uT: { value: 0 } };
 const Rn = rng(20270501), V3 = (x, y, z) => new THREE.Vector3(x, y, z), UP = V3(0, 1, 0);
 
 const NOISE = /* glsl */`
@@ -101,15 +108,50 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(5000, 48, 24), skyMat); sky.
 scene.environmentIntensity = 0.55;
 scene.add(new THREE.HemisphereLight(0x3a5a8c, 0x1c140c, 0.45));
 const moon = new THREE.DirectionalLight(0xcfe0ff, 0.75); moon.position.set(-30, 40, 50); scene.add(moon);
+moon.castShadow = true; { const S = moon.shadow, c = S.camera; S.mapSize.setScalar(LIGHT ? 1024 : 2048); c.left = c.bottom = -20; c.right = c.top = 20; c.near = 20; c.far = 120; S.bias = -0.0004; S.normalBias = 0.035; S.radius = LIGHT ? 12 : 24; }
 const green = new THREE.DirectionalLight(0x4dffc0, 0.5); green.position.set(20, 60, -30); scene.add(green);
 const warm = new THREE.PointLight(0xffb060, 90, 60, 1.7); warm.position.set(0, GROUND + 2.5, 7); scene.add(warm);
 
-const steel = new THREE.MeshStandardMaterial({ color: 0xcdd6e0, metalness: 0.88, roughness: 0.36 });
+// brushed metal: fine lines round each tube, broken up by worn and greasy patches. R and G hold the normal, the second map the roughness
+function brushed() {
+  const N = 256, H = new Float32Array(N), R1 = rng(77), nor = new Uint8Array(N * N * 4), rgh = new Uint8Array(N * N * 4), blot = [];
+  for (let i = 0; i < N; i++) H[i] = R1();
+  for (let i = 0; i < 26; i++) blot.push([R1() * N, R1() * N, 10 + R1() * 34, R1() - 0.45]);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const o = (y * N + x) * 4, jag = Math.sin((x / N) * 6.28318 * 3 + H[y] * 9), d = (H[(y + 1) % N] - H[y]) * (0.75 + 0.25 * jag); let b = 0;
+    for (const [bx, by, br, bk] of blot) { const dx = Math.min(Math.abs(x - bx), N - Math.abs(x - bx)), dy = Math.min(Math.abs(y - by), N - Math.abs(y - by)); b += bk * Math.exp(-(dx * dx + dy * dy) / (br * br)); }
+    nor[o] = 128; nor[o + 1] = Math.round(127.5 + 127.5 * clamp(-d * 0.42, -1, 1)); nor[o + 2] = 240; nor[o + 3] = 255;
+    rgh[o] = 0; rgh[o + 1] = Math.round(255 * clamp(0.6 + 0.34 * b + 0.16 * (H[y] - 0.5), 0.25, 1)); rgh[o + 2] = 255; rgh[o + 3] = 255;
+  }
+  return [nor, rgh].map((d) => { const t = new THREE.DataTexture(d, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 8; t.needsUpdate = true; return t; });
+}
+const [brN, brR] = brushed();
+// what the lamps and the water do to the frame: the bulbs warm whatever is near the rim, and light off the wet ground moves on the legs
+const LIT = {
+  vert: (s) => { s.vertexShader = 'varying vec3 vWp;\n' + s.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+      vec4 wpq = vec4(transformed, 1.); \n#ifdef USE_INSTANCING\n wpq = instanceMatrix * wpq; \n#endif\n vWp = (modelMatrix * wpq).xyz;`); },
+  pars: /* glsl */`varying vec3 vWp; uniform float uSpill, uCaus, uT; uniform vec3 uRim;
+    vec3 lit(vec3 n) {
+      vec3 r = vec3(0.); float q = max(length(vWp.xy), .001);
+      for (int i = 0; i < 2; i++) { vec3 L = vec3(vWp.xy / q * (${(R * 1.075).toFixed(3)} - q), (i == 0 ? 1.04 : -1.04) - vWp.z); float d2 = dot(L, L); r += uRim * (.25 + .75 * max(0., dot(n, L / sqrt(d2 + 1e-4)))) * .085 / (d2 + .12) * exp(-d2 * .16); }
+      r *= uSpill;
+      float h = vWp.y - (${GROUND.toFixed(2)}); if (uCaus * h > 0. && h < 11.) {
+        vec2 p = (vWp.xz + vWp.y * vec2(.45, .6)) * 1.5, k = p; float c = 1.;                                          // the bright net light makes through moving water
+        for (int n2i = 0; n2i < 4; n2i++) { float t = uT * .8 * (1. - 3.5 / float(n2i + 1)) + 23.; k = p + vec2(cos(t - k.x) + sin(t + k.y), sin(t - k.y) + cos(t + k.x)); c += 1. / length(vec2(p.x / (sin(k.x + t) / .009), p.y / (cos(k.y + t) / .009))); }
+        c = pow(abs(1.17 - pow(c / 4., 1.4)), 8.);
+        r += min(c, 1.5) * mix(vec3(1., .66, .3), vec3(.2, .95, .8), smoothstep(1., 7., h)) * .5 * exp(-h * .3) * (.45 + .55 * clamp(.5 - n.y, 0., 1.));
+      }
+      return r; }\n`,
+  frag: (s, k) => { s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', `outgoingLight += lit(inverseTransformDirection(normal, viewMatrix)) * (diffuseColor.rgb * ${k} + .02);\n#include <opaque_fragment>`); },
+};
+const worn = (mat, k = '.8', more = {}) => { roughSwitch(mat, { key: k + (more.key ?? ''), uniforms: { ...LK, ...more.uniforms }, pars: LIT.pars + (more.pars ?? ''), rough: more.rough, patch: (s) => { LIT.vert(s); LIT.frag(s, k); more.patch?.(s); } }); return mat; };
+const steel = worn(new THREE.MeshStandardMaterial({ color: 0xcdd6e0, metalness: 0.88, roughness: 0.36, normalMap: brN, roughnessMap: brR }));
 const chrome = new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.07 });
-const dark = new THREE.MeshStandardMaterial({ color: 0x0a0d14, metalness: 0.6, roughness: 0.5 });
+const dark = worn(new THREE.MeshStandardMaterial({ color: 0x0a0d14, metalness: 0.6, roughness: 0.5, normalMap: brN, roughnessMap: brR }), '6.');
 function tube(a, b, r, mat, seg = 10, r2 = r) {
-  const d = new THREE.Vector3().subVectors(b, a), m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r, d.length(), seg, 1), mat);
-  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); return m;
+  const d = new THREE.Vector3().subVectors(b, a), d0 = d.length(), m = new THREE.Mesh(new THREE.CylinderGeometry(r2, r, d.length(), seg, 1), mat);
+  const uv = m.geometry.attributes.uv, k = d.length() * 0.35; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * k);      // the brushing keeps its size on long and short tubes
+  m.position.copy(a).addScaledVector(d, 0.5); m.quaternion.setFromUnitVectors(UP, d.normalize()); m.userData.thin = r < 0.09 && d0 > 1; return m;      // hair-thin braces cast nothing: their shadow would only be dots
 }
 
 // ---------- the record ----------
@@ -118,10 +160,19 @@ function tube(a, b, r, mat, seg = 10, r2 = r) {
 // and off centre, so the streaks and the lines move as it turns.
 const LIGHTS = [[-0.75, 0.55, 0.36], [0.82, 0.18, 0.54], [0.1, -0.82, 0.56], [0.24, 0.9, 0.36]].map((v) => V3(...v).normalize());
 const LCOL = [[1, 1, 1], [0.55, 0.95, 0.9], [0.9, 0.78, 0.6], [0.5, 1, 0.72]].map((c) => V3(...c));
-const vinylShader = (label) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, defines: label ? { LABEL: 1 } : {},
-  uniforms: { uR: { value: R }, uRl: { value: R * 0.36 }, uGain: { value: 1 }, uL: { value: LIGHTS }, uLc: { value: LCOL } },
-  vertexShader: 'varying vec2 vL; varying vec3 vW; void main() { vL = position.xy; vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }',
-  fragmentShader: NOISE + /* glsl */`
+const vinylShader = (label) => new THREE.ShaderMaterial({ side: THREE.DoubleSide, lights: true, defines: label ? { LABEL: 1 } : {},
+  uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...LK, uRough: { value: 1 }, uR: { value: R }, uRl: { value: R * 0.36 }, uGain: { value: 1 }, uL: { value: LIGHTS }, uLc: { value: LCOL } },
+  vertexShader: `#include <common>
+    #include <shadowmap_pars_vertex>
+    varying vec2 vL; varying vec3 vW; void main() { vL = position.xy; vec4 worldPosition = modelMatrix * vec4(position, 1.0); vW = worldPosition.xyz; vec3 transformedNormal = normalMatrix * normal;
+    #include <shadowmap_vertex>
+    gl_Position = projectionMatrix * viewMatrix * worldPosition; }`,
+  fragmentShader: `#include <common>
+    #include <packing>
+    #include <lights_pars_begin>
+    #include <shadowmap_pars_fragment>
+    #include <shadowmask_pars_fragment>\n` + NOISE + /* glsl */`
+    uniform float uNormal, uRough, uSpill; uniform vec3 uRim;
     uniform float uR, uRl, uGain; uniform vec3 uL[4], uLc[4]; varying vec2 vL; varying vec3 vW;
     const float NG = 620.;
     void main() {
@@ -131,23 +182,35 @@ const vinylShader = (label) => new THREE.ShaderMaterial({ side: THREE.DoubleSide
       float wz = .13 * cos(a * 2. + 1.3) + .06 * cos(a * 5. - .4);
       vec3 Tn = normalize(vec3(-rd.y, rd.x, wz));
       float fres = pow(1. - clamp(abs(V.z), 0., 1.), 2.5);
-      vec3 col;
+      vec3 col; float shade = getShadowMask(), worn = mix(.5, n2(vL * 1.3 + 4.) * .6 + n2(vL * vec2(4.1, 3.7)) * .4, uRough);
     #ifdef LABEL
-      float rl = rr / uRl; vec3 sh = vec3(0.);
-      for (int i = 0; i < 4; i++) { vec3 H = normalize(uL[i] + V); float th = dot(Tn, H), s2 = max(0., 1. - th * th); sh += uLc[i] * (vec3(.1, .108, .115) * pow(s2, 9.) + vec3(.55) * pow(s2, 90.)); }
+      // finished: every turned line has its own small tilt, two steps are cut in the face, and wear changes how wide the light spreads
+      float rl = rr / uRl, fl = fwidth(rl), tilt = (n1(rl * 340.) - .5) * .26 * (1. - smoothstep(.12, .5, fl * 340.)) + (n1(rl * 47. + 3.) - .5) * .13 * (1. - smoothstep(.15, .6, fl * 47.)); vec3 sh = vec3(0.), Tl = normalize(Tn + vec3(0., 0., tilt * uNormal));
+      float wide = mix(1., mix(.75, 2.6, worn), uRough), soft = mix(1., .5, uRough), sharp = mix(1., mix(1.5, .5, worn), uRough);
+      for (int i = 0; i < 4; i++) { vec3 H = normalize(uL[i] + V); float th = dot(Tl, H), s2 = max(0., 1. - th * th); sh += uLc[i] * (vec3(.1, .108, .115) * soft * pow(s2, 9. * wide) + vec3(.55) * sharp * pow(s2, 90. * wide)); }
       col = vec3(.04, .043, .047) + sh * (.72 + .28 * n1(rl * 260.)) * (.9 + .1 * n1(rl * 31.));
+      float cut = (exp(-pow((rl - .93) / .012, 2.)) * (rl - .93) + exp(-pow((rl - .3) / .012, 2.)) * (rl - .3) - exp(-pow((rl - .5) / .009, 2.)) * (rl - .5)) * 120.;
+      vec3 Nc = normalize(vec3(rd * cut, 1.)); col += uNormal * min(abs(cut), 1.) * (vec3(.25, .4, .38) * max(0., Nc.y) + vec3(.8) * pow(max(0., dot(Nc, normalize(uL[0] + V))), 14.) + vec3(.55, .4, .2) * pow(max(0., dot(Nc, normalize(uL[2] + V))), 10.));
       col *= 1. - .6 * (smoothstep(.012, 0., abs(rl - .93)) + smoothstep(.008, 0., abs(rl - .3)) + smoothstep(.006, 0., abs(rl - .985)));
       float ab = mod(a + .5236, 1.0472) - .5236;
       col = mix(col, vec3(.015), .9 * (1. - smoothstep(.03, .045, length(vec2(cos(ab), sin(ab)) * rl - vec2(.62, 0.)))));
+      // the six holes become bolts: a domed head in a countersink with a hex socket, lit from the sky and by the same lights
+      { vec2 bp = vec2(cos(ab), sin(ab)) * rl - vec2(.62, 0.); float d = length(bp), th = atan(vW.y, vW.x) - ab; vec2 bw = mat2(cos(th), sin(th), -sin(th), cos(th)) * bp;
+        float head = 1. - smoothstep(.036, .039, d), sink = 1. - smoothstep(.05, .054, d); vec3 Nb = normalize(vec3(mix(-bw * 26., bw * 24. * smoothstep(.012, .034, d), head), 1.));
+        vec3 bc = mix(vec3(.012, .016, .02), vec3(.09, .2, .2), .5 + .5 * Nb.y); for (int i = 0; i < 3; i++) bc += uLc[i] * .9 * pow(max(0., dot(Nb, normalize(uL[i] + V))), 26.);
+        float hx = max(abs(bw.x), max(abs(bw.x * .5 + bw.y * .866), abs(bw.x * .5 - bw.y * .866))); bc *= smoothstep(.013, .016, hx) * .9 + .1; bc *= mix(.55, 1., head) * (1. - .75 * smoothstep(.006, 0., abs(d - .038)));
+        col = mix(col, bc, sink * uNormal); }
       col = mix(col, vec3(1., .06, .3) * 1.3, 1. - smoothstep(.04, .055, length(vec2(cos(a - .5), sin(a - .5)) * rl - vec2(.8, 0.))));
+      col *= mix(.34, 1., shade);
     #else
       float band = (.5 + .5 * n1(r * 64.)) * (.7 + .3 * n1(r * 7. + 3.));
       float gap = max(max(1. - smoothstep(0., .004, abs(r - .52)), 1. - smoothstep(0., .004, abs(r - .665))), max(1. - smoothstep(0., .004, abs(r - .79)), 1. - smoothstep(0., .005, abs(r - .9))));
       float ang = .66 + .2 * sin(a * 3. + r * 8.) + .14 * sin(a * 7. - r * 21. + 2.);
-      vec3 sheen = vec3(0.);
-      for (int i = 0; i < 4; i++) { vec3 H = normalize(uL[i] + V); float th = dot(Tn, H), s2 = max(0., 1. - th * th); sheen += uLc[i] * (vec3(.004, .17, .155) * pow(s2, 30.) + vec3(.02, .42, .38) * pow(s2, 130.) + vec3(.5, 1., .9) * pow(s2, 900.) * .8); }
+      vec3 sheen = vec3(0.); float dull = mix(1., mix(1.25, .75, worn), uRough); Tn = normalize(Tn + vec3(0., 0., uNormal * ((n1(r * 210.) - .5) * .05 * (1. - smoothstep(.12, .5, fwidth(r) * 210.)) + (n1(r * 21.) - .5) * .045)));
+      for (int i = 0; i < 4; i++) { vec3 H = normalize(uL[i] + V); float th = dot(Tn, H), s2 = max(0., 1. - th * th); sheen += uLc[i] * (vec3(.004, .17, .155) * pow(s2, 30. * dull) * mix(1., .8, uRough) + vec3(.02, .42, .38) * pow(s2, 130. * dull) + vec3(.5, 1., .9) * pow(s2, 900. * dull) * .8 * mix(1., mix(1.3, .6, worn), uRough)); }
+      sheen *= mix(.16, 1., shade);
       sheen *= (.3 + .7 * band) * ang * (1. - .8 * gap);
-      col = vec3(.001, .014, .017) + vec3(0., .02, .021) * band + sheen + fres * vec3(.004, .09, .085) * band;
+      col = (vec3(.001, .014, .017) + vec3(0., .02, .021) * band) * mix(.45, 1., shade) + sheen + fres * vec3(.004, .09, .085) * band;
       float fw = fwidth(r * NG), nearK = 1. - smoothstep(.16, .5, fw);
       // the spiral, a little off centre, and the music in it: each groove wiggles sideways, more in the loud bands
       float ln = .5 + .5 * cos(6.28318 * (r * NG + a / 6.28318 + 1.5 * sin(a + .7) + (.1 + .3 * band) * sin(a * 260. + r * 900. + 6. * n1(r * 40.))));
@@ -158,6 +221,7 @@ const vinylShader = (label) => new THREE.ShaderMaterial({ side: THREE.DoubleSide
       float dust = step(.93, h2(ci)) * (1. - smoothstep(.015, .045, length(fract(cp) - .5 + (vec2(h2(ci + 3.), h2(ci + 7.)) - .5) * .6)));
       col += vec3(.7, 1., .95) * dust * nearK * (.18 + .9 * fres + lum);
       col = mix(col, col * .55 + vec3(0., .02, .02), smoothstep(.972, .985, r));
+      col += uSpill * uRim * vec3(.16, .62, 1.05) * (.05 * pow(smoothstep(.5, 1., r), 3.) + .1 * pow(smoothstep(.86, 1., r), 2.)) * (.4 + .6 * band) * (1. - .7 * gap);
     #endif
       gl_FragColor = vec4(col * uGain, 1.);
     }` });
@@ -174,7 +238,7 @@ const cap = new THREE.Mesh(new THREE.SphereGeometry(0.62, 32, 20), chrome); cap.
 // ---------- the wheel round it: two rims, a zigzag truss, bulbs, 24 gondolas that stay upright ----------
 const ring = new THREE.Group(); scene.add(ring);
 const RI = R * 1.025, RO = R * 1.075, RP = RO + 0.55, ZR = 0.95, NGON = 24;
-for (const z of [-ZR, ZR]) for (const [rr, tb] of [[RI, 0.05], [RO, 0.075]]) { const m = new THREE.Mesh(new THREE.TorusGeometry(rr, tb, 8, 200), steel); m.position.z = z; ring.add(m); }
+for (const z of [-ZR, ZR]) for (const [rr, tb] of [[RI, 0.05], [RO, 0.075]]) { const m = new THREE.Mesh(new THREE.TorusGeometry(rr, tb, 8, 200), steel); m.position.z = z; m.userData.thin = true; ring.add(m); }
 {
   const seg = [], P = (rr, a, z) => V3(rr * Math.cos(a), rr * Math.sin(a), z), N = 96;
   for (let i = 0; i < N; i++) { const a0 = (i / N) * 6.28318, a1 = ((i + 1) / N) * 6.28318;
@@ -183,13 +247,23 @@ for (const z of [-ZR, ZR]) for (const [rr, tb] of [[RI, 0.05], [RO, 0.075]]) { c
   for (let i = 0; i < NGON; i++) { const a = (i / NGON) * 6.28318; for (const z of [-ZR, ZR]) seg.push([P(RO, a, z), P(RP, a, z), 0.05]); seg.push([P(RP, a, -ZR), P(RP, a, ZR), 0.06]); }
   const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 6, 1), steel, seg.length), M = new THREE.Matrix4(), q = new THREE.Quaternion(), d = V3(0, 0, 0), p = V3(0, 0, 0), s = V3(1, 1, 1);
   seg.forEach(([a, b, r], i) => { d.subVectors(b, a); const len = d.length(); p.copy(a).addScaledVector(d, 0.5); q.setFromUnitVectors(UP, d.normalize()); M.compose(p, q, s.set(r, len, r)); im.setMatrixAt(i, M); });
-  ring.add(im);
+  im.userData.thin = true; ring.add(im);
 }
 const NB = 96, bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), NB * 2);
 { const M = new THREE.Matrix4(); for (let i = 0; i < NB * 2; i++) { const a = ((i % NB) / NB) * 6.28318 + (i < NB ? 0 : 0.0327), z = i < NB ? ZR + 0.09 : -ZR - 0.09; M.makeTranslation(RO * Math.cos(a), RO * Math.sin(a), z); bulbs.setMatrixAt(i, M); bulbs.setColorAt(i, new THREE.Color(1, 1, 1)); } }
 bulbs.frustumCulled = false; ring.add(bulbs);
-const paint = new THREE.MeshStandardMaterial({ color: 0x7f98a4, metalness: 0.6, roughness: 0.38, emissive: 0x0b1c20 });
-const glass = new THREE.MeshPhysicalMaterial({ color: 0x06302e, metalness: 0.5, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, emissive: new THREE.Color(0.03, 0.55, 0.5) });
+const paint = worn(new THREE.MeshStandardMaterial({ color: 0x7f98a4, metalness: 0.6, roughness: 0.38, emissive: 0x0b1c20, normalMap: brN, roughnessMap: brR }));
+// finished cabins are glazed: two panes a side in a painted frame, a lamp in the ceiling, and the backs of the benches against the light
+const glass = worn(new THREE.MeshPhysicalMaterial({ color: 0x06302e, metalness: 0.5, roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05, emissive: new THREE.Color(0.03, 0.55, 0.5) }), '1.', { key: 'cab', pars: 'varying vec3 vCab, vCn; uniform float uNormal;\n',
+  patch: (s) => { s.vertexShader = 'varying vec3 vCab, vCn;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vCab = position / vec3(.6, .575, .625); vCn = normal;');
+    s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', /* glsl */`#include <emissivemap_fragment>
+      { vec2 w = abs(vCn.z) > .5 ? vCab.xy : vCab.zy; float side = step(abs(vCn.y), .5), e = fwidth(w.x) + .01;
+        float px = abs(abs(w.x) - .46), pane = (1. - smoothstep(.37 - e, .37 + e, px)) * (1. - smoothstep(.76 - e, .76 + e, abs(w.y - .04))) * side;
+        float lamp = exp(-dot(w - vec2(0., .95), w - vec2(0., .95)) * 1.1), bench = (1. - smoothstep(.0, .1, w.y + .2 + .16 * w.x * w.x)) * (1. - smoothstep(.62, .7, abs(w.x)));
+        vec3 inside = totalEmissiveRadiance * (.3 + 1.5 * lamp) * (1. - .72 * bench) + vec3(1., .8, .5) * .28 * pow(lamp, 3.);
+        float lipL = smoothstep(.37, .4, px) * (1. - smoothstep(.4, .46, px));
+        vec3 fin = mix(totalEmissiveRadiance * .035, inside, pane); totalEmissiveRadiance = mix(totalEmissiveRadiance, fin, uNormal);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.16, .24, .27) * (1. + .5 * lipL), diffuseColor.rgb, pane), uNormal); roughnessFactor = mix(roughnessFactor, mix(.42, .06, pane), uNormal); }`); } });
 const gCab = new THREE.InstancedMesh(new THREE.BoxGeometry(1.2, 1.15, 1.25), glass, NGON), gTop = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.72, 0.9, 0.3, 4, 1), paint, NGON),
   gBot = new THREE.InstancedMesh(new THREE.BoxGeometry(1.34, 0.36, 1.38), paint, NGON), gBelt = new THREE.InstancedMesh(new THREE.BoxGeometry(1.26, 0.1, 1.31), paint, NGON), gArm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.09, 0.6, 1.5), steel, NGON);
 for (const m of [gCab, gTop, gBot, gBelt, gArm]) { m.frustumCulled = false; scene.add(m); }
@@ -232,6 +306,22 @@ const S = V3(5.6, 5.0, 0), PIV = V3(11.7, 8.4, 3.5);
 
 // ---------- the ground: dark, pines in front, and a carpet of small lights out to the ridge ----------
 const ground = new THREE.Mesh(new THREE.CircleGeometry(4200, 48), new THREE.MeshBasicMaterial({ color: 0x020409 })); ground.rotation.x = -Math.PI / 2; ground.position.y = GROUND; scene.add(ground);
+// finished: the ground is wet. It shows the scene again from below (kit.js, mirror), pulled into streaks by slow ripples, stronger the flatter you look
+const MIR = mirror({ y: GROUND, scale: kit.FILM ? 0.5 : LIGHT ? 0.33 : 0.42 });
+const wet = new THREE.Mesh(ground.geometry, new THREE.ShaderMaterial({ uniforms: { tM: { value: MIR.target.texture }, uM: { value: MIR.matrix }, uT: LK.uT },
+  vertexShader: 'varying vec3 vW; varying vec4 vM; uniform mat4 uM; void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; vM = uM * w; gl_Position = projectionMatrix * viewMatrix * w; }',
+  fragmentShader: NOISE + /* glsl */`uniform sampler2D tM; uniform float uT; varying vec3 vW; varying vec4 vM;
+    float hgt(vec2 p) { return n2(p * .55 + uT * vec2(.12, .2)) + .5 * n2(p * vec2(1.5, 1.2) - uT * vec2(.2, .13) + 7.) + .22 * n2(p * vec2(3.6, 2.9) + uT * .4); }
+    void main() {
+      vec3 v = vW - cameraPosition; float s = length(v), c = -v.y / s; vec2 p = vW.xz;
+      float calm = 1. / (1. + s * .012), e = .12 + s * .002, h0 = hgt(p); vec2 g = vec2(hgt(p + vec2(e, 0.)) - h0, hgt(p + vec2(0., e)) - h0) / e * calm;
+      float pool = smoothstep(.25, .62, n2(p * .11 + 3.) * .65 + n2(p * .37) * .35), rgh = mix(.055, .018, pool);
+      vec2 uv = vM.xy / vM.w + vec2(g.x * .012, g.y * .03) * mix(1.5, 1., pool);
+      vec3 r = vec3(0.); float w = 0.; for (int i = -3; i <= 3; i++) { float k = exp(-float(i * i) * .22); r += textureLod(tM, uv + vec2(0., float(i) * rgh * .33), pool > .5 ? 1. : 2.).rgb * k; w += k; }
+      r = min(r / w, vec3(3.)); float F = mix(.2, .92, pow(1. - clamp(c, 0., 1.), 3.2)) * mix(.62, 1., pool);
+      gl_FragColor = vec4(vec3(.0016, .003, .0055) + r * F * vec3(.86, .95, 1.), 1.); }` }));
+wet.rotation.x = -Math.PI / 2; wet.position.y = GROUND; scene.add(wet); MIR.hide.push(wet, ground);
+const flatWood = new THREE.Group(), wood = new THREE.Group(); scene.add(flatWood, wood);
 {
   const N = 420, pines = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7, 1).translate(0, 0.5, 0), new THREE.MeshBasicMaterial({ color: 0x030b09 }), N), M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = V3(1, 1, 1), p = V3(0, 0, 0);
   for (let i = 0; i < N; i++) {
@@ -241,7 +331,22 @@ const ground = new THREE.Mesh(new THREE.CircleGeometry(4200, 48), new THREE.Mesh
     if (Math.hypot(x - PIV.x, z - PIV.z) < 3) z += 6;
     const h = (k < 0.34 ? lerp(3, 6.4, (z - 30) / 16) : 3.4 + Rn() * 2.6) * (0.8 + 0.4 * Rn()); M.compose(p.set(x, GROUND, z), q, s.set(0.9 + Rn() * 0.6, h, 0.9 + Rn() * 0.6)); pines.setMatrixAt(i, M);
   }
-  scene.add(pines);
+  flatWood.add(pines);
+}
+// finished: spruces in groups on low banks to the sides and at the back, so the water in front of the wheel stays open
+{
+  const R2 = rng(41), pos = [], tri = (a, b, c) => pos.push(...a, ...b, ...c), TI = 11, W = 9;
+  for (let k = 0; k < TI; k++) { const f = k / TI, y0 = 0.07 + f * 0.8, y1 = y0 + 0.2 * (1 - f * 0.45), rr = Math.pow(1 - f, 0.85) * 0.98 + 0.05, ph = R2() * 6;
+    for (let i = 0; i < W; i++) { const a = (i / W) * 6.28318 + ph, g = 6.28318 / W, r0 = rr * (0.72 + 0.42 * R2()), dr = 0.02 + 0.045 * R2(), P = (an, r, y) => [Math.cos(an) * r, y, Math.sin(an) * r];
+      tri([0, Math.min(1, y1), 0], P(a + g * 0.62, rr * 0.4, y0 + 0.035), P(a, r0, y0 - dr)); tri([0, Math.min(1, y1), 0], P(a, r0, y0 - dr), P(a - g * 0.62, rr * 0.4, y0 + 0.035)); } }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.computeVertexNormals();
+  const mat = new THREE.MeshLambertMaterial({ color: 0x16382f, side: THREE.DoubleSide }), bank = new THREE.MeshLambertMaterial({ color: 0x101d1c }), at = [], M = new THREE.Matrix4(), q = new THREE.Quaternion(), s = V3(1, 1, 1), p = V3(0, 0, 0);
+  for (const [x, z, w, n] of [[-27, 17, 8, 13], [-19, 27, 4.5, 5], [27, 13, 8, 12], [21, 26, 4.5, 5], [-36, -6, 9, 12], [40, -12, 10, 14], [-24, -34, 9, 11], [20, -44, 10, 11], [-62, -40, 16, 16], [66, -52, 16, 16], [-8, -84, 14, 11], [44, -104, 20, 14], [-60, -120, 24, 16], [-20, -170, 26, 14], [96, -150, 30, 16], [4, -240, 40, 14]]) {
+    const b = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 8, 0, 6.28318, 0, 1.5708), bank); b.position.set(x, GROUND - 0.05, z); b.scale.set(w * 1.15, 0.5 + w * 0.03, w * 0.55); wood.add(b);
+    for (let i = 0; i < n; i++) { const a = R2() * 6.28318, r = Math.sqrt(R2()) * 0.85, k = 1 - r * r; at.push([x + Math.cos(a) * r * w, z + Math.sin(a) * r * w * 0.42, k * (0.35 + w * 0.02), (3 + R2() * 3.4) * (0.8 + w * 0.012)]); }
+  }
+  const im = new THREE.InstancedMesh(geo, mat, at.length); at.forEach(([x, z, y, h], i) => { q.setFromAxisAngle(UP, R2() * 6.28); im.setMatrixAt(i, M.compose(p.set(x, GROUND + y - 0.15, z), q, s.set(h * 0.25, h, h * 0.25))); });
+  im.frustumCulled = false; wood.add(im);
 }
 const lightsMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uT: { value: 0 }, uPx: { value: 1000 }, uGain: { value: 1 } },
   vertexShader: `attribute float aSeed, aSize; attribute vec3 aCol; uniform float uT, uPx, uGain; varying vec3 vC;
@@ -269,6 +374,33 @@ const lightsMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: fals
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('aCol', new THREE.Float32BufferAttribute(col, 3));
   geo.setAttribute('aSeed', new THREE.Float32BufferAttribute(seed, 1)); geo.setAttribute('aSize', new THREE.Float32BufferAttribute(sz, 1));
   const pts = new THREE.Points(geo, lightsMat); pts.frustumCulled = false; scene.add(pts);
+}
+
+// ---------- the finished look ----------
+scene.traverse((m) => { if (m.isMesh && (m.material.isMeshStandardMaterial || m.material === vinyl || m.material === labelMat)) { m.receiveShadow = true; m.castShadow = m.material !== labelMat && !m.userData.thin; } });
+const hazeU = { uT: LK.uT, uRim: LK.uRim, uAur: skyMat.uniforms.uAur, uBase: { value: 1 } };
+const haze = { uniforms: hazeU, glsl: NOISE + /* glsl */`
+  uniform float uT, uAur, uBase; uniform vec3 uRim;
+  const float G = ${GROUND.toFixed(2)}, HH = 8.;
+  // the light a lamp at p leaves in the air along the ray (the exact integral of 1 / distance squared)
+  float beam(vec3 o, vec3 d, float s, vec3 p, float soft) { vec3 q = p - o; float t = dot(q, d), h = sqrt(max(dot(q, q) - t * t, 0.) + soft); return (atan((s - t) / h) + atan(t / h)) / h; }
+  vec4 haze(vec3 o, vec3 d, float s, bool sky, float j) {
+    if (sky) s = 5000.;
+    float a = max(o.y - G, 0.) / HH, b = d.y / HH, bs = max(b * s, -a), col = exp(-a) * (abs(bs) < 1e-3 ? s : (1. - exp(-bs)) / b);           // how much low-lying mist the ray goes through
+    float nz = 0.; for (int i = 0; i < 4; i++) { vec3 p = o + d * min(s, 110.) * (float(i) + .3 + .7 * j) / 4.; nz += n2(p.xz * .07 + vec2(uT * .1, p.y * .16)) * .65 + n2(p.xz * .21 + vec2(p.y * .4, -uT * .16)) * .35; } nz *= .25;
+    float T = exp(-col * .0042 * (.35 + 1.3 * nz) - min(s, 1600.) * .00016), up = clamp(d.y * 2.2 + .25, 0., 1.);
+    vec3 air = mix(vec3(.012, .026, .04), vec3(.004, .034, .036), up) + vec3(.004, .05, .036) * uAur * (.4 + .6 * up) + vec3(.016, .04, .052) * exp(-abs(d.y + .01) * 14.);
+    vec3 c = air * (1. - T);
+    vec3 ring = vec3(0.); for (int i = 0; i < 10; i++) { float t = float(i) * .628318 + .3; ring += beam(o, d, s, vec3(cos(t), sin(t), 0.) * ${(R * 1.09).toFixed(2)}, 1.6); }
+    c += ring * uRim * .0011 * (.3 + 1.4 * nz) + vec3(1., .56, .22) * uBase * (.011 * beam(o, d, s, vec3(0., G + 1.6, 5.), .8) + .004 * beam(o, d, s, vec3(${(11.7).toFixed(1)}, G + 1.2, 3.5), .5)) * (.4 + 1.2 * nz) + vec3(1., .1, .35) * .0035 * beam(o, d, s, vec3(11.7, 9., 3.5), .3);
+    return vec4(c, T); }` };
+const fx = { ao: { radius: 1.3, intensity: 1.1, tint: [0.02, 0.05, 0.06] }, haze, mirror: MIR };
+function look(l) {
+  moon.shadow.intensity = l.shadow ? 1 : 0; wet.visible = wood.visible = l.reflect; ground.visible = flatWood.visible = !l.reflect;
+  LK.uNormal.value = l.normal ? 1 : 0; LK.uSpill.value = l.spill ? 1 : 0; LK.uCaus.value = l.caustic ? 1 : 0;
+  for (const m of [steel, dark, paint]) m.normalScale.setScalar(l.normal ? 0.26 : 0);
+  for (const m of [steel, dark, paint, glass]) m.userData.u.uRough.value = l.rough ? 1 : 0;
+  for (const m of [vinyl, labelMat]) m.uniforms.uRough.value = l.rough ? 1 : 0;
 }
 
 // ---------- timeline ----------
@@ -299,7 +431,8 @@ function update(t, v) {
     b *= 1 + 2.5 * Math.exp(-Math.max(0, t - T.drop) * 5) * after; b *= lerp(1, 0.75, after);
     bulbs.setColorAt(i, col.setRGB(b, b * 0.82, b * 0.55));
   }
-  bulbs.instanceColor.needsUpdate = true;
+  bulbs.instanceColor.needsUpdate = true; LK.uT.value = t;
+  { const b = (0.85 + 1.3 * k + 0.35) * hush * (roll ? 1.1 : 1) * (1 + 2.5 * Math.exp(-Math.max(0, t - T.drop) * 5) * after) * lerp(1, 0.75, after); LK.uRim.value.setRGB(b, b * 0.7, b * 0.36); hazeU.uBase.value = 1 + 0.3 * k; }
   glass.emissiveIntensity = 0.9 + 0.5 * k + (roll ? 0.35 : 0);
   vinyl.uniforms.uGain.value = labelMat.uniforms.uGain.value = (0.92 + 0.28 * k) * (roll ? 0.92 + 0.16 * (sixteenth % 2) : 1) * (1 + 1.2 * Math.exp(-Math.max(0, t - T.drop) * 6) * after);
   skyMat.uniforms.uT.value = t;
@@ -318,7 +451,7 @@ function update(t, v) {
 }
 
 kit.start({
-  update, still: beat(9.5), hits: [T.kick, T.full, T.wide, T.roll, T.drop, T.place, T.cta],
+  update, look, fx, still: beat(9.5), hits: [T.kick, T.full, T.wide, T.roll, T.drop, T.place, T.cta],
   probe: (t) => { update(t, view); return { t, cam: camera.position.toArray(), record: recAngle(t), wheel: wheelAngle(t), kick: kick(t), logo: t >= T.drop ? 1 : 0 }; },
   // the score: the needle and the tops alone while we are on the grooves, the kick when the camera lets go, a break as the wheel
   // fills the frame, a roll, and the drop on the sign

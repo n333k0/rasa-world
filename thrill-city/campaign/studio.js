@@ -117,6 +117,10 @@ const PIECES = [
   { id: 'x-dark', set: 'poster', t: 'cmd', cls: 'pst', name: 'After dark', img: 'eclipse-palms', head: 'After <br>dark', v: { '--pos': '50% 60%' } },
   { id: 'x-go', set: 'poster', t: 'cmd', cls: 'pst', name: 'Let go', img: 'fairy-swing', head: 'Let go', v: { '--hs': '30cqw' } },
   { id: 'x-night', set: 'poster', t: 'cmd', cls: 'pst', name: 'All night', img: 'scream', head: 'All <br>night' },
+  { id: 'x-drop', set: 'poster', t: 'cmd', cls: 'pst pale', name: 'Double drop', img: 'cherries-pink', head: 'Double <br>drop' },
+  { id: 'x-brakes', set: 'poster', t: 'cmd', cls: 'pst', name: 'No brakes', img: 'bumper-car', head: 'No <br>brakes' },
+  { id: 'x-more', set: 'poster', t: 'cmd', cls: 'pst', name: 'One more', img: 'cherries-red', head: 'One <br>more' },
+  { id: 'x-la', set: 'poster', t: 'cmd', cls: 'pst edge', name: 'Los Angeles', img: 'poppy-la', head: 'Los <br>Angeles' },
   { id: 'x-live', set: 'poster', t: 'sale', cls: 'cmd pst', name: 'Presale is live', img: 'bubble', head: 'Presale <br>is live', tr: ['Presale', 'Open now'], cta: 'Get presale tickets', sub: 'Sign-up list first · ' + F.link, v: { '--pos': '50% 30%' } },
   { id: 'x-24', set: 'poster', t: 'sale', cls: 'cmd pst', name: '24 hours left', img: 'prism-rider', head: '24 hours <br>left', v: { '--hs': '24cqw' }, tr: ['Presale', 'Ends tomorrow'], cta: 'Get presale tickets', sub: 'Presale price ends at midnight' },
   { id: 'x-sale', set: 'poster', t: 'sale', cls: 'cmd pst', name: 'On sale now', img: 'neon-loop-moon', head: 'On sale <br>now', tr: ['Tickets', 'General sale'], cta: 'Get tickets' },
@@ -145,7 +149,7 @@ function render() {
   const list = only ? PIECES.filter((p) => p.id === only) : PIECES.filter((p) => p.set === S.set);
   grid.innerHTML = list.map((p) => `<figure class="card" data-id="${p.id}">${build(p)}
     <figcaption><span><b>${p.name}</b>${p.pick ? '<span class="pick">Pick</span>' : ''}</span>
-    <span class="tools"><a href="?only=${p.id}&fmt=${S.fmt}&date=${S.date}&days=${S.days}" target="_blank">Full size</a><button class="png">PNG</button></span></figcaption></figure>`).join('');
+    <span class="tools"><a class="p-btn" href="?only=${p.id}&view=1&fmt=${S.fmt}&date=${S.date}&days=${S.days}" target="_blank">Full size</a><button type="button" class="p-btn png">PNG</button></span></figcaption></figure>`).join('');
   grid.querySelectorAll('.e').forEach((el) => {
     const p = PIECES.find((x) => x.id === el.closest('.card').dataset.id); const k = key(p, el.dataset.f);
     const saved = localStorage.getItem(k); if (saved !== null && !only) el.innerHTML = saved;
@@ -160,7 +164,7 @@ function render() {
 
 document.addEventListener('click', (ev) => {
   const b = ev.target.closest('.seg button');
-  if (b) { const k = b.parentElement.dataset.k; S[k] = k === 'days' ? +b.dataset.v : b.dataset.v; render(); return; }
+  if (b) { const k = b.closest('.seg').dataset.k; S[k] = k === 'days' ? +b.dataset.v : b.dataset.v; render(); return; }
   const sw = ev.target.closest('.swap');
   if (sw) { const id = sw.closest('.card').dataset.id; const p = PIECES.find((x) => x.id === id); const cur = localStorage.getItem(`tc27:${id}:img`) || p.img;
     localStorage.setItem(`tc27:${id}:img`, POOL[(POOL.indexOf(cur) + 1) % POOL.length]); render(); return; }
@@ -180,7 +184,7 @@ function tidy() {
       if (n.offsetTop > p.offsetTop + 2) s.style.cssText = 'display:block;height:0;overflow:hidden;margin:0'; });
   });
 }
-if (only) document.body.classList.add('only'); if (only && S.guide === '1') document.body.classList.add('guide');
+if (only) { document.body.classList.add('only'); document.body.classList.remove('tc'); if (Q.get('view')) document.body.classList.add('view'); } if (only && S.guide === '1') document.body.classList.add('guide');
 render();
 Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }))])
   .then(() => document.fonts.load('400 20px "Instrument Serif"')).then(() => { tidy(); document.documentElement.classList.add('ready'); });

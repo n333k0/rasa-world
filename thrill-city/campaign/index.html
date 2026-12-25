@@ -3,32 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thrill City 2027 · flyer studio</title>
+<title>Thrill City 2027 · flyer studio (internal preview)</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../brand/brand.css">
 <link rel="stylesheet" href="../brand/type2.css">
-<link rel="stylesheet" href="studio.css?r=7">
+<link rel="stylesheet" href="../hub/page.css?r=1">
+<link rel="stylesheet" href="studio.css?r=21">
+<link rel="stylesheet" href="ui.css?r=1">
 </head>
-<body>
-<header class="bar">
-  <div class="bar-l">
-    <a class="home" href="../hub/">Thrill City 2027</a>
-    <h1>Flyer studio</h1>
-    <p class="tag">Internal draft · tentative date, placeholder lineup · not for publication</p>
-  </div>
-  <div class="ctl" id="ctl">
-    <div class="seg" data-k="set"><span>Set</span><button data-v="presale">Presale</button><button data-v="lineup">Lineup</button><button data-v="series">Series</button><button data-v="sale">On sale</button><button data-v="poster">Poster type</button></div>
-    <div class="seg" data-k="fmt"><span>Format</span><button data-v="feed">Feed 4:5</button><button data-v="story">Story 9:16</button></div>
-    <div class="seg" data-k="date"><span>Date</span><button data-v="1">On</button><button data-v="0">Off</button></div>
-    <div class="seg" data-k="days" data-for="lineup"><span>Days</span><button data-v="1">One</button><button data-v="2">Two</button></div>
-    <div class="seg" data-k="guide" data-for="story"><span>Sticker guide</span><button data-v="1">On</button><button data-v="0">Off</button></div>
-    <button class="plain" id="reset" title="Throw away every text edit made on this computer">Reset text</button>
-  </div>
-</header>
-<p class="how">Click any text to edit it. Click a picture's corner button to swap the image. “PNG” saves the piece at full size (1080 px wide).</p>
+<body class="tc studio">
+<div class="p-bar ui" aria-hidden="true" data-t="Flyer studio|Feed and Story|Tentative date|Placeholder lineup|Internal preview|Not published"></div>
+<header class="p-top ui"><a href="../"><img src="../brand/logo/thrill-city-480.png" width="480" height="391" alt="Thrill City, everything"></a><span class="p-tag">Internal preview</span></header>
+<section class="p-hero ui">
+  <h1 class="t-poster">Flyer studio</h1>
+  <p class="p-lede">Every flyer, editable. Tap any words to change them, swap the picture from its corner, and save a PNG at posting size.</p>
+</section>
+<div class="p-stick ui">
+  <div class="seg sets" data-k="set" role="group" aria-label="Which flyers"><div class="sw"><button type="button" data-v="presale">Presale</button><button type="button" data-v="lineup">Lineup</button><button type="button" data-v="series">Series</button><button type="button" data-v="sale">On sale</button><button type="button" data-v="poster">Poster type</button></div></div>
+</div>
+<div class="p-set ui" id="ctl">
+  <div class="seg" data-k="fmt"><span>Format</span><div class="sw"><button type="button" data-v="feed">Feed 4:5</button><button type="button" data-v="story">Story 9:16</button></div></div>
+  <div class="seg" data-k="date"><span>Date</span><div class="sw"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <div class="seg" data-k="days" data-for="lineup"><span>Days</span><div class="sw"><button type="button" data-v="1">One</button><button type="button" data-v="2">Two</button></div></div>
+  <div class="seg" data-k="guide" data-for="story"><span>Sticker guide</span><div class="sw"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <button type="button" class="plain" id="reset" title="Throw away every text edit made on this computer">Undo my text edits</button>
+</div>
 <main class="grid" id="grid"></main>
+<footer class="p-foot ui"><span class="p-rasa" role="img" aria-label="RASA"></span><p>Internal preview. Tentative date, placeholder lineup, not for publication. Text edits and swapped pictures stay on this computer.</p></footer>
 <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js" defer></script>
-<script src="studio.js?r=7" defer></script>
+<script src="studio.js?r=21" defer></script>
+<script type="module" src="../hub/page.js?r=1"></script>
+<script type="module" src="../brand/nav.js?r=3"></script>
 </body>
 </html>

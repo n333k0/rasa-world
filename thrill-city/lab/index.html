@@ -9,62 +9,87 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../brand/brand.css">
 <link rel="stylesheet" href="../brand/type2.css">
+<link rel="stylesheet" href="../hub/page.css?r=1">
 <style>
-*, *::before, *::after { box-sizing: border-box; }
-html { background: var(--ink); color: var(--cream); }
-body { margin: 0; font: 400 clamp(15px, 1.05vw, 19px)/1.35 var(--text); --gx: clamp(16px, 3.4vw, 64px); overflow-x: clip; }
-a { color: inherit; text-decoration: none; }
-img, video { display: block; }
-header { display: flex; align-items: center; gap: 14px; padding: 16px var(--gx); }
-header img { height: 48px; width: auto; }
-.tag { font: 600 10px/1 var(--text); letter-spacing: .16em; text-transform: uppercase; opacity: .6; margin-right: auto; }
-.pill { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 22px; border-radius: 99px; border: 1px solid rgba(255,244,226,.34); font: 700 12px/1 var(--text); letter-spacing: .1em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s; }
-.pill:hover, .pill:focus-visible { background: var(--cream); color: var(--ink); border-color: var(--cream); }
-.pill.solid { background: var(--pink); border-color: var(--pink); color: var(--ink); }
-:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
-.hero { padding: clamp(28px, 4vw, 70px) var(--gx) clamp(24px, 3vw, 50px); display: grid; justify-items: center; text-align: center; gap: clamp(12px, 1.5vw, 24px); }
-.k { margin: 0; font: 600 .78em/1 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--pink); }
-h1 { margin: 0; font-size: clamp(84px, 24vw, 440px); }
-.lede { margin: 0; max-width: 48ch; opacity: .82; text-wrap: balance; }
+.sc { color: var(--cream); text-decoration: none; }
 .grid { padding: 0 var(--gx); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 1.2vw, 22px); }
-.sc { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: clamp(14px, 1.4vw, 26px); overflow: hidden; background: var(--ink-2); }
+.sc { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: clamp(14px, 1.4vw, 26px); overflow: hidden; background: var(--fill); }
 .sc img, .sc video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sc::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(7,6,13,0) 40%, rgba(7,6,13,.86)); }
 .sc .tx { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: clamp(14px, 1.8vw, 34px); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 12px; }
-.sc .n { font: 600 11px/1 var(--text); letter-spacing: .16em; text-transform: uppercase; opacity: .7; grid-column: 1 / -1; }
+.sc .n { font: 700 14px/1 var(--text); color: var(--hot); grid-column: 1 / -1; }
 .sc h2 { margin: 0; font-size: clamp(44px, 7.4vw, 150px); transition: color .2s; }
-.sc:hover h2, .sc:focus-visible h2 { color: var(--pink); }
+.sc:hover h2, .sc:focus-visible h2 { color: var(--hot); }
 .sc p { margin: 0; grid-column: 1; max-width: 34ch; opacity: .84; font-size: .92em; }
 .sc .go { grid-row: 2 / 4; grid-column: 2; align-self: end; }
-.end { padding: clamp(40px, 6vw, 100px) var(--gx) clamp(40px, 5vw, 80px); display: grid; justify-items: center; text-align: center; gap: 16px; }
-.end p { margin: 0; max-width: 52ch; opacity: .7; font-size: .9em; text-wrap: balance; }
-@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .sc { aspect-ratio: 4 / 5; } .sc .go { display: none; } header img { height: 38px; } }
+@media (max-width: 760px) { .grid { grid-template-columns: 1fr; } .sc { aspect-ratio: 4 / 5; } .sc .go { display: none; } }
+.ba { margin: clamp(56px, 7vw, 130px) var(--gx) 0; }
+.ba h2 { text-align: center; font-size: clamp(44px, 7.4vw, 130px); margin: 0; }
+.ba .p-lede { margin-inline: auto; text-align: center; }
+.ba-t { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: clamp(18px, 2vw, 32px) 0; }
+.ba-t button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 99px; background: var(--fill); color: var(--cream); font: 700 14px/1 var(--text); cursor: pointer; }
+.ba-t button:hover { background: rgba(255,244,226,.18); } .ba-t button[aria-pressed=true] { background: var(--hot); color: var(--ink); }
+.cmp { --x: 50%; position: relative; width: min(100%, 118vh); margin-inline: auto; aspect-ratio: 16 / 9; border-radius: clamp(14px, 1.4vw, 26px); overflow: hidden; background: var(--fill); }
+.cmp img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cmp .was { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.cmp i { position: absolute; z-index: 2; top: 0; bottom: 0; left: var(--x); width: 2px; margin-left: -1px; background: var(--cream); pointer-events: none; }
+.cmp i::after { content: ''; position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--cream) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2307060d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 7l-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 24px no-repeat; }
+.cmp input { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.cmp:focus-within { outline: 2px solid var(--hot); outline-offset: 3px; }
+.cmp b { position: absolute; z-index: 2; bottom: 12px; padding: 8px 12px; border-radius: 99px; background: rgba(7,6,13,.78); font: 700 12px/1 var(--text); pointer-events: none; } .cmp .l { left: 12px; } .cmp .r { right: 12px; }
+.tq { list-style: none; margin: clamp(18px, 2vw, 32px) auto 0; padding: 0; width: min(100%, 118vh); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(16px, 2vw, 36px); }
+.tq li { padding: 13px 0; border-top: 1px solid rgba(255,244,226,.16); font: 600 15px/1.3 var(--text); } .tq span { display: block; margin-top: 3px; font-weight: 400; font-size: 14px; opacity: .74; }
+@media (max-width: 760px) { .tq { grid-template-columns: 1fr; } .cmp { aspect-ratio: 4 / 5; } }
 @media (prefers-reduced-motion: reduce) { .sc video { display: none; } }
 </style>
 </head>
-<body>
-<header><a href="../all/"><img src="../brand/logo/thrill-city.png" alt="Thrill City"></a><span class="tag">Internal preview</span><a class="pill" href="../all/">Everything</a></header>
-<section class="hero">
-  <p class="k">Four live scenes · drag to look around</p>
-  <h1 class="t-poster">3D lab</h1>
-  <p class="lede">Four campaign pictures rebuilt as real-time 3D. Each one runs in the browser, and each one is also a film with its own sound.</p>
+<body class="tc">
+<div class="p-bar" aria-hidden="true" data-t="3D lab|Four live scenes|Drag to look around|Internal preview|Not published"></div>
+<header class="p-top"><a href="../"><img src="../brand/logo/thrill-city-480.png" width="480" height="391" alt="Thrill City, everything"></a><span class="p-tag">Internal preview</span></header>
+<section class="p-hero">
+  <h1 class="t-poster" style="--h:18vw;--hp:36vw">3D lab</h1>
+  <p class="p-lede">Four campaign pictures rebuilt as live 3D. Open one and drag to look around. Each is also a film, with its own sound.</p>
 </section>
 <main class="grid" id="grid"></main>
-<section class="end">
-  <a class="pill solid" href="../motion/">See the films</a>
-  <p>Built in three.js from our own geometry. The scenes need a recent phone or computer; with reduced motion on they show a still.</p>
+<section class="ba" id="finish">
+  <h2 class="t-poster">Before and after</h2>
+  <p class="p-lede">The same scene, the same second. Drag the line to see what the new finish adds.</p>
+  <div class="ba-t" role="group" aria-label="Scene"></div>
+  <div class="cmp"><img class="now" alt="" loading="lazy"><img class="was" alt="" loading="lazy"><i></i><b class="l">Before</b><b class="r">Now</b><input type="range" min="0" max="100" value="50" aria-label="Slide between before and now"></div>
+  <ul class="tq"></ul>
 </section>
+<p class="p-how">The scenes need a recent phone or computer. With reduced motion on they show a still.</p>
+<footer class="p-foot"><span class="p-rasa" role="img" aria-label="RASA"></span><p>Internal preview. Concept based on the 2025 edition. The 2027 venue, lineup and date are to be confirmed.</p></footer>
 <script>
 const S = [['bubble', 'Bubble', 'The park inside a soap bubble over the ocean. It bursts into the logo.'], ['speaker', 'Speaker', 'A speaker tower pumping on the kick, a track spiralling up it.'],
   ['wheel', 'Wheel', 'A ferris wheel around a spinning record, aurora overhead.'], ['snake', 'Snake', 'A figure-eight track with emerald scales and a train riding it.']];
 document.getElementById('grid').innerHTML = S.map(([id, name, line], i) => `<a class="sc" href="${id}/">
   <img loading="lazy" src="img/${id}.jpg" alt="" onerror="this.remove()">
   <video muted loop playsinline preload="none" data-src="../motion/out/${id}-feed.mp4" hidden></video>
-  <div class="tx"><span class="n">0${i + 1} · live scene</span><h2 class="t-poster">${name}</h2><p>${line}</p><span class="pill go">Open</span></div></a>`).join('');
+  <div class="tx"><h2 class="t-poster">${name}</h2><p>${line}</p><span class="p-btn go">Open</span></div></a>`).join('');
 // the scene's film plays while the pointer is on its card, if the film exists
 if (matchMedia('(hover: hover)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('.sc').forEach((c) => { const v = c.querySelector('video');
   c.addEventListener('pointerenter', () => { if (!v.src) { v.src = v.dataset.src; v.addEventListener('error', () => v.remove(), { once: true }); } v.hidden = false; v.play().catch(() => {}); });
   c.addEventListener('pointerleave', () => { v.pause(); v.hidden = true; }); });
+// before and after: two stills of the same frame, and what was added in each scene
+const T = {
+  bubble: [['Planar reflection', 'The ocean and the pool inside the bubble mirror the park.'], ['Water caustics', 'A moving web of light on the sand under clear water.'], ['Subsurface scattering', 'Light passes through lanterns, canopies and palm leaves.'], ['Volumetric fog', 'Sea mist outside, warm air over the park.'], ['Soft shadows', 'The low sun throws the park’s own shadows.'], ['Normal mapping', 'Planks and waves with real relief.'], ['Roughness map', 'Wet and dry wood catch the light differently.'], ['Ambient occlusion', 'Contact shade under the huts.'], ['Filmic tone mapping', 'Lamps glow without burning out.']],
+  speaker: [['Volumetric fog', 'Smoke lit by the lasers.'], ['Roughness map', 'Paper, rubber, lacquer and brass each catch the light their own way.'], ['Normal mapping', 'Real ribs in the paper cones.'], ['Soft shadows', 'The key light throws the tower’s own shadows.'], ['Planar reflection', 'A wet floor under the tower.'], ['Ambient occlusion', 'Depth where parts meet.'], ['Filmic tone mapping', 'The reds stay red when the drop hits.']],
+  wheel: [['Planar reflection', 'Black water mirrors the wheel and the aurora.'], ['Volumetric fog', 'The ridge and the town sink into mist.'], ['Normal mapping', 'Turned label, bolts, brushed steel, cabin windows.'], ['Roughness map', 'Each metal catches the light its own way.'], ['Soft shadows', 'The wheel shades its own legs.'], ['Ambient occlusion', 'Contact shade where parts meet.'], ['Water caustics', 'Ripples of light on the legs.'], ['Fresnel rim light', 'A thin edge of light on the silhouette.'], ['Emissive bloom', 'Bulbs glow and light the frame around them.']],
+  snake: [['Normal mapping', 'Finer scales that are really raised.'], ['Subsurface scattering', 'Light passes through the thin edge of each scale.'], ['Soft shadows', 'The train and rails shade the body.'], ['Roughness map', 'Worn metal on the rails and cars.'], ['Planar reflection', 'A dark glossy floor under the eight.'], ['Volumetric fog', 'A visible beam with the shadow of the eight in it.'], ['Ambient occlusion', 'Depth between the scales.'], ['Fresnel rim light', 'A green edge that lifts it off the dark.'], ['Emissive bloom', 'Tamed, so the rails keep their detail.']],
+};
+const cmp = document.querySelector('.cmp'), tabs = document.querySelector('.ba-t');
+tabs.innerHTML = S.map(([id, name]) => `<button type="button" data-id="${id}">${name}</button>`).join('');
+const pick = (id) => { const n = S.find((s) => s[0] === id)[1];
+  const now = cmp.querySelector('.now'), was = cmp.querySelector('.was'); now.src = `${id}/still.jpg`; was.src = `${id}/still-flat.jpg`; now.alt = `${n}, the scene now`; was.alt = `${n}, before the new finish`;
+  tabs.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id));
+  document.querySelector('.tq').innerHTML = T[id].map(([a, b]) => `<li>${a}<span>${b}</span></li>`).join(''); };
+tabs.onclick = (e) => { const b = e.target.closest('button'); if (b) pick(b.dataset.id); };
+cmp.querySelector('input').oninput = (e) => cmp.style.setProperty('--x', e.target.value + '%');
+pick('wheel');
+document.documentElement.classList.add('ready');
 </script>
+<script type="module" src="../hub/page.js?r=1"></script>
+<script type="module" src="../brand/nav.js?r=3"></script>
 </body>
 </html>

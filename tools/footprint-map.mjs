@@ -1,4 +1,4 @@
-// Builds assets/img/world-dots.svg (the footprint map's land as a dot grid) and prints each city's position in %.
+// Builds concepts/assets/img/world-dots.svg (the footprint map's land as a dot grid) and prints each city's position in %.
 // Run from a folder with world-atlas@2, topojson-client@3 and d3-geo@3 installed:
 //   node tools/footprint-map.mjs <node_modules dir> <repo dir>
 import { createRequire } from 'module';
@@ -14,7 +14,7 @@ const STEP = 6.2; let d = '', n = 0;
 for (let y = STEP / 2; y < H; y += STEP) for (let x = STEP / 2; x < W; x += STEP) {
   const ll = proj.invert([x, y]); if (geoContains(land, ll)) { d += `M${x.toFixed(1)} ${y.toFixed(1)}h0`; n++; }
 }
-fs.writeFileSync(repo + '/assets/img/world-dots.svg',
+fs.writeFileSync(repo + '/concepts/assets/img/world-dots.svg',
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><path d="${d}" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>\n`);
 const cities = { 'San Francisco': [-122.42, 37.77], 'Los Angeles': [-118.24, 34.05], 'San Diego': [-117.16, 32.72], 'New York': [-74.0, 40.71],
   'Miami': [-80.19, 25.76], 'London': [-0.13, 51.51], 'Paris': [2.35, 48.86], 'Milan': [9.19, 45.46], 'Ibiza': [1.43, 38.91], 'Dubai': [55.27, 25.2] };

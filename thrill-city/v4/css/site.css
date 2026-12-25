@@ -483,3 +483,6 @@ button.link.mono { font: 500 11px/1.45 var(--mono); }
 .js .done:not([hidden]) > :not(.done-h) { animation: up-b .8s var(--ease) both; }
 .js .done > :nth-child(3) { animation-delay: .06s; } .js .done > :nth-child(4) { animation-delay: .12s; } .js .done > :nth-child(n+5) { animation-delay: .18s; }
 @media (prefers-reduced-motion: reduce) { .js .done * { animation: none !important; } }
+
+/* the way-back pill sits in the bottom left corner: the hero's buttons stay above it on a computer */
+@media (min-width: 561px) { .hero { padding-bottom: 82px; } }

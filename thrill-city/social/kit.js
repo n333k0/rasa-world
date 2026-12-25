@@ -1,11 +1,20 @@
 // Thrill City 2027 social kit studio. Artboards are drawn in cqw, text is editable in place (saved on this computer),
 // and ?only=<id> renders one piece alone for export: ?only=<id>[&date=0][&guide=1][&sc=1|2|3]
-import { F, SETS, PIECES, GRID, GRID_ROWS } from './pieces.js?r=5';
+import { F, SETS, PIECES, GRID, GRID_ROWS } from './pieces.js?r=6';
 
 const Q = new URLSearchParams(location.search);
 const IMG = (n) => `../brand/img/${n}.jpg`;
 const LOGO = '../brand/logo/thrill-city.png';   // the one logo (owner's rule, 2026-12-24): never another file, never recoloured
-const S = { set: Q.get('set') || 'all', date: Q.get('date') || '1', guide: Q.get('guide') || '1', sc: Q.get('sc') || '0' };
+const S = { set: Q.get('set') || 'all', date: Q.get('date') || '1', guide: Q.get('guide') || '1', sc: Q.get('sc') || '0', ty: Q.get('ty') || '1' };
+// heavy capitals run wider than the serif the sizes were drawn for: bring a headline down until its longest line fits its piece
+function fit() {
+  if (S.ty !== '1') return;
+  document.querySelectorAll('#kit .head, #kit .en .q, #kit .an-b .word').forEach((el) => {
+    el.style.removeProperty('--fit'); const ab = el.closest('.ab'), room = Math.min(el.clientWidth || 1e9, ab.clientWidth * .9); if (!ab.clientWidth) return;
+    const r = document.createRange(); r.selectNodeContents(el); const wide = Math.max(...[...r.getClientRects()].map((x) => x.width));
+    if (el.scrollWidth > el.clientWidth + 1 || wide > ab.clientWidth * .9) { const now = parseFloat(getComputedStyle(el).fontSize), base = el.matches('.q') || el.matches('.word') ? .82 : .9; el.style.setProperty('--fit', (base * (ab.clientWidth * (el.matches('.word') ? .9 : .86)) / Math.max(wide, el.scrollWidth)).toFixed(3)); }
+  });
+}
 const only = Q.get('only');
 const byId = Object.fromEntries(PIECES.map((p) => [p.id, p]));
 
@@ -146,32 +155,42 @@ function build(p, o = {}) {
 }
 
 const card = (p) => `<figure class="card" id="${p.id}">${build(p)}<figcaption><span><b>${p.i ? pad(p.i) + ' · ' : ''}${p.name}</b></span>
-  <span class="tools"><a href="?only=${p.id}&date=${S.date}${p.set === 'an' && S.sc !== '0' ? '&sc=' + S.sc : ''}" target="_blank" rel="noopener">Full size</a><a href="out/${p.id}.jpg" target="_blank" rel="noopener">JPG</a></span></figcaption></figure>`;
+  <span class="tools"><a class="p-btn" href="?only=${p.id}&view=1&date=${S.date}${p.set === 'an' && S.sc !== '0' ? '&sc=' + S.sc : ''}" target="_blank" rel="noopener">Full size</a><a class="p-btn" href="out/${p.id}.jpg" target="_blank" rel="noopener">JPG</a></span></figcaption></figure>`;
 
 function render() {
+  document.body.classList.toggle('heavy', S.ty === '1');
   const main = document.getElementById('kit');
   if (only) main.innerHTML = `<div class="grid">${build(byId[only] || PIECES[0])}</div>`;
-  else main.innerHTML = SETS.filter((s) => S.set === 'all' || s.k === S.set).map((s) => `<section class="grp" id="g-${s.k}"><header><h2><small>${s.n}</small>${s.name}</h2><p class="note">${s.note}</p></header>
+  else main.innerHTML = SETS.filter((s) => S.set === 'all' || s.k === S.set).map((s) => `<section class="grp" id="g-${s.k}"><header class="p-h"><span class="p-n" aria-hidden="true">${SETS.indexOf(s) + 1}</span><div><h2 class="t-wide">${s.k === 'c1' ? 'What it is' : s.name}</h2><p>${s.note}</p></div></header>
     <div class="grid">${PIECES.filter((p) => p.set === s.k).map(card).join('')}</div></section>`).join('');
   main.querySelectorAll('.e').forEach((el) => {
     const k = `tcs:${el.closest('.ab').dataset.id}:${el.dataset.f}`;
     const saved = localStorage.getItem(k); if (saved !== null && !only) el.innerHTML = saved;
     if (!only && !el.closest('.mini')) { el.contentEditable = 'true'; el.spellcheck = false; el.addEventListener('input', () => localStorage.setItem(k, el.innerHTML)); }
   });
-  document.querySelectorAll('#sets button').forEach((b) => b.classList.toggle('on', b.dataset.v === S.set));
+  document.querySelectorAll('#sets button').forEach((b) => { b.classList.toggle('on', b.dataset.v === S.set); b.setAttribute('aria-pressed', b.dataset.v === S.set); });
+  document.getElementById('pick-set').value = S.set;
   document.querySelectorAll('.seg').forEach((seg) => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', String(S[seg.dataset.k]) === b.dataset.v)));
+  fit();
 }
 
-document.getElementById('sets').insertAdjacentHTML('afterbegin', `<button data-v="all">All ${PIECES.length}</button>${SETS.map((s) => `<button data-v="${s.k}">${s.name}</button>`).join('')}`);
+// the index: one group at a time or all of them. Buttons on a computer, one menu on a phone.
+// the first carousel is called “What it is” here: the name is only ever drawn by the logo, so it is never a display title
+const SHORT = { c1: 'What it is', c2: 'Rides', c3: 'Art', c4: 'Stages', an: 'Artists', cd: 'Countdown', en: 'Stickers', mk: 'In the phone' };
+document.getElementById('sets').innerHTML = `<button type="button" data-v="all"><b>${PIECES.length}</b>All</button>${SETS.map((s, i) => `<button type="button" data-v="${s.k}"><b>${i + 1}</b>${SHORT[s.k]}</button>`).join('')}`;
+document.getElementById('pick-set').innerHTML = `<option value="all">All ${PIECES.length} pieces</option>${SETS.map((s, i) => `<option value="${s.k}">${i + 1}. ${s.k === 'c1' ? 'What it is' : s.name}</option>`).join('')}`;
+// a new group starts at its own title, right under the bar that stays
+const go = (k) => { S.set = k; render(); const m = document.getElementById('kit'), y = m.getBoundingClientRect().top + scrollY - document.querySelector('.p-stick').offsetHeight; if (scrollY > y) scrollTo({ top: y, behavior: 'instant' }); };
+document.getElementById('pick-set').addEventListener('change', (ev) => go(ev.target.value));
 document.addEventListener('click', (ev) => {
-  const sb = ev.target.closest('#sets button'); if (sb) { S.set = sb.dataset.v; render(); return; }
-  const b = ev.target.closest('.seg button'); if (b) { S[b.parentElement.dataset.k] = b.dataset.v; render(); return; }
+  const sb = ev.target.closest('#sets button'); if (sb) { go(sb.dataset.v); return; }
+  const b = ev.target.closest('.seg button'); if (b) { S[b.closest('.seg').dataset.k] = b.dataset.v; render(); return; }
   if (ev.target.id === 'reset') { Object.keys(localStorage).filter((k) => k.startsWith('tcs:')).forEach((k) => localStorage.removeItem(k)); render(); }
 });
 
-if (only) document.body.classList.add('only'); if (only && Q.get('guide') === '1') document.body.classList.add('guide');
+if (only) { document.body.classList.add('only'); document.body.classList.remove('tc'); if (Q.get('view')) document.body.classList.add('view'); } if (only && Q.get('guide') === '1') document.body.classList.add('guide');
 render();
 if (location.hash.length > 1) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView({ block: 'center' }); }
 Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }))])
-  .then(() => Promise.all(['400 20px "Instrument Serif"', 'italic 400 20px "Instrument Serif"', '800 20px Montserrat', '700 20px Montserrat', '500 20px "JetBrains Mono"', '600 20px Inter'].map((f) => document.fonts.load(f))))
-  .then(() => document.documentElement.classList.add('ready'));
+  .then(() => Promise.all(['400 20px "Instrument Serif"', 'italic 400 20px "Instrument Serif"', '800 20px Montserrat', '700 20px Montserrat', '500 20px "JetBrains Mono"', '600 20px Inter', '400 20px Anton', '600 20px Archivo'].map((f) => document.fonts.load(f))))
+  .then(() => { fit(); document.documentElement.classList.add('ready'); });

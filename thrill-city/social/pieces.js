@@ -9,13 +9,13 @@ export const F = {
 
 export const SETS = [
   { k: 'c1', n: 'Carousel 01', name: 'What is Thrill City', note: 'Eight slides, 4:5. One neon track runs through all of them, so swiping feels like riding one strip. The venue is named on the “last time” slide only.' },
-  { k: 'c2', n: 'Carousel 02', name: 'The rides after dark', note: 'Six rides that ran in 2025, one true number each (from the park data in v2/js/parkmap.js). Every ride slide is tagged “Ran in 2025”; the 2027 ride list is not promised.' },
+  { k: 'c2', n: 'Carousel 02', name: 'The rides after dark', note: 'Six rides that ran in 2025, one true number each. Every ride slide is tagged “Ran in 2025”; the 2027 ride list is not promised.' },
   { k: 'c3', n: 'Carousel 03', name: 'The art', note: 'The five verified installation artists of 2025, one per slide. Type over campaign skies: the pictures are ours and do not show the artists or their work. Mr Dallars is left out until RASA confirms the name.' },
   { k: 'c4', n: 'Carousel 04', name: 'Three stages', note: 'A cover and one slide per stage in its colour. For the weeks between presale and the lineup: the names stay under the bars.' },
   { k: 'an', n: 'Templates', name: 'Artist announcement', note: 'For lineup day. Four layouts in feed and story. The hatched block is where the artist photo goes; the stage tag takes the stage colour (switch it above).' },
   { k: 'cd', n: 'Stories', name: 'Presale countdown', note: 'A week of stories, each on its own picture. The dashed box is where Instagram’s countdown or link sticker sits; it is not exported.' },
   { k: 'en', n: 'Stories', name: 'Sticker stories', note: 'Built around Instagram’s own poll, question, quiz and slider stickers. The dashed box shows the sticker’s size and what to type into it.' },
-  { k: 'mk', n: 'In place', name: 'Grid plan and phones', note: 'How the launch weeks read on the profile, and three pieces inside a phone. The phones and the post chrome are drawn in CSS and generic; counts are left as a dash.' },
+  { k: 'mk', n: 'In place', name: 'Grid plan and phones', note: 'How the launch weeks read on the profile, and three pieces inside a phone. The phones are generic, and the counts are left as a dash.' },
 ];
 
 const C1 = { set: 'c1', fmt: 'feed', n: 8, a: 'Thrill City', b: 'Los Angeles' };

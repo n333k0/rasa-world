@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Thrill City · New pictures (internal preview)</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="../brand/type2.css">
+<link rel="stylesheet" href="../home/home.css?r=1">
+<link rel="stylesheet" href="../home/gallery.css?r=1">
+</head>
+<body>
+<header class="top"><a class="lg" href="../" aria-label="Thrill City, everything"><img src="../brand/logo/thrill-city-480.png" alt="Thrill City"></a><nav class="idx" aria-label="Flyers"><a href="./" data-on aria-current="page">New pictures</a><a href="../campaign/?set=presale">Flyer studio</a><a href="../hand/feed.html">Take my hand posts</a><a href="../social/">Social kit</a></nav></header>
+<main>
+  <section class="hero small">
+    <h1 class="t-poster">New pictures</h1>
+    <p class="lede">Eight more ideas in the look of the posters you picked. Each one comes as a post and a Story.</p>
+  </section>
+  <section class="posts" id="pics"></section>
+</main>
+<footer class="foot">
+  <a href="../../" class="rasa" aria-label="RASA, all projects"></a>
+  <p>Internal preview. Nothing here is announced. The 2027 venue, lineup, date and prices are to be confirmed.</p>
+</footer>
+<script type="module">
+import { PICS } from './pics.js?r=1';
+document.getElementById('pics').innerHTML = PICS.map((p, i) => `<article class="post">
+  <a class="strip" href="out/${p.id}-feed.jpg" aria-label="${p.name}, open the post"><img loading="${i < 3 ? 'eager' : 'lazy'}" src="out/${p.id}-feed.jpg" width="1080" height="1350" alt="${p.words.join(' ')}"></a>
+  <div class="cap"><h2 class="t-wide">${p.name}</h2><div class="txt"><p>${p.line}</p></div>
+  <div class="acts"><a href="out/${p.id}-feed.jpg" download>Post 4:5</a><a href="out/${p.id}-story.jpg" download>Story 9:16</a><a href="plates/${p.id}.jpg" download>Picture only</a></div></div></article>`).join('');
+</script>
+<script type="module" src="../brand/nav.js?r=3"></script>
+</body>
+</html>

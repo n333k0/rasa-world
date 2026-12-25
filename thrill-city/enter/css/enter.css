@@ -321,3 +321,8 @@ html[data-step="pick"] .foot { padding-bottom: calc(40px + var(--barh)); }
   .step.entering .rise, .bar.nudge .bar-msg, .pill[aria-pressed="true"] .eq i { animation: none; }
   .card-pic img, .stamp, .card[data-state="yes"] .stamp { transition: none; }
 }
+
+/* the shared page pill (brand/nav.js) sits above the picks bar while that bar is on screen, and the footers leave it room */
+html.js:not(.intro-on)[data-step="pick"] #tc-nav { bottom: calc(var(--barh) + 12px); }
+.foot { padding-bottom: 96px; }
+html[data-step="pick"] .foot { padding-bottom: calc(84px + var(--barh)); }

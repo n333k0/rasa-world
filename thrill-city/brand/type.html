@@ -4,43 +4,41 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Thrill City 2027 · Type system (internal preview)</title>
+<title>Thrill City 2027 · type system (internal preview)</title>
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="brand.css">
 <link rel="stylesheet" href="type2.css">
+<link rel="stylesheet" href="../hub/page.css?r=1">
 <style>
-*, *::before, *::after { box-sizing: border-box; }
-html { background: var(--ink); color: var(--cream); }
-body { margin: 0; font: 400 clamp(15px, 1.05vw, 19px)/1.4 var(--text); --gx: clamp(16px, 3.4vw, 64px); overflow-x: clip; }
-a { color: inherit; }
-header { display: flex; align-items: center; gap: 14px; padding: 16px var(--gx); }
-header img { height: 48px; width: auto; }
-.tag { font: 600 10px/1 var(--text); letter-spacing: .16em; text-transform: uppercase; opacity: .6; margin-right: auto; }
-.pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px; border-radius: 99px; border: 1px solid rgba(255,244,226,.34); font: 700 12px/1 var(--text); letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: background .2s, color .2s; }
-.pill:hover, .pill:focus-visible { background: var(--cream); color: var(--ink); }
-section { padding: clamp(30px, 4.5vw, 80px) var(--gx); display: grid; gap: clamp(12px, 1.4vw, 22px); justify-items: center; text-align: center; }
-.k { margin: 0; font: 600 .78em/1 var(--text); letter-spacing: .16em; text-transform: uppercase; color: var(--pink); }
-.note { margin: 0; max-width: 58ch; opacity: .78; text-wrap: balance; }
+main section { padding: clamp(30px, 4.5vw, 80px) var(--gx); display: grid; gap: clamp(12px, 1.4vw, 22px); justify-items: center; text-align: center; }
+.k { margin: 0; font: 700 15px/1.2 var(--text); color: var(--hot); }
+.note { margin: 0; max-width: 58ch; opacity: .82; text-wrap: balance; }
 .a { margin: 0; font-size: clamp(72px, 21vw, 420px); }
 .b { margin: 0; font-size: clamp(34px, 8.6vw, 170px); }
-.field { background: var(--pink); color: var(--ink); }
-.field .k { color: var(--ink); }
+.field { background: var(--hot); color: #110e1c; }
+.field .k { color: #110e1c; }
 .c { margin: 0; font-size: clamp(26px, 5.2vw, 100px); max-width: 16em; }
-.c span { opacity: .34; }
+.c span { opacity: .5; }
 .rows { width: 100%; max-width: 1100px; display: grid; gap: 10px; text-align: left; }
-.row { display: grid; grid-template-columns: minmax(0, 14ch) minmax(0, 1fr); gap: 18px; align-items: baseline; padding: 16px 20px; background: var(--ink-2); border-radius: 16px; }
-.row b { font: 600 11px/1.3 var(--text); letter-spacing: .14em; text-transform: uppercase; opacity: .6; }
-.row div { min-width: 0; overflow-wrap: anywhere; }
-@media (max-width: 560px) { .row { grid-template-columns: 1fr; gap: 8px; } header img { height: 38px; } }
+.row { display: grid; grid-template-columns: minmax(0, 14ch) minmax(0, 1fr); gap: 18px; align-items: center; padding: 16px 22px; background: var(--fill); border-radius: 16px; }
+.row b { font: 700 14px/1.3 var(--text); color: var(--hot); }
+.row div { min-width: 0; text-wrap: balance; }
+@media (max-width: 560px) { .row { grid-template-columns: 1fr; gap: 8px; } }
 </style>
 </head>
-<body>
-<header><a href="../all/"><img src="logo/thrill-city.png" alt="Thrill City"></a><span class="tag">Internal preview</span><a class="pill" href="../all/">Everything</a></header>
+<body class="tc">
+<div class="p-bar" aria-hidden="true" data-t="Type system|Anton|Archivo|Internal preview|Not published"></div>
+<header class="p-top"><a href="../"><img src="logo/thrill-city-480.png" width="480" height="391" alt="Thrill City, everything"></a><span class="p-tag">Internal preview</span></header>
+<section class="p-hero">
+  <h1 class="t-poster">Type system</h1>
+  <p class="p-lede">Three voices for sites, flyers and films, all free to use. The logo is never set in any of them.</p>
+</section>
+<main>
 <section>
   <p class="k">Poster · Anton</p>
-  <h1 class="t-poster a">After <br>dark</h1>
-  <p class="note">Headlines. Heavy condensed capitals, line height 0.9, stacked wall to wall. Free stand-in for the paid face on the reference site.</p>
+  <h2 class="t-poster a">After <br>dark</h2>
+  <p class="note">Headlines. Heavy condensed capitals, line height 0.9, stacked wall to wall. Free to use, close to the paid face on the reference you sent.</p>
 </section>
 <section>
   <p class="k">Wide · Archivo 900 at 125% width</p>
@@ -57,10 +55,15 @@ section { padding: clamp(30px, 4.5vw, 80px) var(--gx); display: grid; gap: clamp
     <div class="row"><b>Headline</b><div class="t-poster" style="font-size:clamp(40px,6vw,96px)">Presale is live</div></div>
     <div class="row"><b>Section name</b><div class="t-wide" style="font-size:clamp(22px,2.6vw,44px)">Watch it move</div></div>
     <div class="row"><b>Body</b><div class="t-text">One night a year, RASA keeps a theme park near Los Angeles open late for the over 21s. The coasters keep running and the music starts.</div></div>
-    <div class="row"><b>Button</b><div><a class="pill t-btn" href="../presale/">Sign up for presale</a></div></div>
-    <div class="row"><b>Label</b><div style="font:600 12px/1 var(--text);letter-spacing:.16em;text-transform:uppercase">Los Angeles · 21+ · Presale sign-up open</div></div>
+    <div class="row"><b>Button</b><div><a class="p-btn solid" href="../presale/">Sign up for presale</a></div></div>
+    <div class="row"><b>Label</b><div style="font:600 13px/1.2 var(--text);letter-spacing:.1em;text-transform:uppercase">Los Angeles · 21+ · Presale sign-up open</div></div>
     <div class="row"><b>Rule</b><div class="t-text">The logo never changes. These faces are for headlines and copy; the words Thrill City are never set in them as a second logo.</div></div>
   </div>
 </section>
+</main>
+<footer class="p-foot"><span class="p-rasa" role="img" aria-label="RASA"></span><p>Internal preview. Anton and Archivo are free under the SIL Open Font Licence.</p></footer>
+<script>document.fonts.ready.then(() => document.documentElement.classList.add('ready'));</script>
+<script type="module" src="../hub/page.js?r=1"></script>
+<script type="module" src="nav.js?r=3"></script>
 </body>
 </html>

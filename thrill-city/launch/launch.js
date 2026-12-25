@@ -1,10 +1,11 @@
-// Thrill City launch pages. One page, eight promos: index.html?p=presale|live|24h|tier|sale|last|out|lineup
+// Thrill City launch pages. One page, eight moments: index.html?p=presale|live|24h|tier|sale|last|out|lineup
+// Every word lives in moments.js; this file draws it, fits the first screen and runs the film.
 // Extras: ?date=1 shows the tentative date, ?end=2027-01-01T20:00 sets the countdown, ?still=1 keeps the film on its poster.
 (() => {
   const qs = new URLSearchParams(location.search);
   const $ = (s) => document.querySelector(s);
   const MO = '../motion/out/', LO = '../loops/out/';
-  const DATE = qs.get('date') === '1' ? 'May 1, 2027 · tentative' : 'Date to be announced';
+  const { M: P, STOPS, NIGHT, TIERS, DATE, WHAT } = window.TC_SALE;
 
   // Films. Every film has words and the logo baked in somewhere, so each entry is a part of a film with neither,
   // framed with zoom (from an anchor) so the centre stays readable. wide = landscape screens, tall = phones.
@@ -31,40 +32,12 @@
       wide: { src: MO + 'after-hours-story-clean.mp4', poster: 'posters/station-dark.jpg', py: '66%', zoom: 1, from: 0, to: 1.32, rate: .5, grade: 'saturate(.7)', dim: .3 },
       tall: { src: MO + 'after-hours-story-clean.mp4', poster: 'posters/station-dark.jpg', zoom: 1.55, ox: '43%', solid: '6%', from: 0, to: 1.32, rate: .5, grade: 'saturate(.7)', dim: .25 } },
     streaks: { // Heartbeat loop: the light above the logo
-      wide: { src: LO + 'heartbeat.mp4', poster: 'posters/streaks.jpg', py: '0%', oy: '0%', zoom: 2.25, dim: .14, tint: .72, grade: 'blur(8px) brightness(2)' },
-      tall: { src: LO + 'heartbeat.mp4', poster: 'posters/streaks.jpg', py: '0%', oy: '0%', zoom: 3.9, dim: .14, tint: .72, solid: '10%', fade: '60%', grade: 'blur(5px) brightness(2)' } },
+      wide: { src: LO + 'heartbeat.mp4', poster: 'posters/streaks.jpg', py: '0%', oy: '0%', zoom: 2.25, dim: .46, tint: .72, grade: 'blur(8px) brightness(2)' },
+      tall: { src: LO + 'heartbeat.mp4', poster: 'posters/streaks.jpg', py: '0%', oy: '0%', zoom: 3.9, dim: .46, tint: .72, solid: '10%', fade: '60%', grade: 'blur(5px) brightness(2)' } },
   };
 
-  const SHEET = {
-    presale: ['Sign up for presale', 'Leave your email and you hear first when presale opens.', 'Sign me up', 'You are on the list', 'This is where your presale spot gets confirmed.'],
-    live: ['Get presale access', 'Leave your email and we send your presale link. The ticket link is to be announced.', 'Send my link', 'Link on its way', 'This is where your presale link gets sent.'],
-    '24h': ['Sign up before it closes', 'Leave your email to get in before presale closes. The closing time is to be set.', 'Sign me up', 'You are in', 'This is where your presale spot gets confirmed.'],
-    tier: ['Get tier 2', 'Leave your email and we send the tier 2 link. Tiers and prices are to be announced.', 'Send my link', 'Link on its way', 'This is where your tier 2 link gets sent.'],
-    sale: ['Get tickets', 'The ticket link is to be announced. Leave your email and we send it when it is ready.', 'Send my link', 'Link on its way', 'This is where your ticket link gets sent.'],
-    last: ['Get the last tickets', 'The ticket link is to be announced. Leave your email and we send it when it is ready.', 'Send my link', 'Link on its way', 'This is where your ticket link gets sent.'],
-    out: ['Join the waitlist', 'Leave your email and we write to you if tickets come back.', 'Join the waitlist', 'You are on the waitlist', 'This is where your place on the waitlist gets confirmed.'],
-    lineup: ['Hear it first', 'Leave your email and you get the lineup the moment it drops.', 'Tell me first', 'You hear it first', 'This is where your lineup alert gets confirmed.'],
-  };
-
-  // c: text, or { clock: 1 }, or { ladder: 1 }
-  const P = {
-    presale: { name: 'Presale sign-up open', h: ['Presale', 'sign-up open'], giant: 'PRESALE', cta: 'Sign up for presale', acc: '--pink', cur: ['Sign', 'up'], film: 'lift',
-      l: 'Los Angeles', r: '21+ · After dark', a: 'RASA presents', c: 'Coasters, house and techno, art', b: DATE },
-    live: { name: 'Presale is live', h: ['Presale', 'is live'], giant: 'LIVE NOW', cta: 'Get presale access', acc: '--teal', cur: ['Go', 'now'], film: 'rings',
-      l: 'Presale is open', r: 'Los Angeles', a: '21+ · After dark', c: 'Prices to be announced', b: DATE },
-    '24h': { name: '24 hours left', h: ['24 hours', 'left'], giant: '24 HOURS', cta: 'Sign up before it closes', acc: '--amber', cur: ['Last', 'day'], film: 'ride',
-      l: 'Presale closes in', r: 'Los Angeles', a: '21+ · After dark', c: { clock: 1 }, b: 'Sample clock' },
-    tier: { name: 'Tier 1 is gone', h: ['Tier 1', 'is gone'], giant: 'TIER TWO', cta: 'Get tier 2', acc: '--violet', cur: ['Tier', 'two'], film: 'streaks',
-      l: 'Tier 2 is open', r: 'Los Angeles', a: '21+ · After dark', c: { ladder: 1 }, b: 'Prices to be announced' },
-    sale: { name: 'On sale now', h: ['On sale', 'now'], giant: 'ON SALE', cta: 'Get tickets', acc: '--lilac', cur: ['Get', 'in'], film: 'station',
-      l: 'Tickets are out', r: 'Los Angeles', a: '21+ · After dark', c: 'Ticket link to be announced', b: DATE },
-    last: { name: 'Last tickets', h: ['Last', 'tickets'], giant: 'LAST CALL', cta: 'Get the last tickets', acc: '--cherry', cur: ['Last', 'call'], film: 'eclipse',
-      l: 'Almost gone', r: 'Los Angeles', a: '21+ · After dark', c: 'Final release · Numbers to be announced', b: 'Sample status' },
-    out: { name: 'Sold out', h: ['We are', 'sold out'], giant: 'SOLD OUT', cta: 'Join the waitlist', acc: '--cream', hover: '--pink', cur: ['Wait', 'list'], film: 'dark',
-      l: 'Every ticket is gone', r: 'Los Angeles', a: '21+ · After dark', c: 'The waitlist is open', b: 'Sample status' },
-    lineup: { name: 'Lineup soon', h: ['Lineup', 'soon'], giant: 'WHO PLAYS', cta: 'Tell me first', acc: '--teal', cur: ['Who', 'plays'], film: 'moon',
-      l: 'Lineup drops soon', r: 'Los Angeles', a: 'Artist Name · Artist Name', c: 'Placeholder names · To be announced', b: 'Artist Name · Artist Name' },
-  };
+  // where the subject sits in each picture when a phone crops it wide (percent from the top)
+  const CROP = { scream: 38, helmet: 38, couple: 30, 'chrome-grip': 40, 'bumper-car': 40, 'red-boots': 40, 'fairy-swing': 45, 'prism-rider': 26, 'speaker-coaster': 66, 'ferris-vinyl': 44, headphones: 45, 'crowd-rainbow': 40, moth: 42, snake: 16, 'poppy-la': 30, bubble: 42, 'carousel-horse': 24, 'cherries-red': 66, 'poppy-track': 26 };
 
   const key = P[qs.get('p')] ? qs.get('p') : 'presale';
   const p = P[key];
@@ -79,30 +52,64 @@
   let wi = 0;
   const head = $('#head');
   head.innerHTML = p.h.map((line, n) => `<span class="ln${n ? ' acc' : ''}">` + line.split(' ').map((w) => `<span class="w"><i style="--i:${wi++}">${esc(w)}</i></span>`).join(' ') + '</span>').join('');
-  $('#cta-l').textContent = p.cta;
+  document.querySelectorAll('[data-cta]').forEach((el) => { el.textContent = p.cta; });
+  $('#small').textContent = p.small;
+  $('#why').innerHTML = `<span class="s">${esc(WHAT)}</span> <span class="s">${esc(p.why)}</span>`;
   $('#m-l').textContent = p.l; $('#m-r').textContent = p.r; $('#m-a').textContent = p.a; $('#m-b').textContent = p.b;
   const mc = $('#m-c');
-  if (p.c.clock) mc.innerHTML = '<span class="clock" id="clock" role="timer" aria-label="Time left, sample clock">24:00:00</span>';
-  else if (p.c.ladder) mc.innerHTML = '<ul class="ladder" aria-label="Ticket tiers, placeholders"><li class="gone">Tier 1 · Gone</li><li class="now">Tier 2 · Now</li><li>Tier 3 · Next</li><li>Final</li></ul>';
+  if (p.c.clock) mc.innerHTML = '<span class="clock" role="timer" aria-label="Time left, sample clock">24:00:00</span>';
+  else if (p.c.ladder) mc.innerHTML = '<ul class="ladder" aria-label="Ticket tiers">' + TIERS.map(([n, st, c]) => `<li class="${c}">${n}${n === 'Final' ? '' : ' · ' + st.replace('Open now', 'Now')}</li>`).join('') + '</ul>';
   else mc.textContent = p.c;
   const giant = $('#giant');
   let gi = 0;
   giant.innerHTML = [...p.giant].map((ch) => ch === ' ' ? '<span class="gs"></span>' : `<span class="gl"><i style="--i:${gi++}">${esc(ch)}</i></span>`).join('');
   $('#cur-a').textContent = p.cur[0]; $('#cur-b').textContent = p.cur[1];
 
+  // ---------- second part ----------
+  const li = (html, i, cls) => `<li${cls ? ` class="${cls}"` : ''} data-in style="--i:${i}">${html}</li>`;
+  $('#how-t').innerHTML = p.how.t;
+  $('#steps').innerHTML = p.how.steps.map(([t, d], i) => li(`<span class="n" aria-hidden="true">${i + 1}</span><p class="k">${['What you do', 'What you get', 'When'][i]}</p><h3>${t}</h3><p class="d">${d}</p>`, i)).join('');
+  if (p.panel) {   // the clock, the ladder, what the list hears, how returns work
+    const n = p.panel, box = $('#panel');
+    const left = n.clock ? '<span class="big clockbig" aria-hidden="true">24:00:00</span>' : `<h3 class="t-poster">${n.t}</h3>`;
+    const right = n.ladder ? '<ol class="rows tiers">' + TIERS.map(([a, b, c], i) => `<li class="${c}" style="--tw:${64 + i * 12}%"><b>${a}</b><span>${b}</span></li>`).join('') + '</ol>'
+      : '<ul class="rows">' + n.rows.map(([a, b]) => `<li><b>${a}</b><span>${b}</span></li>`).join('') + '</ul>';
+    box.innerHTML = `<div>${left}<p class="pp">${n.p}</p></div>${right}`; box.hidden = false; box.dataset.in = '';
+  }
+  // the sale as a coaster line: x and y in percent of the plot, the train is at "now"
+  const PT = [[10, 82], [30, 61], [50, 34], [70, 20], [90, 80]];
+  const SEG = ['M0 180 L100 180', 'M100 180 C170 180 230 162 300 134', 'M300 134 C370 106 430 92 500 75', 'M500 75 C570 58 630 44 700 44', 'M700 44 C800 44 800 176 900 176', 'M900 176 L1000 176'];
+  const on = (i) => (i <= p.now ? ' on' : '');
+  $('#ride').innerHTML = `<svg viewBox="0 0 1000 220" preserveAspectRatio="none" aria-hidden="true">${PT.map(([x, y]) => `<path class="leg" d="M${x * 10} ${y * 2.2} V220"/>`).join('')}${SEG.map((d, i) => `<path class="rail${on(i)}" d="${d}"/>`).join('')}${SEG.map((d) => `<path class="gap" d="${d}"/>`).join('')}</svg>
+    <ol class="stops">${STOPS.map((s0, i) => {
+      const [t, d] = (p.stops && p.stops[i]) || s0, st = i < p.now ? 'Done' : i === p.now ? (key === 'out' ? 'Waitlist open' : key === 'lineup' ? 'Open now' : 'Now') : i === 4 && DATE.startsWith('May') ? DATE : 'To be announced';
+      return `<li class="${i < p.now ? 'done' : i === p.now ? 'here' : ''}"${i === p.now ? ' aria-current="step"' : ''}><h3>${t}${i === p.now ? ` <span class="m-flag">${p.here}</span>` : ''}</h3><p>${d}</p><p class="st">${st}</p></li>`; }).join('')}</ol>
+    <div class="plot stops-plot" aria-hidden="true">${PT.map(([x, y], i) => `<span class="${i < p.now ? 'done' : i === p.now ? 'here' : ''}"><i class="dot2" style="--x:${x};--y:${y}"></i>${i === p.now ? `<b class="flag" style="--x:${x};--y:${y}">${p.here}</b>` : ''}</span>`).join('')}</div>`;
+  $('#night-t').innerHTML = NIGHT.t; $('#night-p').textContent = NIGHT.p;
+  $('#pics').innerHTML = NIGHT.items.map(([t, d], i) => li(`<img src="img/${p.pics[i]}.jpg" alt="" loading="lazy" decoding="async" style="object-position:50% ${CROP[p.pics[i]] ?? 50}%"><div><h3 class="t-poster">${t}</h3><p>${d}</p></div>`, i)).join('');
+  $('#faq').innerHTML = p.faq.map(([q, a], i) => `<div data-in style="--i:${i % 2}"><dt>${q}</dt><dd>${a}</dd></div>`).join('');
+  $('#close-i').src = `img/${p.close[0]}.jpg`; $('#close-i').style.setProperty('--cx', ({ 'w-saturn': 88, 'w-ocean': 84, 'w-jungle': 10, 'w-eclipse-red': 88, 'w-lilac-clouds': 72 }[p.close[0]] ?? 50) + '%'); $('#close-t').textContent = p.close[1];
+  $('#also').textContent = p.also[0]; $('#also').href = p.also[1];
+  $('#ft-date').textContent = DATE;
+
   // ---------- countdown (24h): a sample clock unless ?end= gives a real time ----------
-  const clock = $('#clock');
-  if (clock) {
+  const clocks = document.querySelectorAll('.clock, .clockbig');
+  if (clocks.length) {
     const given = Date.parse(qs.get('end') || '');
     const end = Number.isFinite(given) ? given : Date.now() + 24 * 3600 * 1000 - 1000;
     const two = (n) => String(n).padStart(2, '0');
-    const draw = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); clock.textContent = `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`; };
+    const draw = () => { const s = Math.max(0, Math.round((end - Date.now()) / 1000)); const t = `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`; clocks.forEach((c) => { c.textContent = t; }); };
     draw(); setInterval(draw, 1000);
   }
 
   // ---------- fitting: the headline never wider than the screen, the big word exactly as wide as the screen ----------
+  // Full-page screenshot tools stretch the window to the page height: keep one screen at the height it had.
   const hero = $('.hero'), page = $('.page');
-  const tall = () => innerWidth / innerHeight <= .8;
+  let sane = innerHeight <= 2000 ? innerHeight : 900;
+  const pin = () => { if (innerHeight <= 2000) { sane = innerHeight; root.style.removeProperty('--hh'); } else root.style.setProperty('--hh', sane + 'px'); };
+  pin();
+  const H = () => page.clientHeight;
+  const tall = () => innerWidth <= 1100 && innerWidth / H() <= .8;
   let metrics = null;
   function measureFont() {   // where Anton's capitals sit inside a line of height 1em
     const c = document.createElement('canvas').getContext('2d');
@@ -131,9 +138,9 @@
     giant.style.fontSize = '100px';
     let nat = 0; for (const el of giant.children) nat += el.getBoundingClientRect().width;
     const byWidth = room / (nat / 100 - metrics.lsb - metrics.rsb);
-    const byHeight = innerHeight * share / metrics.cap;
+    const byHeight = H() * share / metrics.cap;
     giant.style.fontSize = Math.min(byWidth, byHeight).toFixed(2) + 'px';   // if height wins, the letters spread out to keep the full width
-    return byWidth * metrics.cap / innerHeight;              // the share the word would take at its natural width
+    return byWidth * metrics.cap / H();              // the share the word would take at its natural width
   }
   function fit() {
     if (!metrics) measureFont();
@@ -142,10 +149,10 @@
     let share = tall() ? .3 : .5;
     share = Math.min(share, fitGiant(share));
     const barEl = $('.bar'), btn = $('#cta'), midEl = $('.mid');
-    const need = Math.max(12, innerHeight * .022);          // least air above the headline and under the button
+    const need = Math.max(12, H() * (tall() ? .015 : .026));          // least air above the headline and under the button
     const air = () => Math.min(head.getBoundingClientRect().top - barEl.getBoundingClientRect().bottom,
                                midEl.getBoundingClientRect().top - btn.getBoundingClientRect().bottom + 4);
-    const bad = () => hero.scrollHeight > hero.clientHeight + 1 || air() < need;
+    const bad = () => hero.scrollHeight > hero.clientHeight + 1 || page.scrollHeight > page.clientHeight + 1 || air() < need;
     let n = 0;
     for (; n < 2 && bad(); n++) { share -= .02; fitGiant(share); }   // a slightly lower big word first
     if (bad()) { hero.classList.add('tight'); fitHead(); }          // then a tighter headline block
@@ -203,22 +210,24 @@
   if ('IntersectionObserver' in window) new IntersectionObserver((es) => { seen = es[es.length - 1].isIntersecting; sync(); }).observe(film);
 
   // ---------- sign-up sheet: a demo, nothing leaves the page ----------
-  const sheet = $('#sheet'), cta = $('#cta'), form = $('#sh-f'), email = $('#sh-e'), ask = $('#sh-ask'), done = $('#sh-done');
-  const S = SHEET[key];
+  const sheet = $('#sheet'), cta = $('#cta'), openers = document.querySelectorAll('[data-sheet]'); let from = cta;
+  const form = $('#sh-f'), email = $('#sh-e'), ask = $('#sh-ask'), done = $('#sh-done');
+  const S = p.sheet;
   $('#sh-t').textContent = S[0]; $('#sh-p').textContent = S[1]; $('#sh-b').textContent = S[2]; $('#sh-dt').textContent = S[3];
-  $('#sh-dp').textContent = S[4] + ' In this preview nothing was sent or saved, so nobody has your details.';
+  $('#sh-dp').textContent = S[4];
   const fine = matchMedia('(hover: hover) and (pointer: fine)');
-  cta.addEventListener('click', () => {
+  openers.forEach((b) => b.addEventListener('click', () => {
+    from = b;
     ask.hidden = false; done.hidden = true; form.reset();
     if (typeof sheet.showModal === 'function') sheet.showModal(); else sheet.setAttribute('open', '');
     root.classList.add('sheet-open'); root.classList.remove('cur');
     if (fine.matches) email.focus(); else $('#sh-x').focus();
-  });
+  }));
   const shut = () => { if (sheet.open) sheet.close(); };
   $('#sh-x').addEventListener('click', shut);
   $('#sh-ok').addEventListener('click', shut);
   sheet.addEventListener('click', (e) => { if (e.target === sheet) shut(); });   // a tap on the backdrop
-  sheet.addEventListener('close', () => { root.classList.remove('sheet-open'); cta.focus({ preventScroll: true }); });
+  sheet.addEventListener('close', () => { root.classList.remove('sheet-open'); from.focus({ preventScroll: true }); });
   form.addEventListener('submit', (e) => {
     e.preventDefault();
     form.reset();                      // the address is dropped here: no request, no storage
@@ -241,7 +250,8 @@
       mx = e.clientX; my = e.clientY;
       if (first) { px = mx; py = my; first = false; }
       ring.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
-      root.classList.add('cur');
+      const inFirst = e.target.closest && e.target.closest('.first');   // the custom cursor belongs to the first screen only
+      root.classList.toggle('cur', !!inFirst); if (!inFirst) return;
       const t = e.target.closest ? e.target.closest('a, button') : null;
       root.classList.toggle('on-cta', t === cta);
       root.classList.toggle('on-link', !!t && t !== cta);
@@ -250,13 +260,20 @@
     document.addEventListener('mouseleave', () => { root.classList.remove('cur'); first = true; });
   }
 
+  // ---------- second part: blocks slide up as they arrive. Before that, and with motion off, they are simply there. ----------
+  if ('IntersectionObserver' in window && !calm.matches) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px 40px 0px' });
+    document.querySelectorAll('.more [data-in]').forEach((el) => io.observe(el));
+  }
+
   // ---------- go ----------
-  let rt = 0, started = false;
-  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { setFilm(); fit(); }, 60); });
-  if ('ResizeObserver' in window) new ResizeObserver(() => { if (started) { clearTimeout(rt); rt = setTimeout(() => { setFilm(); fit(); }, 60); } }).observe(page);
+  let rt = 0, started = false, size = '';
+  const refit = () => { const k = page.clientWidth + 'x' + H(); if (k === size) return; size = k; setFilm(); fit(); };   // a phone's address bar sliding away changes nothing here
+  addEventListener('resize', () => { pin(); clearTimeout(rt); rt = setTimeout(refit, 60); });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (started) { clearTimeout(rt); rt = setTimeout(refit, 60); } }).observe(page);
   setFilm();
   const fonts = document.fonts ? Promise.all([document.fonts.load('400 80px Anton'), document.fonts.load('900 40px Archivo'), document.fonts.load('500 12px Archivo'), document.fonts.ready]) : Promise.resolve();
-  const start = () => { if (started) { metrics = null; fit(); return; } started = true; fit(); root.classList.add('ready'); };
+  const start = () => { if (started) { metrics = null; fit(); return; } started = true; fit(); size = page.clientWidth + 'x' + H(); root.classList.add('ready'); if (location.hash.length > 1) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); } };
   fonts.then(start, start);
   setTimeout(start, 2500);   // never wait on a slow font: show the page, then refit when the font lands
   // for the checks

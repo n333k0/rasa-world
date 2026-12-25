@@ -79,7 +79,7 @@ const CARDS = [
 ];
 $('.store-grid').innerHTML = CARDS.map(([k, t, d, m, img], i) => `
   <article class="card">
-    <div class="card-img"><img src="../assets/cards/${img}.jpg" alt="" loading="lazy" width="800" height="600"></div>
+    <div class="card-img"><img src="../v1/assets/cards/${img}.jpg" alt="" loading="lazy" width="800" height="600"></div>
     <div class="card-meta mono"><span>${String(i + 1).padStart(2, '0')} / 08</span><span>${k}</span></div>
     <h3>${t}</h3>
     <p>${d}</p>

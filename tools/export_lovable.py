@@ -8,7 +8,8 @@ so the export can be committed and pushed to the Lovable-linked repo.
 """
 import glob, os, re, shutil, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.join(REPO, 'concepts')               # the concept site lives here since 2026-12-25
 out = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else sys.exit(__doc__)
 HOMES = ['site.html', 'site-v2.html', 'site-v3.html']
 
@@ -17,7 +18,7 @@ for name in os.listdir(out):                       # clear everything but the re
     if name != '.git' and name != 'node_modules':
         p = os.path.join(out, name)
         shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
-shutil.copytree(os.path.join(ROOT, 'lovable'), out, dirs_exist_ok=True)
+shutil.copytree(os.path.join(REPO, 'lovable'), out, dirs_exist_ok=True)
 pub = os.path.join(out, 'public')
 os.makedirs(pub)
 for h in HOMES:

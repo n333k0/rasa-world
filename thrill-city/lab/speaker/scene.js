@@ -2,12 +2,15 @@
 // train, lasers, smoke, red and amber light (after brand/img/speaker-coaster.jpg). The camera rides up the spiral; the drop
 // lands when the train reaches the top. One clock: every value is a pure function of t, so the live page (a looping clock)
 // and the film (?film=1&fmt=story|feed|wide, window.studio.seek) show the same thing. All geometry is built here.
+// Two looks, same scene: ?look=flat is the plain version; the finished one adds shadows, occlusion, surface detail, a wet floor,
+// lit smoke and a film grade (finish.js, window.look).
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadLogo, logoMesh, setLogo, rng, LOGO } from '../../motion/shared/logo.js';
+import { FX, G, isPhone, makeLook, softShadows, detailTexture, tileNoise, finish, wardrobe, makeDepth, makeAO, noise3D, makeFog, fogBackdrop, makeMirror, GradePass } from './finish.js';
 
 const q = new URLSearchParams(location.search);
 const FILM = q.get('film') === '1', SHOOT = q.has('shoot');
@@ -33,9 +36,10 @@ let W = 1, H = 1, PR = 1, quality = 1;
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: SHOOT }); }
 catch (e) { root.classList.add('nogl', 'ready'); throw e; }
-renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(0x020102, 1);
+renderer.toneMapping = THREE.NoToneMapping; renderer.setClearColor(0x020102, 1); softShadows(renderer, { open: 9 });
+const PHONE = !FILM && isPhone();
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020102); scene.fog = new THREE.FogExp2(0x050203, 0.011);
-const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400); camera.layers.enable(FX);
 const Rnd = rng(124);
 
 // ---------- what the metal reflects: a dark room with a red wall, an amber lamp and a thin white strip ----------
@@ -62,6 +66,28 @@ const dark = new THREE.MeshStandardMaterial({ color: 0x0a0809, metalness: 0.7, r
 const glowMat = (r, g, b) => new THREE.MeshBasicMaterial({ color: new THREE.Color(r, g, b), fog: false });
 const stripMat = glowMat(2, 0.09, 0.06);
 
+// ---------- the finished materials: the same colours with a surface ----------
+const wear = wardrobe();
+const N1 = tileNoise(11), N2 = tileNoise(12), RS = rng(31);
+const scratches = Array.from({ length: 46 }, () => [RS(), RS(), (RS() - 0.5) * 0.5, 0.05 + RS() * 0.22, 0.3 + RS() * 0.7]);
+const scratch = (x, y) => { let v = 0; for (const [sx, sy, k, l, a] of scratches) { let dx = x - sx; dx -= Math.round(dx); if (Math.abs(dx) > l) continue; let dy = y - sy - dx * k; dy -= Math.round(dy); if (Math.abs(dy) < 0.0022) v = Math.max(v, a * (1 - Math.abs(dx) / l)); } return v; };
+// brushed metal: fine lines along x, a few scratches across them, and old polish that comes and goes
+const brushed = detailTexture(512, (x, y) => 0.55 * N1(x, y, 5, 230) + 0.3 * N2(x, y, 11, 120) - 0.5 * scratch(x, y), { slope: 1.5, rough: (h, x, y) => 0.12 + 0.42 * h + 0.42 * N2(x, y, 4, 5) + 0.4 * scratch(x, y), tone: (h, x, y) => 0.36 + 0.3 * N1(x, y, 6, 7) + 0.14 * h });
+// tolex, the pebbled cloth on every stage cabinet
+const tolex = detailTexture(512, (x, y) => { const a = N1(x, y, 46), b = N2(x + 0.013, y + 0.021, 58), c = N1(x + 0.5, y, 92); return Math.pow(Math.max(0, 1 - Math.abs(a - 0.5) * 2.6), 1.4) * 0.5 + b * 0.35 + c * 0.2; }, { slope: 1.6, rough: (h, x, y) => 0.28 + 0.4 * (1 - h) + 0.34 * N2(x, y, 5), tone: (h, x, y) => 0.2 + 0.45 * h + 0.25 * N1(x, y, 4) });
+// paper pulp for the cones
+const pulp = detailTexture(256, (x, y) => 0.5 * N1(x, y, 60, 22) + 0.35 * N2(x, y, 24, 64) + 0.2 * N1(x, y, 110), { slope: 1.4, rough: (h) => 0.35 + 0.5 * h, tone: (h, x, y) => 0.25 + 0.35 * h + 0.25 * N2(x, y, 7) });
+// a stage floor that has been hosed down: r g = ripple, b = how dry it is here
+const wet = detailTexture(512, (x, y) => 0.6 * N1(x, y, 24) + 0.3 * N2(x, y, 60) + 0.12 * N1(x, y, 140), { slope: 2.2, rough: (h, x, y) => { const p = 0.55 * N2(x, y, 5) + 0.3 * N1(x, y, 11) + 0.15 * N2(x, y, 26); return smooth((p - 0.34) * 2.9); }, tone: (h) => h });
+const M2 = {
+  brass: finish(new THREE.MeshStandardMaterial({ color: 0xb98a4a, metalness: 1, roughness: 0.38 }), { tex: brushed, scale: [2, 1], map: 'uv', nrm: 0.42, rgh: [0.5, 1.8], tone: 0.45 }),
+  brassBox: finish(new THREE.MeshStandardMaterial({ color: 0xb98a4a, metalness: 1, roughness: 0.4 }), { tex: brushed, scale: 2.6, nrm: 0.08, rgh: [0.75, 1.5], tone: 0.06 }),
+  chrome: finish(new THREE.MeshStandardMaterial({ color: 0x9a9492, metalness: 1, roughness: 0.26 }), { tex: brushed, scale: 1.1, nrm: 0.32, rgh: [0.5, 2.2], tone: 0.6 }),
+  cab: finish(new THREE.MeshStandardMaterial({ color: 0x1a1416, metalness: 0, roughness: 0.62 }), { tex: tolex, scale: 1.15, nrm: 0.75, rgh: [0.5, 1.4], tone: 0.6 }),
+  dark: finish(new THREE.MeshStandardMaterial({ color: 0x141012, metalness: 0.5, roughness: 0.46 }), { tex: brushed, scale: 0.9, nrm: 0.25, rgh: [0.5, 1.6], tone: 0.3 }),
+};
+const metalOf = new Map([[brass, M2.brassBox], [chrome, M2.chrome], [cabMat, M2.cab], [dark, M2.dark]]);      // applied to every mesh once the scene is built
+
 // ---------- the speakers ----------
 const cones = [];      // { move, mat, R, throw }
 const CONE_FRAG = /* glsl */`
@@ -84,7 +110,7 @@ const CONE_FRAG = /* glsl */`
 function speaker(R, o = {}) {
   const g = new THREE.Group();
   const bz = [[1.24, 0], [1.225, 0.05], [1.17, 0.085], [1.07, 0.085], [1.012, 0.05], [0.995, 0]].map(([r, y]) => new THREE.Vector2(r * R, y * R));
-  const bezel = new THREE.Mesh(new THREE.LatheGeometry(bz, 72), brass); bezel.rotation.x = Math.PI / 2; g.add(bezel);
+  const bezel = new THREE.Mesh(new THREE.LatheGeometry(bz, 72), brass); wear.add(bezel, M2.brass); bezel.rotation.x = Math.PI / 2; g.add(bezel);
   const n = o.rivets ?? 14, riv = new THREE.InstancedMesh(new THREE.SphereGeometry(0.036 * R + 0.02, 8, 6), brass, n), M = new THREE.Matrix4();
   for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * Math.PI * 2; M.makeTranslation(Math.cos(a) * R * 1.12, Math.sin(a) * R * 1.12, R * 0.085); riv.setMatrixAt(i, M); } g.add(riv);
   // the cone: a rolled surround, the ribbed cone, then a dust cap or (the big one) a throat you could ride into
@@ -101,7 +127,19 @@ function speaker(R, o = {}) {
         #include <fog_vertex>
       }`,
     fragmentShader: '#include <fog_pars_fragment>\n' + CONE_FRAG });
-  const move = new THREE.Group(), cone = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r * R, y * R)), 96), mat); cone.rotation.x = Math.PI / 2; move.add(cone); g.add(move);
+  // finished: treated paper with real ribs, a rubber roll round it and a lacquered cap, all of it catching light and shadow
+  const cu = { uGlow: mat.uniforms.uGlow, uRibs: mat.uniforms.uRibs, uCap: mat.uniforms.uCap, uR: mat.uniforms.uR };
+  const fin = finish(new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, color: 0x5a4238, roughness: 0.8, metalness: 0 }), { tex: pulp, scale: 0.9, nrm: 0.55, rgh: [0.75, 1.15], tone: 0.6, uniforms: cu,
+    vpars: 'uniform float uR; varying float vRho, vDep; varying vec3 vRad;', vert: 'vRho = length(position.xz) / uR; vDep = position.y / uR; vRad = normalMatrix * vec3(position.x, 0., position.z) / max(length(position.xz), 1e-4);',
+    pars: 'uniform float uGlow, uRibs, uCap; varying float vRho, vDep; varying vec3 vRad;',
+    albedo: `float fRib = .5 + .5 * sin(vRho * uRibs), fCap = uCap * smoothstep(.222, .205, vRho), fRub = smoothstep(.862, .872, vRho), fFine = 1. - smoothstep(.5, 2.4, fwidth(vRho * uRibs));
+      diffuseColor.rgb = mix(diffuseColor.rgb * mix(.55, 1., mix(.5, fRib, fFine)), vec3(.013, .012, .013), max(fRub, fCap));`,
+    rough: 'roughnessFactor = mix(roughnessFactor, mix(.44, .2, fCap) * mix(1., .75 + .5 * fD.b, uRghOn), max(fRub, fCap));',
+    normal: 'normal = normalize(normal - normalize(vRad) * cos(vRho * uRibs) * .62 * fFine * uNrmOn * faceDirection * (1. - max(fRub, fCap)) * step(vRho, .86));',
+    emissive: `float fg = exp(-vRho * vRho * 6.) * 1.35 + exp(-vRho * 2.6) * .42 + .01, fLip = smoothstep(-.4, -.5, vDep) * (1. - smoothstep(-.5, -.92, vDep));
+      totalEmissiveRadiance += vec3(1., .05, .022) * (fg * mix(.4, 1., mix(.6, fRib, fFine)) * mix(.75, 1.15, fD.a) * mix(1., .06, fCap) * (1. - .8 * fRub) * .5 + fLip * 2.) * uGlow;`,
+    end: 'outgoingLight *= 1. - .92 * smoothstep(-.66, -.97, vDep);' });
+  const move = new THREE.Group(), cone = new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r * R, y * R)), 96), mat); cone.rotation.x = Math.PI / 2; wear.add(cone, fin); move.add(cone); g.add(move);
   cones.push({ move, mat, R, throw: o.throw ?? 0.06 });
   return g;
 }
@@ -124,8 +162,9 @@ function cabinet(w, h, d, x, y, z, ry = 0, rx = 0, holes = []) {
   return g;
 }
 const put = (parent, obj, x, y, z) => { obj.position.set(x, y, z); parent.add(obj); return obj; };
+let plinth;
 { // plinth with a red line of light round its edge
-  const pl = new THREE.Mesh(new THREE.CylinderGeometry(7.6, 7.9, 0.5, 72), dark); pl.position.y = 0.25; tower.add(pl);
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(7.6, 7.9, 0.5, 72), dark); pl.position.y = 0.25; tower.add(pl); plinth = pl;
   const ring = new THREE.Mesh(new THREE.TorusGeometry(7.62, 0.03, 6, 120), glowMat(3.2, 0.14, 0.1)); ring.rotation.x = Math.PI / 2; ring.position.y = 0.5; tower.add(ring);
   const c1 = cabinet(7.4, 6.2, 4.4, 0, 3.6, 0, 0, 0, [[0.5, -0.25, 2.6]]);
   put(c1, speaker(2.55, { throat: true, ribs: 34, rivets: 16, throw: 0.07 }), 0.5, -0.25, 2.2);
@@ -148,6 +187,19 @@ const put = (parent, obj, x, y, z) => { obj.position.set(x, y, z); parent.add(ob
 
 // ---------- floor ----------
 const floor = new THREE.Mesh(new THREE.PlaneGeometry(260, 260), new THREE.MeshStandardMaterial({ color: 0x080607, metalness: 0.75, roughness: 0.34 })); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+const mirror = makeMirror(), wetU = { ...mirror.uniforms, uMirOn: { value: 1 }, uShake: { value: 0 }, uTime: { value: 0 } };
+// what the water shows: the tower upside down, torn by ripples, blurred where the floor is drying. `lift` is for the plinth, which
+// stands half a unit above the mirror's plane: look where the reflected ray has got to after a couple of units instead.
+const wetSkin = (o) => finish(new THREE.MeshStandardMaterial({ color: 0x0e0b0c, metalness: 0, roughness: 0.62 }), { tex: wet, scale: o.scale, map: 'world', nrm: 0.12, rgh: [0.8, 1.3], tone: 0.3, uniforms: wetU,
+  pars: `uniform sampler2D uMir; uniform mat4 uMirM; uniform float uMirOn, uShake, uTime;`,
+  end: `vec3 mV = normalize(cameraPosition - vWP); if (uMirOn > 0.${o.lift ? ' && vOP.y > .24' : ''}) { vec4 mc = uMirM * vec4(vWP${o.lift ? ' + reflect(-mV, vec3(0., 1., 0.)) * 2.2' : ''}, 1.); vec2 mu = mc.xy / mc.w; float dry = fD.b * ${o.dry.toFixed(2)}, far = length(vWP.xz);
+      vec2 rip = (texture2D(uDTex, vWP.xz * .21 + uTime * .012).rg - .5) + .6 * (texture2D(uDTex, vWP.zx * .53 - uTime * .017).rg - .5);
+      rip += normalize(vWP.xz + 1e-4) * sin(far * 5.5 - uTime * 26.) * uShake * .1 * exp(-max(far - 8., 0.) * .13);      // the bass shivers the water
+      mu += rip * mix(.035, .012, dry) * vec2(1., 1.6); float lod = mix(.6, 4.2, dry); vec3 m = vec3(0.); float ws = 0.;
+      for (int i = -2; i <= 2; i++) { float k = exp(-float(i * i) * .3); m += textureLod(uMir, clamp(mu + vec2(0., float(i) * mix(.004, .022, dry)), .001, .999), lod).rgb * k; ws += k; }
+      float fr = .2 + .8 * pow(1. - clamp(mV.y, 0., 1.), 3.); m = min(m / ws, vec3(6.)) + vec3(.05, .012, .01) * (1. - exp(-far * .06)); outgoingLight = outgoingLight * mix(.5, .62, dry) + m * fr * mix(1.15, .4, dry) * exp(-max(far - 10., 0.) * .03) * uMirOn; }` });
+const floorFin = wetSkin({ scale: 0.055, lift: false, dry: 1 }), plinthFin = wetSkin({ scale: 0.12, lift: true, dry: 0.7 });
+wear.add(floor, floorFin);
 const poolU = { uGlow: { value: 1 }, uRing: { value: -1 } };
 const pool = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.ShaderMaterial({ uniforms: poolU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
   vertexShader: 'varying vec2 vP; void main() { vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
@@ -256,8 +308,9 @@ const smokeU = { uTime: { value: 0 }, uNoise: { value: noiseTex }, uGlow: { valu
   m.frustumCulled = false; m.renderOrder = 5; scene.add(m); }
 
 // ---------- lights ----------
-scene.add(new THREE.HemisphereLight(0x2a181c, 0x060203, 0.7));
+const hemi = new THREE.HemisphereLight(0x2a181c, 0x060203, 0.7); scene.add(hemi);
 const key = new THREE.SpotLight(0xff9c58, 260, 80, 0.52, 0.7, 1.5); key.position.set(11, 14, 17); key.target.position.set(0, 7, 0); scene.add(key, key.target);
+key.shadow.mapSize.setScalar(PHONE ? 1024 : 2048); key.shadow.camera.near = 8; key.shadow.camera.far = 48; key.shadow.bias = -0.0012; key.shadow.normalBias = 0.04; key.shadow.radius = PHONE ? 6 : 11;
 const throat = new THREE.PointLight(0xff1e0c, 60, 18, 1.5); throat.position.set(0.5, 3.35, 3.6); scene.add(throat);
 const sideL = new THREE.PointLight(0xff1408, 160, 26, 1.6); sideL.position.set(-8.5, 6.5, 4.5); scene.add(sideL);
 const rimR = new THREE.PointLight(0xff3a14, 120, 30, 1.6); rimR.position.set(6.5, 10, 3.5); scene.add(rimR);
@@ -271,11 +324,48 @@ const shade = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMate
   fragmentShader: 'uniform float uA; varying vec2 vUv; void main() { float d = length(vUv - .5) * 2.; gl_FragColor = vec4(.012, .006, .008, uA * smoothstep(1., .3, d)); }' }));
 shade.renderOrder = 1; over.add(shade);
 
+// ---------- the finish ----------
+{ const solid = new Set([brass, chrome, cabMat, dark]), other = new Map(), of = (m) => { if (!other.has(m)) other.set(m, finish(m.clone(), { tex: brushed, scale: 1.6, nrm: 0.12, rgh: [0.7, 1.5], tone: 0.12 })); return other.get(m); };
+  scene.traverse((o) => { if (!o.isMesh) return; const m = o.material, lit = m.isMeshStandardMaterial, cone = m.isShaderMaterial && m.uniforms.uRibs;
+    if (lit || cone) { o.castShadow = o !== floor; o.receiveShadow = true; } else if (m.transparent || m.uniforms === neonU) o.layers.set(FX);
+    if (solid.has(m) && o.geometry.type !== 'LatheGeometry') wear.add(o, o === plinth ? plinthFin : metalOf.get(m)); else if (lit && !solid.has(m) && o !== floor) wear.add(o, of(m)); }); }
+G.uFade.value = scene.fog.density; const depth = makeDepth(), ao = makeAO({ radius: 1.5, power: 1.7 });
+const K = THREE.MathUtils, coneU = Math.cos(key.angle), beamO = beams.map((b) => b.o), beamD = beams.map(() => new THREE.Vector3(0, 1, 0));
+const fogU = { uNoise3: { value: noise3D(48, 5) }, uTime: { value: 0 }, uGlow: { value: 1 }, uKey: { value: new THREE.Vector3() }, uKeyC: { value: 1 }, uAmt: { value: 1 }, uAmb: { value: 1 }, uLas: { value: 1 }, uBO: { value: beamO }, uBD: { value: beamD }, uBI: { value: beams.map(() => 1) },
+  uShM: { value: key.shadow.matrix }, uSh: { value: null }, uShOn: { value: 0 }, uKeyD: { value: key.target.position.clone().sub(key.position).normalize() } };
+const fog = makeFog({ steps: PHONE ? 10 : 20, uniforms: fogU,
+  pars: `uniform sampler3D uNoise3; uniform sampler2D uSh; uniform mat4 uShM; uniform vec3 uKey, uKeyD, uBO[8], uBD[8]; uniform float uTime, uGlow, uKeyC, uAmt, uAmb, uLas, uShOn, uBI[8];`,
+  body: `float smoke(vec3 p) { vec3 q = p * vec3(.062, .075, .062) + vec3(uTime * .006, -uTime * .016, uTime * .004); float n = texture(uNoise3, q).r; n = n * .66 + texture(uNoise3, q * 2.7 + n * .22 + .3).r * .4;
+      float far = smoothstep(5., 10., length(p.xz)), low = exp(-max(p.y, 0.) * .5) * far * 1.5, column = exp(-dot(p.xz - vec2(-8., -2.), p.xz - vec2(-8., -2.)) * .025) * .9, high = .42 * far * smoothstep(13., 2., p.z);      // the air in front of the tower stays clear
+      return smoothstep(.4, .82, n + .06 * low) * (low + column + high) * smoothstep(26., 14., length(p - vec3(0., 7., 0.))); }
+    vec3 glow(vec3 p, vec3 c, float k) { vec3 d = p - c; return vec3(1., .05, .022) * k / (1. + dot(d, d) * .34); }
+    vec4 march(vec3 ro, vec3 rd, float zEnd, float dith) {
+      vec3 oc = ro - vec3(0., 7., 0.); float b = dot(oc, rd), h = b * b - dot(oc, oc) + 729.; vec3 L = vec3(0.); float T = 1.; if (h <= 0.) return vec4(0., 0., 0., 1.);
+      h = sqrt(h); float t0 = max(-b - h, .4), t1 = min(-b + h, zEnd); if (rd.y < 0.) t1 = min(t1, -ro.y / rd.y); if (t1 <= t0) return vec4(0., 0., 0., 1.);
+      float dt = (t1 - t0) / float(STEPS), mu = dot(rd, -uKeyD), ph = .55 + 1.1 * pow(clamp(-mu * .5 + .5, 0., 1.), 3.);
+      for (int i = 0; i < STEPS; i++) { vec3 p = ro + rd * (t0 + (float(i) + dith) * dt); float d = smoke(p) * uAmt; float a = d * .13 * dt;
+        vec3 kd = p - uKey; float kl = length(kd), kc = smoothstep(uKeyC, uKeyC + .1, dot(kd / kl, uKeyD)), sh = 1.;
+        if (uShOn > .5 && kc > 0.) { vec4 s = uShM * vec4(p, 1.); s.xyz /= s.w; sh = step(s.z - .002, unpackRGBAToDepth(texture2D(uSh, s.xy))); }
+        vec3 l = vec3(.62, .4, .33) * uAmb * kc * sh * ph * (90. / (30. + kl * kl * .16)) * .5;
+        l += (glow(p, vec3(.5, 3.4, 4.), 1.3) + glow(p, vec3(.7, 8.8, 3.), .5) + glow(p, vec3(1.2, 12.9, 2.4), .4)) * uGlow + vec3(.1, .007, .006) * uAmb * exp(-p.y * .2) + vec3(.016, .012, .014) * uAmb;
+        L += T * l * (1. - exp(-a)); T *= exp(-a * .8); }
+      // the lasers: each one lights the smoke it runs through, brightest where the smoke is thick
+      for (int i = 0; i < 8; i++) { vec3 w = ro - uBO[i]; float c = dot(rd, uBD[i]), den = max(1. - c * c, 1e-3), d0 = dot(rd, w), e0 = dot(uBD[i], w), s = max((c * e0 - d0) / den, 0.), u = clamp((e0 - c * d0) / den, 0., 70.);
+        s = max(dot(uBO[i] + uBD[i] * u - ro, rd), 0.); if (s > zEnd) continue; vec3 q = uBO[i] + uBD[i] * u; float D = length(ro + rd * s - q), n = smoke(q); L += vec3(1., .045, .025) * uBI[i] * uLas * (.02 + n) * (.05 / (D * D * 9. + .05) * .5 + .16 * exp(-D * 1.5)) * exp(-u * .02); }
+      return vec4(L, T); }` });
+// flat keeps its smoke cards; the fog takes their place
+const backdrop = fogBackdrop(scene.background); scene.add(backdrop);
+const cards = scene.children.find((o) => o.isMesh && o.material.uniforms === smokeU);
+
 // ---------- post ----------
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
 composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.45, 0.4, 0.92); composer.addPass(bloom);
-composer.addPass(new OutputPass());
+const flatOut = new OutputPass(), grade = new GradePass({ exposure: 0.92, hue: 0.4, sat: 1.06, contrast: 1.1, shadow: [0.004, 0.0015, 0.004], light: [1.02, 1, 0.98], vignette: 0.42, grain: 0.022 }); composer.addPass(flatOut); composer.addPass(grade);
+let lite = PHONE;      // the lighter tier: phones, and laptops that cannot keep up
+const look = makeLook([{ id: 'shadows', name: 'Soft directional shadows' }, { id: 'ao', name: 'Ambient occlusion' }, { id: 'normal', name: 'Normal mapping' }, { id: 'rough', name: 'Roughness map' }, { id: 'reflect', name: 'Planar reflection' }, { id: 'fog', name: 'Volumetric fog' }, { id: 'grade', name: 'ACES filmic tone mapping' }], () => { dress(); window.redraw?.(); });
+function dress() { const on = look.on; wear.wear(look.any); hemi.intensity = 0.7; key.color.set(look.any ? 0xffbf94 : 0xff9c58); key.castShadow = on.shadows; G.uAOOn.value = on.ao && !lite ? 1 : 0; G.uNrmOn.value = on.normal ? 1 : 0; G.uRghOn.value = on.rough ? 1 : 0; wetU.uMirOn.value = on.reflect ? 1 : 0;
+  cards.visible = !on.fog; G.uFogOn.value = on.fog ? 1 : 0; backdrop.visible = on.fog; for (const b of beams) b.halo.visible = !on.fog; grade.enabled = on.grade; flatOut.enabled = !on.grade; fog.steps(lite ? 10 : 20); }
 
 // ---------- size ----------
 let LIVE = null;
@@ -284,7 +374,9 @@ function resize() {
     const k = SHOOT ? 1 : Math.min(innerWidth / W, innerHeight / H); stage.style.transform = SHOOT ? 'none' : `translate(${(innerWidth - W * k) / 2}px, ${(innerHeight - H * k) / 2}px) scale(${k})`;
     PR = SHOOT ? devicePixelRatio : Math.min(1, k * Math.min(devicePixelRatio, 2));
   } else { W = Math.max(1, innerWidth); H = Math.max(1, innerHeight); PR = Math.min(devicePixelRatio, 1.5) * quality; }
+  if (PHONE && look.any) PR = Math.min(PR, 1.25 * quality);
   renderer.setPixelRatio(PR); renderer.setSize(W, H, false); composer.setPixelRatio(PR); composer.setSize(W, H);
+  const bw = Math.round(W * PR), bh = Math.round(H * PR); depth.setSize(bw, bh); ao.setSize(bw, bh); fog.setSize(bw, bh, lite ? 0.34 : 0.5); mirror.setSize(bw, bh, lite ? 0.34 : 0.5);
   camera.aspect = W / H; ortho.right = W; ortho.top = H; ortho.updateProjectionMatrix();
   if (FILM) LIVE = null; else { const cap = document.querySelector('.cap').getBoundingClientRect(); LIVE = { free: clamp((cap.top - 10) / H, 0.45, 1) }; }
 }
@@ -303,6 +395,18 @@ function wide(az, camY, fit, aim, fov) {
   LOOK.set(0.3, aim - (1 - free) * Math.tan(hv) * d, 0); camera.up.set(0, 1, 0); camera.lookAt(LOOK);
 }
 const freeLook = () => { if (!orbit.yaw && !orbit.pitch) return; QY.setFromAxisAngle(AX.set(0, 1, 0), -orbit.yaw); QX.setFromAxisAngle(AX.set(1, 0, 0), -orbit.pitch); camera.quaternion.premultiply(QY).multiply(QX); };
+
+// the extra buffers the finished look needs, in order: shadow, depth, occlusion, the floor's mirror, the smoke
+function finishFrame(t, { k, hit, glow, dim, brk, rise }) { const on = look.on;
+  const ride = t >= T.cutB && t < T.drop ? 1 : 0;      // on the track the lens is close and the key is behind the tower: open the room up a little
+  key.intensity *= ride ? 3.4 : 2.3; sideL.intensity *= ride ? 0.8 : 0.42; rimR.intensity *= ride ? 1 : 0.5; throat.intensity *= 0.7; hemi.intensity = (ride ? 9 : 1.4) * dim; scene.environmentIntensity *= ride ? 1 : 0.62; poolU.uGlow.value = glow * (on.reflect ? 0.45 : 1);
+  renderer.shadowMap.needsUpdate = true; grade.uniforms.uSeed.value = Math.round(t * 30) % 97; wetU.uTime.value = t; wetU.uShake.value = k * 0.5 + hit;
+  if (on.fog || (on.ao && !lite)) depth.render(renderer, scene, camera);
+  if (on.ao && !lite) ao.render(renderer);
+  if (on.reflect) mirror.render(renderer, scene, camera, 0, () => { floor.visible = pool.visible = false; wetU.uMir.value = noiseTex; }, () => { floor.visible = pool.visible = true; wetU.uMir.value = mirror.rt.texture; });
+  if (on.fog) { fogU.uTime.value = t; fogU.uGlow.value = glow; fogU.uAmt.value = 1 + 0.35 * rise + 0.45 * hit; fogU.uAmb.value = dim * (brk ? 2.2 : ride ? 1.7 : 1); fogU.uKey.value.copy(key.position); fogU.uKeyC.value = coneU; fogU.uShOn.value = on.shadows && key.shadow.map ? 1 : 0; if (key.shadow.map) fogU.uSh.value = key.shadow.map.texture;
+    beams.forEach((b, i) => { beamD[i].set(0, 1, 0).applyQuaternion(b.core.quaternion); fogU.uBI.value[i] = b.core.material.color.r / 2.6; }); fog.render(renderer, camera); }
+}
 
 function seek(t) {
   t = clamp(t, 0, DUR); const k = kick(t), td = t - T.drop, tl = t - T.logo, dropped = td >= 0, portrait = camera.aspect < 0.8;
@@ -354,6 +458,7 @@ function seek(t) {
     const sh = Math.exp(-td * 6) * 0.12; camera.position.x += Math.sin(td * 70) * sh; camera.position.y += Math.cos(td * 83) * sh;      // the hit shakes the lens
   }
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  if (look.any) finishFrame(t, { k, hit, glow, dim, brk, rise });
   composer.render();
   if (tl >= 0) {
     const free = LIVE ? LIVE.free : 1, lw = (FILM ? F.logoW * W : Math.min(W * 0.7, free * H * 0.6 * LOGO.aspect)) * (0.86 + 0.14 * out5(tl / 0.45));
@@ -370,6 +475,7 @@ function seek(t) {
 }
 
 // ---------- run ----------
+dress();
 const fonts = FILM ? Promise.race([Promise.all([document.fonts.load('900 40px Archivo'), document.fonts.load('700 30px Archivo'), document.fonts.ready]), new Promise((r) => setTimeout(r, 6000))]) : Promise.resolve();
 resize();
 const SHARED = new URL('../../motion/shared/', import.meta.url).href;
@@ -392,7 +498,7 @@ if (FILM) window.studio = {
 };
 
 if (FILM) {
-  let last = 0; const pin = q.has('t') ? parseFloat(q.get('t')) : null;
+  let last = 0; const pin = q.has('t') ? parseFloat(q.get('t')) : null; window.redraw = () => { resize(); seek(last); };
   addEventListener('resize', () => { if (!SHOOT) { resize(); seek(last); } });
   await window.studio.ready; root.classList.add('ready');
   if (pin !== null) seek(last = pin);
@@ -402,11 +508,12 @@ if (FILM) {
   const STILL = beat(1.6), pin = q.has('t') ? parseFloat(q.get('t')) : REDUCED ? STILL : null;
   let clock = pin ?? 0, prev = 0, raf = 0, dragging = false, px = 0, py = 0, slow = 0, frames = 0;
   const draw = () => seek(clock % DUR);
+  window.redraw = () => { quality = 1; frames = slow = 0; resize(); draw(); };
   const tick = (n) => { raf = 0; const dt = Math.min(0.1, (n - prev) / 1000 || 0); prev = n;
     if (pin === null) clock += dt;
     if (!dragging) { const e = Math.exp(-dt / 2.2); orbit.yaw *= e; orbit.pitch *= e; if (Math.abs(orbit.yaw) + Math.abs(orbit.pitch) < 0.002) orbit.yaw = orbit.pitch = 0; }
     const t0 = performance.now(); draw(); const cost = performance.now() - t0;
-    frames++; slow = slow * 0.9 + (dt > 0.034 || cost > 24 ? 1 : 0) * 0.1; if (frames > 45 && slow > 0.6 && quality > 0.6) { quality = Math.max(0.6, quality - 0.15); frames = 0; slow = 0; resize(); }
+    frames++; slow = slow * 0.9 + (dt > 0.034 || cost > 24 ? 1 : 0) * 0.1; if (frames > 45 && slow > 0.6) { frames = slow = 0; if (quality > 0.6) { quality = Math.max(0.6, quality - 0.15); resize(); } else if (!lite) { lite = true; dress(); resize(); } }
     if (pin === null || dragging || orbit.yaw || orbit.pitch) play(); };
   const play = () => { if (!raf && !document.hidden) raf = requestAnimationFrame(tick); };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else { prev = performance.now(); play(); } });

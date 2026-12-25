@@ -1,0 +1,20 @@
+/* Thrill City 2027 flyer studio: the page around the artwork. Look and controls come from ../hub/page.css.
+   The artwork itself is studio.css, which films and exports use on their own. */
+.tc .ab { font: 400 14px/1.5 var(--body); }   /* the artwork keeps the text defaults it was drawn with */
+.studio .p-stick { justify-content: center; }
+.seg.sets { flex: 0 1 auto; } .seg.sets .sw button { min-height: 46px; padding: 0 22px; font: 400 22px/1 var(--poster); text-transform: uppercase; }
+.seg.sets .sw button.on { background: var(--hot); }
+.studio .p-set { justify-content: center; }
+.grid { padding: clamp(20px, 2.4vw, 40px) var(--gx) 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(20px, 2vw, 36px) var(--gap); align-items: start; }
+.card { min-width: 0; }
+.card figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+.card figcaption b { font: 700 16px/1.2 var(--text); }
+.card .pick { display: inline-block; margin-left: 8px; padding: 5px 9px; border-radius: 99px; background: var(--hot); color: #110e1c; font: 700 12px/1 var(--text); }
+.card .tools { display: flex; gap: 6px; } .card .tools .p-btn { padding: 0 15px; }
+.tc .ab .swap { min-height: 44px; padding: 0 16px; background: #110e1c; font: 700 12px/1 var(--text); letter-spacing: .04em; } .tc .ab .swap:focus-visible { opacity: 1; }
+.tc .ab .swap:hover { background: var(--hot); color: #110e1c; }
+@media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px var(--gap); } }
+@media (max-width: 760px) {
+  .seg.sets { flex: 1; } .seg.sets .sw { flex: 1; justify-content: space-between; } .seg.sets .sw button { flex: 1 1 auto; min-height: 44px; padding: 0 5px; font-size: 16px; }
+  .card figcaption > span { flex: 1 0 100%; } .card .tools .p-btn { flex: 1; padding: 0 6px; }
+}

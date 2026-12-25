@@ -4,31 +4,15 @@
 html { background: var(--ink); }
 body { background: var(--ink); color: var(--cream); font: 400 14px/1.5 var(--body); padding: 28px clamp(16px, 3vw, 48px) 90px; }
 a { color: inherit; }
-.bar { display: flex; justify-content: space-between; align-items: end; gap: 20px 40px; flex-wrap: wrap; padding-bottom: 20px; }
-.bar .home { font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; text-decoration: none; opacity: .6; }
-.bar h1 { font: 400 clamp(40px, 5vw, 76px)/.95 var(--serif); letter-spacing: -.02em; margin-top: 10px; }
-.bar .tag { font: 500 11px/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--amber); margin-top: 10px; }
-.ctl { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
-.seg { display: flex; align-items: center; gap: 4px; font: 500 11px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; }
-.seg span { opacity: .55; margin-right: 6px; }
-.seg button, .plain { font: inherit; letter-spacing: inherit; text-transform: uppercase; color: var(--cream); background: none; border: 1px solid rgba(255,244,226,.28); border-radius: 99px; padding: 9px 13px; cursor: pointer; }
-.seg button.on { background: var(--cream); color: var(--ink); border-color: var(--cream); }
-.plain { font: 500 11px/1 var(--mono); letter-spacing: .1em; opacity: .7; }
-.seg[hidden] { display: none; }
-.how { font: 400 13px/1.5 var(--body); opacity: .6; margin: 0 0 26px; max-width: 70ch; }
-.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 22px; align-items: start; }
-@media (max-width: 1150px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .grid { grid-template-columns: minmax(0, 1fr); } .bar h1 { font-size: 44px; } }
-.card figcaption { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; font: 500 10.5px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(255,244,226,.62); }
-.card figcaption b { color: var(--cream); font-weight: 500; }
-.card figcaption .pick { color: var(--ink); background: var(--amber); border-radius: 99px; padding: 3px 7px; margin-left: 6px; }
-.card .tools { display: flex; gap: 6px; }
-.card .tools a, .card .tools button { font: inherit; letter-spacing: inherit; text-transform: uppercase; color: var(--cream); background: none; border: 1px solid rgba(255,244,226,.28); border-radius: 99px; padding: 5px 9px; cursor: pointer; text-decoration: none; }
-.card .tools a:hover, .card .tools button:hover, .seg button:hover { border-color: var(--cream); }
+/* the gallery around the artwork is in ui.css; films and exports load only this file */
 body.only { padding: 0; overflow: hidden; }
-body.only .bar, body.only .how, body.only figcaption { display: none; }
+body.only .ui, body.only figcaption, body.only #tc-nav { display: none; }
 body.only .grid { display: block; }
 body.only .ab { width: 100vw; }
+/* ?view=1: a person opened the piece, so it fits the window and the way back stays on screen */
+body.view { overflow: auto; } body.view #tc-nav { display: block; }
+body.view .card { display: grid; place-items: center; min-height: 100dvh; }
+body.view .ab { width: min(100vw, 80dvh); } body.view .ab.story { width: min(100vw, 56.25dvh); }
 
 /* ---------------- artboard ---------------- */
 .ab { position: relative; width: 100%; aspect-ratio: 4 / 5; container-type: inline-size; overflow: hidden; isolation: isolate; background: var(--ink); color: var(--cream);
@@ -208,3 +192,4 @@ body.only.guide .ab.story .sticker { display: flex; }
 .pst .head { font: 400 var(--hs, 27cqw)/.9 var(--poster); text-transform: uppercase; letter-spacing: 0; }
 .pst .m { font-family: var(--text); font-weight: 600; letter-spacing: .13em; }
 .pst .cta { font-family: var(--text); font-weight: 800; letter-spacing: .09em; }
+.edge .bg { transform: scale(1.07); }   /* this picture has soft rounded corners of its own: keep them outside the sheet */

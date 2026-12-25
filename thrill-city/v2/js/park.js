@@ -7,8 +7,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { buildLogoImage } from '../../js/logo.js?r=2';
-import { buildTrack } from '../../js/track.js';
+import { buildLogoImage } from '../../v1/js/logo.js?r=2';
+import { buildTrack } from '../../v1/js/track.js';
 import { LAYOUTS, rmfFrames } from './rides.js';
 import { makeSky, makeRidges, FilmShader } from './look.js';
 import { PARK, RIDES, RIDDEN, TOWERS, STAGE_SPOTS, PATHS, CHAINS, EDGE } from './parkmap.js';

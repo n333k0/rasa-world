@@ -1,4 +1,17 @@
-# Working notes for agents (RASA World)
+# Working notes for agents (RASA Ecosystem)
+
+## Map of the repository (2026-12-25)
+
+- This repo is the RASA Ecosystem: `index.html` + `ecosystem/` is the front page, one card per project. `README.md` has the full table
+  (folders here, other repos, live links), how to work from the cloud and the size limits. Keep both current when a project starts or moves.
+- The repo keeps the name `rasa-world`: renaming it would break every link the client has. Same for `final/`, `final-v2/`, `studio/`,
+  `studio-os/`, `onboarding/` and `thrill-city/`: never move them.
+- `concepts/` holds the first website concepts (v1 to v10, site.html, their pages and assets). Frozen. The stubs at the root only redirect.
+- Thrill City has its own rules in `thrill-city/CLAUDE.md`.
+- A new project gets its own folder here if it is static pages (Pier Play: `pier-play/`), or its own repo if it needs a domain or a
+  build (rasa.fyi). Either way it gets a card on the front page and a row in `README.md`.
+- GitHub Pages stops at 1 GB. Check the total before adding films or images; compress first, never commit raw renders.
+- This repo is public: no passwords, fees, invoices, private contacts or unlicensed fonts.
 
 ## Emails written for the owner (Neeko)
 
@@ -58,8 +71,9 @@ Example of the right shape:
 
 ## Sites
 
-- ONE link only (owner, 2026-12-15): https://n333k0.github.io/rasa-world/final/ (A, the big-headline hero). Never send
-  final-v2/ (B), final-c/ (C), site.html or branch links to the client or the owner.
+- Links for the client (owner, 2026-12-24, until they pick a headline): https://n333k0.github.io/rasa-world/final/ (V1) and
+  https://n333k0.github.io/rasa-world/final-v2/ (V2). After they pick, one link only. Never send final-c/ (C), concepts/, site.html
+  or branch links to the client.
   Source: n333k0/rasa-world-new-web (`npx vite build`, then copy dist/ into rasa-world/final/). Always the site's own fonts.
 - One session owns the site at a time. Before starting a round, `git fetch` both repos and check no other session is
   mid-round (two sessions did the 12-15 round in parallel and collided).

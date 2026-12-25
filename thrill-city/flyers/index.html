@@ -3,23 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thrill City · flyer versions</title>
-<meta name="robots" content="noindex">
+<title>Thrill City · the first 21 flyers (internal preview)</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&family=Montserrat:wght@200;300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../brand/type2.css">
+<link rel="stylesheet" href="../hub/page.css?r=1">
 <style>
   :root { --mono: 'JetBrains Mono', monospace; --disp: 'Montserrat', sans-serif; --serif: 'Instrument Serif', serif; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: #07080d; color: #eef3ff; font: 400 14px/1.5 'Inter', sans-serif; padding: 48px clamp(16px, 3vw, 48px) 80px; }
-  header { display: flex; justify-content: space-between; align-items: end; gap: 24px; flex-wrap: wrap; margin-bottom: 32px; border-bottom: 1px solid rgba(255,255,255,.12); padding-bottom: 22px; }
-  header h1 { font: 300 clamp(28px, 3vw, 48px)/1 var(--disp); text-transform: uppercase; letter-spacing: .02em; }
-  header p { font: 400 11px/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(238,243,255,.6); max-width: 46em; }
-  .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
-  .item figcaption { display: flex; justify-content: space-between; font: 400 10.5px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: rgba(238,243,255,.6); margin-top: 10px; }
-  .item figcaption b { color: #fff; font-weight: 500; }
+  /* the page around the flyers (../hub/page.css has the look) */
+  .tc { --cream: #fff4e2; }
+  .tc .fl { font: 400 14px/1.5 'Inter', sans-serif; }   /* the artwork keeps the text defaults it was drawn with */
+  .tc .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 2vw, 36px) var(--gap); padding: 0 var(--gx); }
+  .item figcaption b { display: block; font: 700 17px/1.2 var(--text); } .item figcaption { margin-top: 10px; font-size: 14px; } .item figcaption span { display: block; opacity: .72; text-wrap: balance; }
   .frame { width: 100%; aspect-ratio: 4 / 5; position: relative; overflow: hidden; container-type: inline-size; }
-  @media (max-width: 1100px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 760px) { .tc .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .item:last-child:nth-child(odd) { grid-column: 1 / -1; } .item figcaption b { font-size: 15px; } .item figcaption { font-size: 13px; line-height: 1.25; } }
 
   /* ---------- flyer (all sizes in cqw so the export at 1080px and the gallery thumbnails match) ---------- */
   .fl { position: absolute; inset: 0; color: #fff; z-index: 0; }
@@ -81,18 +82,21 @@
 
   /* export mode: one flyer at 1080x1350 */
   body.one { padding: 0; background: #000; }
-  body.one header, body.one figcaption { display: none; }
+  body.one .ui, body.one figcaption, body.one #tc-nav { display: none; }
   body.one .grid { display: block; }
   body.one .item { width: 1080px; height: 1350px; }
   body.one .frame { width: 1080px; height: 1350px; aspect-ratio: auto; }
 </style>
 </head>
-<body>
-<header>
-  <h1>Thrill City · flyers</h1>
-  <p>Four layouts, named so we can mix them: Original (Thrill City's own stack), Comet (serif line + mark), In Colour (one wide line), Depth (the site's grid). Backgrounds: three GPT Image scenes and renders from the live 3D park in its four nights. The logo is the real 3D mark; all type is set in code. Preview for revision.</p>
-</header>
+<body class="tc">
+<div class="p-bar ui" aria-hidden="true" data-t="The first flyers|21 versions|Four layouts|Internal preview|Not published"></div>
+<header class="p-top ui"><a href="../"><img src="../brand/logo/thrill-city-480.png" width="480" height="391" alt="Thrill City, everything"></a><span class="p-tag">Internal preview</span></header>
+<section class="p-hero ui">
+  <h1 class="t-poster" style="--h:12vw;--hp:15.4vw">The first flyers</h1>
+  <p class="p-lede">Round one, before the 2027 refresh: 21 flyers in four layouts. Original keeps the 2025 stack, Comet opens with one serif line, In Colour is one wide line, Depth borrows the grid of the first website.</p>
+</section>
 <div class="grid" id="grid"></div>
+<footer class="p-foot ui"><span class="p-rasa" role="img" aria-label="RASA"></span><p>Internal preview. These carry the 2025 date and venue and are kept as a record of round one.</p></footer>
 <script>
 const RASA = '<svg class="rasa" viewBox="0 0 434 264"><use href="#rasa"/></svg>';
 const L1 = (bg, cls = '') => `<div class="fl L1 ${cls}"><img class="bg" src="bg/${bg}" alt=""><img class="logo" src="../brand/logo/thrill-city.webp" width="1322" height="1076" alt="Thrill City">
@@ -135,14 +139,16 @@ const only = q.get('only');
 const g = document.getElementById('grid');
 FLYERS.forEach(([lay, bg, html], i) => {
   if (only !== null && +only !== i) return;
-  g.insertAdjacentHTML('beforeend', `<figure class="item"><div class="frame">${html}</div><figcaption><span><b>${String(i + 1).padStart(2, '0')}</b> ${lay}</span><span>${bg}</span></figcaption></figure>`);
+  g.insertAdjacentHTML('beforeend', `<figure class="item"><div class="frame">${html}</div><figcaption><b>${i + 1}. ${lay}</b><span>${bg}</span></figcaption></figure>`);
 });
-if (only !== null) document.body.classList.add('one');
+if (only !== null) { document.body.classList.add('one'); document.body.classList.remove('tc'); }
 document.fonts.ready.then(() => Promise.all([...document.images].map((im) => im.decode().catch(() => {})))).then(() => document.documentElement.classList.add('ready'));
 </script>
 <svg width="0" height="0" style="position:absolute"><defs><symbol id="rasa" viewBox="0 0 434 264"></symbol></defs></svg>
 <script>
-fetch('../assets/rasa-logo.svg').then((r) => r.text()).then((t) => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement; const sym = document.getElementById('rasa'); [...d.childNodes].forEach((n) => sym.appendChild(document.importNode(n, true))); document.querySelectorAll('.rasa').forEach((s) => (s.style.color = '#fff')); });
+fetch('../brand/logo/rasa-logo.svg').then((r) => r.text()).then((t) => { const d = new DOMParser().parseFromString(t, 'image/svg+xml').documentElement; const sym = document.getElementById('rasa'); [...d.childNodes].forEach((n) => sym.appendChild(document.importNode(n, true))); document.querySelectorAll('.rasa').forEach((s) => (s.style.color = '#fff')); });
 </script>
+<script type="module" src="../hub/page.js?r=1"></script>
+<script type="module" src="../brand/nav.js?r=3"></script>
 </body>
 </html>

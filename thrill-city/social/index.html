@@ -3,30 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Thrill City 2027 · social kit</title>
+<title>Thrill City 2027 · social kit, the pieces (internal preview)</title>
 <meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="../brand/brand.css">
-<link rel="stylesheet" href="kit.css?r=12">
+<link rel="stylesheet" href="../brand/type2.css">
+<link rel="stylesheet" href="../hub/page.css?r=1">
+<link rel="stylesheet" href="kit.css?r=21">
 </head>
-<body>
-<header class="bar">
-  <div class="bar-l">
-    <a class="home" href="../hub/">Thrill City 2027</a>
-    <h1>Social kit</h1>
-    <p class="tag"><b>Internal preview</b>Concept based on the 2025 edition. The 2027 venue, lineup and date are to be confirmed. Not for publication.</p>
-  </div>
-  <div class="ctl" id="ctl">
-    <div class="seg" data-k="date"><span>Date</span><button data-v="1">On</button><button data-v="0">Off</button></div>
-    <div class="seg" data-k="guide"><span>Sticker guide</span><button data-v="1">On</button><button data-v="0">Off</button></div>
-    <div class="seg" data-k="sc"><span>Artist stage</span><button data-v="0">Mixed</button><button data-v="1">01</button><button data-v="2">02</button><button data-v="3">03</button></div>
-    <button class="plain" id="reset" title="Throw away every text edit made on this computer">Reset text</button>
-  </div>
-</header>
-<nav class="sets" id="sets" aria-label="Show one group"><a href="plan.html">Launch plan →</a></nav>
-<p class="how">Click any text to edit it; edits stay on this computer. “Full size” opens the piece alone at export size, “JPG” opens the exported file in <code>out/</code> (1080 px wide). Rides, artists and the venue are the 2025 ones and are marked as such.</p>
+<body class="tc">
+<div class="p-bar ui" aria-hidden="true" data-t="Social kit|Carousels|Stories|Templates|Internal preview|Not published"></div>
+<header class="p-top ui"><a href="../"><img src="../brand/logo/thrill-city-480.png" width="480" height="391" alt="Thrill City, everything"></a><span class="p-tag">Internal preview</span></header>
+<section class="p-hero ui">
+  <h1 class="t-poster">Social kit</h1>
+  <p class="p-lede">Every carousel, Story and template, ready to post. Tap any words on a piece to change them. Your edits stay on this computer.</p>
+</section>
+<div class="p-stick ui">
+  <nav class="p-tabs" aria-label="Social kit"><a href="plan.html">The plan</a><a href="index.html" aria-current="page">The pieces</a></nav>
+  <div class="p-idx" id="sets" role="group" aria-label="Show one group"></div>
+  <select class="pick-set" id="pick-set" aria-label="Show one group"></select>
+</div>
+<div class="p-set ui" id="ctl">
+  <div class="seg" data-k="ty"><span>Headlines</span><div class="sw"><button type="button" data-v="1">Heavy</button><button type="button" data-v="0">Serif</button></div></div>
+  <div class="seg" data-k="date"><span>Date on the pieces</span><div class="sw"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <div class="seg" data-k="guide"><span>Sticker guide</span><div class="sw"><button type="button" data-v="1">On</button><button type="button" data-v="0">Off</button></div></div>
+  <div class="seg" data-k="sc"><span>Artist stage</span><div class="sw"><button type="button" data-v="0">Mixed</button><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div></div>
+  <button type="button" class="plain" id="reset" title="Throw away every text edit made on this computer">Undo my text edits</button>
+</div>
 <main id="kit"></main>
-<footer class="pf"><span>Thrill City 2027 · social kit · internal preview</span><span><a href="plan.html">Launch plan</a> · <a href="../campaign/">Flyer studio</a> · <a href="../hub/">Back to the hub</a></span></footer>
-<script type="module" src="kit.js?r=6"></script>
+<footer class="p-foot ui"><span class="p-rasa" role="img" aria-label="RASA"></span><p>Internal preview. Concept based on the 2025 edition: rides, artists and the venue are the 2025 ones and are marked as such. The 2027 venue, lineup and date are to be confirmed.</p></footer>
+<script type="module" src="kit.js?r=20"></script>
+<script type="module" src="../hub/page.js?r=1"></script>
+<script type="module" src="../brand/nav.js?r=3"></script>
 </body>
 </html>

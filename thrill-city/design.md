@@ -58,7 +58,8 @@ Tentative date May 1, 2027.
   1080-wide exports are the same drawing. Sets: presale, lineup, series, on sale (status posts: presale live, 24 hours left, a tier selling out, on sale, last tickets, sold out). Switches: feed or story, date on or off, one or two
   days, sticker guide. Text is edited in place. Exports in `campaign/out/` come from `node tools/batch.mjs tools/campaign-export.json`.
   Sizes inside artboards are never in `em`: the browser's minimum font size would enlarge them in the previews.
-- `hub/` documents everything and is the page to send for review. `hub/moodboard.html` renders the moodboard.
+- `hub/` holds the thinking (brief, direction, logo, colour, type, picks). Since 2026-12-25 the page to open is the Everything page at the
+  root. `hub/moodboard.html` renders the moodboard.
 - Sites: `v4/` (The Park), `v5/` (The Poster Wall), `v6/` (The Midway), `presale/`, `bio/`, `map/`, `invite/`.
 - `loops/` logo loops and vertical videos with their renderer, `social/` the social kit and launch plan, `email/` three
   emails built by `tools/email-build.py`.
@@ -124,3 +125,20 @@ The owner sent the logo and the rule: use only that one, in those colours. Every
   `v7/`, `v8/`, `launch/` (`?p=` per promo, `all.html`), `enter/` (`?offer=`, `?intro=`, `all.html`), `lab/` (live 3D scenes that are
   also films with `?film=1&fmt=`), `motion/rush|eclipse|prism/`.
 - **Figma**: the frames in "Thrill City 2027 · flyers (editable)" were imported before the headline move and before the poster set.
+
+## Round of 2026-12-25 (one entry, one way around, Codex work, finished 3D)
+
+- **The entry is the Everything page** (`index.html`, owner's call). Its data is `home/items.js`: seven groups (start, sites, sale, social, films,
+  lab, brand). A new piece is one line there and it shows up on the page, in the menu of every page and in "All links". `all/` only redirects.
+- **The way back**: every page loads `brand/nav.js` (pill bottom left, bottom right on phones): All, the menu, previous, next. Where a page has its
+  own button in that corner, use `data-lift`, `data-lift-m` or `data-side` on the script tag. `?bare=1` hides it for screenshots.
+- **Inner pages share one look**: `hub/page.css` and `hub/page.js` (heavy type, pink band, numbered sections).
+- **Social kit**: two tabs, the plan (`social/plan.html`) and the pieces (`social/`). Pieces are drawn in the heavy type by default; the "Headlines"
+  switch (`?ty=0`) brings the serif back. `fit()` in `kit.js` brings a headline down until its longest line fits.
+- **Selling tickets**: `launch/all.html` tells the sale moment by moment; each launch page has the sale track, three steps, the night and Q&A.
+- **From the Codex folder** (`~/Developer/thrill-city`, 3 GB, local only): `hand/` with its posts and films, `park/`, `midway/`, `front-row/`. All use the one
+  logo. Only what the pages need was brought in.
+- **New pictures**: `pictures/` (8 poster ideas, feed and Story). `pictures/ideas.md` has the prompts of the nine still to generate.
+- **3D finish**: the four scenes in `lab/` use the 12 techniques from the owner's reference reel where they fit. `?look=flat` shows the scene
+  without them; `lab/<id>/still.jpg` and `still-flat.jpg` feed the before and after on `lab/`. The logo is still drawn last, after all effects.
+

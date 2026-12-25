@@ -11,8 +11,9 @@ laid out section by section from its blocks.
 """
 import html, json, re, pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = json.load(open(ROOT / 'docs/rasaworld-pages-2026-11-18.json'))
+REPO = pathlib.Path(__file__).resolve().parent.parent
+ROOT = REPO / 'concepts'
+SRC = json.load(open(REPO / 'docs/rasaworld-pages-2026-11-18.json'))
 OUT = ROOT / 'pages'
 OUT.mkdir(exist_ok=True)
 R = 'https://rasaworld.com'

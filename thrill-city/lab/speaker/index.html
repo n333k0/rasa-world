@@ -42,6 +42,15 @@
     font: 700 12px/1 var(--text); letter-spacing: .1em; text-transform: uppercase; transition: background .2s, border-color .2s; }
   .pill:hover, .pill:focus-visible { background: var(--pink); border-color: var(--pink); }
   :focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+  /* the two looks: plain, and with the finish on */
+  .row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; margin-top: 4px; }
+  .row .pill { margin-top: 0; }
+  .look { pointer-events: auto; display: inline-flex; border-radius: 99px; border: 1px solid rgba(255,244,226,.34); background: rgba(7,6,13,.6); }
+  .look button { min-height: 44px; padding: 0 18px; border: 0; border-radius: 99px; background: none; color: var(--cream); cursor: pointer; font: 700 11px/1 var(--text); letter-spacing: .1em; text-transform: uppercase; transition: background .2s, color .2s; }
+  .look button[aria-pressed="true"] { background: var(--cream); color: var(--ink); }
+  .look button:hover:not([aria-pressed="true"]) { color: var(--pink); }
+  @media (max-width: 480px) { .row { gap: 8px; } .row .pill { padding: 0 16px; font-size: 11px; letter-spacing: .06em; } .look button { padding: 0 12px; letter-spacing: .06em; } }
+  @media (max-width: 1100px) { #ui { padding-bottom: calc(max(14px, env(safe-area-inset-bottom)) + 58px); } }      /* room for the site's nav pill */
   .back { pointer-events: auto; position: absolute; z-index: 1; top: max(16px, env(safe-area-inset-top)); right: clamp(16px, 3.4vw, 64px); display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px;
     border-radius: 99px; border: 1px solid rgba(255,244,226,.34); background: rgba(7,6,13,.5); color: var(--cream); text-decoration: none; font: 700 11px/1 var(--text); letter-spacing: .1em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s; }
   .back:hover, .back:focus-visible { background: var(--cream); color: var(--ink); border-color: var(--cream); }
@@ -61,8 +70,12 @@
   <div class="cap">
     <h1 class="t-poster">Speaker</h1>
     <p>A tower of speakers that pumps on the kick, with a track winding up it. Drag to look around.</p>
-    <a class="pill" href="../../presale/">Sign up for presale</a>
+    <div class="row">
+      <a class="pill" href="../../presale/">Sign up for presale</a>
+      <div class="look" role="group" aria-label="Look"><button type="button" data-look="flat" aria-pressed="false">Flat</button><button type="button" data-look="finished" aria-pressed="true">Finished</button></div>
+    </div>
   </div>
 </div>
 <script type="module" src="./scene.js"></script>
+<script type="module" src="../../brand/nav.js?r=3"></script>
 </body></html>

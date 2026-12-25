@@ -4,7 +4,10 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Thrill City 2027 · moodboard</title><meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="../brand/brand.css">
+<link rel="stylesheet" href="../brand/type2.css">
+<link rel="stylesheet" href="page.css?r=1">
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { background: var(--ink); color: var(--cream); }
@@ -35,12 +38,21 @@ html, body { background: var(--ink); color: var(--cream); }
 .tall .m { font-size: 1.45cqw; } .tall .title h1 { font-size: 5.6cqw; } .tall .cmd { font-size: 8.4cqw; }
 .tall .caps b { font-size: 3.4cqw; } .tall .caps span { font-size: 1.9cqw; } .tall .words p:not(.m) { font-size: 3.1cqw; }
 .tall .stg div { font-size: 3.4cqw; } .tall .stg div span { font-size: 1.4cqw; }
+/* the page around the board (page.css has the look); hidden when ?fmt= asks for the plain board */
+.tc .p-row { padding: 0 var(--gx) clamp(16px, 2vw, 30px); } .tc .p-lede { padding: 0; } .tc .p-tabs a { padding: 0 20px; }
+.plain .ui, .plain #tc-nav { display: none; }
 </style>
 </head>
-<body>
+<body class="tc">
+<div class="p-bar ui" aria-hidden="true" data-t="Moodboard|Chrome, neon, red satin|Internal preview|Not published"></div>
+<header class="p-top ui"><a href="../"><img src="../brand/logo/thrill-city-480.png" width="480" height="391" alt="Thrill City, everything"></a><span class="p-tag">Internal preview</span></header>
+<section class="p-hero ui"><h1 class="t-poster" style="--h:15vw;--hp:19.5vw">Moodboard</h1><p class="p-lede">Chrome, neon and red satin on one board. The reasons are in <a href="./">the thinking</a>.</p></section>
 <div class="b" id="b"></div>
+<footer class="p-foot ui"><span class="p-rasa" role="img" aria-label="RASA"></span><p>Internal preview. The pictures are generated and the stage names are working titles.</p></footer>
 <script>
-const tall = new URLSearchParams(location.search).get('fmt') === 'tall';
+const fmt = new URLSearchParams(location.search).get('fmt');
+if (fmt) { document.body.classList.add('plain'); document.body.classList.remove('tc'); }
+const tall = fmt ? fmt === 'tall' : matchMedia('(max-width: 760px)').matches;
 const I = (n, pos) => `<img class="p" src="../brand/img/${n}.jpg" alt="" style="object-position:${pos || '50% 50%'}">`;
 const at = (c, r, html, cls = '') => `<div class="${cls}" style="grid-column:${c};grid-row:${r}">${html}</div>`;
 const title = `<p class="m">Thrill City 2027 · moodboard</p><img src="../brand/logo/thrill-city-900.webp" alt="Thrill City"><h1>Chrome, neon <br>and red satin</h1>`;
@@ -63,5 +75,7 @@ if (tall) { b.classList.add('tall');
 }
 Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }))]).then(() => document.documentElement.classList.add('ready'));
 </script>
+<script type="module" src="page.js?r=1"></script>
+<script type="module" src="../brand/nav.js?r=3"></script>
 </body>
 </html>
