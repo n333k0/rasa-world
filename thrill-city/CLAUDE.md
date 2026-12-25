@@ -1,3 +1,5 @@
+> OLD COPY (2026-12-25). Thrill City now lives in `n333k0/thrill-city`. Work there, not here. These pages only forward.
+
 # Thrill City: working rules
 
 Read `design.md` for the history and `brand/BRIEF.md` for the brand. These are the rules that hold for every piece.

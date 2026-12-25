@@ -14,6 +14,7 @@ import { Pass, FullScreenQuad } from 'three/addons/postprocessing/Pass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { pace } from '../pace.js';
 import { loadLogo, logoMesh, setLogo, flicker, rng } from '../../motion/shared/logo.js';
 
 export { THREE, rng, flicker };
@@ -180,7 +181,8 @@ export async function lab(o) {
   measure();
   if (FILM) { stage.style.width = view.w + 'px'; stage.style.height = view.h + 'px'; stage.style.setProperty('--u', (fmt === 'wide' ? 10.4 : 10.8) + 'px'); fit(); }
 
-  const gov = { k: 1, n: 0, ms: 0 };
+  const gov = pace({ canLite: true, apply: () => size() });      // how many pixels are drawn, so the scene stays fluid
+  if (SHOOT || REDUCED || q.has('t')) { gov.k = 1; gov.lite = false; }                    // a still is always drawn whole
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: FILM });
   const ratio = () => SHOOT ? devicePixelRatio : FILM ? 0.75 : Math.min(devicePixelRatio || 1, LIGHT ? 1.4 : 1.5) * gov.k;
   renderer.setPixelRatio(ratio()); renderer.setSize(view.w, view.h, false);
@@ -203,7 +205,7 @@ export async function lab(o) {
   const logo = logoMesh(maps, 1, { off: 0.016 }); logo.visible = false; overlay.add(logo);
   await Promise.race([Promise.all([document.fonts.load('400 40px Anton'), document.fonts.load('700 20px Archivo'), document.fonts.load('600 20px Archivo')]), new Promise((r) => setTimeout(r, 4000))]);
 
-  let now = 0;
+  let now = 0, mir = null, mirScale = 1;      // the scene's mirror, drawn smaller in the lighter tier
   const C = o.card;
   const rise = (elm, x, y, t, at) => { if (!elm) return; const k = out4((t - at) / 0.55); elm.style.transform = `translate(-50%, -50%) translate(${x * view.w}px, ${(y + (1 - k) * (1.1 - y)) * view.h}px)`; elm.style.visibility = t >= at ? 'visible' : 'hidden'; };
   function card(t) {
@@ -226,7 +228,7 @@ export async function lab(o) {
     renderer.setRenderTarget(null); const ac = renderer.autoClear; renderer.autoClear = false; renderer.clearDepth(); renderer.render(overlay, ocam); renderer.autoClear = ac;
   }
   function size() {
-    measure(); renderer.setPixelRatio(ratio()); renderer.setSize(view.w, view.h, false); composer.setPixelRatio(ratio()); composer.setSize(view.w, view.h);
+    measure(); if (mir) mir.scale = mirScale * (gov.lite && !FILM ? 0.6 : 1); renderer.setPixelRatio(ratio()); renderer.setSize(view.w, view.h, false); composer.setPixelRatio(ratio()); composer.setSize(view.w, view.h);
     camera.aspect = view.aspect; camera.updateProjectionMatrix();
     ocam.left = -view.w / 2; ocam.right = view.w / 2; ocam.top = view.h / 2; ocam.bottom = -view.h / 2; ocam.updateProjectionMatrix();
     scrim.scale.set(view.w, view.h, 1); view.px = view.h * ratio();          // drawing-buffer height, for point sizes
@@ -246,22 +248,21 @@ export async function lab(o) {
     /** s: { update(t, view), look(state, anyOn), fx, probe(t), hits, score(kit, house), scoreOpts, still } */
     start(s) {
       // the scene is built: the scene pass goes in front of the bloom, the grade behind it
-      pass = new ScenePass(scene, camera, s.fx ?? {}, look, LIGHT); for (const p of [pass, bloom, grade, new OutputPass()]) composer.addPass(p); size();
+      mir = s.fx?.mirror ?? null; mirScale = mir?.scale ?? 1; pass = new ScenePass(scene, camera, s.fx ?? {}, look, LIGHT); for (const p of [pass, bloom, grade, new OutputPass()]) composer.addPass(p); size();
       const tone = renderer.toneMapping;
       const apply = () => {
         const fin = LIST.some((l) => !l.base && look[l.id]), b = fin ? blF : bl; bloom.strength = b.strength ?? 0.6; bloom.radius = b.radius ?? 0.5; bloom.threshold = b.threshold ?? 0.85;
         bloom.enabled = look.bloom; grade.enabled = look.grade; renderer.toneMapping = look.tone ? tone : THREE.LinearToneMapping; s.look?.(look, fin);
         document.querySelectorAll('.look button').forEach((b) => b.setAttribute('aria-pressed', String((b.dataset.look === 'finished') === LIST.every((l) => l.base || look[l.id]) && (b.dataset.look === 'finished' || !fin))));
       };
-      const change = (f) => { f(); apply(); gov.n = -20; gov.ms = 0; if (FILM) seek(now); else if (!raf) still(); };
+      const change = (f) => { f(); apply(); gov.reset(); if (FILM) seek(now); else if (!raf) still(); };
       window.look = { list: LIST.map(({ id, name, base }) => ({ id, name, ...(base ? { base } : {}) })), get: (id) => look[id], set: (id, on) => { if (id in look) change(() => { look[id] = !!on; }); }, all: (on) => change(() => { for (const l of LIST) look[l.id] = l.base ? true : !!on; }) };
       apply();
       const seek = (t) => { now = clamp(t, 0, o.duration); s.update(now, view); if (!FILM) orbit(); card(now); render(); };
       let raf = 0, last = null, clock = 0; const period = o.duration + 0.6;
       const frame = (ms) => {
         const real = last == null ? 0 : ms - last, dt = Math.min(0.1, real / 1000); last = ms; clock += dt;
-        // too slow for a second: draw fewer pixels, one step at a time (never below 0.55 of the screen's own)
-        if (real && real < 400 && ++gov.n > 0) { gov.ms += real; if (gov.n >= 45) { const avg = gov.ms / gov.n; gov.n = 0; gov.ms = 0; if (avg > 20.5 && gov.k > 0.56) { gov.k = Math.max(0.55, gov.k * (avg > 32 ? 0.72 : 0.86)); gov.n = -12; size(); } } }
+        if (real) gov.tick(real);
         const e = 1 - Math.exp(-dt * 9); orb.yaw += (orb.ty - orb.yaw) * e; orb.pitch += (orb.tp - orb.pitch) * e;
         seek(Math.min(clock % period, o.duration)); raf = requestAnimationFrame(frame);
       };

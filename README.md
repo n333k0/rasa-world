@@ -11,7 +11,7 @@ The repository keeps the name `rasa-world` because the client's links depend on 
 | **RASA World**, the website | `final/` (version 1), `final-v2/` (version 2). Built from the repo `n333k0/rasa-world-new-web` | [V1](https://n333k0.github.io/rasa-world/final/) · [V2](https://n333k0.github.io/rasa-world/final-v2/) |
 | RASA Studio and Studio OS | `studio/`, `studio-os/` | [Studio](https://n333k0.github.io/rasa-world/studio/) · [Studio OS](https://n333k0.github.io/rasa-world/studio-os/) |
 | Event brief | `onboarding/` | [Open](https://n333k0.github.io/rasa-world/onboarding/) |
-| **Thrill City** | `thrill-city/` | [Everything so far](https://n333k0.github.io/rasa-world/thrill-city/) |
+| **Thrill City** | repo `n333k0/thrill-city`. The folder `thrill-city/` here is the old copy: its pages forward to the new address | [Open](https://n333k0.github.io/thrill-city/) |
 | **Nights of Wonder**, event site | repo `n333k0/nights-of-wonder-event` | [Open](https://n333k0.github.io/nights-of-wonder-event/) |
 | Nights of Wonder, brand marks | repo `n333k0/nights-of-wonder` | [Open](https://n333k0.github.io/nights-of-wonder/) |
 | **The Good Years** | repo `n333k0/the-good-years` | [Open](https://n333k0.github.io/the-good-years/) |
@@ -35,8 +35,8 @@ python3 -m http.server 8765
 ```
 
 - Clone only the last version, the history is heavy: `git clone --depth 1 https://github.com/n333k0/rasa-world.git`
-- Screenshots: `cd thrill-city && node tools/batch.mjs jobs.json` (Node 22 or newer and Chrome; set `CHROME=/path/to/chrome` if it is not found).
-- `CLAUDE.md` holds the owner's working rules, and `thrill-city/CLAUDE.md` the ones for that project.
+- Screenshots: `node tools/batch.mjs jobs.json` in the `n333k0/thrill-city` repository (Node 22 or newer and Chrome; set `CHROME=/path/to/chrome` if it is not found).
+- `CLAUDE.md` holds the owner's working rules, and each project has its own `CLAUDE.md`.
 - Push to `main` and the site updates in a few minutes.
 
 ## Size

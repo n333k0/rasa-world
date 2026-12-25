@@ -11,6 +11,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadLogo, logoMesh, setLogo, rng, LOGO } from '../../motion/shared/logo.js';
 import { FX, G, FOG_AT, LIN, isPhone, makeLook, softShadows, detailTexture, tileNoise, finish, wardrobe, makeDepth, makeAO, noise3D, makeFog, makeMirror, GradePass } from '../speaker/finish.js';
+import { pace } from '../pace.js';
 
 const q = new URLSearchParams(location.search);
 const FILM = q.get('film') === '1', SHOOT = q.has('shoot');
@@ -595,15 +596,16 @@ if (FILM) {
 } else {
   // LIVE: the same seek on a looping clock. Drag to look around a little; it eases back. Pauses when hidden; reduced motion gets one still.
   const STILL = beat(2.5), pin = q.has('t') ? parseFloat(q.get('t')) : REDUCED ? STILL : null;
-  let clock = pin ?? 0, prev = 0, raf = 0, dragging = false, px = 0, py = 0, slow = 0, frames = 0;
+  let clock = pin ?? 0, prev = 0, raf = 0, dragging = false, px = 0, py = 0;
   const draw = () => seek(clock % DUR);
-  window.redraw = () => { quality = 1; frames = slow = 0; resize(); draw(); };
-  const frame = (n) => { raf = 0; const dt = Math.min(0.1, (n - prev) / 1000 || 0); prev = n;
+  const speed = pace({ canLite: !PHONE, apply: (k, l) => { quality = k; if (!PHONE && lite !== l) { lite = l; dress(); } resize(); } });      // fewer pixels when the machine is late
+  if (pin === null && (speed.k < 1 || speed.lite)) { quality = speed.k; lite = PHONE || speed.lite; dress(); resize(); }
+  window.redraw = () => { speed.reset(); resize(); draw(); };
+  const frame = (n) => { raf = 0; const ms = n - prev, dt = Math.min(0.1, ms / 1000 || 0); prev = n;
     if (pin === null) clock += dt;
     if (!dragging) { const k = Math.exp(-dt / 2.2); orbit.yaw *= k; orbit.pitch *= k; }
-    const t0 = performance.now(); draw(); const cost = performance.now() - t0;
-    // if the device is struggling, draw fewer pixels (never below 0.6 of the base)
-    frames++; slow = slow * 0.9 + (dt > 0.034 || cost > 24 ? 1 : 0) * 0.1; if (frames > 45 && slow > 0.6) { frames = slow = 0; if (quality > 0.6) { quality = Math.max(0.6, quality - 0.15); resize(); } else if (!lite) { lite = true; dress(); resize(); } }
+    draw();
+    if (pin === null) speed.tick(ms);
     if (pin === null || dragging || Math.abs(orbit.yaw) + Math.abs(orbit.pitch) > 0.002) play(); };
   const play = () => { if (!raf && !document.hidden) { raf = requestAnimationFrame(frame); } };
   document.addEventListener('visibilitychange', () => { if (document.hidden) { cancelAnimationFrame(raf); raf = 0; } else { prev = performance.now(); play(); } });

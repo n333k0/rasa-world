@@ -7,7 +7,8 @@
 - The repo keeps the name `rasa-world`: renaming it would break every link the client has. Same for `final/`, `final-v2/`, `studio/`,
   `studio-os/`, `onboarding/` and `thrill-city/`: never move them.
 - `concepts/` holds the first website concepts (v1 to v10, site.html, their pages and assets). Frozen. The stubs at the root only redirect.
-- Thrill City has its own rules in `thrill-city/CLAUDE.md`.
+- Thrill City lives in its own repository, `n333k0/thrill-city` (owner's yes, 2026-12-25). The folder `thrill-city/` here is the old copy and its
+  pages forward to https://n333k0.github.io/thrill-city/. Do not edit it.
 - A new project (Pier Play, rasa.fyi) gets its own repo: this one is close to the 1 GB limit. It still gets a card on the front page and
   a row in `README.md`. Nothing published is deleted to make room (owner, 2026-12-25).
 - On the owner's computer every RASA project hangs from `~/Developer/RASA/` (`./rasa` lists them; its `CLAUDE.md` has the shared rules).
