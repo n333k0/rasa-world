@@ -19,6 +19,18 @@
     "dur": 15.5,
     "mb": 7.2,
     "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/rush-feed.mp4",
+    "poster": "out/rush-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 15.5,
+    "mb": 5.7,
+    "audio": true
    }
   ],
   "stills": []
@@ -43,6 +55,18 @@
     "dur": 9.7,
     "mb": 4.0,
     "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/eclipse-feed.mp4",
+    "poster": "out/eclipse-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 9.7,
+    "mb": 3.2,
+    "audio": true
    }
   ],
   "stills": []
@@ -66,6 +90,18 @@
     "h": 1920,
     "dur": 8.7,
     "mb": 5.4,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/prism-feed.mp4",
+    "poster": "out/prism-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 8.7,
+    "mb": 4.1,
     "audio": true
    }
   ],
@@ -163,6 +199,18 @@
     "dur": 9.7,
     "mb": 5.6,
     "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/wheel-feed.mp4",
+    "poster": "out/wheel-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 9.7,
+    "mb": 6.8,
+    "audio": true
    }
   ],
   "stills": []
@@ -186,6 +234,18 @@
     "h": 1920,
     "dur": 9.7,
     "mb": 9.6,
+    "audio": true
+   },
+   {
+    "fmt": "feed",
+    "ratio": "4:5",
+    "use": "Feed",
+    "file": "out/snake-feed.mp4",
+    "poster": "out/snake-feed.jpg",
+    "w": 1080,
+    "h": 1350,
+    "dur": 9.7,
+    "mb": 6.7,
     "audio": true
    }
   ],
