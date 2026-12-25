@@ -16,7 +16,7 @@ The repository keeps the name `rasa-world` because the client's links depend on 
 | Nights of Wonder, brand marks | repo `n333k0/nights-of-wonder` | [Open](https://n333k0.github.io/nights-of-wonder/) |
 | **The Good Years** | repo `n333k0/the-good-years` | [Open](https://n333k0.github.io/the-good-years/) |
 | Proposal (password) | repo `n333k0/rasa-proposal` | [Open](https://n333k0.github.io/rasa-proposal/) |
-| **Pier Play** | to start, in its own folder here: `pier-play/` | |
+| **Pier Play** | to start, in its own repository (this one is close to the size limit) | |
 | **rasa.fyi** | to start, in its own repository (it needs its own domain) | |
 
 Inside this repository:
@@ -45,4 +45,5 @@ GitHub Pages stops at **1 GB** and this repository is close to it, so:
 
 - Films: H.264, 1080 wide at most, 8 MB at most. Pictures: JPG or WebP, under 600 KB.
 - Never commit raw renders, frame folders, `node_modules` or source video. They stay on the owner's computer.
+- New projects get their own repository, not a folder here. Nothing published gets deleted to make room.
 - Check before pushing: `git ls-files -z | xargs -0 du -ch | tail -1`

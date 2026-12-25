@@ -8,8 +8,9 @@
   `studio-os/`, `onboarding/` and `thrill-city/`: never move them.
 - `concepts/` holds the first website concepts (v1 to v10, site.html, their pages and assets). Frozen. The stubs at the root only redirect.
 - Thrill City has its own rules in `thrill-city/CLAUDE.md`.
-- A new project gets its own folder here if it is static pages (Pier Play: `pier-play/`), or its own repo if it needs a domain or a
-  build (rasa.fyi). Either way it gets a card on the front page and a row in `README.md`.
+- A new project (Pier Play, rasa.fyi) gets its own repo: this one is close to the 1 GB limit. It still gets a card on the front page and
+  a row in `README.md`. Nothing published is deleted to make room (owner, 2026-12-25).
+- On the owner's computer every RASA project hangs from `~/Developer/RASA/` (`./rasa` lists them; its `CLAUDE.md` has the shared rules).
 - GitHub Pages stops at 1 GB. Check the total before adding films or images; compress first, never commit raw renders.
 - This repo is public: no passwords, fees, invoices, private contacts or unlicensed fonts.
 
