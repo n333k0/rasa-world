@@ -1,0 +1,857 @@
+/* RASA World, the final site (2026-12-09). On top of site-v2.css (v3's look). New here: the particle field (particles.js)
+   instead of the glass world, the glare that stays in the middle, the HUD on the world, the intro slider, "tabula rasa",
+   the venues strip, the brand logos on two lines and a smaller RASA mark in the "Atelier by RASA" lockup. */
+
+/* ---------------------------------------------------------------- layers: glare (0), particles (1), page (2) */
+.pt { position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh; display: block; pointer-events: none; z-index: 1; }
+html[data-glass="front"] .pt { z-index: 6; }               /* over the portals while they open (page2.js sets it) */
+.room, .glass, .burst, .vswitch, .moon-tags { display: none !important; }
+
+/* the glare: always in the middle, its colours turning slowly, leaning a little towards the pointer (particles.js: --mx/--my) */
+.flare { position: fixed; left: 50%; top: 50%; z-index: 0; width: 0; height: 0; pointer-events: none;
+  transform: translate(var(--mx, 0), var(--my, 0)); transition: transform .2s linear; }
+.flare i { position: absolute; left: 0; top: 0; border-radius: 50%; transform: translate(-50%, -50%); filter: blur(60px); mix-blend-mode: screen; will-change: transform, filter; }
+.flare i:nth-child(1) { width: min(78vmin, 820px); height: min(58vmin, 600px);
+  background: radial-gradient(closest-side, rgba(180, 156, 255, .34), rgba(143, 211, 255, .12) 55%, transparent);
+  animation: fl-hue 18s linear infinite, fl-a 11s ease-in-out infinite alternate; }
+.flare i:nth-child(2) { width: min(46vmin, 520px); height: min(46vmin, 520px);
+  background: radial-gradient(closest-side, rgba(255, 159, 216, .2), rgba(255, 214, 168, .08) 60%, transparent);
+  animation: fl-hue 24s linear infinite reverse, fl-b 13s ease-in-out infinite alternate; }
+.flare i:nth-child(3) { width: min(22vmin, 240px); height: min(22vmin, 240px); filter: blur(30px);
+  background: radial-gradient(closest-side, rgba(255, 255, 255, .16), rgba(201, 247, 228, .06) 60%, transparent);
+  animation: fl-c 7s ease-in-out infinite alternate; }
+@keyframes fl-hue { to { filter: blur(60px) hue-rotate(360deg); } }
+@keyframes fl-a { from { transform: translate(-54%, -48%) rotate(-8deg); } to { transform: translate(-46%, -52%) rotate(10deg); } }
+@keyframes fl-b { from { transform: translate(-40%, -60%); } to { transform: translate(-62%, -42%); } }
+@keyframes fl-c { from { transform: translate(-50%, -50%) scale(.85); opacity: .7; } to { transform: translate(-50%, -50%) scale(1.15); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .flare i { animation: none !important; } }
+
+/* ---------------------------------------------------------------- hero: logos on two lines, bigger; the HUD */
+.final .logos-2 .logos-row + .logos-row { margin-top: clamp(14px, 2vh, 22px); }
+.final .logos-2 .logos-track { animation-duration: 60s; }
+.final .logos-2 .logos-row.rev .logos-track { animation-direction: reverse; animation-duration: 68s; }
+.final .logos-set img { height: clamp(24px, 2.5vw, 44px); max-width: 190px; opacity: .78; }
+.final .logos { width: min(100%, 60rem); }
+@media (max-width: 720px) { .final .logos-set img { height: 24px; max-width: 110px; } .final .logos-set { gap: 34px; padding-right: 34px; } }
+@media (max-height: 760px) and (min-width: 721px) { .final .logos-set img { height: 26px; } .final .logos { margin-top: 32px; } }
+
+/* "Enter RASA World" lands where the world has formed */
+.hero { position: relative; }
+.hero-mark { position: absolute; left: 0; width: 1px; height: 1px; top: calc((100% - 100svh) * .8); pointer-events: none; }
+
+/* the three names on the world, each with a line to its point (lines drawn by particles.js) */
+.hud { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: var(--on, 0); --R: min(31vw, 31svh); }
+.hud-lines { position: fixed; inset: 0; width: 100vw; height: 100vh; overflow: visible; pointer-events: none; }
+.hud-lines polyline { fill: none; stroke: rgba(243, 242, 247, .5); stroke-width: 1; transition: stroke .3s ease, opacity .3s ease; }
+.hud-lines polyline.back { opacity: .22; stroke-dasharray: 2 4; }
+.hud-lines polyline.hot { stroke: url(#holoStroke); stroke: #c9ccff; stroke-width: 1.4; }
+.hud-lines circle { fill: #f3f2f7; stroke: rgba(9, 9, 11, .6); stroke-width: 2; transition: r .3s ease, fill .3s ease; }
+.hud-lines circle.back { opacity: .35; }
+.hud-lines circle.hot { fill: #b49cff; r: 6; }
+.hud-i { position: absolute; display: grid; text-decoration: none; gap: 4px; width: max-content; max-width: 15.5rem; padding: 12px 16px 13px; border-radius: 14px; text-align: left;
+  color: var(--cream); background: rgba(14, 13, 20, .78); border: 1px solid rgba(255, 255, 255, .12);
+  transition: border-color .3s ease, background .3s ease, transform .4s var(--ease); }
+.hud[data-live] .hud-i { pointer-events: auto; }
+.hud-k { font: 400 .62rem/1 var(--mono); letter-spacing: .12em; color: var(--mute); }
+.hud-t { font: 300 clamp(1.05rem, 1.35vw, 1.4rem)/1.1 var(--display); letter-spacing: -.02em; }
+.hud-d { font: 400 .8rem/1.4 var(--body); color: var(--mute); max-height: 0; opacity: 0; overflow: hidden; transition: max-height .4s var(--ease), opacity .3s ease; }
+.hud-i:hover, .hud-i:focus-visible, .hud-i.hot { border-color: rgba(201, 204, 255, .55); background: rgba(22, 20, 32, .72); transform: translateY(-2px); }
+.hud-i:hover .hud-d, .hud-i:focus-visible .hud-d, .hud-i.hot .hud-d { max-height: 4em; opacity: 1; }
+.hud-i.hot .hud-t { background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: holo 8s linear infinite; }
+/* around the world: one on the left, two on the right */
+.hud-a { right: calc(50% + var(--R) + 1vw); top: 17%; }
+.hud-b { left: calc(50% + var(--R) + 1vw); top: 21%; }
+.hud-c { left: calc(50% + var(--R) + 1.5vw); top: 66%; }
+@media (max-width: 900px) {
+  .hud { --R: 41vw; }
+  .hud-i { max-width: 44vw; padding: 9px 12px 10px; }
+  .hud-t { font-size: 1rem; }
+  .hud-a { right: auto; left: 16px; top: calc(50% - var(--R) - 96px); }
+  .hud-b { left: auto; right: 16px; top: calc(50% - var(--R) - 64px); }
+  .hud-c { left: 50%; top: calc(50% + var(--R) + 22px); transform: translateX(-50%); }
+  .hud-c:hover, .hud-c.hot { transform: translateX(-50%) translateY(-2px); }
+  .hud-d { display: none; }
+}
+
+/* ---------------------------------------------------------------- the intro: one card, three lines that slide */
+.slides { position: relative; z-index: 2; padding: clamp(80px, 12vh, 140px) 0 clamp(40px, 6vh, 80px); }
+.sl-card { position: relative; height: min(78svh, 760px); min-height: 520px; border-radius: clamp(20px, 2.2vw, 32px); overflow: hidden; isolation: isolate;
+  background: #0c0b11; border: 1px solid var(--line); box-shadow: 0 50px 120px rgba(0, 0, 0, .55); }
+.sl-media, .sl-img { position: absolute; inset: 0; margin: 0; }
+.sl-img { opacity: 0; transition: opacity 1.1s var(--ease); }
+.sl-img img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 7s cubic-bezier(.2, .6, .2, 1); }
+.sl-img.on { opacity: 1; }
+.sl-img.on img { transform: scale(1.02); }
+.sl-img.ui { background: #07060a; }
+.sl-img.ui img { object-fit: cover; object-position: 60% 50%; }
+.sl-shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 7, 11, .35), rgba(8, 7, 11, .05) 30%, rgba(8, 7, 11, .25) 60%, rgba(8, 7, 11, .9)),
+  radial-gradient(ellipse 70% 60% at 50% 62%, rgba(8, 7, 11, .55), transparent 70%); pointer-events: none; }
+.sl-copy { position: absolute; left: 0; right: 0; bottom: clamp(110px, 16%, 150px); display: grid; justify-items: center; text-align: center; padding: 0 var(--gut); }
+.sl-txt { grid-area: 1 / 1; display: grid; justify-items: center; gap: 14px; max-width: 46rem; }
+.sl-txt > * { opacity: 0; transform: translateY(22px); transition: opacity .5s ease, transform .7s var(--ease); }
+.sl-txt.on > * { opacity: 1; transform: none; }
+.sl-txt.on > :nth-child(2) { transition-delay: .08s; } .sl-txt.on > :nth-child(3) { transition-delay: .16s; } .sl-txt.on > :nth-child(4) { transition-delay: .24s; }
+.sl-txt:not(.on) { pointer-events: none; }
+.sl-k { margin: 0; display: inline-flex; gap: 10px; align-items: center; font: 400 .7rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lav); }
+.sl-k span { color: var(--mute); }
+.sl-t { margin: 0; font: 300 clamp(2.6rem, 6.4vw, 6.6rem)/.95 var(--display); letter-spacing: -.05em; color: var(--cream); text-shadow: 0 4px 40px rgba(0, 0, 0, .45); }
+.sl-d { margin: 0; font: 400 clamp(1rem, 1.3vw, 1.25rem)/1.45 var(--body); color: rgba(243, 242, 247, .82); }
+.sl-go { margin-top: 6px; }
+.sl-cap { position: absolute; left: var(--gut); top: 22px; margin: 0; font: 400 .62rem/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: rgba(243, 242, 247, .6); }
+.sl-nav { position: absolute; left: 50%; bottom: clamp(28px, 5%, 44px); transform: translateX(-50%); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.6vw, 22px); width: min(640px, calc(100% - 2 * var(--gut))); }
+.sl-tab { appearance: none; border: 0; background: none; padding: 10px 0 0; cursor: pointer; display: grid; gap: 10px; text-align: left; color: var(--mute); font: 400 .7rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; transition: color .3s ease; }
+.sl-tab:hover, .sl-tab.on { color: var(--cream); }
+.sl-tab:focus-visible { outline: 1px solid var(--acc); outline-offset: 4px; border-radius: 4px; }
+.sl-bar { display: block; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .16); overflow: hidden; }
+.sl-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: var(--holo); background-size: 200% 100%; }
+.sl-tab.done .sl-bar i { transform: scaleX(1); opacity: .5; }
+.sl-tab.on .sl-bar i { transform: scaleX(1); }
+.sl-card[data-running] .sl-tab.on .sl-bar i { animation: sl-fill var(--dur) linear both; }
+@keyframes sl-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 720px) {
+  .sl-card { height: 78svh; min-height: 480px; border-radius: 22px; }
+  .sl-copy { bottom: 104px; }
+  .sl-t { font-size: clamp(2.3rem, 11vw, 3.4rem); }
+  .sl-img.ui img { object-position: 72% 50%; }
+}
+
+/* ---------------------------------------------------------------- tabula rasa: one line, photos drifting round it */
+.slate { position: relative; z-index: 2; min-height: 104svh; display: grid; place-items: center; overflow: hidden; padding: 16vh 0; }
+.slate-in { position: relative; z-index: 2; text-align: center; display: grid; justify-items: center; gap: 18px; }
+.slate .eyebrow { justify-content: center; }
+.slate-t { margin: 0; max-width: 14ch; font: 300 clamp(2.8rem, 7.4vw, 8.2rem)/.92 var(--display); letter-spacing: -.055em; }
+.slate-d { margin: 0; max-width: 34ch; font: 400 clamp(1.05rem, 1.4vw, 1.35rem)/1.5 var(--body); color: var(--mute); }
+.slate-ph { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.sp { position: absolute; margin: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 30px 70px rgba(0, 0, 0, .5); transform: translateY(var(--py, 0)); opacity: 0; transition: opacity 1.2s ease; }
+.slate.in .sp { opacity: .82; }
+.sp img { width: 100%; height: 100%; object-fit: cover; display: block; }
+/* Chloe, 2026-12-09: three times the photos (15), a smaller line, no eyebrow */
+.slate { min-height: 120svh; padding: 20vh 0; }
+.slate-t { font-size: clamp(2.4rem, 5.6vw, 6.2rem); }
+.sp { border-radius: 14px; }
+.sp.s1  { left: 3vw;   top: 5%;     width: clamp(120px, 12vw, 220px); aspect-ratio: 3 / 4; }
+.sp.s2  { left: 19vw;  top: 2%;     width: clamp(100px, 9vw, 170px);  aspect-ratio: 4 / 3; transition-delay: .08s; }
+.sp.s3  { left: 33vw;  top: 7%;     width: clamp(90px, 8vw, 150px);   aspect-ratio: 3 / 4; transition-delay: .16s; }
+.sp.s4  { left: 52vw;  top: 1.5%;   width: clamp(110px, 10vw, 180px); aspect-ratio: 3 / 2; transition-delay: .24s; }
+.sp.s5  { right: 17vw; top: 8%;     width: clamp(90px, 8vw, 150px);   aspect-ratio: 4 / 5; transition-delay: .32s; }
+.sp.s6  { right: 3vw;  top: 3%;     width: clamp(110px, 11vw, 200px); aspect-ratio: 2 / 3; transition-delay: .4s; }
+.sp.s7  { left: 12vw;  top: 30%;    width: clamp(70px, 6vw, 110px);   aspect-ratio: 1 / 1; transition-delay: .48s; }
+.sp.s8  { right: 11vw; top: 34%;    width: clamp(80px, 7vw, 130px);   aspect-ratio: 4 / 5; transition-delay: .56s; }
+.sp.s9  { left: 2vw;   top: 42%;    width: clamp(100px, 9vw, 170px);  aspect-ratio: 4 / 5; transition-delay: .64s; }
+.sp.s10 { right: 1.5vw; top: 52%;   width: clamp(90px, 8vw, 150px);   aspect-ratio: 3 / 4; transition-delay: .72s; }
+.sp.s11 { left: 5vw;   bottom: 4%;  width: clamp(120px, 12vw, 220px); aspect-ratio: 4 / 3; transition-delay: .8s; }
+.sp.s12 { left: 24vw;  bottom: 2%;  width: clamp(90px, 8vw, 150px);   aspect-ratio: 3 / 4; transition-delay: .88s; }
+.sp.s13 { left: 40vw;  bottom: 5%;  width: clamp(110px, 11vw, 200px); aspect-ratio: 3 / 2; transition-delay: .96s; }
+.sp.s14 { right: 20vw; bottom: 2%;  width: clamp(100px, 9vw, 170px);  aspect-ratio: 4 / 5; transition-delay: 1.04s; }
+.sp.s15 { right: 3vw;  bottom: 6%;  width: clamp(110px, 11vw, 200px); aspect-ratio: 3 / 4; transition-delay: 1.12s; }
+.slate.in .sp.s7, .slate.in .sp.s8 { opacity: .5; }
+@media (max-width: 720px) {
+  .slate { min-height: 118svh; padding: 26svh 0; }
+  .slate-t { font-size: 11vw; }
+  .sp.s1  { left: -4vw; top: 3%;  width: 30vw; } .sp.s2 { left: 30vw; top: 1%; width: 26vw; } .sp.s6 { right: -4vw; top: 4%; width: 28vw; }
+  .sp.s4  { left: 6vw;  top: 17%; width: 20vw; aspect-ratio: 1; } .sp.s5 { right: 8vw; top: 18%; width: 20vw; }
+  .sp.s11 { left: -4vw; bottom: 3%; width: 32vw; } .sp.s13 { left: 31vw; bottom: 1%; width: 30vw; } .sp.s15 { right: -4vw; bottom: 4%; width: 28vw; }
+  .sp.s12 { left: 8vw; bottom: 18%; width: 18vw; } .sp.s14 { right: 8vw; bottom: 17%; width: 20vw; }
+  .sp.s3, .sp.s7, .sp.s8, .sp.s9, .sp.s10 { display: none; }
+  .slate.in .sp { opacity: .5; }
+}
+
+/* ---------------------------------------------------------------- footprint: three lines, the map in particles, the venues */
+.final .footprint { text-align: center; }
+.final .footprint .eyebrow { justify-content: center; }
+.final .fp-t { margin-left: auto; margin-right: auto; }
+.fp-points { list-style: none; margin: clamp(22px, 3vh, 34px) auto 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 14px; max-width: 64rem; }
+.fp-points li { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px 10px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03);
+  font: 400 clamp(.86rem, 1vw, .98rem)/1.2 var(--body); color: var(--cream); opacity: 0; transform: translateY(12px); transition: opacity .6s ease calc(var(--i) * .12s), transform .8s var(--ease) calc(var(--i) * .12s); }
+.fp-points.in li { opacity: 1; transform: none; }
+.fp-points li span { font: 400 .62rem/1 var(--mono); color: var(--mute); letter-spacing: .1em; }
+html.pt-on .final .fp-land, html.pt-on.final .fp-land { opacity: 0 !important; }
+.venues { position: relative; z-index: 2; margin-top: clamp(40px, 7vh, 90px); }
+.venues-k { justify-content: center; margin-bottom: 0; }
+/* two rows of real scrollers (final.js drives the drift); the arrows sit at the right of the label */
+.vn-head { position: relative; display: flex; justify-content: center; align-items: center; margin-bottom: 18px; min-height: 40px; }
+.vn-nav { position: absolute; right: var(--gut, 24px); top: 50%; transform: translateY(-50%); display: flex; gap: 8px; }
+.vn-nav button { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line, rgba(255,255,255,.16)); background: rgba(255,255,255,.03); color: var(--cream); display: grid; place-items: center; cursor: pointer; transition: background .3s, border-color .3s; }
+.vn-nav button:hover { background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.4); }
+.vn-nav button:first-child .ar { transform: rotate(180deg); }
+.vn-nav .ar { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+.vn-row { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; outline: none; -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.vn-row::-webkit-scrollbar { display: none; }
+.vn-row.drag { cursor: grabbing; }
+.vn-row.drag .vn { pointer-events: none; }
+.vn-row + .vn-row { margin-top: 16px; }
+.vn-track { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; width: max-content; }
+.vn { position: relative; width: clamp(220px, 21vw, 320px); aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; flex: none; }
+.vn img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.vn:hover img { transform: scale(1.05); }
+.vn-c { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 14px 12px; text-align: left; display: grid; gap: 2px; font: 400 .62rem/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute);
+  background: linear-gradient(transparent, rgba(8, 7, 11, .85)); }
+.vn-c b { font: 400 1rem/1.15 var(--body); letter-spacing: 0; text-transform: none; color: var(--cream); }
+@media (max-width: 720px) { .vn-nav { display: none; } .vn-row { -webkit-mask: none; mask: none; } }
+.vn img { -webkit-user-drag: none; user-select: none; }
+
+/* ---------------------------------------------------------------- what we do: the Tabulah card shows the product */
+.final .pillars .eyebrow { justify-content: center; }
+.pl-card.pl-ui .pl-ph { background: radial-gradient(ellipse at 50% 40%, rgba(180, 156, 255, .22), #0c0b11 70%); }
+.pl-card.pl-ui .pl-ph img { object-fit: contain; object-position: 50% 30%; padding: 8% 4% 34%; }
+
+/* ---------------------------------------------------------------- tabulah: the real product beside the hub */
+.tab-shot { margin: 0; display: grid; gap: 12px; align-content: center; }
+.tab-shot img { width: 100%; height: auto; display: block; filter: drop-shadow(0 40px 70px rgba(0, 0, 0, .6)); }
+.tab-shot figcaption { font: 400 .62rem/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); text-align: center; }
+
+/* ---------------------------------------------------------------- Atelier: the RASA mark about a third smaller in the lockup */
+.final .lk-logo { width: clamp(30px, 2.4vw, 40px); }
+
+/* ---------------------------------------------------------------- the close: the line sits high, the sea of particles below */
+.final .v2-end { min-height: 100svh; place-items: start center; padding-top: 26vh; border-top: 0; }
+.final .foot { background: linear-gradient(transparent, rgba(8, 7, 11, .6) 30%); }
+
+/* ---------------------------------------------------------------- the figures: a full screen, so the world has room to become the mark */
+.final .numbers { min-height: 150svh; display: grid; align-content: center; }
+.final .numbers .wrap { position: sticky; top: 0; min-height: 100svh; display: grid; align-content: center; }
+.final .pg-room { display: none; }
+
+/* ---------------------------------------------------------------- inner pages: the homepage's centred logic. Each section's
+   opening (eyebrow, heading, lede) sits in the middle; cards, lists, forms and long reading stay as they are. */
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .eyebrow,
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-h2,
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-lede { text-align: center; margin-left: auto; margin-right: auto; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .eyebrow { justify-content: center; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-h2 { max-width: 22ch; text-wrap: balance; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-lede { max-width: 44rem; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > .pg-btns { justify-content: center; }
+.final.inner .pg-stats { justify-content: center; }
+.final.inner .pg-sec:not(.pg-article) > .wrap:not(.pg-split):not(.pg-narrow) > :is(.pg-chips, .pg-k) { justify-content: center; text-align: center; margin-left: auto; margin-right: auto; }
+
+/* v2 (/final-v2/): "Demand more from life." at the top of its screen, the RASA words in points below it */
+.fv2 .v2-end { min-height: 115svh; padding-top: 14vh; place-items: start center; }
+.fv2 .v2-end .end-t { position: relative; z-index: 2; }
+
+/* v2 hero names: plain text in small corner brackets (no card), a line from each to its moon */
+.fv2 .hud-i { --c: rgba(243, 242, 247, .62); --l: 9px; border: 0; border-radius: 0; padding: 10px 14px 11px;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px, linear-gradient(var(--c), var(--c)) left top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px, linear-gradient(var(--c), var(--c)) right top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l);
+  background-repeat: no-repeat; text-shadow: 0 1px 14px rgba(9, 9, 11, .9);
+  transition: --l .3s ease, transform .4s var(--ease); }
+.fv2 .hud-i:hover, .fv2 .hud-i:focus-visible, .fv2 .hud-i.hot { --c: #c9ccff; --l: 14px; border-color: transparent;
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) 1px, linear-gradient(var(--c), var(--c)) left top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) 1px, linear-gradient(var(--c), var(--c)) right top / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) left bottom / 1px var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) 1px, linear-gradient(var(--c), var(--c)) right bottom / 1px var(--l);
+  background-repeat: no-repeat; }
+.fv2 .hud-lines polyline { stroke: rgba(243, 242, 247, .42); stroke-dasharray: 3 3; }
+.fv2 .hud-lines polyline.hot { stroke: #c9ccff; stroke-dasharray: none; }
+.fv2 .hud-lines circle { r: 3; }
+.fv2 .hud-d { contain: inline-size; }
+.fv2 .hud-i:hover .hud-d, .fv2 .hud-i:focus-visible .hud-d, .fv2 .hud-i.hot .hud-d { contain: none; max-width: 15rem; }
+
+/* no lonely last words: lines are balanced (headlines) or kept from orphaning (paragraphs) */
+.final h1, .final h2, .final h3, .final .after-t, .final .end-t { text-wrap: balance; }
+.final p { text-wrap: pretty; }
+/* the hero's "Where technology…" reads as one paragraph on phones, in even lines */
+@media (max-width: 720px) {
+  .final .hero-after .after-d { max-width: 20em; margin-inline: auto; text-wrap: balance; }
+  .final .hero-after .after-d br { display: none; }
+}
+/* the Tabulah mockup sits in the middle of its card */
+.final .pl-card.pl-ui .pl-ph img { object-position: 50% 50%; padding: 7% 5%; }
+.final .pillars-v3 .pl-card.pl-ui .pl-ph img, .final .pl-card.pl-ui .pl-ph img { transform: translateY(var(--py, 0px)); }
+
+/* v2: the three names closer to the floating system (owner, 2026-12-09: "not all spread out") */
+.fv2 .hud { --R: min(21vw, 23svh); }
+.fv2 .hud-a { right: calc(50% + var(--R) + 2vw); top: 24%; }
+.fv2 .hud-b { left: calc(50% + var(--R) + 2vw); top: 27%; }
+.fv2 .hud-c { left: calc(50% + var(--R) + 2.5vw); top: 62%; }
+@media (max-width: 900px) {
+  .fv2 .hud { --R: 34vw; }
+  .fv2 .hud-a { right: auto; left: 12px; top: calc(50% - var(--R) - 70px); }
+  .fv2 .hud-b { left: auto; right: 12px; top: calc(50% - var(--R) - 40px); }
+  .fv2 .hud-c { left: 50%; top: calc(50% + var(--R) + 6px); }
+}
+
+/* hero headline: two lines on desktop, three bigger lines on phones (owner, 2026-12-09) */
+.final .hero-t .hm { display: none; }
+@media (max-width: 720px) {
+  .final .hero-t .hd { display: none; }
+  .final .hero-t .hm { display: block; }
+  .final .hero-t { font-size: min(12vw, 3.9rem); line-height: .98; max-width: none; }
+  .final .hero-t .ln { white-space: nowrap; display: block; }
+}
+
+/* v2 order (owner, 2026-12-09): the film, then the intro full screen, then "Welcome to RASA World" */
+.fv2 .hero-film { position: relative; z-index: 2; height: 100vh; height: 100svh; overflow: hidden; }
+.fv2 .hf-film { position: absolute; inset: 0; }
+.fv2 .hf-v { width: 100%; height: 100%; object-fit: cover; transform: scale(1.22); filter: contrast(1.06) saturate(1.05); }
+.fv2 .hero-world { height: 240vh; }
+.fv2 .hero-world .hero-mark { top: calc((100% - 100svh) * .22); }
+.fv2 .slides { padding: 0; }
+.fv2 .slides > .wrap { max-width: none; padding: 0; margin: 0; width: 100%; }
+.fv2 .sl-card { height: 100vh; height: 100svh; min-height: 0; border-radius: 0; border: 0; box-shadow: none; }
+.fv2 .sl-cap { top: auto; bottom: clamp(28px, 5%, 44px); }
+@media (max-width: 720px) { .fv2 .sl-cap { display: none; } }
+
+/* ---- both versions (owner, 2026-12-09, after site-v3): the intro rises over the film, the film closes into the world's circle */
+.fv2 .film { clip-path: inset(var(--it, 0px) var(--il, 0px) var(--ib, var(--it, 0px)) round var(--ir, 0px)); }
+.fv2 .tri { z-index: 1; }
+.fv2 .tri-s figcaption { display: grid; justify-items: center; gap: 12px; text-align: center; pointer-events: auto; }
+.fv2 .tri-k { font: 400 .68rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lav, #c9ccff); }
+.fv2 .tri-d { font: 400 clamp(1rem, 1.3vw, 1.25rem)/1.45 var(--body); color: rgba(243, 242, 247, .86); text-shadow: 0 2px 20px rgba(0, 0, 0, .5); }
+.fv2 .tri-go { margin-top: 4px; color: #fff; }
+.fv2 .tri-ui img { object-position: 60% 50%; }
+/* /final/: the one-block slider takes the film's place */
+.fv2 .tri-sl::after { display: none; }
+.fv2 .slides-in { position: absolute; inset: 0; padding: 0; z-index: 1; }
+.fv2 .sl-wrap { position: absolute; inset: 0; }
+.fv2 .slides-in .sl-card { height: 100%; }
+.fv2 .tri-sl .sl-img img { transform: scale(1.12); }
+.fv2 .tri-sl .sl-img.on img { transform: scale(1.02); }
+/* the names, around a world the size of the circle */
+.fv2 .hud { --R: min(40vw, 40svh); }
+@media (max-width: 720px) {
+  /* phones: the world sits higher, "Welcome to RASA World" reads below it */
+  .fv2 .hero-after { place-content: end center; padding-bottom: max(9svh, 64px); }
+  .fv2 .hud { --R: 26vw; }
+  .fv2 .hud-a { top: calc(41% - var(--R) - 66px); }
+  .fv2 .hud-b { top: calc(41% - var(--R) - 30px); }
+  .fv2 .hud-c { top: calc(41% + var(--R) + 20px); left: auto; right: 12px; transform: none; }
+  .fv2 .hud-c:hover, .fv2 .hud-c.hot { transform: translateY(-2px); }
+}
+
+/* ---- 2026-12-09, owner: no glow anywhere; the particles carry a little more light instead */
+.fv2 .flare { display: none !important; }
+/* Tabulah's hub: no black block, just lines on the dark ground */
+.fv2 .hub-core { background: transparent; box-shadow: none; } /* owner (12-15): no thin outline circle; the little world is the core */
+.fv2 .hub-core span { text-shadow: 0 0 18px rgba(9, 9, 11, .9), 0 0 4px rgba(9, 9, 11, .9); }
+.fv2 .hub-nodes li { background: rgba(255, 255, 255, .04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); }
+/* the bigger picture: the photos sit closer to the heading */
+.fv2 .gal-stage { top: 55%; }
+@media (max-width: 720px) { .fv2 .gal-stage { top: 52%; } }
+/* /final/'s slider: "Launch experiences." on one line, the block centred in the card */
+.fv2 .slides-in .sl-copy { top: 50%; bottom: auto; transform: translateY(-50%); }
+.fv2 .slides-in .sl-t { white-space: nowrap; font-size: min(6.2vw, 6.6rem); }
+@media (max-width: 720px) { .fv2 .slides-in .sl-t { font-size: 9vw; } .fv2 .slides-in .sl-copy { transform: translateY(-62%); } }
+/* the universes: an aim around each, a line between them (drawn by particles.js) */
+.fv2 .hud-lines .aim { fill: none; stroke: rgba(243, 242, 247, .7); stroke-width: 1.2; }
+.fv2 .hud-lines .aim.hot { stroke: #c9ccff; }
+.fv2 .hud-lines .link { stroke: rgba(201, 204, 255, .35); stroke-width: 1; stroke-dasharray: 2 6; animation: hudLink 2.4s linear infinite; }
+@keyframes hudLink { to { stroke-dashoffset: -16; } }
+
+/* ---- /final-v2/ round (owner, 2026-12-09) */
+/* the video sharp (no upscale); the three phases fade in over it instead of wiping up as blocks */
+.fplanet .film-v { transform: none; }
+/* the film file is now cropped to its picture (no black side bars), so it fills the hero as is, full width and height */
+.fv2:not(.fplanet) .film-v { transform: scale(var(--fs, 1)); }
+.fplanet .tri-s { clip-path: none; opacity: var(--r, 0); }
+.fplanet .tri-s img { transform: scale(calc(1.05 - var(--r, 0) * .05)); transform-origin: 50% 50%; }
+.fplanet .tri-s figcaption { top: 50%; }
+.fplanet .tri-nav { position: absolute; left: 50%; bottom: clamp(26px, 5vh, 44px); transform: translateX(-50%); z-index: 3; display: flex; gap: clamp(18px, 3vw, 44px);
+  opacity: calc(var(--co0, 1)); pointer-events: auto; }
+.fplanet .tri-nav a { font: 400 .68rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: rgba(243, 242, 247, .5); text-decoration: none;
+  padding-top: 10px; border-top: 2px solid rgba(255, 255, 255, .16); min-width: 9rem; transition: color .3s ease, border-color .3s ease; }
+.fplanet .tri-nav a.on { color: var(--cream); border-top-color: #c9ccff; }
+@media (max-width: 720px) { .fplanet .tri-nav { gap: 12px; width: calc(100% - 32px); } .fplanet .tri-nav a { min-width: 0; flex: 1; font-size: .58rem; } }
+/* the names around the bigger world */
+.fplanet .hud { --R: min(48vw, 52svh); }
+@media (max-width: 720px) { .fplanet .hud { --R: 27vw; } }
+/* the bigger picture: the photos right under the line */
+.fplanet .gal-stage { top: 49%; }
+@media (max-width: 720px) { .fplanet .gal-stage { top: 44%; } }
+/* the end: the line is drawn in points (particles.js); the text stays for screen readers */
+.fplanet .v2-end { min-height: 100svh; padding: 0; }
+.fplanet .v2-end .end-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* case studies as an editorial list */
+.wl { list-style: none; margin: clamp(28px, 5vh, 48px) 0 clamp(28px, 4vh, 40px); padding: 0; border-top: 1px solid var(--line); }
+.wl li { border-bottom: 1px solid var(--line); }
+.wl-a { display: grid; grid-template-columns: 3rem 9rem 1fr minmax(0, 15rem) 2rem; align-items: center; gap: clamp(14px, 2vw, 28px); padding: 14px 0; color: var(--cream); text-decoration: none; transition: background .3s ease; }
+.wl-n { font: 400 .7rem/1 var(--mono); color: var(--mute); letter-spacing: .1em; }
+.wl-ph { aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #111; }
+.wl-ph img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.wl-t { font: 300 clamp(1.05rem, 1.6vw, 1.5rem)/1.2 var(--display); letter-spacing: -.02em; }
+.wl-k { font: 400 .66rem/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--mute); }
+.wl-go { justify-self: end; opacity: .5; transition: transform .3s ease, opacity .3s ease; }
+.wl-a:hover { background: rgba(255, 255, 255, .03); }
+.wl-a:hover .wl-ph img { transform: scale(1.06); }
+.wl-a:hover .wl-go { opacity: 1; transform: translateX(4px); }
+@media (max-width: 720px) {
+  .wl-a { grid-template-columns: 6.5rem 1fr 1.4rem; gap: 14px; }
+  .wl-n { display: none; }
+  .wl-k { grid-column: 2; grid-row: 2; margin-top: -8px; }
+  .wl-ph { grid-row: span 2; }
+  .wl-go { grid-row: span 2; grid-column: 3; grid-row-start: 1; }
+}
+
+/* both: "Welcome to RASA World" rises out of a mask, sharp and quick */
+.fv2 .hero-after { opacity: 1; }
+.fv2 .hero-after > * { transform: translateY(calc((1 - var(--ao, 0)) * 105%)); clip-path: inset(0 0 calc((1 - var(--ao, 0)) * 105%) 0); }
+.fv2 .hero-after > .after-t { transition-delay: 0s; }
+@media (max-width: 720px) {
+  .fplanet .hud-a { top: calc(41% - var(--R) - 92px); }
+  .fplanet .hud-b { top: calc(41% - var(--R) - 74px); }
+}
+
+/* the film never leaves the hero empty: its poster sits behind it (iPhone Low Power Mode does not autoplay) */
+.fv2 .film { background: #09090b url(../../../final/assets/img/final/hero-atelier-poster.webp) center / cover no-repeat; }
+/* phones: the whole hero block centred on the vertical axis, under the header */
+/* the intro's words fade out before the mask: the circle is picture only */
+.fv2 .film .sl-copy, .fv2 .film .sl-nav, .fv2 .film .sl-cap, .fv2 .film .sl-shade, .fv2 .film .film-shade { opacity: var(--tx, 1); }
+@media (max-width: 720px) {
+  /* owner (12-10): the same gap above the headline (under the menu) as under the logos: centred in the space below the menu */
+  .fv2 .hero-copy { padding: 104px var(--gut) 0; justify-content: center; transform: translateY(var(--cy, 0px)); }
+  .fv2 .logos { margin-top: 36px; }
+}
+@media (max-width: 720px) and (max-height: 600px) { .fv2 .logos { margin-top: 20px; } }
+
+/* phones (owner, 2026-12-09): each universe's name rides above its own aim, so the moons never cover the words */
+@media (max-width: 720px) { .fv2 .hud-i.ride { right: auto !important; transform: none !important; } .fv2 .hud.riding polyline, .fv2 .hud.riding circle { display: none; } }
+
+/* Chloe ("Neeko 5.0"): less space between the numbers and the map */
+.fv2 .numbers { min-height: 100svh; padding-bottom: 0; }
+.fv2 .numbers .wrap { min-height: 74svh; }
+.fv2 .footprint { padding-top: clamp(16px, 3vh, 32px); }
+@media (max-width: 720px) { .fv2 .numbers { min-height: 0; padding-bottom: 48px; } .fv2 .numbers .wrap { min-height: 0; position: relative; } }
+/* /final/ has no intro cards now: a shorter hero scroll, the film closes straight into the world */
+.fv2:not(.fplanet) .hero { height: 240vh; }
+/* owner, 2026-12-09: "RASA World" under the world in the brand gradient, like "live experiences" in the hero */
+.fv2 .hero-after > .after-t { color: transparent; -webkit-text-fill-color: transparent; background: var(--holo); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; animation: holo 10s linear infinite; text-shadow: none; padding-bottom: .06em; }
+@media (prefers-reduced-motion: reduce) { .fv2 .hero-after > .after-t { animation: none; } }
+
+/* hero film (Tristan, 2026-12-09): the whole frame is shown, nothing cut; a blurred, dimmed copy of the same film fills the edges */
+.fv2 .film-v, .fv2 .film-bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.fv2 .film-v { object-fit: contain; transform: translateY(var(--vty, 0px)) scale(var(--fs, 1)); }
+.fv2 .film-bg { object-fit: cover; filter: blur(36px) brightness(.5) saturate(1.15); transform: scale(1.2); }
+.fv2 .film-shade { z-index: 1; }
+@media (max-width: 720px) {
+  /* phones: the frame sits in the middle of the screen, the words over it */
+  .fv2 .film-shade { background: linear-gradient(180deg, rgba(9, 9, 11, .5), rgba(9, 9, 11, .25) 40%, rgba(9, 9, 11, .25) 60%, rgba(9, 9, 11, .8)); }
+}
+
+/* Tabulah, more of the platform (Tristan, 2026-12-09) */
+.tab-more { margin-top: clamp(56px, 9vh, 110px); }
+.tab-more-head { display: grid; gap: 14px; max-width: 46rem; margin: 0 auto clamp(28px, 4vh, 44px); text-align: center; justify-items: center; }
+.tab-more-d { margin: 0; font: 400 clamp(1rem, 1.2vw, 1.15rem)/1.55 var(--body); color: rgba(243, 242, 247, .72); text-wrap: balance; }
+.tab-feats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+.tf { position: relative; display: grid; align-content: start; gap: 8px; padding: 14px 14px 22px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .08); background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .01)); transition: border-color .3s ease, transform .4s var(--ease); }
+.tf:hover { border-color: rgba(255, 255, 255, .2); transform: translateY(-3px); }
+.tf-img { margin: 0 0 8px; aspect-ratio: 16 / 11; border-radius: 14px; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, rgba(140, 120, 255, .14), rgba(255, 255, 255, .02) 70%); display: grid; place-items: center; }
+.tf-img img { width: 100%; height: 100%; object-fit: contain; padding: 6% 8% 0; transition: transform .6s var(--ease); }
+.tf:hover .tf-img img { transform: scale(1.04); }
+.tf-k { margin: 0 8px; font: 400 .66rem/1 var(--mono); letter-spacing: .14em; color: var(--mute); }
+.tf-t { margin: 0 8px; font: 400 clamp(1.1rem, 1.35vw, 1.35rem)/1.2 var(--display); letter-spacing: -.02em; color: var(--cream); }
+.tf-d { margin: 0 8px; font: 400 .95rem/1.5 var(--body); color: rgba(243, 242, 247, .66); }
+.tab-res { list-style: none; margin: clamp(40px, 6vh, 72px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+.tab-res li { padding: 26px clamp(12px, 2vw, 28px) 0 0; display: grid; gap: 8px; align-content: start; }
+.tab-res li + li { padding-left: clamp(12px, 2vw, 28px); border-left: 1px solid var(--line); }
+.tr-v { margin: 0; font: 300 clamp(2.6rem, 5vw, 4.6rem)/1 var(--display); letter-spacing: -.05em; }
+.tr-k { margin: 0; font: 400 .72rem/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); }
+.tr-d { margin: 0; font: 400 .92rem/1.5 var(--body); color: rgba(243, 242, 247, .6); max-width: 22rem; }
+.tab-excl { margin: clamp(36px, 5vh, 56px) auto 0; text-align: center; font: 400 1rem/1.6 var(--body); color: rgba(243, 242, 247, .7); max-width: 44rem; text-wrap: balance; }
+.tab-excl span { color: var(--cream); }
+.tab-excl .link { display: table; margin: 10px auto 0; }
+@media (max-width: 900px) { .tab-feats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) {
+  .tab-feats { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut) 6px; scrollbar-width: none; }
+  .tab-feats::-webkit-scrollbar { display: none; }
+  .tf { scroll-snap-align: start; }
+  .tab-res { grid-template-columns: none; }
+  .tab-res li, .tab-res li + li { padding: 22px 0; border-left: 0; border-bottom: 1px solid var(--line); }
+}
+
+/* Tabulah (Chloe, 2026-12-09): the dashboard fills the space beside the title; a second product shot sits under the graphic */
+.tab-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.tab-shot1 img { filter: drop-shadow(0 40px 70px rgba(0, 0, 0, .6)); }
+@media (max-width: 900px) { .tab-top { grid-template-columns: 1fr; } }
+
+/* Chloe, 2026-12-09: tighter gap between What we do and the numbers */
+.fv2 .pillars { padding-bottom: 40px; }
+.fv2 .numbers { padding-top: 40px; min-height: 0; }
+.fv2 .numbers .wrap { min-height: 58svh; }
+@media (max-width: 720px) { .fv2 .numbers { padding-top: 24px; } }
+
+/* Version C (/final-c/): Tabulah built around Tristan's Ophelia graphic, in the site's own type */
+.oph { display: grid; gap: clamp(28px, 4vh, 48px); }
+.oph-head { display: grid; gap: 18px; max-width: 52rem; }
+.oph-ai { display: grid; gap: 10px; justify-items: center; text-align: center; margin-top: clamp(24px, 5vh, 60px); }
+.oph-ai .eyebrow { justify-content: center; }
+.oph-t { margin: 0; font: 300 clamp(1.8rem, 3vw, 2.8rem)/1.05 var(--display); letter-spacing: -.04em; color: var(--cream); }
+.oph-s { margin: 0; font: 400 .95rem/1.5 var(--body); color: var(--mute); }
+.oph-hub { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); align-items: center; }
+.oph-side { list-style: none; margin: 0; padding: 0; display: grid; }
+.oph-side li { padding: 16px 0; border-bottom: 1px solid var(--line); font: 400 .72rem/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cream); }
+.oph-out li { text-align: right; }
+.oph-core { width: clamp(120px, 11vw, 160px); aspect-ratio: 1 / 1.1; display: grid; place-items: center; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, rgba(186, 160, 255, .55), rgba(120, 200, 255, .35)); position: relative; }
+.oph-core::before { content: ""; position: absolute; inset: 2px; clip-path: inherit; background: radial-gradient(circle at 50% 40%, #1a1724, #0b0a10 75%); }
+.oph-core .logo { position: relative; width: 58%; color: var(--cream); }
+.oph-tree { width: 66%; height: 40px; margin: -12px auto -24px; display: block; }
+.oph-tree path { fill: none; stroke: rgba(186, 170, 255, .55); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.oph-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.4vw, 20px); }
+.oph-card { display: grid; align-content: start; gap: 8px; padding: 22px 14px 14px; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .08); background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, .01)); }
+.oph-ct { margin: 0 8px; font: 300 clamp(1.4rem, 2vw, 2rem)/1.1 var(--display); letter-spacing: -.03em; color: var(--cream); }
+.oph-img { margin: 14px 0 0; aspect-ratio: 16 / 11; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 4%; padding: 6%; background: radial-gradient(ellipse at 50% 60%, rgba(140, 120, 255, .14), rgba(255, 255, 255, .02) 70%); }
+.oph-img img { min-width: 0; max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 20px 40px rgba(0, 0, 0, .5)); }
+.oph-img.n2 img:first-child { flex: 3; } .oph-img.n2 img:last-child { flex: 1; }
+.oph-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.oph-chips li { padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); font: 400 .7rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: rgba(243, 242, 247, .75); }
+@media (max-width: 900px) {
+  .oph-hub { grid-template-columns: 1fr; justify-items: center; }
+  .oph-side { width: 100%; } .oph-out li { text-align: left; }
+  .oph-core { order: -1; }
+  .oph-tree { display: none; }
+  .oph-cards { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut) 6px; scrollbar-width: none; }
+  .oph-card { scroll-snap-align: start; }
+}
+
+/* Coherence pass (owner, 2026-12-09): Tabulah headings on the same scale as the other sections */
+.fv2 .tabulah .tab-top .h2 { font-size: clamp(2.4rem, 4vw, 4.8rem); line-height: 1.02; text-wrap: balance; }
+.fc .oph-head { justify-items: center; text-align: center; max-width: 62rem; margin: 0 auto; }
+.fc .oph-head .eyebrow { justify-content: center; }
+.fc .oph-head .h2 { font-size: clamp(2.6rem, 5.4vw, 6.4rem); line-height: 1; }
+.fc .oph-head .tab-d { max-width: 40rem; }
+.oph-t { font-size: clamp(2.2rem, 4.2vw, 4.4rem); }
+
+/* Inner pages, coherence with the landing (owner, 2026-12-09): no centre glow (the landing dropped it) */
+.inner .flare { display: none; }
+
+/* phone menu (owner, 2026-12-09): it opens above the events ticker, and lists the inner pages under the sections */
+.site-header[data-menu] { z-index: 40; }
+.m-pages { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(236, 225, 253, .12); }
+.m-nav .m-pages > a:not(.pill-cta) { font: 400 .7rem/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); text-decoration: none; padding: 6px 0; }
+.m-nav .m-pages a:hover { color: var(--cream); }
+.m-nav a.m-ev:not(.pill-cta) { display: block; font: 400 .62rem/1.8 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); text-decoration: none; padding: 0; }
+@media (max-height: 820px) { .m-nav > a:not(.pill-cta):not(.m-ev) { font-size: clamp(1.8rem, 8vw, 2.5rem); padding: 2px 0; } .m-pages { margin-top: 14px; padding-top: 12px; gap: 4px 16px; } }
+/* external links and the ticker: a drawn arrow, never the ↗ character (phones turn it into an emoji) */
+.foot-cols a .ar, .tk-cta .ar { width: .62em; height: .62em; vertical-align: .08em; margin-left: .15em; }
+
+/* hero film (owner, 2026-12-16): full screen and full width on every screen, wide ones included (no boxed film on its blurred copy). */
+.fv2 .film-v { object-fit: cover; object-position: 50% 50%; }
+@media (max-width: 720px) {
+  .fv2 .film-v { object-fit: cover; object-position: 50% 50%; }
+  .fv2 .film-shade { background: linear-gradient(180deg, rgba(9, 9, 11, .55), rgba(9, 9, 11, .3) 35%, rgba(9, 9, 11, .35) 60%, rgba(9, 9, 11, .85)); }
+}
+
+/* Owner, 2026-12-09: the clean-slate photos are never cropped. Each shows its whole frame at its own shape and floats freely,
+   allowed past the edge of the section (but never past the screen's sides). */
+.slate { overflow: visible; overflow-x: clip; }
+.final .sp, .sp { aspect-ratio: auto !important; overflow: visible; background: none; }
+.sp img { height: auto; object-fit: contain; border-radius: inherit; }
+@media (max-width: 720px) {
+  .sp.s1 { left: 2vw; } .sp.s6 { right: 2vw; } .sp.s11 { left: 2vw; } .sp.s15 { right: 2vw; }
+  .sp.s4 { aspect-ratio: auto !important; }
+}
+/* owner: Tabulah centred like the other sections (A and B): title, text and link in the middle, the product shot under them */
+.tab-top { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: clamp(28px, 5vh, 56px); }
+.tab-top .tab-copy { max-width: 56rem; display: flex; flex-direction: column; align-items: center; }
+.tab-top .tab-copy .eyebrow { justify-content: center; }
+.tab-top .h2 { text-wrap: balance; }
+.tab-top .tab-d { margin-left: auto; margin-right: auto; max-width: 40rem; }
+.tab-top .tab-shot1 { width: min(100%, 1080px); margin: 0; }
+/* owner: the scroll cue at the bottom centre, a short line under the word (every version) */
+.scroll-cue { left: 50%; right: auto; bottom: 22px; transform: translateX(-50%); flex-direction: column; gap: 10px; }
+.scroll-cue i { height: 44px; }
+/* owner: no shadows on the floating slate photos (they read as dark blocks) */
+.sp, .final .sp { box-shadow: none !important; filter: none; }
+.sp img { box-shadow: none; }
+/* owner: partner logos 15% smaller, same position and speed (the gaps stay, so there is more room between them) */
+.final .logos-set img { height: clamp(20.4px, 2.125vw, 37.4px); max-width: 161px; }
+@media (max-width: 720px) { .final .logos-set img { height: 20.4px; max-width: 94px; } }
+@media (max-height: 760px) and (min-width: 721px) { .final .logos-set img { height: 22.1px; } }
+
+/* owner (2026-12-10): the slate photos lean in 3D towards the mouse and follow it a little */
+.sp { transform: perspective(900px) translate3d(var(--mx, 0px), calc(var(--py, 0px) + var(--my, 0px)), 0) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--ms, 1)); will-change: transform; }
+.slate.in .sp.hot { opacity: 1; z-index: 3; }
+/* Endless Summer moves up into the empty lower left, so the photos ring the title */
+@media (min-width: 721px) { .sp.s11 { left: 15vw; top: 57%; bottom: auto; } }
+/* owner (2026-12-10): the map's pins, lines and names pop in once the particles land as the map, and leave with them */
+html.pt-on .footprint .fp-pin { transform: scale(0); opacity: 0; transition: transform .3s ease, opacity .25s ease; }
+html.pt-on .footprint.fp-on .fp-pin { transform: scale(1); opacity: 1; transition: transform .75s cubic-bezier(.3, 1.9, .5, 1) calc(var(--i) * .07s), opacity .3s ease calc(var(--i) * .07s); }
+html.pt-on .footprint .fp-lines line { stroke-dashoffset: 80; transition: stroke-dashoffset .35s ease; }
+html.pt-on .footprint.fp-on .fp-lines line { stroke-dashoffset: 0; transition: stroke-dashoffset .9s cubic-bezier(.2, .8, .2, 1) calc(.25s + var(--i) * .07s); }
+html.pt-on .footprint .fp-lab { opacity: 0; translate: 0 8px; filter: blur(5px); transition: opacity .3s ease, translate .3s ease, filter .3s ease; }
+html.pt-on .footprint.fp-on .fp-lab { opacity: .92; translate: 0 0; filter: blur(0); transition: opacity .6s ease calc(.45s + var(--i) * .07s), translate .7s cubic-bezier(.2, .8, .2, 1) calc(.45s + var(--i) * .07s), filter .6s ease calc(.45s + var(--i) * .07s); }
+/* owner (2026-12-10): the /03 Tabulah card gets a real event behind its phones, so it sits with the two photo cards */
+.pl-ph:has(> .pl-tfx) { --plbg: url(../../../final/assets/img/final/carousel/main9.webp); background: #0c0b11; isolation: isolate; }
+.pl-ph:has(> .pl-tfx)::before { content: ""; position: absolute; inset: -4%; z-index: -1; background: var(--plbg) 50% 50% / cover no-repeat; filter: saturate(1.1) brightness(.72); transform: translateY(var(--py, 0px)) scale(1.04); }
+.pl-ph:has(> .pl-tfx) .pl-tfx { z-index: 1; background: linear-gradient(180deg, rgba(10, 9, 15, .35), rgba(10, 9, 15, .1) 30%, rgba(10, 9, 15, .2) 60%, rgba(10, 9, 15, .82)), radial-gradient(ellipse 70% 50% at 50% 48%, rgba(10, 9, 15, .55), transparent 75%) !important; }
+.pl-ph.bg-dj { --plbg: url(../../../final/assets/img/final/carousel/pier-play-day2-4.webp); }
+.pl-ph.bg-venue { --plbg: url(../../../final/assets/img/final/carousel/img-0459.webp); }
+.pl-ph.bg-wash { --plbg: url(../../../final/assets/img/final/tabulah/fx/poster-aston.webp); }
+.pl-ph.bg-wash::before { filter: blur(40px) saturate(1.5) brightness(.55); inset: -20%; }
+
+/* owner (2026-12-10): footer. No lone words or arrows; "Opt in" gets a rollover in the brand gradient; a clearer hierarchy:
+   the brand and the newsletter first, then the links (softer, white on hover), then the column labels (quietest) */
+.nw { white-space: nowrap; }
+.news label { text-wrap: balance; line-height: 1.5; }
+.eyebrow, .fk, .pg-ct, .pg-h2, .pg-h1, .h2 { text-wrap: balance; }
+p, .pg-cd, .pg-lede { text-wrap: pretty; }
+.news button { position: relative; padding: 10px 18px; margin: -4px 0; border-radius: 999px; transition: color .3s ease, background-color .3s ease; }
+.news button::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--holo); background-size: 200% 100%; opacity: 0; transform: scale(.9); transition: opacity .35s ease, transform .45s var(--ease); z-index: -1; animation: holo 9s linear infinite; }
+.news button { z-index: 0; isolation: isolate; }
+.news button:hover, .news button:focus-visible { color: #0b0912; }
+.news button:hover::before, .news button:focus-visible::before { opacity: 1; transform: none; }
+.foot .fk { color: rgba(243, 242, 247, .4); }
+.foot .foot-cols a { color: rgba(243, 242, 247, .7); font-weight: 400; }
+.foot .foot-cols a:hover { color: #fff; }
+@media (min-width: 1100px) { .foot .foot-cols { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+/* owner (12-10), phones: the slate reads as one block, the photos pulled in close around the title */
+@media (max-width: 720px) {
+  .slate { min-height: 0; padding: 200px 0 210px; }
+  .sp.s4, .sp.s5, .sp.s12, .sp.s14 { display: none; }   /* three photos above the title, three below, none overlapping */
+}
+/* Chloe (12-11): the hero carries the RASA logo instead of a headline */
+.hero-t.hero-logo { display: flex; justify-content: center; margin: 0 0 clamp(18px, 3vh, 30px); line-height: 1; }
+.hero-logo .logo { width: clamp(190px, 23vw, 340px); color: var(--cream); filter: drop-shadow(0 6px 40px rgba(0, 0, 0, .35)); }
+
+@media (max-width: 720px) { .hero-logo .logo { width: 52vw; } }
+
+/* Chloe (12-11): venue photos a touch bigger */
+.vn { width: clamp(260px, 25vw, 380px); }
+@media (max-width: 720px) { .vn { width: 72vw; } }
+/* Chloe (12-11): the slate photos bigger and clustered round the title; the whole gallery fits one screen */
+@media (min-width: 721px) {
+  .slate { min-height: 100svh; padding: 0; }
+  .sp.s1  { left: 4vw;  top: 4%;  right: auto; bottom: auto; width: 14vw; }
+  .sp.s2  { left: 21vw; top: 3%;  right: auto; bottom: auto; width: 11vw; }
+  .sp.s3  { left: 36vw; top: 0;   right: auto; bottom: auto; width: 10vw; }
+  .sp.s4  { left: 50vw; top: 2%;  right: auto; bottom: auto; width: 12vw; }
+  .sp.s5  { right: 21vw; top: 5%; left: auto; bottom: auto; width: 10vw; }
+  .sp.s9  { right: 3vw; top: 4%;  left: auto; bottom: auto; width: 14vw; }
+  .sp.s6  { left: 2vw;  top: 38%; right: auto; bottom: auto; width: 12vw; }
+  .sp.s7  { left: 16vw; top: 46%; right: auto; bottom: auto; width: 9vw; }
+  .sp.s8  { right: 15vw; top: 46%; left: auto; bottom: auto; width: 9vw; }
+  .sp.s10 { right: 2vw; top: 40%; left: auto; bottom: auto; width: 11vw; }
+  .sp.s11 { left: 5vw;  top: auto; bottom: 3%; right: auto; width: 14vw; }
+  .sp.s12 { left: 22vw; top: auto; bottom: 6%; right: auto; width: 10vw; }
+  .sp.s13 { left: 37vw; top: auto; bottom: 1%; right: auto; width: 13vw; }
+  .sp.s14 { right: 25vw; top: auto; bottom: 5%; left: auto; width: 10vw; }
+  .sp.s15 { right: 6vw; top: auto; bottom: 3%; left: auto; width: 14vw; }
+  .slate.in .sp, .slate.in .sp.s7, .slate.in .sp.s8 { opacity: .9; }
+}
+/* Chloe (12-11): the /01 /02 /03 cards at half their height */
+.pillars-v3 .pl-ph, .final .pillars-v3 .pl-ph { aspect-ratio: 16 / 10; }
+@media (max-width: 900px) { .pillars-v3 .pl-ph { aspect-ratio: 16 / 10; } }
+/* owner (12-11, C): the side lines run into Ophelia, the trunk joins the tree, and a beam of light travels in from the
+   signals, through the hex, out to the actions and down into the three verticals (one 4s loop) */
+.oph-hub { --og: clamp(20px, 3vw, 48px); gap: var(--og); isolation: isolate; }
+.oph-mid { position: relative; align-self: stretch; display: grid; place-items: center; }
+.oph-core { z-index: 2; }
+.oph-trunk { position: absolute; left: 50%; width: 1.5px; margin-left: -.75px; top: calc(50% + clamp(120px, 11vw, 160px) * .55 - 2px); bottom: calc(-1 * clamp(28px, 4vh, 48px)); background: rgba(186, 170, 255, .55); overflow: hidden; }
+.oph-trunk::after { content: ""; position: absolute; left: -1px; right: -1px; height: 60%; top: -60%; background: linear-gradient(180deg, transparent, #e6ddff, transparent); filter: drop-shadow(0 0 4px #b9a6ff); animation: oph-down 4s linear infinite; }
+.oph-tree { margin-top: 0; }
+.oph-side li { position: relative; border-bottom: 0; }
+.oph-side li::after, .oph-side li::before { content: ""; position: absolute; bottom: 0; height: 1px; left: 0; right: 0; }
+.oph-in li::after, .oph-in li::before { right: calc(-1 * (var(--og) + 40px)); }
+.oph-out li::after, .oph-out li::before { left: calc(-1 * (var(--og) + 40px)); }
+.oph-side li::after { background: var(--line); }
+.oph-in li::after { background: linear-gradient(90deg, var(--line) 60%, rgba(186, 170, 255, .5)); }
+.oph-out li::after { background: linear-gradient(90deg, rgba(186, 170, 255, .5), var(--line) 40%); }
+.oph-side li::before { z-index: 1; height: 2px; bottom: -.5px; background: linear-gradient(90deg, transparent, #e6ddff 50%, transparent) no-repeat; background-size: 22% 100%; background-position: -30% 0; filter: drop-shadow(0 0 4px #b9a6ff); animation: oph-in 4s linear infinite; }
+.oph-out li::before { animation-name: oph-out; }
+.oph-side li:nth-child(2)::before { animation-delay: -.15s; } .oph-side li:nth-child(3)::before { animation-delay: -.3s; }
+.oph-core::after { content: ""; position: absolute; inset: 0; clip-path: inherit; background: radial-gradient(circle at 50% 50%, rgba(200, 185, 255, .35), transparent 65%); opacity: 0; animation: oph-pulse 4s ease-out infinite; }
+.oph-beam { stroke: #e6ddff !important; stroke-width: 2.5 !important; stroke-dasharray: 18 82; stroke-dashoffset: 18; filter: drop-shadow(0 0 4px #b9a6ff); animation: oph-tree 4s linear infinite; }
+@keyframes oph-in { 0% { background-position: -30% 0; } 30%, 100% { background-position: 130% 0; } }
+@keyframes oph-pulse { 0%, 28% { opacity: 0; } 36% { opacity: 1; } 60%, 100% { opacity: 0; } }
+@keyframes oph-out { 0%, 34% { background-position: -30% 0; } 62%, 100% { background-position: 130% 0; } }
+@keyframes oph-down { 0%, 36% { top: -60%; } 50%, 100% { top: 110%; } }
+@keyframes oph-tree { 0%, 46% { stroke-dashoffset: 18; } 80%, 100% { stroke-dashoffset: -100; } }
+@media (max-width: 720px) {
+  .oph-trunk, .oph-side li::before { display: none; }
+  .oph-side li::after { left: 0; right: 0; background: var(--line); }
+}
+@media (prefers-reduced-motion: reduce) { .oph-side li::before, .oph-trunk::after, .oph-beam, .oph-core::after { animation: none; opacity: 0; } }
+
+/* Product integration (Tristan, 12-15): the Lovable carousel, kept as it is there. Home Tabulah and the Tabulah page (showcase.js) */
+.pi { grid-column: 1 / -1; width: 100%; margin: clamp(56px, 9vh, 110px) auto 0; }
+.pi-k { text-align: center; margin: 0 0 22px; }
+.pi-tabs { position: relative; display: flex; justify-content: center; gap: clamp(18px, 4vw, 64px); border-bottom: 1px solid var(--line); padding: 0 0 18px; }
+.pi-tab { appearance: none; background: none; border: 0; padding: 6px 4px; cursor: pointer; opacity: .42; transition: opacity .3s ease; display: grid; place-items: center; height: 46px; }
+.pi-tab img { height: 30px; width: auto; max-width: 150px; object-fit: contain; filter: brightness(0) invert(1); }
+.pi-tab:hover, .pi-tab[aria-selected="true"] { opacity: 1; }
+.pi-tab:focus-visible { outline: 1px solid var(--acc); outline-offset: 4px; border-radius: 4px; }
+.pi-bar { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--acc); transition: transform .5s var(--ease), width .5s var(--ease); }
+.pi-stage { position: relative; }
+.pi-slide { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding: clamp(32px, 5vh, 56px) 0 0; }
+.pi-slide.on { animation: piIn .6s var(--ease) both; }
+@keyframes piIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.pi-copy { display: grid; gap: 18px; justify-items: start; }
+.pi-logo { height: 54px; width: auto; max-width: 220px; object-fit: contain; filter: brightness(0) invert(1); }
+.pi-d { margin: 0; font: 400 clamp(1rem, 1.35vw, 1.25rem)/1.5 var(--body); color: var(--mute); max-width: 36ch; }
+.pi-img { margin: 0; display: grid; place-items: center; min-height: clamp(220px, 30vw, 420px); }
+.pi-img img { width: 100%; height: auto; max-height: clamp(260px, 34vw, 480px); object-fit: contain; display: block; filter: drop-shadow(0 30px 60px rgba(0, 0, 0, .55)); }
+.pi-nav { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: clamp(20px, 3vh, 32px); }
+.pi-n { margin: 0 10px 0 0; font: 400 .72rem/1 var(--mono); letter-spacing: .12em; color: var(--mute); }
+.pi-arr { appearance: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--cream); cursor: pointer; display: grid; place-items: center; transition: border-color .3s ease, background .3s ease; }
+.pi-arr:hover { border-color: var(--acc); background: rgba(180, 156, 255, .08); }
+.pi-arr svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 860px) {
+  .pi-slide { grid-template-columns: 1fr; text-align: center; }
+  .pi-copy { justify-items: center; }
+  .pi-logo { height: 40px; }
+  .pi-img { min-height: 0; }
+}
+@media (max-width: 560px) {
+  .pi-tabs { justify-content: space-between; gap: 8px; }
+  .pi-tab img { height: 20px; max-width: 74px; }
+}
+@media (prefers-reduced-motion: reduce) { .pi-slide.on { animation: none; } .pi-bar { transition: none; } }
+
+/* Tabulah page (Neeko 6.0, 12-15): the brand flows from the Lovable Tabulah page (Rivian, WHEN Justice x Pier Play LA) */
+.tf-sec .wrap { text-align: center; }
+.tf-sec .pg-prose { margin-left: auto; margin-right: auto; }
+.tf-row { list-style: none; margin: clamp(32px, 5vh, 56px) 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(14px, 2.4vw, 36px); align-items: start; }
+.tf-ph { display: grid; gap: 8px; justify-items: center; }
+.tf-n { margin: 0; font: 400 .72rem/1 var(--mono); letter-spacing: .12em; color: var(--acc); }
+.tf-l { margin: 0; font: 500 .95rem/1.3 var(--body); color: var(--cream); }
+.tf-cap { margin: 0; font: 400 .84rem/1.45 var(--body); color: var(--mute); max-width: 26ch; min-height: 2.9em; }
+.tf-ph figure { margin: 10px 0 0; width: 100%; display: grid; place-items: center; }
+.tf-ph img, .tf-ph video { width: 100%; max-width: 260px; height: auto; display: block; object-fit: contain; filter: drop-shadow(0 30px 50px rgba(0, 0, 0, .55)); }
+.tf-foot { margin: 28px 0 0; font: 400 .62rem/1.4 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+.tf-groups { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(16px, 2.4vw, 32px); margin-top: clamp(32px, 5vh, 56px); }
+.tf-group { border: 1px solid var(--line); border-radius: 18px; padding: clamp(20px, 2.6vw, 36px); background: rgba(246, 244, 238, .02); }
+.tf-gk { margin: 0; font: 400 .72rem/1.4 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--lav); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; }
+.tf-gk span { color: var(--mute); }
+.tf-group .tf-row { margin-top: 24px; }
+.tf-chips { list-style: none; margin: 28px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.tf-chips li { font: 400 .78rem/1 var(--body); color: var(--cream); border: 1px solid var(--line); border-radius: 999px; padding: 9px 16px; }
+@media (max-width: 860px) {
+  .tf-4 { grid-auto-flow: row; grid-template-columns: 1fr 1fr; row-gap: 40px; }
+  .tf-groups { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) { .tf-cap { min-height: 0; } }
+
+/* Services, Our capabilities (Neeko 6.0, 12-15: "very clunky"): four even cards, the list as clean label / detail rows */
+.pg-caps { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2vw, 24px); margin-top: clamp(32px, 5vh, 52px); text-align: left; }
+.pg-cap { border: 1px solid var(--line); border-radius: 18px; padding: clamp(24px, 3vw, 40px); background: rgba(246, 244, 238, .02); display: grid; gap: 12px; align-content: start; }
+.pg-cap .pg-k { margin: 0; color: var(--acc); }
+.pg-cap .pg-ct { margin: 0; }
+.pg-cap > .pg-cd { margin: 0 0 6px; color: var(--mute); }
+.pg-cap-l { margin: 0; display: grid; }
+.pg-cap-l div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+.pg-cap-l dt { font: 500 .9rem/1.4 var(--body); color: var(--cream); }
+.pg-cap-l dd { margin: 0; font: 400 .88rem/1.5 var(--body); color: var(--mute); }
+.pg-caps-sec .pg-btns { justify-content: center; margin-top: clamp(28px, 4vh, 44px); }
+@media (max-width: 860px) { .pg-caps { grid-template-columns: 1fr; } .pg-cap-l div { grid-template-columns: 1fr; gap: 4px; } }
+
+/* Atelier, "Unlock your legendary event" (Neeko 6.0, 12-15): a moving reel of photos above the pills, like the landing */
+.at-reel { position: relative; display: flex; overflow: hidden; margin: clamp(28px, 4vh, 44px) calc(var(--gut) * -1) clamp(28px, 4vh, 40px); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.at-track { list-style: none; margin: 0; padding: 0 0 0 clamp(12px, 1.4vw, 20px); display: flex; gap: clamp(12px, 1.4vw, 20px); flex: none; animation: atReel 60s linear infinite; }
+.at-reel:hover .at-track { animation-play-state: paused; }
+.at-track li { position: relative; flex: none; width: clamp(220px, 22vw, 340px); aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; }
+.at-track img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .8s var(--ease); }
+.at-track li:hover img { transform: scale(1.05); }
+.at-track span { position: absolute; left: 12px; bottom: 12px; font: 400 .7rem/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--cream); background: rgba(10, 10, 10, .55); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--line); border-radius: 999px; padding: 8px 12px; }
+@keyframes atReel { to { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .at-track { animation: none; } .at-reel { overflow-x: auto; } }
+.pg-foot-note { margin: 0 auto; max-width: 70ch; text-align: center; font: 400 .66rem/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+/* Our story (Neeko 6.0): the team photo only exists at 1000px; shown at that size so it stays sharp until the original arrives */
+.pg-media-team { max-width: min(1000px, 100%); margin-left: auto; margin-right: auto; }
+.pg-media-team img { width: 100%; height: auto; }
+
+/* Press (Neeko 6.0, 12-15: "logos not showing right"): one logo band for every card, white logos at the same size, never cropped */
+.pg-press .pg-ph { aspect-ratio: 16 / 6; background: rgba(246, 244, 238, .035); border-bottom: 1px solid var(--line); display: grid; place-items: center; }
+.pg-press .pg-ph img { position: static; width: auto; height: auto; max-width: 58%; max-height: 46px; object-fit: contain; padding: 0; opacity: .92; }
+.pg-press .pg-pword span { font: 600 clamp(1.1rem, 1.6vw, 1.5rem)/1 var(--body); letter-spacing: -.01em; color: var(--cream); opacity: .92; }
+.pi-slide[hidden] { display: none; }
+.pi .pi-k { display: block; text-align: center; }
+
+.fv2 .hub-lines circle { stroke: none; }
+/* owner (12-15): no element taller than the viewport; mockups fit the screen with their captions */
+.tf-ph img, .tf-ph video { width: auto; max-height: min(58vh, 540px); }
+.pg-grid.c2 .pg-icard .pg-ph { min-height: min(clamp(260px, 32vw, 520px), 46vh); }
+.pg-icard .pg-ph { max-height: 60vh; }
+/* viewport fit: the four experience cards go two across on laptop widths so no card is taller than the screen */
+@media (min-width: 700px) and (max-width: 1399px) { .pg-exp { --cols: 2 !important; } .pg-exp .pg-icard .pg-ph { aspect-ratio: 16 / 9 !important; } }
+
+/* owner (12-15): logos sized by visual weight (--k from content.js), not by height; the two lines further apart,
+   like the home, on every page */
+.final { --logo-h: clamp(17px, 1.6vw, 27px); }
+.final .logos-set img, .final .pg-mq .logos-set img, .final [data-logos-wall] img { height: calc(var(--logo-h) * var(--k, 1)) !important; width: auto !important; max-width: none !important; object-fit: contain; }
+.final .logos-2 .logos-row + .logos-row, .final .pg-mq .logos-row + .logos-row { margin-top: clamp(24px, 3.6vh, 40px) !important; }
+.final .logos-set { gap: clamp(44px, 4.6vw, 84px) !important; padding-right: clamp(44px, 4.6vw, 84px) !important; }
+.final .logos-row { padding: 4px 0; }
+@media (max-width: 720px) { .final { --logo-h: 15px; } .final .logos-set { gap: 34px !important; padding-right: 34px !important; } .final .logos-2 .logos-row + .logos-row, .final .pg-mq .logos-row + .logos-row { margin-top: 20px !important; } }
+@media (max-height: 760px) and (min-width: 721px) { .final { --logo-h: 16px; } }
+/* the scroll cue's line grows with the extra room */
+.final .scroll-cue i { height: clamp(56px, 8vh, 84px); }
+
+/* Press (owner, 12-15: "slicker", logos the same visual size): four across, a slimmer logo band, each logo sized by
+   its visual weight (--k set per logo), smaller headlines */
+.pg-press { --plh: clamp(20px, 1.75vw, 28px); }
+.pg-grid.pg-press { --cols: 4 !important; }
+@media (max-width: 1180px) { .pg-grid.pg-press { --cols: 3 !important; } }
+@media (max-width: 900px) { .pg-grid.pg-press { --cols: 2 !important; } }
+@media (max-width: 560px) { .pg-grid.pg-press { --cols: 1 !important; } }
+.pg-press .pg-ph { aspect-ratio: 16 / 7; }
+.pg-press .pg-ph img { height: calc(var(--plh) * var(--k, 1)); max-height: none; max-width: 76%; width: auto; }
+.pg-press .pg-pword span { font-size: calc(var(--plh) * var(--k, 1) * 1.08); white-space: nowrap; }
+.pg-press .pg-cb { padding: clamp(16px, 1.4vw, 22px); }
+.pg-press .pg-ct { font-size: clamp(1rem, 1.12vw, 1.16rem); line-height: 1.3; }
+.pg-press .pg-card { transition: transform .5s var(--ease), border-color .4s; }
+.pg-press .pg-card:hover { transform: translateY(-4px); }
+.pg-press .pg-card:hover .pg-ph img, .pg-press .pg-card:hover .pg-pword span { opacity: 1; }
+
+/* owner (12-15): a subtle film grain over the hero video; one 160px tile, animated with transform only (no repaint) */
+.film { overflow: hidden; }
+.film-grain { position: absolute; inset: -60px; z-index: 1; pointer-events: none; background: url("../../../final/assets/img/final/grain.webp") repeat; background-size: 160px; opacity: .085; animation: grain 1s steps(6) infinite; will-change: transform; }
+@keyframes grain { 0% { transform: translate(0, 0); } 17% { transform: translate(-37px, 22px); } 33% { transform: translate(28px, -41px); } 50% { transform: translate(-19px, -12px); } 67% { transform: translate(44px, 31px); } 83% { transform: translate(-48px, 9px); } 100% { transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) { .film-grain { animation: none; } }
+/* phones (12-16): the Tabulah mockup rows pushed the page to 520px wide (images kept their natural width);
+   each mockup now fits its column as well as the screen height */
+.tf-ph { min-width: 0; }
+.tf-ph img, .tf-ph video { max-width: 100%; }
+/* nothing may ever widen the page sideways on a phone (iOS lets the page pan if anything pokes out) */
+html, body { overflow-x: clip; }
+@supports not (overflow: clip) { html, body { overflow-x: hidden; } }
+
+/* ---- client round (12-24) ---- */
+/* What we do: four cards (RASA Creates, Atelier, Tabulah, Venues); two by two on laptops-small, one column on phones */
+.final .pillars-v3 .pl-grid.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1180px) { .final .pillars-v3 .pl-grid.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .final .pillars-v3 .pl-grid.n4 { grid-template-columns: 1fr; } }
+/* the Tabulah card: the product photo with the partner logos, whole (a cutout, never cropped) */
+.final .pl-card.pl-ui .pl-ph img { padding: 5% 4%; object-position: 50% 50%; }
+/* map: bigger city names in the RASA lilac on a dark chip (legible over the dots), the venue names under their city */
+.final .fp-lab { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 6px 9px 7px; border-radius: 8px;
+  background: rgba(8, 7, 11, .72); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); white-space: nowrap; }
+.final .fp-lab.l { align-items: flex-end; text-align: right; }
+.final .fp-lab b { font: 500 clamp(.8rem, 1.12vw, 1.12rem)/1.05 var(--body, 'Instrument Sans', sans-serif); color: #cdbdff; letter-spacing: -.005em; }
+.final .fp-lab small { font: 400 clamp(.56rem, .66vw, .7rem)/1.2 var(--mono); letter-spacing: .05em; text-transform: uppercase; color: rgba(243, 242, 247, .82); }
+html.pt-on .footprint.fp-on .fp-lab, .footprint.in .fp-lab { opacity: 1; }
+/* spacing (client: "a lot of space between the photo carousel and Atelier, and between Atelier and case studies"): Atelier no
+   longer forced to 130% of the screen; it starts in the empty bottom of the pinned ring and hands over to the cases sooner */
+.final .close { min-height: 0; padding: clamp(56px, 8vh, 96px) 0 clamp(40px, 6vh, 72px); margin-top: -16vh; }
+.final .work-v2 { padding-top: clamp(56px, 8vh, 96px); }
+@media (max-width: 899px) { .final .close { min-height: 0; align-items: center; margin-top: -10vh; } }
+/* "Building a new kind of / social entertainment." two lines on desktop; on phones the break goes and the line re-balances */
+.final .slate-t { max-width: 20ch; font-size: clamp(2.2rem, 4.6vw, 5.2rem); text-wrap: balance; }
+.final .pl-lede { text-wrap: balance; }
+@media (max-width: 720px) { .final .slate-t br, .final .pl-lede br, .final #mo-h br { display: none; } .final .slate-t { font-size: 10vw; } }
+@media (max-width: 720px) { .final .fp-lab { display: none; } }
+
+/* ---------------------------------------------------------------- V3 (/final-v3/, Ahmad 12-28) */
+/* no ticker until the San Diego details are in */
+.fv3 { --tk: 0px; }
+/* "Access RASA World": one button, three doors (people, brands, places) */
+.acc-menu { position: relative; }
+.acc-menu > .pill-cta { border: 0; cursor: pointer; font: inherit; }
+.acc-pop { position: absolute; top: calc(100% + 12px); right: 0; width: min(340px, 86vw); display: grid; gap: 4px; padding: 8px; border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, .1); background: rgba(12, 11, 16, .82); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45); animation: acc-in .28s var(--ease, ease) both; }
+.acc-pop[hidden] { display: none; }
+.acc-i { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; text-decoration: none; color: var(--cream); transition: background .25s; }
+.acc-i:hover, .acc-i:focus-visible { background: rgba(255, 255, 255, .06); }
+.acc-k { font: 400 .62rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.acc-t { font: 400 1.05rem/1.2 var(--display); letter-spacing: -.01em; }
+.acc-t .ar { width: 10px; height: 10px; margin-left: 4px; }
+.acc-d { font: 400 .82rem/1.45 var(--body); color: var(--mute); }
+@keyframes acc-in { from { opacity: 0; transform: translateY(-6px); } }
+.m-nav a.m-acc { display: block; font: 400 .78rem/1.6 var(--body); letter-spacing: .02em; color: var(--mute); text-decoration: none; padding: 2px 0; }
+.foot-logo { display: block; width: 104px; color: var(--cream); }
+/* V3: the technology card links nowhere for now, so no hover lift that promises a click */
+.fv3 div.pl-card { cursor: default; }
+/* V3 hero: its longest phone line ("most exciting places.") needs a smaller size to keep air at the edges */
+@media (max-width: 720px) { .fv3 .final .hero-t, .fv3 .hero-t { font-size: min(10vw, 3.4rem); } }

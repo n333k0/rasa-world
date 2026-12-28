@@ -831,3 +831,27 @@ html.pt-on .footprint.fp-on .fp-lab, .footprint.in .fp-lab { opacity: 1; }
 .final .pl-lede { text-wrap: balance; }
 @media (max-width: 720px) { .final .slate-t br, .final .pl-lede br, .final #mo-h br { display: none; } .final .slate-t { font-size: 10vw; } }
 @media (max-width: 720px) { .final .fp-lab { display: none; } }
+
+/* ---------------------------------------------------------------- V3 (/final-v3/, Ahmad 12-28) */
+/* no ticker until the San Diego details are in */
+.fv3 { --tk: 0px; }
+/* "Access RASA World": one button, three doors (people, brands, places) */
+.acc-menu { position: relative; }
+.acc-menu > .pill-cta { border: 0; cursor: pointer; font: inherit; }
+.acc-pop { position: absolute; top: calc(100% + 12px); right: 0; width: min(340px, 86vw); display: grid; gap: 4px; padding: 8px; border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, .1); background: rgba(12, 11, 16, .82); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .45); animation: acc-in .28s var(--ease, ease) both; }
+.acc-pop[hidden] { display: none; }
+.acc-i { display: grid; gap: 4px; padding: 14px 16px; border-radius: 16px; text-decoration: none; color: var(--cream); transition: background .25s; }
+.acc-i:hover, .acc-i:focus-visible { background: rgba(255, 255, 255, .06); }
+.acc-k { font: 400 .62rem/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.acc-t { font: 400 1.05rem/1.2 var(--display); letter-spacing: -.01em; }
+.acc-t .ar { width: 10px; height: 10px; margin-left: 4px; }
+.acc-d { font: 400 .82rem/1.45 var(--body); color: var(--mute); }
+@keyframes acc-in { from { opacity: 0; transform: translateY(-6px); } }
+.m-nav a.m-acc { display: block; font: 400 .78rem/1.6 var(--body); letter-spacing: .02em; color: var(--mute); text-decoration: none; padding: 2px 0; }
+.foot-logo { display: block; width: 104px; color: var(--cream); }
+/* V3: the technology card links nowhere for now, so no hover lift that promises a click */
+.fv3 div.pl-card { cursor: default; }
+/* V3 hero: its longest phone line ("most exciting places.") needs a smaller size to keep air at the edges */
+@media (max-width: 720px) { .fv3 .final .hero-t, .fv3 .hero-t { font-size: min(10vw, 3.4rem); } }

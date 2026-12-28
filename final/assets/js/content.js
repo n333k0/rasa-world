@@ -22,6 +22,12 @@
     ['sony.webp', 'Sony', 5.41, .44], ['topo-chico.webp', 'Topo Chico', 3.68, .36],
     ['sports-research.webp', 'Sports Research', 3.84, .23], ['delta.svg', 'Delta', 6.49, .29],
   ];
+  // V3 (Ahmad, 12-28): only the most exciting names, the ones a guest would be glad to see next to us
+  if (document.documentElement.classList.contains('fv3')) {
+    const KEEP = ['Dom Pérignon', 'Moët & Chandon', 'Aston Martin', 'Playboy', 'Six Flags Magic Mountain', 'Delta', 'Sony', 'Coca-Cola', 'Oakley',
+      'LA Fashion Week', '100 Thieves', 'Honey Birdette', 'SoundCloud', 'Pioneer DJ', 'H. Lorenzo', 'L.A. Comic Con'];
+    LOGOS.splice(0, LOGOS.length, ...KEEP.map(n => LOGOS.find(l => l[1] === n)).filter(Boolean));
+  }
   // optical size: about equal area (dampened), nudged by ink density; 1 = a 4:1 wordmark of average weight
   const K = (ar, d) => Math.min(1.6, Math.max(.68, Math.pow(4 / ar, .42) * Math.min(1.2, Math.max(.85, Math.pow(.3 / d, .25)))));
   const logoImg = ([f, alt, ar, d], hidden) => { const i = el('img'); i.src = ROOT + 'assets/img/final/logos/brands/' + f; i.alt = hidden ? '' : alt;
