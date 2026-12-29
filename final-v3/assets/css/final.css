@@ -880,7 +880,7 @@ html.pt-on .footprint.fp-on .fp-lab, .footprint.in .fp-lab { opacity: 1; }
   .fv3 .sp.s15 { left: auto; right: 4vw; top: auto; bottom: 16px; width: 36vw; }
   .fv3 .slate.in .sp { opacity: .9; }
 }
-.m-ev a { color: inherit; text-decoration: none; }
+.m-nav .m-ev a:not(.pill-cta) { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; text-decoration: none; padding: 0; }
 /* Press (Chloe, 12-29): company announcements and media coverage in two sections; six announcements sit in two rows of three */
 .pg-grid.pg-press.pg-press3 { --cols: 3 !important; max-width: 980px; margin-inline: auto; }
 @media (max-width: 900px) { .pg-grid.pg-press.pg-press3 { --cols: 2 !important; } }
