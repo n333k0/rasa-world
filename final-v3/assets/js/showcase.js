@@ -1,13 +1,10 @@
 // Product integration (Tristan, 2026-12-15): the carousel from the current Lovable site, kept exactly as it is there:
-// Hawke Media, Rivian, WHEN Justice and 100 Thieves x Oakley. Built into every [data-pi] element (home and Tabulah page).
+// Hawke Media, WHEN Justice and 100 Thieves x Oakley. Built into every [data-pi] element (home and Tabulah page).
 (() => {
   const SLIDES = [
     { k: "Hawke Media", logo: "hawke-media-white.png", img: "01-hawke-media.webp", w: 1400, h: 707,
       d: "Hawkefest ticketing, powered by Tabulah by RASA.",
       alt: "Hawkefest ticketing in Tabulah by RASA" },
-    { k: "Rivian", logo: "rivian-white.svg", img: "02-rivian.webp", w: 2032, h: 710,
-      d: "RASA's Tabulah software powered test-drive sign-ups, VVIP tiering, branded event passes, and post-event survey capture for Rivian.",
-      alt: "Four Tabulah screens showing Rivian event passes, test-drive sign-ups, survey capture and registration tiers" },
     { k: "WHEN Justice", logo: "when-justice.png", img: "03-when-justice.webp", w: 2408, h: 964,
       d: "RASA's software embedded WHEN Justice into every ticket purchase, from pass selection to donation choice, driving the $500K+ raised together.",
       alt: "WHEN Justice integration screens showing pass selection and donation choice" },

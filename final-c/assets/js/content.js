@@ -13,7 +13,7 @@
     ['playboy.webp', 'Playboy', 3.01, .28], ['la-comic-con.webp', 'L.A. Comic Con', 2.15, .62], ['coca-cola.webp', 'Coca-Cola', 3.17, .34],
     ['oakley.webp', 'Oakley', 2.67, .28], ['hornitos.webp', 'Hornitos', 6.9, .33], ['haku-vodka.webp', 'Haku Vodka', 1.97, .27],
     ['196-vodka-seltzer.webp', '-196 Vodka Seltzer', 1.12, .41], ['vitaminwater.webp', 'Vitaminwater', 7.41, .43],
-    ['six-flags-magic-mountain.webp', 'Six Flags Magic Mountain', 2.12, .27], ['rivian.svg', 'Rivian', 5.01, .22],
+    ['six-flags-magic-mountain.webp', 'Six Flags Magic Mountain', 2.12, .27],
     ['moet-chandon.svg', 'Moët & Chandon', 9.33, .25], ['aston-martin.svg', 'Aston Martin', 4.38, .26], ['soundcloud.svg', 'SoundCloud', 8.31, .32],
     ['pioneer-dj.webp', 'Pioneer DJ', 2.11, .62], ['la-fashion-week.webp', 'LA Fashion Week', 2.68, .26], ['hawke-media.webp', 'Hawke Media', 2.82, .16],
     ['bioderma.webp', 'Bioderma', 5.04, .33], ['h-lorenzo.webp', 'H. Lorenzo', 4.69, .37], ['100-thieves.svg', '100 Thieves', 1.68, .25],
@@ -52,7 +52,7 @@
     ['Six Flags Magic Mountain', 'Thrill City', 'Roller coasters and music, two nights', '/case-sixflags-DLY0lQ8i.webp', 'thrill-city'],
     ['W Hotel Hollywood', 'LA Fashion Week 2025', 'The official afterparty', '/case-lafw-C8hyXqqN.webp', 'lafw'],
     ['Nightingale, Los Angeles', 'ClickUp', 'LA Tech Week closing party', '/clickup-3-BnDIYDXu.webp', 'clickup'],
-    ['Los Angeles, CA', 'Rivian', 'During Frieze Los Angeles', '/case-rivian-CJPJIk3o.webp', 'rivian'],
+    ['Los Angeles, CA', 'Rivian', 'During Frieze Los Angeles', '/frieze-live-painting.webp', 'rivian'],
     ['Six Flags Magic Mountain', 'Aston Martin Galpin', 'A private brand experience', '/astonmartin-3-BaHCbhlY.webp', 'aston-martin'],
   ];
   const BASE = document.documentElement.classList.contains('inner') ? '' : document.documentElement.classList.contains('final') ? (document.querySelector('meta[name="rw-base"]')?.content || '/') + 'pages/' : 'pages/';   // inner pages live in pages/

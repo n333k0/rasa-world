@@ -60,7 +60,7 @@
     ['Six Flags Magic Mountain', 'Thrill City', 'Roller coasters and music, two nights', '/case-sixflags-DLY0lQ8i.webp', 'thrill-city'],
     ['W Hotel Hollywood', 'LA Fashion Week 2025', 'The official afterparty', '/case-lafw-C8hyXqqN.webp', 'lafw'],
     ['Nightingale, Los Angeles', 'ClickUp', 'LA Tech Week closing party', '/clickup-3-BnDIYDXu.webp', 'clickup'],
-    ['Los Angeles, CA', 'Rivian', 'During Frieze Los Angeles', '/case-rivian-CJPJIk3o.webp', 'rivian'],
+    ['Los Angeles, CA', 'Rivian', 'During Frieze Los Angeles', '/frieze-live-painting.webp', 'rivian'],
     ['Six Flags Magic Mountain', 'Aston Martin Galpin', 'A private brand experience', '/astonmartin-3-BaHCbhlY.webp', 'aston-martin'],
   ];
   const BASE = document.documentElement.classList.contains('inner') ? '' : document.documentElement.classList.contains('final') ? (document.querySelector('meta[name="rw-base"]')?.content || '/') + 'pages/' : 'pages/';   // inner pages live in pages/
