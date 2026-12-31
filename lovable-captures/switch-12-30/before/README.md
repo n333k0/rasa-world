@@ -30,3 +30,9 @@
 - Tracking: two Google Analytics tags, Google Ads, Google Tag Manager, two LinkedIn tags, Meta pixel
 - Campaign: /Atelier-by-RASA-Dec2026 (counts the download, then opens the PDF) and /Atelier-by-RASA-Dec2026.pdf
 - Favicon set, robots.txt, llms.txt, llms-full.txt, og-image.jpg
+
+## Status, 12-30, 21:25 (UTC-3): V3 is in the live project's PREVIEW, not published
+- rasaworld.com still shows the old site. Careful: pressing Publish > Update in the live project now puts V3 on rasaworld.com.
+- V3 came from 943ddba5. Added for the live project: forms use its own backend and fit its functions, Google Ads lead count, second LinkedIn tag, the /Atelier-by-RASA-Dec2026 campaign link.
+- Unchanged: domains, secrets, database, scheduled jobs, edge functions, .env.
+- To undo before publishing: History > "Fixed mobile logo gaps" > Restore.
